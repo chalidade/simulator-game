@@ -42,5 +42,5 @@ Bukan open source. Kode boleh dilihat, tapi pemakaian apa pun butuh izin tertuli
 ## Kredit
 
 - "Asia 3D Assets" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahannya dicatat di [CREDITS.md](vendor/asia-3d-assets/CREDITS.md).
-- Karakter dan gerakan: lihat [CREDITS.md](vendor/character-3d/CREDITS.md).
+- Karakter 3D oleh chalidade, https://github.com/chalidade/character-3d, dengan [lisensinya sendiri](vendor/character-3d/LICENSE.md). Bahan dasar dan gerakannya: lihat [CREDITS.md](vendor/character-3d/CREDITS.md).
 - Mesin 3D: three.js (MIT).
