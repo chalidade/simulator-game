@@ -27,7 +27,7 @@ const WAKTU_TERAS = [['siang', 0], ['larut', 4.4], ['hujan', 6.3], ['siang', 8.4
  */
 export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, selesai }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .05, 300);
-  let T = null, orang = null, foto = null, kini = -1, t = 0, dt0 = 0, asal, ulangan = false, menunggu = null, jatuhTempo = 0, langkahLagu = 0, ucapanKe = 0, kilat = 0, pulang = null, sebelum = '', telepon, karung, batukKe = 0, batukSisa = 0, geser = 0;
+  let T = null, orang = null, foto = null, kini = -1, t = 0, dt0 = 0, asal, ulangan = false, menunggu = null, jatuhTempo = 0, langkahLagu = 0, ucapanKe = 0, selesaiBicara = 0, kilat = 0, pulang = null, sebelum = '', telepon, karung, batukKe = 0, batukSisa = 0, geser = 0;
   const sun = new THREE.DirectionalLight('#fff', 2), hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), lampu = new THREE.PointLight('#ffd9a0', 0, 12, 1.6);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); scene.add(sun, sun.target, hemi, lampu); scene.environment = cahayaLangit; scene.fog = new THREE.Fog('#dfeaf0', 40, 130);
   const kubah = new THREE.Mesh(new THREE.SphereGeometry(140, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying float y; void main(){ y = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying float y; uniform vec3 a, b; void main(){ gl_FragColor = vec4(mix(b, a, smoothstep(.0, .5, y)), 1.);\n #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }' })); scene.add(kubah);
@@ -114,7 +114,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   function adegan(i) {
     while (ADEGAN[i]?.cabang && ADEGAN[i].cabang !== asal.ongkos) i++; if (kini >= 0 && ADEGAN[kini].cahaya) air(0);
     const a = ADEGAN[i]; if (ulangan && (!a || a.di === 'kota')) return tamat(); if (!a) return kejar();
-    kini = i; t = 0; ucapanKe = 0; batukSisa = 0; diamkan(); teks(null); $('#f-pesan').hidden = $('#f-angka').hidden = true; siapkan(a.teks?.map(([, s, k]) => [s, k]) ?? []);
+    kini = i; t = 0; ucapanKe = selesaiBicara = 0; batukSisa = 0; diamkan(); teks(null); $('#f-pesan').hidden = $('#f-angka').hidden = true; siapkan([a, ADEGAN[i + 1], ADEGAN[i + 2]].flatMap((x) => x?.teks?.map(([, s, k]) => [s, k]) ?? []));
     if (a.di === 'kota') { if (ADEGAN[i - 1]?.di !== 'kota') { keluarPanggung(); kota.masuk(); } } else { pasang(a); GERAK[a.id]?.(0); }
   }
   /** Lepaskan dari kartu grafis. Properti jalan dipakai bersama dengan gangnya, jadi tidak ikut. */
@@ -126,9 +126,9 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
 
   // ---- tulisan, layar hitam, dan pilihan ---------------------------------------------------------------
   function teks(b) { const e = $('#f-teks'); e.hidden = !b; if (!b) return; const [siapa, kata] = b, o = ORANG[siapa]; e.className = siapa === 'layar' ? 'layar-teks' : ''; e.replaceChildren(...(siapa === 'layar' ? [] : [el('b', o.nama)]), ...kata.split(/(\([^)]*\))/).filter(Boolean).map((k) => (k[0] === '(' ? el('i', k) : document.createTextNode(k)))); }
-  function bicara(siapa, kata) { teks([siapa, kata]); const lama = ucapkan(siapa, kata), n = lama || Math.min(3.4, .5 + kata.replace(/\([^)]*\)/g, '').length * .05), p = { kamu: hero, tetangga: orang?.bapak, teman: orang?.bapak, jek: kota.jek }[siapa] ?? orang?.[siapa]; p?.talk(n); if (!lama && siapa !== 'layar') play.kata(); }
+  function bicara(siapa, kata) { teks([siapa, kata]); const lama = ucapkan(siapa, kata), n = lama || Math.min(3.4, .5 + kata.replace(/\([^)]*\)/g, '').length * .05), p = { kamu: hero, tetangga: orang?.bapak, teman: orang?.bapak, jek: kota.jek }[siapa] ?? orang?.[siapa]; p?.talk(n); selesaiBicara = t + lama; if (!lama && siapa !== 'layar') play.kata(); }
   function tanya(jenis) {
-    menunggu = jenis; const box = $('#f-pilih'), isi = $('#f-opsi'); box.hidden = false; $('#f-tanya').textContent = JEDA[jenis]; teks(null); const lama = ingat(); $('#f-ulang').hidden = !lama || jenis !== 'ongkos'; $('#f-jadi').hidden = jenis !== 'bawa';
+    menunggu = jenis; const box = $('#f-pilih'), isi = $('#f-opsi'); box.hidden = false; $('#f-tanya').textContent = JEDA[jenis]; teks(null); if (jenis === 'bawa') siapkan(Object.values(BAWAAN).map((o) => [o.siapa, o.kata])); const lama = ingat(); $('#f-ulang').hidden = !lama || jenis !== 'ongkos'; $('#f-jadi').hidden = jenis !== 'bawa';
     if (jenis === 'ongkos') isi.replaceChildren(...Object.entries(ONGKOS).map(([id, o], i) => tombol(i, o.t, o.ket, () => { asal.ongkos = id; lanjut(); })));
     else { const gambar = () => { for (const b of isi.children) b.setAttribute('aria-pressed', pilih.has(b.dataset.id)); $('#f-jadi').disabled = pilih.size !== JUMLAH_BAWAAN; $('#f-jadi').textContent = pilih.size === JUMLAH_BAWAAN ? 'Tutup kopernya' : `Pilih ${JUMLAH_BAWAAN - pilih.size} lagi`; };
       isi.replaceChildren(...Object.entries(BAWAAN).map(([id, o], i) => tombol(i, o.nama, o.guna, () => { if (pilih.has(id)) pilih.delete(id); else if (pilih.size < JUMLAH_BAWAAN) { pilih.add(id); bicara(o.siapa, o.kata); } play.kata(); gambar(); }))); [...isi.children].forEach((b, i) => { b.dataset.id = Object.keys(BAWAAN)[i]; }); gambar(); }
@@ -158,7 +158,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     update(dt) {
       const a = ADEGAN[kini]; dt0 = dt; if (!menunggu || t < a.lama) t += dt; if (menunggu && t >= a.lama) { t = a.lama; dt0 = 0; }
       while (a.teks?.[ucapanKe] && t >= a.teks[ucapanKe][0]) { const [, s, k] = a.teks[ucapanKe++]; if (k === '(batuk)') teks([s, k]); else bicara(s, k); }
-      const b = a.teks?.[ucapanKe - 1]; if (b && !menunggu && !jatuhTempo && t > b[0] + Math.max(2.2, .9 + b[2].length * .055)) teks(null);
+      const b = a.teks?.[ucapanKe - 1]; if (b && !menunggu && !jatuhTempo && t > Math.max(selesaiBicara, b[0] + Math.max(2.2, .9 + b[2].length * .055))) teks(null);
       kilat = Math.max(0, kilat - dt * 2.6); $('#f-kilat').style.opacity = Math.min(1, kilat); const tutup = jatuhTempo ? jatuhTempo - t : a.lama - t, berikut = ADEGAN.slice(kini + 1).find((x) => !x.cabang || x.cabang === asal.ongkos);
       $('#f-hitam').style.opacity = Math.max(a.hitam ? 1 - t / a.hitam : 0, berikut?.hitam && (!a.jeda || jatuhTempo || ulangan) ? 1 - tutup / .5 : 0, 0);
       $('#f-judul').className = a.judul && t > a.judul[0] ? (t > a.judul[1] - 1.6 ? 'hapus' : 'muncul') : '';

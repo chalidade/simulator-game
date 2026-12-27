@@ -1,0 +1,45 @@
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { Character } from '../vendor/character-3d/character.js';
+import { pose } from './people.js';
+
+// Orang lewat dicetak kasar supaya ratusan orang tetap ringan, dan dari dekat mukanya hancur.
+// Karena itu yang dekat pemain digantikan tubuh utuh: bentuk, gambar, dan gerak yang sama dengan warga.
+const JARAK = 10, LEPAS = 11.5, BANYAK = 8, PER_RUPA = 2;
+const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp'];
+
+export function buatDekat(scene) {
+  const kolam = new Map(), calon = [];
+  /** Salin satu orang. Bentuk, bahan, dan gambarnya dipakai bersama; hanya tulangnya yang baru. */
+  function salin(asal) {
+    const b = new Character({ scene: SkeletonUtils.clone(asal.object.children.find((c) => c.getObjectByName('Hips'))), animations: asal.clips.filter((c) => GERAK.includes(c.name)) });
+    b.hips = asal.hips; b.object.visible = false; b.o = null; scene.add(b.object); return b;
+  }
+  const lepas = (b) => { if (b.o) b.o.fase = b.phase * 8 % 8; b.o = null; b.object.visible = false; if (b.state !== 'free') b.state = 'free'; };
+  function pakai(b, o) {
+    b.o = o; b.object.visible = true; b.phase = o.fase / 8; b.speed = 0; b.geser = null; b.position.set(0, 0, 0); b.heading = 0;
+    if (o.diam && o.gaya === 10) { b.sit({ position: b.position.clone(), heading: 0 }); for (let i = 0; i < 90 && b.state !== 'sitting'; i++) b.update(.1); b.geser = b.position.clone(); } else for (let i = 0; i < 8; i++) langkah(b, o, .05);
+  }
+  function langkah(b, o, dt) {
+    const v = o.jalan ? o.v / o.skala : 0; if (b.state === 'free') { b.move(v ? Math.sin(o.h) * Math.min(1, v / b.pace.walk) : 0, v ? Math.cos(o.h) * Math.min(1, v / b.pace.walk) : 0); b.heading = o.h; } b.update(dt);
+  }
+  return {
+    /** Daftarkan satu rupa. Dipanggil sekali per tubuh supaya pemanggil bisa memberi jeda. Mengembalikan false kalau sudah cukup. */
+    tambah(rupa, asal) { const l = kolam.get(rupa) ?? kolam.set(rupa, []).get(rupa); if (l.length >= PER_RUPA) return false; l.push(salin(asal)); return true; },
+    /** Orang ini cukup dekat? Kalau ya, ikut antre untuk tubuh utuh dan digambar di `selesai`. */
+    antre(o, d, y) { if (!kolam.has(o.rupa) || d > (o.tubuh ? LEPAS : JARAK)) return false; calon.push([o, d - (o.tubuh ? 1.5 : 0), y]); return true; },
+    /** Bagikan tubuh ke yang terdekat; sisanya digambar dari cetakan lewat `kasar(o, y)`. */
+    selesai(dt, kasar) {
+      calon.sort((a, b) => a[1] - b[1]); const dapat = new Set(calon.slice(0, BANYAK).map((c) => c[0]));
+      for (const l of kolam.values()) for (const b of l) if (b.o && !dapat.has(b.o)) { b.o.tubuh = null; lepas(b); }
+      for (const [o, , y] of calon) {
+        if (dapat.has(o) && !o.tubuh) { const b = kolam.get(o.rupa).find((q) => !q.o); if (b) { o.tubuh = b; pakai(b, o); } }
+        const b = o.tubuh; if (!b) { kasar(o, y); continue; }
+        if (b.state === 'free') langkah(b, o, dt); else b.update(dt);
+        const g = b.geser, c = Math.cos(o.h), s = Math.sin(o.h), k = o.skala; b.object.scale.setScalar(k); b.heading = o.h; b.position.set(o.x + (g ? (g.x * c + g.z * s) * k : 0), y, o.z + (g ? (g.z * c - g.x * s) * k : 0));
+        if (o.diam && o.gaya === 9) pose(b, 'ponsel');
+      }
+      calon.length = 0;
+    },
+    get dipakai() { return [...kolam.values()].flat().filter((b) => b.o); },
+  };
+}

@@ -13,13 +13,14 @@ export const MODEL = {
   becak: { jenis: 'becak', klip: 'Pedal', tamu: ['SitIdle', 0], titik: [.62, -.65], r: .5, panjang: 2.5, dekat: 1.8, samping: 1 },
 };
 const PUTAR = new THREE.Vector3();
+const LAMA_BELOK = { motor: .17, mobil: .2, becak: .24 };      // detik; setang mengikuti tombol dengan awal dan akhir yang lembut
 
 /** Kendaraan yang dikendarai pemain: motor, mobil, atau becak. Tidak tahu soal uang atau pesanan. */
 export class Motor {
   /** rupa: [nama model, warna cat] */
   constructor(props, rupa) {
     this.object = new THREE.Group(); this.badan = new THREE.Group(); this.object.add(this.badan); this.object.visible = false; this.props = props; this.dipakai = false; this.rupa(rupa);
-    this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0;
+    this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = this.lajuBelok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0;
   }
   rupa([nama, warna]) {
     if (this.nama !== nama) {
@@ -31,7 +32,7 @@ export class Motor {
   }
   /** Standar dilipat saat dinaiki, diturunkan saat ditinggal. */
   pakai(ya) { if (ya === this.dipakai) return; this.dipakai = ya; standar(this.bentuk.g, !ya); }
-  taruh(x, z, h) { Object.assign(this, { x, z, h, v: 0, belok: 0, miring: 0, y: tinggi(x, z) }); this.#pasang(0); }
+  taruh(x, z, h) { Object.assign(this, { x, z, h, v: 0, belok: 0, lajuBelok: 0, miring: 0, y: tinggi(x, z) }); this.#pasang(0); }
   /** Titik-titik tengah lingkaran tabrakannya. */
   badanDi() { return this.model.titik.map((e) => ({ x: this.x + Math.sin(this.h) * e, z: this.z + Math.cos(this.h) * e })); }
 
@@ -40,10 +41,12 @@ export class Motor {
     const roda2 = this.model.jenis === 'motor', M = roda2 ? ATUR.motor : ATUR.setir[this.model.jenis], maks = kosong ? M.dorong : M.maks, v0 = this.v;
     if (gas > 0) this.v += (this.v < 0 ? M.rem : M.gas * (1 - this.v / (maks + .01))) * gas * dt; else if (gas < 0) this.v = this.v > .2 ? Math.max(0, this.v + M.rem * gas * dt) : Math.max(-M.mundur, this.v + 3 * gas * dt); else this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 1.6 * dt);
     if (this.v > maks) this.v = Math.max(maks, this.v - 6 * dt);
-    this.belok += (belok - this.belok) * Math.min(1, dt * (roda2 ? 7 : 5));
+    // pegas teredam: tombol yang hanya bisa penuh atau lepas tetap terasa seperti setang yang diputar pelan
+    const w = 2 / LAMA_BELOK[this.model.jenis], e = Math.exp(-w * dt), beda = this.belok - belok, laju = (this.lajuBelok + w * beda) * dt; this.lajuBelok = (this.lajuBelok - w * laju) * e; this.belok = belok + (beda + laju) * e; const h0 = this.h;
     if (roda2) this.h -= this.belok * Math.sign(this.v) * Math.min(1, Math.abs(this.v) / 1.6) * (2.3 / (1 + Math.abs(this.v) * .13)) * dt;
     else { this.sudut = -this.belok * .62 / (1 + Math.abs(this.v) * .1); this.h += this.v / this.info.wheelbase * Math.tan(this.sudut) * dt; }
-    const sx = Math.sin(this.h), sz = Math.cos(this.h), x0 = this.x, z0 = this.z; this.x += sx * this.v * dt; this.z += sz * this.v * dt;
+    const sx = Math.sin(this.h), sz = Math.cos(this.h), x0 = this.x, z0 = this.z, poros = this.info.wheelbase / 2 || .6; this.x += (sx - Math.sin(h0)) * poros; this.z += (sz - Math.cos(h0)) * poros;      // berputar di roda belakang, jadi buntutnya tidak terlempar keluar
+    this.x += sx * this.v * dt; this.z += sz * this.v * dt;
     let dx = 0, dz = 0;
     for (const e of this.model.titik) { const p = { x: this.x + dx + sx * e, z: this.z + dz + sz * e }, a = p.x, b = p.z; geser(p, this.model.r); dx += p.x - a; dz += p.z - b; }
     this.x += dx; this.z += dz;
@@ -53,7 +56,7 @@ export class Motor {
   }
   #pasang(dt) {
     const roda2 = this.model.jenis === 'motor', setang = roda2 ? -this.belok * .5 / (1 + Math.abs(this.v) * .35) : this.sudut ?? 0;
-    this.y += (tinggi(this.x, this.z) - this.y) * Math.min(1, dt * 14); this.miring += ((roda2 ? this.belok * Math.min(1, Math.abs(this.v) / 7) * .42 : 0) - this.miring) * Math.min(1, dt * 6);
+    this.y += (tinggi(this.x, this.z) - this.y) * Math.min(1, dt * 14); this.miring += ((roda2 ? this.belok * Math.min(1, Math.abs(this.v) / 7) * .42 : 0) - this.miring) * (1 - Math.exp(-dt * 9));
     this.object.position.set(this.x, this.y, this.z); this.object.rotation.set(0, this.h, 0); this.badan.rotation.z = this.miring;
     for (const s of this.setang) s.rotation.y = setang; if (this.setir) this.setir.rotation.z = -setang * 3;
     for (const [r, jari] of this.roda) r.rotation.x = (r.rotation.x + this.v * dt / jari) % (Math.PI * 2);

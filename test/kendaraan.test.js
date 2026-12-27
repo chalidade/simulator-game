@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { ATUR, DIALOG, MOBIL_PARKIR, ORANG, daftarPesanan, parkiran, penutup } from '../src/data.js';
 import { lokasi } from '../src/peta.js';
 import { Hari } from '../src/state.js';
@@ -42,4 +43,10 @@ test('mobil curian: mahal, sering ketahuan, ganti ruginya besar', () => {
 test('bis: ongkos dibayar, menyelinap meninggalkan jejak dan bisa ketahuan', () => {
   const g = new Hari(); const u = g.s.uang; g.naikBis(); assert.equal(g.s.uang, u - 4);
   const j = g.s.jejakKotor; g.acak = () => 0; assert.equal(g.bisGelap(), true); assert.equal(g.s.jejakKotor, j + 1); g.acak = () => .9; assert.equal(g.bisGelap(), false);
+});
+
+test('bentuk kendaraan muat di angka 16 bit, jadi tidak ada titik yang terlempar', () => {
+  const dir = new URL('../vendor/kendaraan/', import.meta.url);
+  for (const f of readdirSync(dir)) { const b = readFileSync(new URL(f, dir)), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));
+    for (const m of j.meshes) for (const p of m.primitives) { const a = j.accessors[p.attributes.POSITION]; assert.ok(Math.min(...a.min) >= -32768 && Math.max(...a.max) <= 32767, f); } }
 });
