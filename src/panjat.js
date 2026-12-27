@@ -55,7 +55,7 @@ export class Panjat {
 
 /** Kursi dan bangku di luar gang yang bisa diduduki: [x, z, arah hadap]. */
 export const KURSI = [
-  ...['kedai-kopi', 'warteg', 'minimarket'].flatMap(kursiGedung),
+  ...['kedai-kopi', 'warteg', 'minimarket', 'puskesmas', 'sekolah-sd', 'kantor-lurah', 'rental-mobil'].flatMap(kursiGedung),
   [69, -36, -Math.PI / 2], [69, -35.2, -Math.PI / 2], [69, -28.5, -Math.PI / 2],      // puskesmas
   [33.8, .62, 0], [34.8, .62, 0], [35.8, .62, 0],      // halte
   [105.9, 78.1, 0], [106.6, 78.1, 0], [107.2, 78.1, 0],      // terminal

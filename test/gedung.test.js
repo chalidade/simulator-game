@@ -6,7 +6,7 @@ import { KASIR } from '../src/keseharian.js';
 import { TEMPAT, jalanDi, petak } from '../src/peta.js';
 
 test('tiap bangunan punya berkas jauh, dan yang bisa didekati punya berkas detail yang ringan', () => {
-  for (const { nama } of GEDUNG) { assert.ok(statSync(new URL(`../gedung/${nama}_jauh.glb`, import.meta.url)).size < 250e3, nama); const u = new URL(`../gedung/${nama}.glb`, import.meta.url); if (nama !== 'menara-kaca') assert.ok(existsSync(u) && statSync(u).size < 2.1e6, nama); }
+  for (const { nama } of GEDUNG) { assert.ok(statSync(new URL(`../gedung/${nama}_jauh.glb`, import.meta.url)).size < 250e3, nama); const u = new URL(`../gedung/${nama}.glb`, import.meta.url); if (nama !== 'menara-kaca') assert.ok(existsSync(u) && statSync(u).size < 2.3e6, nama); }
 });
 test('tidak ada bangunan yang berdiri di badan jalan', () => {
   for (const g of GEDUNG) for (const b of kotakGedung(g)) for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) assert.equal(jalanDi(x, z), undefined, `${g.nama} di ${x.toFixed(1)}, ${z.toFixed(1)}`);

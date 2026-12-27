@@ -154,19 +154,20 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     sign(10.6, 1.3, -38, 4.6, 14.05, Math.PI, (g, w, h) => tulis(g, w, h, '#2f7d76', '#fff', 'PASAR KAPUK', 'harga pas, uangnya yang tidak')); lamps.push([-38, 4, 22, 13, '#ffd9a0'], [-28, 4, 34, 13, '#ffd9a0']);
   }
   { // layanan warga
-    const [x0, x1, , z1] = L('layanan'); T.box('ground', '#aaa294', x0, x1, -.1, .005, 13, z1); box('plaster', '#e9e2cc', x0 + 2, x1 - 2, 0, 5, 24, z1); block(x0 + 2, x1 - 2, 24, z1, 5); add(pelana(x1 - x0 - 2, z1 - 22, 2.2), 'genteng', '#8f4a36', (x0 + x1) / 2, 5, (22 + z1) / 2);
+    const [x0, x1, , z1] = L('layanan'); T.box('ground', '#aaa294', x0, x1, -.1, .005, 13, z1); sementara(() => { box('plaster', '#e9e2cc', x0 + 2, x1 - 2, 0, 5, 24, z1); block(x0 + 2, x1 - 2, 24, z1, 5); add(pelana(x1 - x0 - 2, z1 - 22, 2.2), 'genteng', '#8f4a36', (x0 + x1) / 2, 5, (22 + z1) / 2);
     for (let x = x0 + 3; x < x1 - 2; x += 4.4) { box('plain', '#f4f1e6', x - .2, x + .2, 0, 5, 21.8, 22.2); block(x - .2, x + .2, 21.8, 22.2); if (Math.abs(x + 88) > 2) { box('plain', '#ece6d8', x + 1, x + 3.4, .9, 2.7, 23.9, 24); box('window', '#4c606a', x + 1.1, x + 3.3, 1, 2.6, 23.87, 24); } }
     box('tile', '#d6cfc0', x0 + 2, x1 - 2, 0, .1, 21.6, 24); box('kaca', '#7e97a0', -89.6, -86.4, .1, 2.8, 23.9, 24);
-    sign(13, 1.1, -88, 4.3, 21.7, Math.PI, (g, w, h) => tulis(g, w, h, '#1d4f86', '#fff', 'KANTOR LAYANAN WARGA', 'Buka 08.00. Istirahat 08.15.')); add(new THREE.CylinderGeometry(.05, .06, 8, 8), 'plain', '#d8d8d8', -96, 4, 17.5); block(-96.2, -95.8, 17.3, 17.7); box('cloth', '#d7263d', -96, -94, 7.2, 7.85, 17.49, 17.51); box('cloth', '#f6f6f6', -96, -94, 6.55, 7.2, 17.49, 17.51);
+    sign(13, 1.1, -88, 4.3, 21.7, Math.PI, (g, w, h) => tulis(g, w, h, '#1d4f86', '#fff', 'KANTOR LAYANAN WARGA', 'Buka 08.00. Istirahat 08.15.')); });
+    sementara(() => { add(new THREE.CylinderGeometry(.05, .06, 8, 8), 'plain', '#d8d8d8', -96, 4, 17.5); block(-96.2, -95.8, 17.3, 17.7); box('cloth', '#d7263d', -96, -94, 7.2, 7.85, 17.49, 17.51); box('cloth', '#f6f6f6', -96, -94, 6.55, 7.2, 17.49, 17.51); });
     lamps.push([-88, 3.6, 20.5, 12, '#fff0d0']);
   }
   { // puskesmas, menghadap barat
-    const [x0, x1, z0, z1] = L('puskesmas'); T.box('ground', '#aaa294', x0, x1, -.1, .005, z0, z1); box('plaster', '#f2f4f0', 70, x1, 0, 3.6, z0 + 1, z1 - 1); block(70, x1, z0 + 1, z1 - 1, 3.6); box('plain', '#2f8f5b', 69.95, 70, 0, .9, z0 + 1, z1 - 1); box('zinc', '#8fa3a4', 68.4, x1, 3.6, 3.75, z0 + .6, z1 - .6);
+    const [x0, x1, z0, z1] = L('puskesmas'); T.box('ground', '#aaa294', x0, x1, -.1, .005, z0, z1); sementara(() => { box('plaster', '#f2f4f0', 70, x1, 0, 3.6, z0 + 1, z1 - 1); block(70, x1, z0 + 1, z1 - 1, 3.6); box('plain', '#2f8f5b', 69.95, 70, 0, .9, z0 + 1, z1 - 1); box('zinc', '#8fa3a4', 68.4, x1, 3.6, 3.75, z0 + .6, z1 - .6);
     for (const z of [-40, -37, -27, -24]) { box('plain', '#fff', 69.93, 70, 1, 2.4, z - .8, z + .8); box('window', '#4c606a', 69.9, 70, 1.1, 2.3, z - .7, z + .7); } box('kaca', '#8fb0ba', 69.9, 70, 0, 2.5, -33.4, -30.6);
-    sign(8, 1.2, 69.8, 3.0, -32, -Math.PI / 2, (g, w, h) => { tulis(g, w, h, '#f7f7f4', '#1f6b4a', 'PUSKESMAS KAPUK', 'Senyum, sapa, sabar'); g.fillStyle = '#2f8f5b'; g.fillRect(h * .3, h * .38, h * .5, h * .18); g.fillRect(h * .46, h * .22, h * .18, h * .5); }); lamps.push([68, 3, -32, 11, '#eef6ff']); sebar(props.plastic_chair, [[69, 0, -36, -1.57], [69, 0, -35.2, -1.57], [69, 0, -28.5, -1.57]]);
+    sign(8, 1.2, 69.8, 3.0, -32, -Math.PI / 2, (g, w, h) => { tulis(g, w, h, '#f7f7f4', '#1f6b4a', 'PUSKESMAS KAPUK', 'Senyum, sapa, sabar'); g.fillStyle = '#2f8f5b'; g.fillRect(h * .3, h * .38, h * .5, h * .18); g.fillRect(h * .46, h * .22, h * .18, h * .5); }); }); lamps.push([72, 3.4, -32, 11, '#eef6ff']); sebar(props.plastic_chair, [[69, 0, -36, -1.57], [69, 0, -35.2, -1.57], [69, 0, -28.5, -1.57]]);
   }
   { // masjid dan lapangan
-    const s = 1.3; sebar(props.small_mosque, [[-26, 0, -72, Math.PI / 2, s]]); padat(props.small_mosque, -26, -72, Math.PI / 2, s); T.box('ground', '#c2bbac', -36, -16, -.1, .004, -84, -58);
+    const s = 1.3; sementara(() => { sebar(props.small_mosque, [[-26, 0, -72, Math.PI / 2, s]]); padat(props.small_mosque, -26, -72, Math.PI / 2, s); }); T.box('ground', '#c2bbac', -36, -16, -.1, .004, -84, -58);
     T.box('rumput', '#7c8f52', -15, 7, -.1, .003, -103, -62); T.box('ground', '#a08a66', -6, -2, -.1, .006, -99, -66); for (const z of [-99, -66]) for (const x of [-5.6, -2.4]) { box('plain', '#f4f4f1', x - .05, x + .05, 0, 2, z - .05, z + .05); block(x - .1, x + .1, z - .1, z + .1); } for (const z of [-99, -66]) box('plain', '#f4f4f1', -5.6, -2.4, 1.95, 2.05, z - .05, z + .05);
     mangga.push([-32, 0, -92, 1, 1.2], [-20, 0, -96, 2, 1.1], [5, 0, -60.5, 3, .9]); lamps.push([-26, 3.6, -63, 12, '#fff0d0'], [-4, 5, -82, 15, '#eaf2ff']);
   }
@@ -177,11 +178,11 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     sign(3.4, .9, 77.2, 8.9, z1 + .12, 0, (g, w, h) => tulis(g, w, h, '#ffc914', '#1b1b2a', 'LOWONGAN', 'lantai 3, bawa seragam sendiri')); lamps.push([75, 4.4, 4, 12, '#ffe2b0']);
   }
   { // rental mobil: halaman terbuka, kantor kecil di belakang
-    const [x0, x1, z0] = L('rental'); T.box('ground', '#a9a69c', x0, x1, -.1, .005, z0, 1.7); box('plaster', '#dfe6ea', x0 + 1, x1 - 1, 0, 3.2, z0, -7.2); block(x0 + 1, x1 - 1, z0, -7.2, 3.2); box('plain', '#2c4a73', x0 + .8, x1 - .8, 3.2, 3.5, z0, -6.9);
+    const [x0, x1, z0] = L('rental'); T.box('ground', '#a9a69c', x0, x1, -.1, .005, z0, 1.7); sementara(() => { box('plaster', '#dfe6ea', x0 + 1, x1 - 1, 0, 3.2, z0, -7.2); block(x0 + 1, x1 - 1, z0, -7.2, 3.2); box('plain', '#2c4a73', x0 + .8, x1 - .8, 3.2, 3.5, z0, -6.9);
     box('kaca', '#7e97a0', 48.6, 51.4, .1, 2.5, -7.2, -7.12); for (const x of [45, 53]) { box('plain', '#fff', x - .2, x + 2, .9, 2.4, -7.2, -7.15); box('window', '#4c606a', x - .1, x + 1.9, 1, 2.3, -7.18, -7.1); }
     for (const [a, b] of [[x0, x0 + .2], [x1 - .2, x1]]) { box('brick', '#b9a58e', a, b, 0, 1.6, z0, 1.2); block(a, b, z0, 1.2, 1.6); }
-    sign(11, 1.1, 50, 2.98 + 1.0, -6.88, 0, (g, w, h) => tulis(g, w, h, '#2c4a73', '#ffc914', 'RENTAL SAMPAI RUMAH', 'lepas kunci, titip KTP')); lamps.push([50, 3.4, -4, 14, '#eef6ff']);
-    for (const x of [45.2, 48.6, 52, 55.2]) box('plain', '#e9e6dc', x - .05, x + .05, 0, .012, -5.4, -.4);
+    sign(11, 1.1, 50, 2.98 + 1.0, -6.88, 0, (g, w, h) => tulis(g, w, h, '#2c4a73', '#ffc914', 'RENTAL SAMPAI RUMAH', 'lepas kunci, titip KTP')); }); lamps.push([50, 3.4, -4, 14, '#eef6ff']);
+    sementara(() => { for (const x of [45.2, 48.6, 52, 55.2]) box('plain', '#e9e6dc', x - .05, x + .05, 0, .012, -5.4, -.4); });
   }
   { // pangkalan becak di samping pasar
     const at = [[-54.9, 0, 29.6, -Math.PI / 2], [-54.9, 0, 31.6, -Math.PI / 2]]; for (const a of at) placeDua(scene, props.becak, props.becak_jauh, a); for (const [x, , z] of at) block(x - 1.25, x + 1.25, z - .5, z + .5, 1.6); sebar(props.market_umbrella, [[-55, 0, 22.6, 0]]);
@@ -251,10 +252,10 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   { const [x, z] = LAPAK_PASAR; block(x - 1.4, x + 1.4, z - 1.2, z + 1.2, 1.2); }
   for (const [id, { di: [x, z] }] of Object.entries(LAPAK)) { block(x - .8, x + .8, z - .4, z + .4, 2); solid.at(-1).lapak = id; }      // gerobak pemain; dinyalakan di usaha.js
   { // sekolah, menghadap utara
-    const [x0, x1, , z1] = L('sekolah'); T.box('ground', '#b0a48f', x0, x1, -.1, .004, -54, z1); box('plaster', '#f0dca8', x0 + 1, x1 - 1, 0, 3.4, z1 - 8, z1); block(x0 + 1, x1 - 1, z1 - 8, z1, 3.4); add(pelana(x1 - x0 - 1, 10, 1.9), 'genteng', '#b5563a', (x0 + x1) / 2, 3.4, z1 - 4); box('plain', '#8a4a3a', x0 + 1, x1 - 1, 0, .9, z1 - 8.04, z1 - 8);
-    for (let x = x0 + 4; x < x1 - 2; x += 5.4) { box('window', '#4c606a', x, x + 2.4, 1.2, 2.5, z1 - 8.06, z1 - 8); box('wood', '#8f1d1a', x + 3.1, x + 4, 0, 2.2, z1 - 8.06, z1 - 8); }
+    const [x0, x1, , z1] = L('sekolah'); T.box('ground', '#b0a48f', x0, x1, -.1, .004, -54, z1); sementara(() => { box('plaster', '#f0dca8', x0 + 1, x1 - 1, 0, 3.4, z1 - 8, z1); block(x0 + 1, x1 - 1, z1 - 8, z1, 3.4); add(pelana(x1 - x0 - 1, 10, 1.9), 'genteng', '#b5563a', (x0 + x1) / 2, 3.4, z1 - 4); box('plain', '#8a4a3a', x0 + 1, x1 - 1, 0, .9, z1 - 8.04, z1 - 8);
+    for (let x = x0 + 4; x < x1 - 2; x += 5.4) { box('window', '#4c606a', x, x + 2.4, 1.2, 2.5, z1 - 8.06, z1 - 8); box('wood', '#8f1d1a', x + 3.1, x + 4, 0, 2.2, z1 - 8.06, z1 - 8); } });
     for (const [a, b] of [[x0, -109], [-103, x1]]) { box('plaster', '#e7a7a0', a, b, 0, 1.2, -52.6, -52.4); block(a, b, -52.6, -52.4, 1.2); } for (const x of [-109, -103]) box('plaster', '#c9302c', x - .2, x + .2, 0, 3, -52.7, -52.3);
-    sign(6.4, .9, -106, 3.2, -52.6, Math.PI, (g, w, h) => tulis(g, w, h, '#fff', '#c9302c', 'SD KAMPUNG KAPUK', 'Gratis, kecuali yang tidak')); add(new THREE.CylinderGeometry(.05, .06, 7, 8), 'plain', '#d8d8d8', -106, 3.5, -46); block(-106.2, -105.8, -46.2, -45.8); box('cloth', '#d7263d', -106, -104.4, 6.4, 6.9, -46.01, -45.99); box('cloth', '#f6f6f6', -106, -104.4, 5.9, 6.4, -46.01, -45.99); mangga.push([-120, 0, -48, 1, .9], [-92, 0, -49, 2, .85]);
+    sign(6.4, .9, -106, 3.2, -52.6, Math.PI, (g, w, h) => tulis(g, w, h, '#fff', '#c9302c', 'SD KAMPUNG KAPUK', 'Gratis, kecuali yang tidak')); sementara(() => { add(new THREE.CylinderGeometry(.05, .06, 7, 8), 'plain', '#d8d8d8', -106, 3.5, -46); block(-106.2, -105.8, -46.2, -45.8); box('cloth', '#d7263d', -106, -104.4, 6.4, 6.9, -46.01, -45.99); box('cloth', '#f6f6f6', -106, -104.4, 5.9, 6.4, -46.01, -45.99); }); mangga.push([-120, 0, -48, 1, .9], [-92, 0, -49, 2, .85]);
   }
 
   // ---- hijau-hijau, motor parkir, papan toko ----------------------------------------------------------
