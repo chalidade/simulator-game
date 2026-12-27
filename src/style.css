@@ -180,3 +180,6 @@ body:not(.touch) #siaran { position: absolute; left: 196px; bottom: calc(62px + 
 @media (max-width: 720px), (max-height: 520px) { #f-teks { font-size: 17px; padding: 8px 12px; } #f-pilih { padding: 12px; max-height: 66vh; } #f-pilih h2 { font-size: 22px; } #f-opsi.bawa { grid-template-columns: repeat(2, 1fr); } #f-opsi button { padding: 9px 11px; } #f-opsi b { font-size: 15.5px; } #f-opsi span { font-size: 13px; } }
 @media (max-height: 520px) { #film { --pita: 0px; } #f-opsi.ongkos, #f-opsi.bawa { grid-template-columns: repeat(3, 1fr); } }
 .touch #f-opsi button { grid-template-columns: 1fr; } .touch #f-opsi span { grid-column: 1; }
+
+#spanduk { position: fixed; left: 0; right: 0; top: 30%; display: grid; gap: 6px; justify-items: center; padding: 18px 24px 20px; background: linear-gradient(90deg, transparent, rgba(11, 13, 31, .82) 22%, rgba(11, 13, 31, .82) 78%, transparent); color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: opacity .35s; } #spanduk.on { opacity: 1; }
+#spanduk b { font: clamp(26px, 5vw, 48px)/1.1 var(--spanduk); font-weight: 400; } #spanduk.baik b { color: #ffc914; } #spanduk.buruk b { color: #ff8a7a; } #spanduk span { font-size: clamp(15px, 2vw, 19px); font-weight: 700; }

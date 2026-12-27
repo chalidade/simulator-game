@@ -3,13 +3,14 @@ import { ceritaBerikut } from './babak.js';
 import { CERITA, titikCerita, tujuanCerita } from './cerita.js';
 import { BANTU } from './jadwal-data.js';
 import { tujuanKantor } from './kantor.js';
+import { questMisi } from './misi-data.js';
 import { TEMPAT } from './peta.js';
 import { RUMAH, rumahku } from './rumah.js';
 
 // Semua yang bisa dikerjakan sekarang, untuk peta dan daftar quest. Tidak mengubah apa pun; hanya membaca keadaan hari ini.
 const BANTUAN = 4, jarak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const WARUNG = [2.6, -3.3], PANGKALAN = [-4.7, 1.2], jamTeks = (j) => `${String(Math.floor(j)).padStart(2, '0')}.${String(Math.round(j % 1 * 60)).padStart(2, '0')}`;
-export const JENIS = { utama: { nama: 'Cerita utama', tanda: '!', warna: '#d7263d' }, sampingan: { nama: 'Quest sampingan', tanda: '?', warna: '#1762a8' }, kerja: { nama: 'Cari uang', tanda: 'Rp', warna: '#1d7d4c' } };
+export const JENIS = { utama: { nama: 'Cerita utama', tanda: '!', warna: '#d7263d' }, misi: { nama: 'Misi seru', tanda: '★', warna: '#d9650b' }, sampingan: { nama: 'Quest sampingan', tanda: '?', warna: '#1762a8' }, kerja: { nama: 'Cari uang', tanda: 'Rp', warna: '#1d7d4c' } };
 
 const KET = { loket: 'Surat domisili, di Layanan warga. Tutup jam 15.00.', kerja: 'Ada yang mencari pekerja di warung Bu Tini.', upah: 'Bayaranmu menunggu di tempat kerja, sampai jam 21.00.' };
 
@@ -23,7 +24,7 @@ export function besok(g) {
  * @param letak(id) tempat seorang warga berdiri sekarang, [x, z], atau null kalau tidak sedang di luar
  * @param acara kejadian acak yang sudah terlihat, { nama, di } atau null
  * @param pemain letak pemain; dari semua yang butuh bantuan, hanya beberapa yang terdekat ditampilkan
- * @returns { jenis, nama, ket, di: [x, z] | null, nanti }[]; nanti: belum jamnya
+ * @returns { jenis: utama | misi | sampingan | kerja, nama, ket, di: [x, z] | null, nanti }[]; nanti: belum jamnya
  */
 export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 0] } = {}) {
   const s = g.s, T = s.tanda, j = g.jam(), l = [], tambah = (jenis, nama, ket, di, nanti = false) => l.push({ jenis, nama, ket, di: di ? [...di] : null, nanti }), rumah = s.rumah.id === 1 ? [-2.2, -25] : rumahku(g).di;
@@ -38,6 +39,7 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
     if (s.sewa.status === 'jalan') tambah('utama', `Bayar sewa ${rp(g.sisaSewa())}`, s.uang >= g.sisaSewa() ? 'Uangnya cukup.' : `Kurang ${rp(g.sisaSewa() - s.uang)}, sebelum jam ${ATUR.jamTagih}.00.`, s.rumah.id === 1 ? letak('ida') ?? rumah : rumah);
     if (!l.some((q) => q.jenis === 'utama')) { const kalimat = s.hari > 1 && tujuanCerita(g), b = besok(g); tambah('utama', 'Lanjut ke hari berikutnya', kalimat || `${b?.cerita ?? ''} Tidur di ${s.rumah.id ? 'kamarmu' : 'terminal'} setelah jam 19.00.`.trim(), rumah, j < 19); }
   }
+  { const q = questMisi(g); if (q) tambah('misi', q.nama, q.ket, q.di, q.nanti); }
   // ---- sampingan
   if (s.curian) { tambah('sampingan', `Jual ${g.kataCurian()} curian`, `Bengkel tanpa papan di Tepi kali. Masuk pelan-pelan, dan jangan sambil dikejar. Bisa ada polisi.`, TEMPAT.kali.di); if (s.curian.asal) tambah('sampingan', `Kembalikan ${g.kataCurian()}nya`, 'Parkir lagi di tempat asalnya sebelum pemiliknya sadar.', s.curian.asal); }
   if (T.galon === 'bawa') tambah('sampingan', 'Antar galon', 'Ke Kakek Darmo, belok di gang samping.', letak('kakek') ?? [12.4, -16.6]);
