@@ -33,12 +33,13 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
 
   /** Yang paling dekat di depan pemain. */
   function sasaran(r = L.jangkau) {
+    const boleh = (id) => L.bebas || preman.includes(id) && id !== 'rompal';
     let best = null, skor = r; const adaPreman = semua.some((f) => f.preman && f.mode === 'lawan');
     const coba = (x, z, isi) => { const dx = x - hero.position.x, dz = z - hero.position.z, d = Math.hypot(dx, dz); if (d < skor && (d < .5 || Math.cos(Math.atan2(dx, dz) - hero.heading) > .3)) { skor = d; best = isi; } };
-    for (const f of semua) if (f.mode !== 'jatuh' && (!adaPreman || f.preman)) coba(f.p.position.x, f.p.position.z, { f });
+    for (const f of semua) if (f.mode !== 'jatuh' && (!adaPreman || f.preman) && boleh(f.id)) coba(f.p.position.x, f.p.position.z, { f });
     if (adaPreman) return best;       // jangan sampai yang dibela ikut terpukul
-    for (const o of ramai.orang) if (!o.jauh && !o.ambil) coba(o.x, o.z, { o });
-    for (const [id, p] of Object.entries(warga)) if (p.object.visible && !p.laga) coba(p.position.x, p.position.z, { id });
+    if (L.bebas) for (const o of ramai.orang) if (!o.jauh && !o.ambil) coba(o.x, o.z, { o });
+    for (const [id, p] of Object.entries(warga)) if (p.object.visible && !p.laga && boleh(id)) coba(p.position.x, p.position.z, { id });
     return best;
   }
   function kerubung(lihat) {

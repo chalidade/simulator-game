@@ -55,6 +55,11 @@ export const ALAMAT = {
 export const lokasi = (id) => TEMPAT[id] ?? ALAMAT[id];
 
 /** Lubang di jalan: [x, z, jari-jari]. Motor harus pelan di sini. */
+// Rute bis kota. jalur: nomor lingkaran di ramai.js; di: tempat orang menunggu, di sisi kiri arah jalannya bis.
+export const BIS = [
+  { nama: 'A', lewat: 'Halte, Terminal, Warteg, SPBU', jalur: 1, halte: [['halte', [36, 3.6]], ['terminal', [108, 87.9]], ['warteg', [-20, 87.9]], ['spbu', [-104, 3.4]]] },
+  { nama: 'B', lewat: 'Ruko, Pasar, Layanan, Tepi kali, Makam', jalur: 0, halte: [['ruko', [78, 12.9]], ['pasar', [-31, 12.9]], ['layanan', [-94, 12.9]], ['kali', [-90, -112.8]], ['makam', [104, -112.8]]] },
+];
 export const LUBANG = [
   [2.2, 5.0, .55], [-1.4, 6.4, .45], [-47, 6.0, .5], [48, 10.4, .55], [88, 5.8, .5], [-112, 10.6, .5], [-61.2, -30, .5], [-58.6, 34, .55], [61.4, 28, .5], [58.8, -80, .5],
   [-20, -56.6, .45], [24, -55.2, .5], [-90, -56.5, .45], [98, -55.5, .5], [-70, -108.6, .55], [30, -111.4, .5], [84, -108.8, .5], [-100, 86.2, .5], [8, 83.8, .5], [76, 86.0, .55], [-141, -20, .5], [139, 50, .5],

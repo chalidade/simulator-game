@@ -34,3 +34,8 @@ test('dua kali membela warga punya penutup sendiri; simpanan lama tetap bisa dib
   const g = mulai(); g.lawanPreman('pasar'); g.lawanPreman('halte'); assert.equal(penutup(g)[0], 'Namamu disebut orang');
   const s = structuredClone(g.s); delete s.preman; assert.deepEqual(new Hari(s).s.preman.selesai, {});
 });
+
+test('memanggil warga: berhasil kalau namamu baik, tanpa dendam', () => {
+  const a = ADEGAN[0], g = mulai(); let h; const n = g.s.nama; opsi(DIALOG.preman(g, a, (x) => { h = x; }), 'Panggil').aksi().selesai(); assert.equal(h, 'warga'); assert.equal(g.s.nama, n + 1); assert.equal(g.s.preman.dendam, null);
+  const b = mulai(); b.s.nama = 1; opsi(DIALOG.preman(b, a, (x) => { h = x; }), 'Panggil').aksi().selesai(); assert.equal(h, 'lawan');
+});

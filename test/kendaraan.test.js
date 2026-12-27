@@ -39,3 +39,7 @@ test('menabrak: menolong mahal tapi bersih, kabur murah tapi dicari', () => {
 test('mobil curian: mahal, sering ketahuan, ganti ruginya besar', () => {
   assert.equal(parkiran(100), MOBIL_PARKIR[0]); const g = mulai(.6); g.curi(100, { x: 0, z: 0, h: 0 }, 0); assert.ok(g.s.curian.dicari); assert.equal(g.kataCurian(), 'mobil'); assert.ok(g.jebakan()); assert.equal(g.hargaCurian(), 4200); g.tertangkap(false); assert.equal(g.totalUtang(), ATUR.curiMobil.ganti - ATUR.uang); assert.ok(penutup(g));
 });
+test('bis: ongkos dibayar, menyelinap meninggalkan jejak dan bisa ketahuan', () => {
+  const g = new Hari(); const u = g.s.uang; g.naikBis(); assert.equal(g.s.uang, u - 4);
+  const j = g.s.jejakKotor; g.acak = () => 0; assert.equal(g.bisGelap(), true); assert.equal(g.s.jejakKotor, j + 1); g.acak = () => .9; assert.equal(g.bisGelap(), false);
+});

@@ -60,6 +60,8 @@ export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, aj
   return {
     SEMUA, update, bubar, lawan, menang, kalah, pakai: (id) => !!kini && (kini.korban === id || kini.ids.includes(id)),
     pilihan: () => (kini?.fase === 'palak' && kini.ids.some((id) => jarak(id) < 2.6) ? { aksi: 'Tegur preman', siapa: kini.ids[0], node: () => DIALOG.preman(hari(), kini.a, (h) => (h === 'lawan' ? lawan() : beres())) } : null),
+    /** Ada preman yang sedang memalak di dekat sini, atau sedang menyerang pemain. */
+    siaga: () => !!kini && (kini.fase === 'lawan' || kini.fase === 'palak' && kini.ids.some((id) => jarak(id) < 3.2)),
     get kini() { return kini; },
   };
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { pose } from './people.js';
 import { MOBIL_PARKIR, PARKIRAN } from './data.js';
 import { bisaDicat } from './props.js';
-import { DATAR, TEGAK, acak, tinggi } from './peta.js';
+import { BIS, DATAR, TEGAK, acak, tinggi } from './peta.js';
 
 // Orang lewat dan lalu lintas. Orangnya dicetak dari model warga menjadi bentuk ringan
 // (sekitar sepersepuluh segitiganya), lalu digambar beramai-ramai sekaligus.
@@ -74,7 +74,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   // ---- kendaraan
   const JENIS = {
     motor: { panjang: 1.9 },
-    angkot: { panjang: 4, dekat: K(props.angkot, 4), jauh: K(props.angkot_jauh, 10) }, pickup: { panjang: 4.2, dekat: K(props.pickup_truck, 8) }, bus: { panjang: 12, dekat: K(props.city_bus, 3) }, becak: { panjang: 2.5, dekat: K(props.becak, 2), jauh: K(props.becak_jauh, 4), sopir: K(satu(cetakan.sopir[0]), 4) },
+    angkot: { panjang: 4, dekat: K(props.angkot, 4), jauh: K(props.angkot_jauh, 10) }, pickup: { panjang: 4.2, dekat: K(props.pickup_truck, 8) }, bus: { panjang: 12, dekat: K(props.city_bus, 8) }, becak: { panjang: 2.5, dekat: K(props.becak, 2), jauh: K(props.becak_jauh, 4), sopir: K(satu(cetakan.sopir[0]), 4) },
     hatchback: { panjang: 3.9, dekat: K(props['mobil-hatchback'], 4), jauh: K(props['mobil-hatchback_jauh'], 12) }, keluarga: { panjang: 4.4, sopir: K(satu(cetakan.sopir[1]), 6), dekat: K(props['mobil-keluarga'], 4), jauh: K(props['mobil-keluarga_jauh'], 12) },
   };
   // dekat, parkir (standarnya turun), dan jauh untuk tiap model motor
@@ -84,7 +84,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const mobil = [2.9, 1.5], roda2 = [1.1, 1.0], putar = [[[0, 2], [0, 0], [3, 0], [3, 2]], [[3, 3], [0, 3], [0, 2], [3, 2]], [[1, 3], [1, 2], [2, 2], [2, 3]], [[2, 2], [2, 0], [1, 0], [1, 2]], [[0, 3], [0, 0], [3, 0], [3, 3]], [[3, 2], [3, 0], [0, 0], [0, 2]], [[0, 2], [3, 2], [3, 3], [0, 3]]];
   const jalurMobil = putar.map((p) => lingkar(p, mobil)), jalurMotor = putar.map((p) => lingkar(p, roda2)), kendaraan = [];
   const tambah = (jenis, i, v, ojol) => { const j = (jenis === 'motor' ? jalurMotor : jalurMobil)[i % putar.length]; kendaraan.push({ id: kendaraan.length, jenis, j, s: rnd(j.panjang), v0: v, v, k: 0, ojol, rupa: jenis === 'motor' ? { model: kendaraan.length % 4 === 3 ? 'motor-trail' : 'motor-matic', warna: CAT_MOTOR[kendaraan.length % 7] } : { warna: CAT_MOBIL[kendaraan.length * 3 % 8] }, macet: 0, tembus: 0, x: 0, z: 0, h: 0, l: JENIS[jenis].panjang }); };
-  for (let i = 0; i < 7; i++) tambah('angkot', i, rnd(5.5, 7)); for (let i = 0; i < 3; i++) tambah('pickup', i * 2 + 1, rnd(6, 7.5)); for (let i = 0; i < 9; i++) tambah(i % 2 ? 'hatchback' : 'keluarga', i + 3, rnd(6, 7.8)); tambah('bus', 0, 5.5); tambah('bus', 1, 5.5); tambah('becak', 2, 2.6); tambah('becak', 3, 2.4);
+  for (let i = 0; i < 7; i++) tambah('angkot', i, rnd(5.5, 7)); for (let i = 0; i < 3; i++) tambah('pickup', i * 2 + 1, rnd(6, 7.5)); for (let i = 0; i < 9; i++) tambah(i % 2 ? 'hatchback' : 'keluarga', i + 3, rnd(6, 7.8)); for (const r of BIS) for (let i = 0; i < 4; i++) { tambah('bus', r.jalur, 7); const c = kendaraan.at(-1); c.s = c.j.panjang * (i + .4) / 4; c.rute = r; c.henti = 0; c.usai = null; c.halte = r.halte.map(([id, [x, z]]) => ({ id, s: c.j.jauh[c.j.titik.reduce((b, p, k, l) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(l[b][0] - x, l[b][1] - z) ? k : b), 0)] })); } tambah('becak', 2, 2.6); tambah('becak', 3, 2.4);
   for (let i = 0; i < 24; i++) tambah('motor', i, rnd(6.5, 9), i % 3 === 0);
   // ---- orang di trotoar
   const langkah = cetakan.jalan.map((b) => b.map((g) => K(satu(g), 14))), orang = [];
@@ -102,18 +102,23 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const pengemudi = (k, c, [a, y, b]) => pasang(k, { x: c.x + Math.cos(c.h) * a + Math.sin(c.h) * b, z: c.z - Math.sin(c.h) * a + Math.cos(c.h) * b, h: c.h }, y - .12);
   const KURSI = { becak: [0, 0, 0], hatchback: [0, 0, 0], keluarga: [-.023, .089, -.04] };
 
-  function update(dt, jam, pemain, camera) {
-    pusat = pemain[0]; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
+  /** pemain: yang harus direm oleh lalu lintas (kosong selama dia di dalam bis); titik: letak pemain. */
+  function update(dt, jam, pemain, titik, camera) {
+    pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
     for (const c of kendaraan) {
       const raya = Math.abs(c.z - DATAR[2].p) < 5; let mau = c.v0 * (sibuk && raya ? (c.jenis === 'motor' ? .55 : .24) : 1), sx = Math.sin(c.h), sz = Math.cos(c.h), halang = false;
       const depan = diJalur(c.j, (c.s + 5) % c.j.panjang); if (Math.abs(Math.sin(depan.h - c.h)) > .3) mau = Math.min(mau, 4);
       c.tembus -= dt;
       const cek = (o, l, orangnya) => { const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 400) return; const f = dx * sx + dz * sz, s = Math.abs(dx * sz - dz * sx), jarak = f - (c.l + l) / 2; if (f <= 0 || s > (c.jenis === 'motor' ? .75 : 1.35) || jarak > 1.2 + c.v * .9) return; if (!orangnya) { if (c.tembus > 0) return; const searah = Math.cos(o.h - c.h); if (searah < .5 && o.id > c.id) return; } mau = Math.min(mau, jarak < 1 ? 0 : (jarak - 1) * 1.1); if (mau < .3) halang = !orangnya; };
       for (const o of kendaraan) if (o !== c) cek(o, o.l); for (const p of pemain) cek(p, p.l, true);
+      if (c.halte) { // bis berhenti di tiap perhentian selama setengah menit lebih sedikit di jam game
+        const sisa = (h) => (h.s - c.s + c.j.panjang) % c.j.panjang, h = c.halte.reduce((a, b) => (sisa(b) < sisa(a) ? b : a)); c.berikut = c.halte[(c.halte.indexOf(c.usai) + 1) % c.halte.length];
+        if (c.henti > 0) { c.henti -= dt; mau = 0; if (c.henti <= 0) c.di = null; } else if (h !== c.usai && sisa(h) < 26) { mau = Math.min(mau, Math.max(.5, sisa(h) * .55)); if (sisa(h) < .6) { c.henti = 11; c.usai = c.di = h; c.berikut = c.halte[(c.halte.indexOf(h) + 1) % c.halte.length]; mau = 0; } }
+      }
       c.macet = halang && c.v < .3 ? c.macet + dt : 0; if (c.macet > 3.5) { c.tembus = 2.5; c.macet = 0; }
       c.v += Math.max(-9 * dt, Math.min(2.4 * dt, mau - c.v)); if (c.v < .02) c.v = 0; c.s = (c.s + c.v * dt) % c.j.panjang;
       const p = diJalur(c.j, c.s, Math.min(c.k, c.j.titik.length - 1)); c.x = p.x; c.z = p.z; c.k = p.k; const b = Math.atan2(Math.sin(p.h - c.h), Math.cos(p.h - c.h)); c.h += b * Math.min(1, dt * 7); if (Math.abs(b) > 2) c.h = p.h;
-      if (malam && c.id % 3) continue;
+      if (malam && (c.halte ? !c.isi : c.id % 3)) continue;
       const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.jenis];      // jangan menggambar kendaraan yang sedang menembus kamera
       pasang(d < 11 || !J.jauh ? J.dekat : J.jauh, c, -.12, 1, c.rupa.warna); if (c.jenis === 'motor') pasang(c.ojol ? J.ojol : J.warga, c, -.12); else if (KURSI[c.jenis] && (d < 11 || c.jenis === 'becak')) pengemudi(JENIS[c.jenis === 'becak' ? 'becak' : 'keluarga'].sopir, c, KURSI[c.jenis]);
     }
@@ -124,7 +129,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
       if ((jam > 21 && i % 4) || (jam > 23 && i % 9)) { o.x += o.diam ? 0 : 0; o.jauh = true; return; }
       if (!o.diam) {
-        const t = o.t, taruh = (s, geser) => (t.datar ? [s, t.p + geser] : [t.p + geser, s]); if (Math.hypot(o.x - pemain[0].x, o.z - pemain[0].z) > .75) { o.s += o.arah * o.v * dt; o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt) % 8; }
+        const t = o.t, taruh = (s, geser) => (t.datar ? [s, t.p + geser] : [t.p + geser, s]); if (Math.hypot(o.x - pusat.x, o.z - pusat.z) > .75) { o.s += o.arah * o.v * dt; o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt) % 8; }
         if (o.s > t.b) { o.s = t.b; o.arah = -1; } if (o.s < t.a) { o.s = t.a; o.arah = 1; }
         const [ax, az] = taruh(o.s + o.arah * 1.2, t.o), penuh = dekat(ax, az).some((b) => ax > b.x0 - .3 && ax < b.x1 + .3 && az > b.z0 - .3 && az < b.z1 + .3); o.o += ((penuh ? t.o - Math.sign(t.o) * 1.15 : t.o) - o.o) * Math.min(1, dt * 2.2);
         const [x, z] = taruh(o.s, o.o); o.h = t.datar ? o.arah * Math.PI / 2 : o.arah > 0 ? 0 : Math.PI; o.x = x; o.z = z;
