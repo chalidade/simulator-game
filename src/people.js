@@ -1,0 +1,356 @@
+import * as THREE from 'three';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { Character } from '../vendor/character-3d/character.js';
+
+// Every NPC is the player's model with another face, build and outfit, so a new version of the
+// character automatically improves everyone in the alley too. Lengths are metres in the rest pose.
+
+const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const canvas = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+
+function toTexture(c, repeat) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false;
+  t.anisotropy = 4;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** Cloth patterns, drawn on a 256 px tile. */
+export const PATTERN = {
+  bunga: (base, a, b) => tile((g) => {
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    for (const [x, y, r, c] of [[50, 60, 26, a], [180, 40, 20, b], [120, 150, 30, a], [220, 190, 24, b], [40, 210, 20, b]]) {
+      g.fillStyle = c;
+      for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(x + Math.cos(i * 1.257) * r * .6, y + Math.sin(i * 1.257) * r * .6, r * .52, r * .36, i * 1.257, 0, 7); g.fill(); }
+      g.fillStyle = '#f6d34c'; g.beginPath(); g.arc(x, y, r * .26, 0, 7); g.fill();
+    }
+  }),
+  kotak: (base, a, b) => tile((g) => {
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    g.globalAlpha = .6;
+    for (const [p, w, c] of [[0, 60, a], [128, 60, a], [84, 10, b], [212, 10, b]]) { g.fillStyle = c; g.fillRect(p, 0, w, 256); g.fillRect(0, p, 256, w); }
+  }),
+};
+function tile(draw) { const c = canvas(256); draw(c.getContext('2d')); return toTexture(c, true); }
+
+/** Repaint the player's face: his brows go, new ones and age lines come in. */
+function skinTexture(image, f) {
+  const N = 1024, c = canvas(N), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(image, 0, 0, N, N);
+  const k = N / 2048;
+  const at = (x, y) => [Math.round((1960 - y / 2) * k), Math.round((760 + x / 2) * k)];
+  const pick = (x, y) => { const [a, b] = at(x, y); const d = g.getImageData(a - 4, b - 4, 9, 9).data; let s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i + j]; return s.map((v) => Math.round(v / 81)); };
+  const patches = [[430, 556, 105, 42, 480, 640], [770, 556, 105, 42, 720, 640], [600, 128, 60, 26, 600, 90]].map((p) => [...p, pick(p[4], p[5])]);
+  // face coordinates: 1200 wide, y runs from the chin (0) up to the forehead (800)
+  g.setTransform(0, .5 * k, -.5 * k, 0, 1960 * k, 760 * k);
+  for (const [x, y, rx, ry, , , col] of patches) {
+    g.save(); g.translate(x, y); g.scale(rx, ry);
+    const grad = g.createRadialGradient(0, 0, .55, 0, 0, 1.15);
+    grad.addColorStop(0, `rgb(${col})`); grad.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = grad; g.fillRect(-1.3, -1.3, 2.6, 2.6); g.restore();
+  }
+  g.lineCap = 'round';
+  const both = (draw) => { draw(); g.save(); g.translate(1200, 0); g.scale(-1, 1); draw(); g.restore(); };
+  const line = (pts, w, col, a) => { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(pts[0], pts[1]); g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); g.stroke(); g.globalAlpha = 1; };
+  const [inner, mid, outer, w] = f.brow ?? [546, 566, 548, 9];
+  both(() => { for (let i = 0; i < 16; i++) { const o = (i % 4) * w * .22 - w * .3; line([540 - i, inner + o, 450, mid + o, 375 + i * 1.5, outer + o * .5], w * .34, f.browColor ?? '#2a211c', .5); } });
+  const ink = '#6b3f28';
+  if (f.age) {
+    both(() => {
+      line([520, 325, 470, 260, 485, 175], 7, ink, .30 * f.age);
+      line([415, 455, 455, 425, 510, 440], 5, ink, .28 * f.age);
+      line([395, 480, 365, 482, 350, 470], 4, ink, .3 * f.age);
+    });
+    for (const y of [625, 655, 688]) line([470, y, 600, y + 14, 730, y], 4, ink, .24 * f.age);
+  }
+  if (f.lip) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = .55; g.fillStyle = f.lip; g.beginPath(); g.ellipse(600, 200, 78, 58, 0, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (f.stubble) for (let i = 0; i < 2600; i++) {
+    const a = Math.random() * 7, r = Math.sqrt(Math.random()), x = 600 + Math.cos(a) * r * 260, y = 165 + Math.sin(a) * r * 165;
+    if (Math.hypot((x - 600) / 90, (y - 200) / 62) < 1) continue;
+    g.globalAlpha = f.stubble * .5; g.fillStyle = '#2b2623'; g.fillRect(x, y, 2.6, 5);
+  }
+  g.globalAlpha = 1;
+  return toTexture(c);
+}
+
+/** Weights of up to four bones for a point of loose clothing. */
+const legs = (B) => (x, y) => {
+  const down = smooth(1.0 - y, .04, .34) * .85, l = smooth(x, -.1, .1), knee = smooth(.62 - y, 0, .3) * .55 * Math.abs(2 * l - 1);
+  return [[B.Hips, 1 - down], [B.LeftUpLeg, down * l * (1 - knee)], [B.RightUpLeg, down * (1 - l) * (1 - knee)], [l > .5 ? B.LeftLeg : B.RightLeg, down * knee * Math.max(l, 1 - l)]];
+};
+const headDrape = (B) => (x, y) => { const h = smooth(y, 1.47, 1.57), s = smooth(y, 1.36, 1.5) * (1 - h); return [[B.Head, h], [B.Neck, s * .5], [B.Spine2, 1 - h - s * .5]]; };
+const onHead = (B) => () => [[B.Head, 1]];
+
+/** A surface of rings around the body. rows: [y, radius x, radius z, centre z, half opening in front]. */
+function shell(rows, columns, weigh, { folds = 0, foldCount = 14, uv = [6, 5], arc = 1, hem = 0 } = {}) {
+  const pos = [], uvs = [], si = [], sw = [], idx = [];
+  rows.forEach(([y, rx, rz, cz, open = 0], r) => {
+    for (let c = 0; c <= columns; c++) {
+      const u = c / columns, th = lerp(open, Math.PI * 2 - open, u) * arc + (arc < 1 ? -Math.PI * arc : 0);
+      const wave = 1 + folds * (r / rows.length) * Math.sin(th * foldCount + r * .15);
+      const x = Math.sin(th) * rx * wave, z = cz + Math.cos(th) * rz * wave, yy = y - hem * (r / rows.length) ** 4 * Math.cos(th) ** 2;
+      pos.push(x, yy, z); uvs.push(u * uv[0], yy * uv[1]);
+      const w = weigh(x, y); while (w.length < 4) w.push([0, 0]);
+      const sum = w.reduce((s, q) => s + q[1], 0);
+      for (const [b, v] of w) { si.push(b); sw.push(v / sum); }
+      if (r && c) { const a = (r - 1) * (columns + 1) + c - 1, b2 = a + columns + 1; idx.push(a, b2, a + 1, a + 1, b2, b2 + 1); }
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+/** Give any plain geometry to one bone. */
+function rigid(geo, bone) {
+  const n = geo.attributes.position.count;
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4).map((_, i) => (i % 4 ? 0 : bone)), 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, i) => (i % 4 ? 0 : 1)), 4));
+  return geo;
+}
+
+/**
+ * Build an NPC from the player's loaded model.
+ * @param gltf the parsed character.glb
+ * @param look see LOOKS below
+ */
+export function makePerson(gltf, look) {
+  const root = SkeletonUtils.clone(gltf.scene);
+  const M = {};
+  root.traverse((o) => { if (o.isMesh) M[o.name] = o; });
+  const skel = M.Body.skeleton;
+  const B = Object.fromEntries(skel.bones.map((b, i) => [b.name, i]));
+  const drop = (...n) => n.forEach((k) => { M[k]?.removeFromParent(); delete M[k]; });
+  drop('Teeth', 'Tongue', 'Buckle');
+  if (look.hair !== 'full') drop('Hair');
+  if (look.hair === 'none') drop('HairCap');
+  if (look.skirt) drop('Belt');
+
+  const { wide = 0, belly = 0, face = {} } = look;
+  const reshape = (m, body) => {
+    const g = m.geometry = m.geometry.clone(), p = g.attributes.position = g.attributes.position.clone(), n = g.attributes.normal;
+    const w = g.attributes.skinWeight, s = g.attributes.skinIndex;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (y > 1.5 && Math.abs(x) < .16) {
+        const cheek = smooth(y, 1.50, 1.56) * (1 - smooth(y, 1.62, 1.68)) * (face.cheek ?? 0);
+        const jaw = (1 - smooth(y, 1.53, 1.59)) * smooth(y, 1.49, 1.52) * (face.jaw ?? 0);
+        x *= 1 + cheek + jaw + (face.width ?? 0) * smooth(y, 1.5, 1.56);
+        if (z > .1) z += (face.nose ?? 0) * smooth(z, .165, .19) * (Math.abs(x) < .03 ? 1 : 0);
+        y += (face.chin ?? 0) * (1 - smooth(y, 1.51, 1.57)) * smooth(z, .06, .12);
+      } else if (body) {
+        let hand = 0;
+        for (let k = 0; k < 4; k++) if (s.getComponent(i, k) >= B.LeftHand && !/Leg|Foot|Toe|Shoulder|Arm/.test(skel.bones[s.getComponent(i, k)].name)) hand += w.getComponent(i, k);
+        const a = wide * (1 - hand) * (1 - smooth(y, 1.42, 1.5)) * smooth(y, .1, .3);
+        x += n.getX(i) * a; z += n.getZ(i) * a;
+        if (Math.abs(x) < .24 && z > 0) z += belly * smooth(y, .9, 1.04) * (1 - smooth(y, 1.12, 1.36)) * (1 - (x / .24) ** 2);
+      }
+      p.setXYZ(i, x, y, z);
+    }
+  };
+  for (const n of ['Body', 'Eyes', 'Lashes', 'HairCap', 'Hair', 'Clothes', 'Cuffs', 'Cuff0', 'Cuff1', 'Belt']) if (M[n]) reshape(M[n], /Body|Clothes|Cuff|Belt/.test(n));
+
+  // skin
+  const skin = M.Body.material = M.Body.material.clone();
+  skin.map = skinTexture(gltf.skinImage, face);
+  skin.color.set(look.skin ?? '#ffffff');
+  if (M.HairCap) { M.HairCap.material = M.HairCap.material.clone(); if (look.hairColor) M.HairCap.material.color.setRGB(...look.hairColor); }
+
+  // shirt and trousers share one mesh: split it so each gets its own colour
+  const c = M.Clothes, g = c.geometry, p = g.attributes.position, ix = g.index.array, up = [], low = [];
+  for (let i = 0; i < ix.length; i += 3) {
+    const ys = [p.getY(ix[i]), p.getY(ix[i + 1]), p.getY(ix[i + 2])];
+    (Math.max(...ys) < .985 ? low : up).push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  g.setIndex(look.skirt ? up : [...up, ...low]);
+  g.clearGroups(); g.addGroup(0, up.length, 0); if (!look.skirt) g.addGroup(up.length, low.length, 1);
+  const shirt = c.material.clone();
+  shirt.map = look.shirtMap ?? null; shirt.color.set(look.shirt ?? '#ffffff');
+  if (shirt.map) { shirt.map = shirt.map.clone(); shirt.map.repeat.set(5, 5); }
+  const pants = c.material.clone();
+  pants.map = null; pants.color.set(look.pants ?? '#2b2d33');
+  c.material = [shirt, pants];
+  const cuff = new THREE.MeshStandardMaterial({ color: look.cuff ?? look.shirt ?? '#888', roughness: .9, side: THREE.DoubleSide });
+  for (const n of ['Cuff0', 'Cuff1']) M[n].material = cuff;
+
+  // long sleeves are painted on the forearms and slightly raised
+  if (look.sleeve) {
+    const bg = M.Body.geometry, bp = bg.attributes.position, bn = bg.attributes.normal, si = bg.attributes.skinIndex, sw = bg.attributes.skinWeight;
+    const arm = new Set([B.LeftForeArm, B.RightForeArm, B.LeftArm, B.RightArm]);
+    const on = new Uint8Array(bp.count);
+    for (let i = 0; i < bp.count; i++) {
+      let w = 0;
+      for (let k = 0; k < 4; k++) if (arm.has(si.getComponent(i, k))) w += sw.getComponent(i, k);
+      if (w > .55) { on[i] = 1; bp.setXYZ(i, bp.getX(i) + bn.getX(i) * .007, bp.getY(i) + bn.getY(i) * .007, bp.getZ(i) + bn.getZ(i) * .007); }
+    }
+    const a = [], b = [], bi = bg.index.array;
+    for (let i = 0; i < bi.length; i += 3) (on[bi[i]] && on[bi[i + 1]] && on[bi[i + 2]] ? b : a).push(bi[i], bi[i + 1], bi[i + 2]);
+    bg.setIndex([...a, ...b]); bg.clearGroups(); bg.addGroup(0, a.length, 0); bg.addGroup(a.length, b.length, 1);
+    M.Body.material = [skin, new THREE.MeshStandardMaterial({ color: look.sleeve, roughness: .92 })];
+    // glTF morphs still work: the index changed, the vertices did not
+  }
+
+  const wear = (geo, opt) => {
+    const m = new THREE.SkinnedMesh(geo, opt.isMaterial ? opt : new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, ...opt }));
+    m.bind(skel, M.Body.bindMatrix);
+    M.Body.parent.add(m);
+    return m;
+  };
+
+  if (look.skirt) {
+    const s = look.skirt, L = s.bottom ?? .14, f = s.flare ?? .06, w = wide * .8, rows = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, y = lerp(1.03, L, t), hip = Math.sin(Math.min(1, t / .3) * Math.PI / 2);
+      rows.push([y, .166 + w + hip * .034 + f * t, .128 + w + hip * .034 + (f + .03) * t + belly * .3, .008 + belly * .35 * (1 - t)]);
+    }
+    const map = s.map?.clone(); if (map) map.repeat.set(1, 1);
+    wear(shell(rows, 56, legs(B), { folds: s.folds ?? .05, foldCount: 11 }), { color: s.color ?? '#fff', map: map ?? null });
+  }
+  if (look.apron) {
+    const w = wide + .012, rows = [];
+    for (let i = 0; i <= 14; i++) { const t = i / 14, y = lerp(1.24, .5, t); rows.push([y, .185 + w + .035 * smooth(t, .3, .8), .142 + w + belly * (1.15 - .6 * smooth(t, .3, 1)) + .05 * smooth(t, .3, .9), .012]); }
+    const weigh = (x, y) => (y > 1.02 ? [[B.Spine1, smooth(y, 1.02, 1.2)], [B.Hips, 1 - smooth(y, 1.02, 1.2)]] : legs(B)(x, y));
+    wear(shell(rows, 20, weigh, { arc: .34, uv: [1, 1] }), { color: look.apron });
+  }
+  if (look.hijab) {
+    const h = look.hijab, w = face.width ?? 0, rows = [];
+    // over the head: the opening follows an oval around the face
+    for (let i = 0; i <= 26; i++) {
+      const t = i / 26, y = lerp(1.792, 1.27, t);
+      const crown = Math.sqrt(Math.max(0, 1 - ((Math.max(y, 1.655) - 1.655) / .138) ** 2));
+      const neck = smooth(y, 1.40, 1.60);
+      let rx = (.108 + .02 * w) * crown, rz = .136 * crown, cz = .052;
+      if (y < 1.62) {
+        rx = lerp(.232 + wide, rx, neck); rz = lerp(.172 + wide, rz, neck); cz = lerp(.03, cz, neck);
+      }
+      const dy = (y - 1.622) / .098, open = Math.abs(dy) < 1 ? Math.asin(Math.min(1, .07 * (1 + w) * (1 - Math.abs(dy) ** 2.6) ** .5 / Math.max(rx, .01))) : 0;
+      rows.push([y, Math.max(rx, .002), Math.max(rz, .002), cz, open]);
+    }
+    wear(shell(rows, 60, headDrape(B), { folds: .05, foldCount: 9, hem: .09 }), { color: h.color });
+  }
+  if (look.peci) {
+    const rows = [[1.712, .104, .131, .047], [1.785, .099, .126, .042], [1.798, .094, .121, .042], [1.798, .004, .004, .042]];
+    wear(shell(rows, 40, onHead(B)), { color: look.peci, roughness: .75 });
+  }
+  if (look.helmet) {
+    const rows = [];
+    for (let i = 0; i <= 18; i++) {
+      const y = lerp(1.835, 1.555, i / 18), k = Math.sqrt(Math.max(0, 1 - (Math.abs(y - 1.68) / (y > 1.68 ? .156 : .27)) ** 2));
+      rows.push([y, .134 * k + .001, .162 * k + .001, .046, y < 1.715 ? .78 : 0]);
+    }
+    wear(shell(rows, 48, onHead(B)), { color: look.helmet, roughness: .28 });
+    wear(shell([[1.70, .137, .165, .046], [1.713, .137, .165, .046]].map((r) => r), 48, onHead(B)), { color: '#16181b', roughness: .4 });
+    const visor = shell([[1.80, .125, .155, .056], [1.752, .143, .178, .056], [1.712, .146, .184, .056]], 26, onHead(B), { arc: .42 });
+    wear(visor, { color: '#20262b', transparent: true, opacity: .55, roughness: .08 });
+  }
+  if (look.mask) {
+    const rows = [[1.602, .062, .098, .085], [1.585, .073, .108, .083], [1.555, .071, .104, .082], [1.525, .058, .088, .08], [1.512, .045, .06, .08]];
+    wear(shell(rows, 24, onHead(B), { arc: .5 }), { color: look.mask });
+  }
+  if (look.glasses) {
+    const mat = new THREE.MeshStandardMaterial({ color: look.glasses.frame ?? '#1a1a1a', roughness: .35 });
+    for (const s of [-1, 1]) {
+      wear(rigid(new THREE.TorusGeometry(.0225, .0022, 8, 28).translate(s * .0335, 1.625, .181), B.Head), mat);
+      wear(rigid(new THREE.BoxGeometry(.002, .004, .12).translate(s * .064, 1.63, .125), B.Head), mat);
+      if (look.glasses.lens) wear(rigid(new THREE.CircleGeometry(.022, 24).translate(s * .0335, 1.625, .182), B.Head), { color: look.glasses.lens, roughness: .1, transparent: true, opacity: .88 });
+    }
+    wear(rigid(new THREE.BoxGeometry(.022, .003, .003).translate(0, 1.628, .182), B.Head), mat);
+  }
+  if (look.moustache) {
+    for (const s of [-1, 1]) {
+      const m = new THREE.SphereGeometry(1, 12, 8).scale(.021, .0075, .008).rotateZ(-s * .22).translate(s * .015, 1.5785, .1715);
+      wear(rigid(m, B.Head), { color: look.moustache });
+    }
+  }
+  if (look.lanyard) {
+    wear(shell([[1.44, .075, .1, .03], [1.30, .05, .135, .03], [1.20, .012, .15, .02]], 24, () => [[B.Spine2, 1]], { arc: .5 }), { color: look.lanyard, transparent: true, opacity: .001 });
+    wear(rigid(new THREE.BoxGeometry(.055, .08, .004).translate(0, 1.17, .163 + belly), B.Spine1), { color: '#f4f4f4' });
+    for (const s of [-1, 1]) wear(rigid(new THREE.BoxGeometry(.007, .25, .003).rotateZ(-s * .28).rotateX(-.04).translate(s * .036, 1.32, .158 + belly), B.Spine1), { color: look.lanyard });
+  }
+
+  const person = new Character({ scene: root, animations: gltf.animations });
+  const k = look.height ?? 1;
+  root.scale.setScalar(k);
+  person.look = look;
+  return person;
+}
+
+const Q = new THREE.Quaternion(), P = new THREE.Quaternion(), D = new THREE.Vector3(), R = new THREE.Vector3();
+
+/** Turn a bone so that it points along `dir`, given in the character's own space (z forward). */
+function point(person, bone, child, dir) {
+  const b = person.bones[bone];
+  R.copy(person.bones[child].position).normalize();          // rest axes line up with the character's
+  Q.setFromUnitVectors(R, D.set(...dir).normalize());
+  P.identity();
+  for (let o = b.parent; o && o !== person.object; o = o.parent) P.premultiply(o.quaternion);
+  b.quaternion.copy(P.invert().multiply(Q));
+  b.updateMatrixWorld(true);
+}
+
+const POSES = {
+  // hold a load in front of the chest with both hands
+  bawa: [['Arm', 'ForeArm', [.34, -1, .16]], ['ForeArm', 'Hand', [-.32, .16, 1]]],
+  // look at a phone in the right hand
+  ponsel: [['Arm', 'ForeArm', [.16, -1, .22], 'Right'], ['ForeArm', 'Hand', [-.42, .62, 1], 'Right']],
+  // hold a note book against the body
+  buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
+};
+
+/** Overlay an arm pose after the animation ran. Call once per frame, after `update`. */
+export function pose(person, name) {
+  if (!name) return;
+  if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] = o; }); }
+  for (const [bone, child, dir, only] of POSES[name]) for (const s of only ? [only] : ['Left', 'Right']) {
+    point(person, s + bone, s + child, [s === 'Left' ? dir[0] : -dir[0], dir[1], dir[2]]);
+  }
+}
+
+export const LOOKS = {
+  tini: {
+    height: .925, wide: .022, belly: .05, skin: '#ecd2bf', hair: 'none',
+    face: { cheek: .14, jaw: .12, width: .05, brow: [548, 572, 556, 6], browColor: '#3b2a22', age: .9, lip: '#d98a86' },
+    hijab: { color: '#b3264a' }, shirtMap: 'bunga:#1f5f6b:#f0a63c:#e9e2cf', shirt: '#ffffff', cuff: '#1f5f6b', sleeve: '#1f5f6b',
+    skirt: { map: 'bunga:#1f5f6b:#f0a63c:#e9e2cf', flare: .05 }, apron: '#f1c232',
+  },
+  ida: {
+    height: .945, wide: .004, belly: .01, skin: '#f6e2d3', hair: 'none',
+    face: { cheek: .02, jaw: -.06, width: .01, chin: -.004, brow: [540, 578, 552, 6], browColor: '#2b1d18', age: .8, lip: '#cf5f66' },
+    hijab: { color: '#6b5aa8' }, shirt: '#8c7cc4', cuff: '#8c7cc4', sleeve: '#8c7cc4',
+    skirt: { color: '#574a8c', flare: .05 }, glasses: { frame: '#5a1f2b' },
+  },
+  yanto: {
+    height: .985, wide: .012, belly: .03, skin: '#d6b49c', hair: 'cap',
+    face: { cheek: .07, jaw: .10, width: .03, brow: [548, 562, 546, 13], age: .5, stubble: .7 },
+    helmet: '#f07a13', shirt: '#f07a13', cuff: '#22262b', sleeve: '#22262b', pants: '#30343b',
+  },
+  kakek: {
+    height: .93, wide: -.004, skin: '#ccab95', hair: 'cap', hairColor: [4.5, 4.5, 4.6],
+    face: { cheek: -.07, jaw: -.05, width: -.02, brow: [546, 562, 544, 11], browColor: '#d9d6d0', age: 1.5 },
+    peci: '#17171b', moustache: '#e8e5df', shirt: '#eeeae0', cuff: '#eeeae0', skirt: { map: 'kotak:#5a2230:#1f3d3a:#e4d9b8', flare: .015, folds: .02 },
+  },
+  rompal: {
+    height: 1.05, wide: .026, belly: .035, skin: '#c9a48c', hair: 'cap',
+    face: { cheek: .10, jaw: .22, width: .06, brow: [540, 556, 556, 16], age: .7, stubble: 1 },
+    moustache: '#1c1715', shirtMap: 'bunga:#1b1b22:#c9302c:#e8b23a', shirt: '#ffffff', cuff: '#1b1b22', pants: '#4a4034',
+  },
+  pelamar: {
+    height: .97, skin: '#ead0be', hair: 'full', face: { cheek: .04, brow: [546, 566, 552, 9] },
+    shirt: '#f4f4f1', cuff: '#f4f4f1', pants: '#1d1f24', mask: '#8fc3da',
+  },
+  kantoran: {
+    height: .99, wide: .006, skin: '#f8e8dc', hair: 'cap', face: { jaw: .05, brow: [548, 562, 550, 10] },
+    shirt: '#7fa6c9', cuff: '#7fa6c9', pants: '#3a3630', lanyard: '#1762a8', glasses: { frame: '#222' },
+  },
+};
+for (const l of Object.values(LOOKS)) {
+  const fix = (o, k) => { if (typeof o?.[k] === 'string') { const [n, ...c] = o[k].split(':'); let t; Object.defineProperty(o, k, { get: () => (t ??= PATTERN[n](...c)) }); } };
+  fix(l, 'shirtMap'); fix(l.skirt, 'map');
+}

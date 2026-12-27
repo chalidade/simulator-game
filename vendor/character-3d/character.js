@@ -1,0 +1,323 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const turnTowards = (from, to, step) => from + THREE.MathUtils.clamp(wrap(to - from), -step, step);
+
+const RUN_SPEED = 3.9;
+const WALK_SPEED = 1.45;
+const TURN_RATE = 9; // rad/s while moving
+const SPIN_RATE = 2.6; // rad/s when turning on the spot
+
+/** Weights of the face shapes in the model for each named expression. */
+export const EXPRESSIONS = {
+  neutral: { smile: 0.05, browInnerUp: 0.05 },
+  happy: { smile: 0.7, squint: 0.2 },
+  sad: { frown: 0.75, browInnerUp: 1 },
+  angry: { browDown: 1, squint: 0.4, sneer: 0.5, frown: 0.25 },
+  surprised: { browUp: 1, eyesWide: 1, mouthOpen: 0.7 },
+  thinking: { browDown: 0.35, browInnerUp: 0.3, pucker: 0.35, squint: 0.3 },
+};
+const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy' };
+
+/**
+ * A controllable human. Add `character.object` to a scene, call `move()` with the wanted
+ * direction and `update(dt)` once per frame. Everything else is one call per action:
+ * `jump()`, `wave()`, `dance()`, `spin()`, `sit(seat)` and `stand()`. The face is separate and
+ * works during any action: `express(name)` and `talk(seconds)`. He blinks by himself.
+ */
+export class Character extends THREE.EventDispatcher {
+  /** @param {string|ArrayBuffer} source URL of character.glb, or its bytes */
+  static async load(source) {
+    const loader = new GLTFLoader();
+    const gltf = typeof source === 'string' ? await loader.loadAsync(source) : await loader.parseAsync(source, '');
+    return new Character(gltf);
+  }
+
+  constructor(gltf) {
+    super();
+    this.object = new THREE.Group();
+    this.object.name = 'Character';
+    this.object.add(gltf.scene);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      o.frustumCulled = false; // bounds are those of the rest pose
+    });
+    this.faces = []; // meshes that carry face shapes
+    gltf.scene.traverse((o) => o.morphTargetDictionary && this.faces.push(o));
+    this.face = {}; // current weight of every face shape
+    for (const m of this.faces) for (const n in m.morphTargetDictionary) this.face[n] = 0;
+    this.expression = null; // null: follow the activity
+    this.expressionLeft = 0;
+    this.talkLeft = 0;
+    this.nextBlink = 2;
+    this.clock = 0;
+    this.mixer = new THREE.AnimationMixer(gltf.scene);
+    this.actions = {};
+    this.info = {};
+    for (const clip of gltf.animations) {
+      const action = this.mixer.clipAction(clip);
+      this.info[clip.name] = { ...clip.userData, duration: clip.duration };
+      if (!this.info[clip.name].loop) {
+        action.setLoop(THREE.LoopOnce);
+        action.clampWhenFinished = true;
+      }
+      action.play();
+      action.setEffectiveWeight(clip.name === 'Idle' ? 1 : 0);
+      this.actions[clip.name] = action;
+    }
+    this.weights = Object.fromEntries(Object.keys(this.actions).map((n) => [n, n === 'Idle' ? 1 : 0]));
+    this.state = 'free'; // free | action | approach | sitDown | sitting | standUp
+    this.speed = 0;
+    this.phase = 0;
+    this.wish = new THREE.Vector3();
+    this.running = false;
+    this.spinLeft = 0;
+    this.current = null; // name of the one-shot being played
+    this.seat = null;
+    this.reported = 'Idle';
+  }
+
+  get position() { return this.object.position; }
+  get heading() { return this.object.rotation.y; }
+  set heading(a) { this.object.rotation.y = a; }
+
+  /** What he is doing, for a HUD or game logic. */
+  get activity() {
+    if (this.state === 'action') return this.current;
+    if (this.state === 'sitting') return 'SitIdle';
+    if (this.state === 'sitDown') return 'SitDown';
+    if (this.state === 'standUp') return 'StandUp';
+    if (this.spinLeft) return 'Spin';
+    return this.speed > (WALK_SPEED + RUN_SPEED) / 2 ? 'Run' : this.speed > 0.15 ? 'Walk' : 'Idle';
+  }
+
+  /**
+   * Ask him to walk or run. Call every frame; (0, 0) means stop.
+   * @param {number} x world direction, any length up to 1
+   * @param {number} z
+   */
+  move(x, z, run = false) {
+    this.wish.set(x, 0, z);
+    if (this.wish.length() > 1) this.wish.normalize();
+    this.running = run;
+    if (this.wish.lengthSq() < 0.01) return;
+    this.spinLeft = 0;
+    if (this.state === 'sitting') this.stand();
+    else if (this.state === 'approach') this.state = 'free';
+    else if (this.state === 'action' && this.current !== 'Jump') this.state = 'free';
+  }
+
+  jump() {
+    // a running jump skips most of the standing crouch
+    return this.#play('Jump', this.speed > 0.5 ? 0.33 : 0.1);
+  }
+
+  wave() { return this.#play('Wave'); }
+  dance() { return this.#play('Dance'); }
+
+  /**
+   * Change the face. It stays until changed, or for `seconds` if given.
+   * @param {keyof EXPRESSIONS | null} name null goes back to matching what he is doing
+   */
+  express(name, seconds = Infinity) {
+    if (name !== null && !EXPRESSIONS[name]) return false;
+    this.expression = name;
+    this.expressionLeft = seconds;
+    return true;
+  }
+
+  /** Move the mouth as if speaking. Pass the length of the audio or an estimate; 0 stops. */
+  talk(seconds) { this.talkLeft = seconds; }
+
+  /** Turn on the spot by an angle in radians (default: one full turn). */
+  spin(angle = Math.PI * 2) {
+    if (this.state !== 'free') return false;
+    this.spinLeft = angle;
+    return true;
+  }
+
+  /**
+   * Walk to a seat and sit down on it.
+   * @param {{position: THREE.Vector3, heading: number}} seat centre of the seat on the floor and
+   *   the direction the sitter faces. Seats should be `info.SitIdle.seat` metres high.
+   */
+  sit(seat) {
+    if (this.state !== 'free' && !(this.state === 'action' && this.current !== 'Jump')) return false;
+    this.seat = seat;
+    this.spinLeft = 0;
+    this.state = 'approach';
+    this.approachTime = 0;
+    return true;
+  }
+
+  stand() {
+    if (this.state !== 'sitting') return false;
+    this.#start('StandUp', 0, 0.8);
+    this.state = 'standUp';
+    return true;
+  }
+
+  #start(name, at = 0, rate = 1) {
+    const a = this.actions[name];
+    a.reset();
+    a.time = at;
+    a.timeScale = rate;
+    a.play();
+    this.current = name;
+  }
+
+  #play(name, at) {
+    if (this.state !== 'free' && !(this.state === 'action' && this.current !== 'Jump')) return false;
+    this.spinLeft = 0;
+    this.#start(name, at);
+    this.state = 'action';
+    return true;
+  }
+
+  #done(margin = 0) {
+    const a = this.actions[this.current];
+    return a.time >= this.info[this.current].duration - margin - 1e-3;
+  }
+
+  update(dt) {
+    dt = Math.min(dt, 0.1);
+    let target = 0;
+    let face = null;
+
+    if (this.state === 'approach') {
+      const s = this.seat;
+      const back = -this.info.SitIdle.back - 0.02;
+      const goal = new THREE.Vector3(Math.sin(s.heading), 0, Math.cos(s.heading)).multiplyScalar(back).add(s.position);
+      const to = goal.sub(this.position).setY(0);
+      const dist = to.length();
+      this.approachTime += dt;
+      if (dist > 0.05 && this.approachTime < 8) {
+        face = dist > 0.12 ? Math.atan2(to.x, to.z) : null;
+        target = Math.min(WALK_SPEED, dist * 3 + 0.15);
+        if (dist < 0.35) { // last step: glide in while already turning around
+          this.position.addScaledVector(to.normalize(), Math.min(dist, dt * 0.7));
+          face = s.heading;
+          target = 0;
+        }
+      } else if (this.approachTime >= 8) {
+        this.state = 'free'; // something is in the way
+      } else {
+        face = s.heading;
+        if (Math.abs(wrap(s.heading - this.heading)) < 0.04) {
+          this.heading = s.heading;
+          this.#start('SitDown');
+          this.state = 'sitDown';
+        }
+      }
+    } else if (this.state === 'free' || this.current === 'Jump') {
+      const k = this.wish.length();
+      if (k > 0.1) {
+        target = k * (this.running ? RUN_SPEED : WALK_SPEED);
+        face = Math.atan2(this.wish.x, this.wish.z);
+      }
+    }
+    if (this.state === 'sitDown' && this.#done()) this.state = 'sitting';
+    if (this.state === 'standUp' && this.#done()) this.state = 'free';
+    if (this.state === 'action' && this.#done(0.05)) this.state = 'free';
+
+    // heading and travel
+    let turning = 0;
+    if (this.spinLeft) {
+      const step = Math.sign(this.spinLeft) * Math.min(Math.abs(this.spinLeft), SPIN_RATE * dt);
+      this.heading += step;
+      this.spinLeft -= step;
+      if (Math.abs(this.spinLeft) < 1e-4) this.spinLeft = 0;
+      turning = 1;
+    } else if (face !== null) {
+      const off = Math.abs(wrap(face - this.heading));
+      this.heading = turnTowards(this.heading, face, (target ? TURN_RATE : 4) * dt);
+      if (!target && off > 0.05) turning = 1;
+      if (off > 1.2) target *= 0.35; // slow down for sharp turns
+    }
+    this.speed = damp(this.speed, target, target > this.speed ? 6 : 9, dt);
+    if (this.speed < 0.01) this.speed = 0;
+    if (this.state !== 'approach' || this.speed > 0.2) {
+      this.position.x += Math.sin(this.heading) * this.speed * dt;
+      this.position.z += Math.cos(this.heading) * this.speed * dt;
+    }
+
+    this.#blend(dt, turning);
+    this.mixer.update(dt);
+    this.#animateFace(dt);
+    const activity = this.activity;
+    if (activity !== this.reported) {
+      this.reported = activity;
+      this.dispatchEvent({ type: 'activity', activity });
+    }
+  }
+
+  #animateFace(dt) {
+    this.clock += dt;
+    this.expressionLeft -= dt;
+    if (this.expressionLeft <= 0) this.expression = null;
+    const goal = { ...EXPRESSIONS[this.expression ?? ACTIVITY_FACE[this.activity] ?? 'neutral'] };
+    if (this.talkLeft > 0) {
+      this.talkLeft -= dt;
+      const t = this.clock;
+      const syllable = Math.max(0, Math.sin(t * 17) * 0.6 + Math.sin(t * 10.3 + 1) * 0.5);
+      goal.mouthOpen = 0.08 + syllable * 0.5;
+      goal.pucker = Math.max(0, Math.sin(t * 6.1)) * 0.35;
+      goal.smile = (goal.smile ?? 0) * 0.6;
+    }
+    for (const n in this.face) this.face[n] = damp(this.face[n], goal[n] ?? 0, this.talkLeft > 0 ? 22 : 9, dt);
+
+    // blink every few seconds: 70 ms down, 110 ms up
+    if (this.clock > this.nextBlink + 0.18) this.nextBlink = this.clock + 1.8 + Math.random() * 3.5;
+    const b = this.clock - this.nextBlink;
+    const lid = b < 0 ? 0 : b < 0.07 ? b / 0.07 : Math.max(0, 1 - (b - 0.07) / 0.11);
+    for (const m of this.faces) {
+      for (const [n, i] of Object.entries(m.morphTargetDictionary)) {
+        let w = this.face[n];
+        if (n.startsWith('blink')) w = lid;
+        else if (n === 'squint' || n === 'eyesWide') w *= 1 - lid; // these push the lids too
+        m.morphTargetInfluences[i] = w;
+      }
+    }
+  }
+
+  /** Choose clip weights. Walk and run share one phase, so their steps stay in sync. */
+  #blend(dt, turning) {
+    const goal = Object.fromEntries(Object.keys(this.weights).map((n) => [n, 0]));
+    const walk = this.info.Walk.speed;
+    const run = this.info.Run.speed;
+    let rate = 10;
+    if (this.state === 'action' || this.state === 'sitDown' || this.state === 'standUp') {
+      goal[this.current] = 1;
+      rate = this.state === 'action' ? 12 : 25;
+    } else if (this.state === 'sitting') {
+      goal.SitIdle = 1;
+      rate = 25;
+    } else {
+      const v = this.speed;
+      const r = THREE.MathUtils.clamp((v - walk) / (run - walk), 0, 1);
+      const w = Math.max(THREE.MathUtils.smoothstep(v, 0, walk * 0.8), turning * 0.45);
+      goal.Idle = 1 - w;
+      goal.Walk = w * (1 - r);
+      goal.Run = w * r;
+    }
+    let sum = 0;
+    for (const n in goal) {
+      this.weights[n] = damp(this.weights[n], goal[n], rate, dt);
+      if (this.weights[n] < 0.002) this.weights[n] = 0;
+      sum += this.weights[n];
+    }
+    for (const n in goal) this.actions[n].setEffectiveWeight(this.weights[n] / sum);
+
+    const v = Math.max(this.speed, turning * walk * 0.8);
+    const r = THREE.MathUtils.clamp((v - walk) / (run - walk), 0, 1);
+    const cadence = (1 - r) * (v / walk) / this.info.Walk.duration + r * (v / run) / this.info.Run.duration;
+    this.phase = (this.phase + cadence * dt) % 1;
+    for (const n of ['Walk', 'Run']) {
+      this.actions[n].timeScale = 0;
+      this.actions[n].time = this.phase * this.info[n].duration;
+    }
+  }
+}

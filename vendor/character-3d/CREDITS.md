@@ -1,0 +1,6 @@
+# Sumber dan lisensi
+
+- **Badan, rangka, dan bahan pakaian:** [MakeHuman](https://github.com/makehumancommunity/makehuman) dan [MPFB2](https://github.com/makehumancommunity/mpfb2). Aset grafisnya dirilis CC0 (September 2020), tertulis di kepala tiap file `.mhclo`. Bebas dipakai, termasuk komersial.
+- **Gerakan:** Carnegie Mellon University Motion Capture Database, konversi BVH oleh Bruce Hahne. Bebas dipakai untuk riset dan komersial. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+  Take yang dipakai: 07_01 (jalan), 09_01 (lari), 16_01 (diam, lompat), 143_18 (duduk), 143_35 (joget). Lambaian tangan dibuat sendiri.
+- **Wajah:** diproyeksikan dari potret depan pada model sheet milik pemilik repo.
