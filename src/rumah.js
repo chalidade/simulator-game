@@ -1,0 +1,42 @@
+import { gantiBaju, cuciBaju, BAJU } from './baju.js';
+import { ATUR, DIALOG, rp } from './data.js';
+
+// Tempat tinggal: dari bangku terminal sampai kontrakan petak. Sewanya mingguan, dan yang menunggak dua minggu menemukan kuncinya diganti.
+/** di: pintu atau tempat tidurnya; panjar: dibayar sekali di depan; pagi: tenaga waktu bangun. */
+export const RUMAH = [
+  { nama: 'Bangku terminal', sewa: 0, panjar: 0, di: [106.5, 79], pagi: 50, siapa: 'warga' },
+  { nama: 'Kos Bu Ida', get sewa() { return ATUR.sewa; }, panjar: 0, di: [-3.6, -25.6], pagi: 80, siapa: 'ida' },
+  { nama: 'Kos Bu Ratna', sewa: 275, panjar: 0, di: [56.2, 36], pagi: 90, siapa: 'ratna', iklan: 'Ada jendela. Jendelanya menghadap jendela. Kamar mandinya dipakai berdua, bukan berdelapan.', guna: 'Tidurnya nyenyak: tenagamu lebih penuh, dan capek tidak menurunkan sehat.' },
+  { nama: 'Kontrakan Haji Mamat', sewa: 400, panjar: 400, di: [136.2, -24], pagi: 90, siapa: 'mamat', iklan: 'Tiga petak: depan, tengah, dan harapan. Ada dapur, ada teras buat gerobak.', guna: 'Bisa masak: sarapan sudah ada tiap pagi. Gerobakmu aman di teras.' },
+];
+export const rumahku = (g) => RUMAH[g.s.rumah.id];
+
+/** Papan kamar kosong di depan kos dan kontrakan yang lebih baik. */
+export function tanyaKamar(g, id) {
+  const s = g.s, R = RUMAH[id], total = R.sewa + R.panjar, nunggak = s.utang.some(([k]) => /^Sewa/.test(k)) || s.sewa.status === 'jalan';
+  return { baris: [[R.siapa, R.iklan], [R.siapa, `Seminggu ${rp(R.sewa)}.${R.panjar ? ` Panjarnya ${rp(R.panjar)}, kembali waktu pindah kalau temboknya masih warna yang sama.` : ''}`], ['layar', R.guna]], pilihan: [
+    { t: 'Pindah ke sini', harga: total, kunci: s.buron ? 'Fotomu ada di grup mereka juga' : nunggak ? 'Lunasi dulu sewa yang lama' : s.nama < 2 && 'Beliau sudah bertanya ke gang soal kamu', aksi: () => { g.pindahRumah(id); return { baris: [[R.siapa, id === 2 ? 'Aturannya cuma tiga. Yang ketiga saya lupa.' : 'Kuncinya dua. Satu buat kamu, satu buat saya. Buat jaga-jaga, bukan buat masuk.'], ['layar', 'Kamu memindahkan semua barangmu dalam satu kali jalan. Kopernya masih yang sama.']] }; } }, { t: 'Lihat-lihat saja' }] };
+}
+/** Pulang ke tempat selain kamar kos yang lama. */
+export function pulang(g) {
+  const s = g.s, R = rumahku(g), j = g.jam(), jalanan = s.rumah.id === 0, ganti = { t: 'Ganti baju', aksi: () => gantiBaju(g) }, cuci = !jalanan && s.baju.kotor.length > 0 && cuciBaju(g);
+  if (jalanan && s.rumah.dari) { const d = s.rumah.dari; return { baris: [[d, d === 'tini' ? 'Kamarnya saya sapu. Galonnya minggir sedikit. Ayo.' : 'Kamarnya masih kosong. Tawaran abang juga masih.']], pilihan: [{ t: d === 'tini' ? 'Terima, dan ikut pulang ke gang' : 'Terima kamar Bang Rompal', aksi: () => { s.rumah.dari = null; return { baris: [d === 'tini' ? ['layar', 'Tidak ada yang bertanya kenapa. Cuma ditanya sudah makan atau belum.'] : ['layar', 'Pintunya tidak dikunci. Katanya di sini tidak ada yang berani mencuri.']], selesai: () => g.kamarDari(d) }; } }, { t: 'Belum, saya di sini dulu', aksi: () => { s.rumah.dari = null; return null; } }] }; }
+  if (s.sewa.status === 'jalan' && j >= 19) { const k = g.sisaSewa(); return { baris: [[R.siapa, `Hari sewa. Kurang ${rp(k)}.`]], pilihan: [{ t: 'Bayar', harga: k, aksi: () => { g.bayarSewa(k); return { baris: [[R.siapa, 'Pas. Lampu terasnya boleh dinyalakan malam ini.']] }; } }, { t: 'Bilang belum ada', aksi: () => { g.gagalSewa(); return { baris: [[R.siapa, 'Saya catat. Dua catatan, kuncinya ganti.']] }; } }, { t: 'Sebentar' }] }; }
+  const isi = jalanan ? [
+    { t: 'Mandi di toilet terminal', harga: 2, kunci: s.tanda.mandi && 'Hari ini sudah', aksi: () => { s.tanda.mandi = true; g.bayar(2, 'Toilet terminal'); g.lewat(15); g.istirahat(8); return { baris: [['layar', 'Dua ribu, tisu tidak termasuk. Air dinginnya tidak menanyakan alamat.']] }; } },
+    { t: 'Kumpulkan botol bekas, dua jam', kunci: s.tanda.pulung ? 'Hari ini sudah' : s.tenaga < 15 && 'Badanmu tidak kuat', aksi: () => { s.tanda.pulung = true; g.lewat(120); g.lelah(14); const n = 25 + Math.floor(g.acak() * 21); g.dapat(n, 'Botol bekas'); return { baris: [['bocah', 'Bang, yang tutupnya biru lebih mahal. Pisahin.'], ['layar', `Dia mengajarimu tanpa ditanya. Timbangannya ${rp(n)}.`]] }; } },
+    { t: 'Minta pada orang yang lewat, satu jam', kunci: s.tanda.minta ? 'Hari ini sudah' : j < 7 || j > 20 ? 'Belum ada orang' : false, aksi: () => { s.tanda.minta = true; g.lewat(60); const n = 25 + Math.floor(g.acak() * 21); g.dapat(n, 'Dari orang yang lewat'); g.namaBaik(-1); return { baris: [['layar', `Sebelas orang melihat ponselnya. Tiga orang berhenti. ${rp(n)}.`], ['layar', 'Satu di antaranya memberi roti, lalu duduk sebentar, dan bertanya namamu.']] }; } }] : [];
+  if (j < 19) return { baris: [['layar', jalanan ? 'Bangku panjang di terminal. Kopermu jadi bantal, supaya tidak pergi tanpa kamu.' : `${R.nama}. Di sini pintunya menutup sampai rapat.`]], pilihan: [...isi, ganti, cuci, { t: 'Istirahat satu jam', aksi: () => { g.lewat(60); g.istirahat(jalanan ? 6 : 14); return null; } }, { t: 'Pergi lagi' }] };
+  return { baris: [['layar', jalanan ? 'Lampu terminal tidak pernah mati. Kamu tidur menghadap kopermu.' : `Tidur sekarang? Hari ke-${s.hari} selesai.`]], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, ...isi, ganti, cuci, { t: 'Nanti dulu' }] };
+}
+/** Pilihan di percakapan Bu Ida waktu kamu tinggal di tempat lain. */
+export const kembaliKeIda = (g) => { const s = g.s; return { baris: [['ida', s.rumah.id ? 'Yang sudah pindah biasanya enggak nengok. Kamu nengok.' : 'Kamu kurusan. (melihat kopermu) Tidur di mana?']], pilihan: [
+  { t: 'Sewa kamar lama', harga: ATUR.sewa, kunci: s.utang.some(([k]) => /^Sewa/.test(k)) ? 'Lunasi dulu yang kemarin' : s.musuh.ida && 'Bu Ida tidak lupa', aksi: () => { g.pindahRumah(1); return { baris: [['ida', 'Kasurnya masih yang itu. Penyoknya masih bentuk kamu.']] }; } }, { t: 'Pamit' }] }; };
+/** Jual barang sendiri ke Bang Udin, separuh harga. */
+export const jualBarang = (g) => {
+  const s = g.s, isi = s.koper.filter((id) => BAJU[id]?.harga && !BAJU[id].sewa || id === 'kipas'), harga = (id) => (id === 'kipas' ? 15 : Math.floor(BAJU[id].harga / 2)); if (!isi.length) return false;
+  return { t: 'Jual barangku', aksi: () => ({ baris: [['udin', 'Separuh harga. Yang separuh lagi sedihnya, saya enggak ambil.']], pilihan: [...isi.map((id) => ({ t: `${id === 'kipas' ? 'Kipas angin' : BAJU[id].nama}, ${rp(harga(id))}`, aksi: () => { g.buang(id); g.dapat(harga(id), 'Jual barang'); return { baris: [['udin', 'Kalau nanti mau dibeli lagi, harganya baru, ya.']] }; } })), { t: 'Tidak jadi' }] }) };
+};
+export function ingatRumah(g) {
+  const R = g.s.rumah; return [R.usir === g.s.hari && 'Kuncimu tidak cocok lagi dengan pintunya.', R.id === 0 && 'Seorang petugas terminal membiarkan satu lampu tetap mati di atas bangkumu.', R.id > 1 && R.sejak === g.s.hari && 'Kamu punya alamat baru. Ibu minta difoto jendelanya.', g.s.rumah.nunggak === 1 && 'Satu minggu sewa belum dibayar. Minggu depan kuncinya yang bicara.'];
+}

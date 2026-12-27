@@ -1,4 +1,5 @@
 import { ATUR, ORANG, rp } from './data.js';
+import { ingatRumah, rumahku } from './rumah.js';
 import { titikKantor, ingatKantor } from './kantor.js';
 import { TEMPAT } from './peta.js';
 
@@ -98,21 +99,22 @@ export function tujuanCerita(g) {
   if (s.hari >= 3 && s.hari < 8 && !c.kerja && !s.kantor.kerja && j < C.tawaran) return `Sore nanti ada yang mencari pekerja di warung Bu Tini. Sebelum itu, waktumu bebas`;
   if (s.hari >= 4 && c.kerja === 'ojol' && !s.motorKe && j < ATUR.jamPinjam) return 'Narik pakai motormu sendiri. Kuncinya di Mas Yanto, tanpa setoran';
   if (s.hari === 6 && c.kerja && !c.upah && j < 14) return 'Hari ini bayaran, dibagikan jam dua siang. Sebelum itu, waktumu bebas';
-  if (s.hari % 7 === 6 && s.sewa.status !== 'jalan' && j < 19) return `Besok malam sewa minggu berikutnya, ${rp(ATUR.sewa)}. Siapkan dari sekarang`;
+  if (s.hari % 7 === 6 && s.rumah.id && s.sewa.status !== 'jalan' && j < 19) return `Besok malam sewa minggu berikutnya, ${rp(g.hargaSewa())}. Siapkan dari sekarang`;
   return null;
 }
 
 // ---- pagi dan malam --------------------------------------------------------------------------
 export function pagi(g) {
   const s = g.s, c = s.cerita, k = s.kemarin, awal = k.sel ? [['polisi', 'Boleh pulang. Tanda tangan di sini. Bukan, itu daftar tamu.'], ['layar', 'Kopermu dikembalikan. Isinya lengkap, urutannya beda.']] : c.begadang === s.hari - 1 ? [['layar', 'Kamu pulang waktu orang lain berangkat. Tidurmu dua jam.']] : s.sehat <= 1 ? [['layar', 'Kamu baru bisa berdiri jam sembilan. Badanmu yang memutuskan, bukan kamu.']] : [];
+  if (s.rumah.usir === s.hari) awal.push(['layar', 'Kuncimu tidak masuk ke lubangnya. Bukan kuncinya yang salah.'], ['layar', 'Kopermu sudah di luar, ditutup rapi. Di atasnya ada kertas: “Maaf. Dua minggu.”'], ['layar', 'Terminal buka dua puluh empat jam. Kamu ingat bangku panjangnya, dari hari pertama.']); if (s.rumah.hilang?.[0] === s.hari) awal.push(['layar', `Waktu kamu tidur, seseorang mengambil ${rp(s.rumah.hilang[1])} dari saku kopermu. Dia menutup lagi ritsletingnya.`]);
   const isi = {
     2: [['layar', 'Hari kedua. Ada ketukan di pintu, pelan sekali, seperti minta maaf.'], ['rt', 'Warga baru, ya? Surat domisilinya diurus. Di Layanan warga, jam delapan sampai jam tiga. Kalau ditanya siapa yang menyuruh, jangan bilang saya.']],
     3: [['layar', 'Hari ketiga. Di dinding ada bekas kalender yang dicabut. Pakunya masih ada, barangkali harinya juga.'], ['dodi', '(dari balik tembok) Bro, sore ke warung. Katanya ada yang nyari orang. Bukan nagih, nyari beneran.']],
     4: { ojol: [['layar', 'Hari keempat. Di sakumu ada kunci motor. Motornya milikmu, 1 persen.']], pasar: [['layar', 'Hari keempat. Jam segini pasar sudah hampir selesai bangun.']], parkir: [['layar', 'Hari keempat. Rompi oranye itu menyala walau lampu kamarmu mati.']] }[c.kerja] ?? (s.kantor.kerja ? [['layar', 'Hari keempat. Seragammu kemeja, alatmu kartu yang harus berbunyi.']] : [['layar', 'Hari keempat. Kamu belum punya pekerjaan tetap. Kasurmu juga belum punya bentuk tetap.']]),
     5: [['layar', 'Hari kelima. Dari luar terdengar sapu, cangkul, dan orang-orang yang menunjuk selokan.']],
     6: [['layar', 'Tanggal 6. Seluruh gang memeriksa dompet pada jam yang sama.']],
-    7: [['layar', 'Hari ketujuh. Seminggu yang lalu kamu turun dari bus dengan satu koper.'], ['ida', `Pagi. Minggu kedua mulai besok, bayarnya malam ini. ${rp(ATUR.sewa)}. Jam delapan.`]],
-  }[s.hari] ?? (s.hari % 7 === 0 ? [['layar', `Hari ke-${s.hari}. Minggu di kalender merah, di dompetmu juga.`], ['ida', `Besok minggu baru. ${rp(ATUR.sewa)}, malam ini, jam delapan. Saya enggak naikkan. Belum.`]] : [['layar', `Hari ke-${s.hari}. ${PAGI_LAIN[s.hari % PAGI_LAIN.length]}`]]);
+    7: [['layar', 'Hari ketujuh. Seminggu yang lalu kamu turun dari bus dengan satu koper.'], [rumahku(g).siapa, s.rumah.id ? `Pagi. Minggu kedua mulai besok, bayarnya malam ini. ${rp(g.hargaSewa())}. Jam delapan.` : 'Permisi, Mas. Bangkunya mau dipel.']],
+  }[s.hari] ?? (s.hari % 7 === 0 && s.rumah.id ? [['layar', `Hari ke-${s.hari}. Minggu di kalender merah, di dompetmu juga.`], [rumahku(g).siapa, `Besok minggu baru. ${rp(g.hargaSewa())}, malam ini, jam delapan. Saya enggak naikkan. Belum.`]] : [['layar', `Hari ke-${s.hari}. ${PAGI_LAIN[s.hari % PAGI_LAIN.length]}`]]);
   return { baris: [...awal, ...isi, ...(s.hari % 7 === 0 && c.kerja === 'ojol' ? [['layar', `Cicilan motor minggu ini masuk ke daftar utangmu: ${rp(C.cicilan)}.`]] : [])] };
 }
 const PAGI_LAIN = ['Air keran keluar setengah. Kamu juga.', 'Tukang sayur menyebut harga cabai seperti menyebut nama orang yang sudah pergi.', 'Dodi menyanyi di kamar mandi. Nadanya naik, airnya turun.', 'Ada kertas di bawah pintu. Iklan pinjaman. Yang ini diantar langsung.', 'Kipasmu berputar ke kiri. Kemarin ke kanan. Kamu memutuskan itu kemajuan.', 'Kucing gang tidur di atas motor orang. Dia tidak mencicil apa-apa.'];
@@ -140,7 +142,7 @@ export function malam(g) {
 export function ingatCerita(g) {
   const s = g.s, c = s.cerita, h = s.hari; if (h < 2) return [];
   return [
-    ...ingatKantor(g),
+    ...ingatKantor(g), ...ingatRumah(g),
     h === 2 && (c.surat === 'antre' ? 'Suratmu sah. Pak RT masih berharap tidak ada yang membaca namanya.' : c.surat === 'calo' ? 'Menurut negara, kamu dua tahun lebih tua.' : 'Kamu belum punya surat domisili. Secara resmi kamu tidak tinggal di sini.'),
     h === 3 && !c.surat && c.kerja === 'ojol' && 'Kamu membayar “biaya kepercayaan”. Kepercayaannya belum datang.',
     h === 3 && !c.kerja && 'Tiga tawaran kerja masih menunggu jawabanmu di warung.',

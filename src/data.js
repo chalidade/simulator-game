@@ -2,6 +2,7 @@
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
 import { jualBeliGerobak, urusIzin } from './usaha.js';
+import { jualBarang, kembaliKeIda } from './rumah.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
 import { judulHari, malam } from './cerita.js';
 import { BANTU, JADWAL, KATA } from './jadwal-data.js';
@@ -83,6 +84,7 @@ export const ORANG = {
   pembeli: { nama: 'Pembeli', warna: '#2c7a5b' },
   bocah: { nama: 'Anak kecil', warna: '#a8690c' },
   agen: { nama: 'Agen grosir', warna: '#6b5aa8' },
+  ratna: { nama: 'Bu Ratna', warna: '#6b5aa8' }, mamat: { nama: 'Haji Mamat', warna: '#2f7d5b' },
   wawan: { nama: 'Mas Wawan', warna: '#2c7a5b' },
   satpol: { nama: 'Petugas ketertiban', warna: '#5a6b34' },
   rt: { nama: 'Pak RT', warna: '#7a5a1c' },
@@ -317,6 +319,7 @@ export const DIALOG = {
       ],
       selesai: () => { s.tanda.kenalIda = true; g.tagihanBaru(); },
     };
+    if (s.rumah.id !== 1) return kembaliKeIda(g);
     if (s.sewa.status === 'utang') return { baris: [['ida', 'Kertasnya masih di pintu. Bisa dilepas kalau angkanya sudah enggak ada. Bayarnya lewat ponsel juga boleh.']], pilihan: [{ t: 'Ngobrol', aksi: () => ngobrol(g, 'ida') }, { t: 'Pamit' }] };
     if (sisa <= 0) return { baris: [['ida', g.jam() >= 19 ? 'Sudah lunas. Tidur sana, dindingnya jangan disender. Lembap.' : 'Lunas. Saya sampai bingung mau berdiri di mana.']], pilihan: [{ t: 'Ngobrol', aksi: () => ngobrol(g, 'ida') }, { t: 'Pamit' }] };
     const malam = g.jam() >= ATUR.jamTagih;
@@ -550,7 +553,7 @@ export const DIALOG = {
     const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
     return { baris: [[id, n && sudah !== undefined && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
       b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => ({ baris: [[id, b.minta]], pilihan: [...b.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }) },
-      id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'udin' && !s.buron && jualBeliGerobak(g), id === 'rt' && !s.buron && urusIzin(g), id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
+      id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'udin' && !s.buron && jualBeliGerobak(g), id === 'udin' && !s.buron && jualBarang(g), id === 'rt' && !s.buron && urusIzin(g), id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
       id === 'rt' && !s.buron && s.lirik.n >= 3 && { t: 'Titip maaf ke korban lewat Pak RT', harga: ATUR.dicari.maaf, aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf dua kali. Yang kedua baru terdengar seperti kamu.']] }; } },
       { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
       { t: 'Pamit' }] };

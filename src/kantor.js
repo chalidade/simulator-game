@@ -36,7 +36,7 @@ export function lawanPalsu(g, bayar) {
 }
 /** Dipanggil waktu pesannya sampai. */
 export function suratSampai(g, a) {
-  const K = g.s.kantor; if (!a) return; if (a.panggil) { const l = K.lamar[a.panggil]; l.status = 'panggil'; [l.pada, l.jam] = l.janji; } if (a.tolak) K.lamar[a.tolak].status = 'tolak'; if (a.kandas) K.lamar[a.kandas].status = 'kandas';
+  const K = g.s.kantor; if (!a) return; if (a.kamar) g.s.rumah.dari = a.kamar; if (a.panggil) { const l = K.lamar[a.panggil]; l.status = 'panggil'; [l.pada, l.jam] = l.janji; } if (a.tolak) K.lamar[a.tolak].status = 'tolak'; if (a.kandas) K.lamar[a.kandas].status = 'kandas';
   if (a.terima) {
     const L = lowongan(a.terima); K.lamar[a.terima].status = 'terima'; if (K.kerja) return; K.kerja = { id: L.id, mulai: a.mulai, masuk: 0, telat: 0, sp: 0, bersih: 0, izin: [], kinerja: KANTOR.kinerja.awal, gaji: L.gaji, tunggak: 0, kali: 0, naik: false };
     if (L.id === 'kontrak' && g.punya('ijazah')) { g.buang('ijazah'); K.ijazah = { lapor: null }; }
