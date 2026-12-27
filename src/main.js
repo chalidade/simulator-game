@@ -21,6 +21,7 @@ import { loadProps } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
 import { buatGerobak, gerobakku } from './usaha.js';
+import { RUMAH, pulang, rumahku, tanyaKamar } from './rumah.js';
 import { buatLemari } from './baju.js';
 import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, gelap, hud, kabar, koper, tawaran, tombolDialog, uangBerubah } from './ui.js';
@@ -88,9 +89,9 @@ async function start(panas) {
   const dengar = (h) => {
     h.addEventListener('kabar', (e) => kabar(e.teks, e.nada));
     h.addEventListener('uang', (e) => uangBerubah(e.jumlah));
-    h.addEventListener('tagihan', () => kabar(`Tagihan: sewa Rp${ATUR.sewa} ribu, jam ${ATUR.jamTagih}.00`, 'buruk'));
+    h.addEventListener('tagihan', () => kabar(`Tagihan: sewa ${rp(h.hargaSewa())}, jam ${ATUR.jamTagih}.00`, 'buruk'));
     h.addEventListener('antar', () => h.s.antar && play.bunyi());
-    h.addEventListener('tagih', () => { kabar('Bu Ida sudah berdiri di depan kamarmu', 'buruk'); play.ketuk(); });
+    h.addEventListener('tagih', () => { kabar(h.s.rumah.id === 1 ? 'Bu Ida sudah berdiri di depan kamarmu' : 'Hari sewa. Bayar di rumah atau lewat Dompet', 'buruk'); play.ketuk(); });
     h.addEventListener('larut', () => { larut = true; });
     gerobak.atur(h.s.usaha); h.addEventListener('gerobak', (e) => { gerobak.atur(h.s.usaha); if (e.pindah) { const p = gerobak.di(); hero.position.set(p.x, 0, p.z + Math.sign(p.z - gerobak.grup.position.z) * .5); } });
     lemari(h.s.baju); h.addEventListener('baju', () => lemari(h.s.baju)); h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
@@ -120,7 +121,7 @@ async function start(panas) {
 
   /** Bangun di hari berikutnya: di kamar, atau di depan kantor polisi kalau semalam ditahan. */
   function hariBerikut() {
-    if (!g.besok()) return; const [x, z] = g.s.kemarin.sel ? TEMPAT.layanan.di : [bangun.x, bangun.z];
+    if (!g.besok()) return; const [x, z] = g.s.kemarin.sel ? TEMPAT.layanan.di : g.s.rumah.id === 1 ? [bangun.x, bangun.z] : rumahku(g).di;
     gelap(`Hari ke-${g.s.hari}`, 900, () => { mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }); simpan(); }).then(() => ajak(pagi(g)));
   }
 
@@ -141,7 +142,7 @@ async function start(panas) {
   function aturWarga(paksa) {
     const j = g.jam(), s = g.s, T = s.tanda, tampak = (id, v) => { if (diJadwal.has(id)) return; if (warga[id].object.visible !== v) { warga[id].object.visible = v; return v; } };
     tampak('tini', true); tampak('yanto', j >= 6.4 && (j < 18 || !!s.antar || s.motor.ada)); tampak('kakek', j < 18 || T.galon === 'bawa');
-    const di = !T.kenalIda ? 'pintu' : s.sewa.status === 'jalan' && j >= 19.8 ? 'pintu' : j < 21 ? 'sapu' : 'pulang';
+    const di = !T.kenalIda ? 'pintu' : s.sewa.status === 'jalan' && s.rumah.id === 1 && j >= 19.8 ? 'pintu' : j < 21 ? 'sapu' : 'pulang';
     if (!diJadwal.has('ida') && (di !== idaDi || paksa)) { if (di === 'pintu') taruh('ida', -.7, -25.0, -Math.PI / 2); else if (paksa) taruh('ida', -1.0, -23.75, Math.PI / 2); idaDi = di; }
     tampak('ida', di !== 'pulang');
     if (tampak('kantoran', (j > 7.2 && j < 8.1) || (j > 17.6 && j < 18.4))) { jalur.kantoran.i = 0; taruh('kantoran', .55, -35, 0); }
@@ -199,7 +200,7 @@ async function start(panas) {
   const benda = [
     { r: 1.5, di: () => (warga.tini.object.visible ? V(2.3, 0, -3.3) : null), kata: 'Bu Tini', siapa: 'tini', node: () => DIALOG.tini(g) },
     { r: 1.6, di: () => dekatOrang('yanto'), kata: 'Mas Yanto', siapa: 'yanto', node: () => DIALOG.yanto(g) },
-    { r: 1.5, di: () => dekatOrang('ida'), kata: 'Bu Ida', siapa: 'ida', berat: () => (g.s.sewa.status === 'jalan' && g.jam() >= ATUR.jamTagih ? -1 : 0), node: () => luar('ida', DIALOG.ida(g)) },
+    { r: 1.5, di: () => dekatOrang('ida'), kata: 'Bu Ida', siapa: 'ida', berat: () => (g.s.sewa.status === 'jalan' && g.s.rumah.id === 1 && g.jam() >= ATUR.jamTagih ? -1 : 0), node: () => luar('ida', DIALOG.ida(g)) },
     { r: 1.6, di: () => dekatOrang('kakek'), kata: 'Kakek Darmo', siapa: 'kakek', node: () => luar('kakek', DIALOG.kakek(g)) },
     { r: 1.6, di: () => dekatOrang('rompal'), kata: 'Bang Rompal', siapa: 'rompal', node: () => (diJadwal.has('rompal') ? { baris: [['rompal', KATA.rompal[g.s.menit % 2 < 1 ? 0 : 1]]] } : DIALOG.rompal(g)) },
     { r: 1.5, di: () => (g.s.tanda.pelamar ? null : dekatOrang('pelamar')), kata: 'Pelamar kerja', siapa: 'pelamar', node: () => DIALOG.pelamar(g) },
@@ -209,7 +210,7 @@ async function start(panas) {
     { r: 1.1, di: () => V(world.spots.spanduk.x, 0, world.spots.spanduk.z), aksi: 'Baca spanduk', node: () => DIALOG.spanduk(g), berat: .6 },
     { r: 1.3, di: () => V(world.spots.bakso.x, 0, world.spots.bakso.z), aksi: 'Pesan bakso', node: () => DIALOG.bakso(g) },
     { r: 1.4, di: () => V(world.spots.jemuran.x, 0, world.spots.jemuran.z), aksi: 'Lihat jemuran', node: () => DIALOG.jemuran(g) },
-    { r: 1.25, di: () => V(-3.6, 0, -25.6), aksi: 'Kasur', node: () => DIALOG.kasur(g) },
+    { r: 1.25, di: () => V(-3.6, 0, -25.6), aksi: () => (g.s.rumah.id === 1 ? 'Kasur' : 'Kamar lamamu'), node: () => (g.s.rumah.id === 1 ? DIALOG.kasur(g) : { baris: [['layar', 'Sudah ada sandal orang lain di sini. Penyok kasurnya sedang menyesuaikan diri.']] }) },
     ...world.doors.map((d) => ({ r: .95, berat: () => (g.s.antar ? -1 : .2), di: () => V(d.x, 0, d.z), aksi: () => `Ketuk pintu No. ${d.no}`, ketuk: true, siapa: d.no === '9' ? 'dodi' : 'pintu', node: () => (d.no === '9' && !g.s.antar ? DIALOG.dodi(g) : DIALOG.pintu(g, d.no)) })),
     ...world.seats.map((s) => ({ r: 1.0, berat: .5, kursi: s, di: () => (warga.yanto.object.visible && s.position.x === -4.75 ? null : s.position.x > 12 ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) })),
   ];
@@ -220,6 +221,7 @@ async function start(panas) {
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
   for (const id of ['wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
   benda.push({ r: 2.1, berat: -.4, di: () => V(26.4, 0, 19.7), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
+  RUMAH.forEach((R, id) => id !== 1 && benda.push({ r: 2, berat: -.5, di: () => (id || !g.s.rumah.id ? V(R.di[0], 0, R.di[1]) : null), aksi: () => (g.s.rumah.id === id ? R.nama : `Tanya kamar, ${R.nama}`), node: () => (g.s.rumah.id === id ? pulang(g) : tanyaKamar(g, id)) }));
   benda.push({ r: 2, berat: -.4, di: () => gerobak.di(), aksi: 'Gerobakmu', node: () => gerobakku(g) });
   // ---- jualan keliling: menawarkan ke orang yang lewat ----
   function pembeli() {
@@ -494,8 +496,8 @@ async function start(panas) {
     { const acara = kejadian.tanda(); if (acara && g.jam() < ATUR.jamTagih - .4 && T.galon !== 'bawa') return [acara]; }
     { const t = T.galon !== 'bawa' && !(s.sewa.status === 'jalan' && g.jam() >= 18) && titikCerita(g).find((q) => q.wajib); if (t) return [[t.nama, V(t.di[0], 0, t.di[1]), 2.2]]; }
     if (T.galon === 'bawa') return [['Kakek Darmo', warga.kakek.position, 1.75]];
-    if (s.sewa.status === 'jalan') { if (g.jam() >= ATUR.jamTagih || s.uang >= k) return [ida]; return [!T.kenalTini && ['Warung Bu Tini', V(2.6, 0, -3.3), 2.2], !T.kenalYanto && warga.yanto.object.visible && ['Pangkalan ojol', V(-4.7, 0, 1.2), 2.2]].filter(Boolean); }
-    return g.jam() >= 19 ? [['Kamarmu', V(-2.2, 0, -25), 1.9]] : [];
+    if (s.sewa.status === 'jalan' && s.rumah.id === 1) { if (g.jam() >= ATUR.jamTagih || s.uang >= k) return [ida]; return [!T.kenalTini && ['Warung Bu Tini', V(2.6, 0, -3.3), 2.2], !T.kenalYanto && warga.yanto.object.visible && ['Pangkalan ojol', V(-4.7, 0, 1.2), 2.2]].filter(Boolean); }
+    return g.jam() >= 19 ? [s.rumah.id === 1 ? ['Kamarmu', V(-2.2, 0, -25), 1.9] : [rumahku(g).nama, V(rumahku(g).di[0], 0, rumahku(g).di[1]), 1.9]] : [];
   }
   const P = V(0, 0, 0);
   const keadaanPeta = () => { const t = sasaran()[0]; return { x: hero.position.x, z: hero.position.z, h: naik ? motor.h : hero.heading, tujuan: t ? [t[1].x, t[1].z] : null, motor: motorKerja() && !(naik && motor === motorKerja()) ? [motorKerja().x, motorKerja().z] : g.s.curian && !naik ? [motorCuri.x, motorCuri.z] : null }; };

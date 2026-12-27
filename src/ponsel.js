@@ -40,7 +40,7 @@ export function buatPonsel({ hari, peta, foto, simpan }) {
       const besar = (n, cls) => el('p', `hp-saldo ${cls ?? ''}`, rp(n)), ul = el('ul');
       if (halaman === 'uang') { for (const [m, untuk, n] of s.catatan.slice(-9).reverse()) ul.append(baris(`${g.jamTeks(m)} ${untuk}`, `${n > 0 ? '+' : '−'}${rp(Math.abs(n))}`)); if (!ul.children.length) ul.append(baris('Belum ada uang yang lewat.', '')); return [tab, besar(s.uang), el('h3', '', 'Hari ini'), ul]; }
       if (halaman === 'usaha') return [tab, ...usaha(g, besar)];
-      if (s.sewa.status === 'jalan') ul.append(baris('Sewa kamar, malam ini', rp(g.sisaSewa())));
+      if (s.sewa.status === 'jalan') { const li = baris('Sewa kamar, malam ini', rp(g.sisaSewa())), b = el('button', 'hp-bayar', 'Bayar'); b.disabled = s.uang < g.sisaSewa(); b.onclick = () => { g.bayarSewa(g.sisaSewa()); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); }
       s.utang.forEach(([k, n, tempo], i) => { const li = baris(k, rp(n)), b = el('button', 'hp-bayar', s.uang >= n || n <= 20 ? 'Bayar' : `Cicil ${rp(20)}`); if (tempo) li.firstChild.append(el('small', '', `Jatuh tempo hari ke-${tempo}`)); b.disabled = s.uang < Math.min(n, 20) || !!s.buron; b.onclick = () => { g.lunasi(i, s.uang >= n ? n : 20); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); });
       if (!ul.children.length) ul.append(baris('Tidak ada. Nikmati selagi bisa.', ''));
       return [tab, besar(g.totalUtang(), 'merah'), ul, ...pinjol(g)];

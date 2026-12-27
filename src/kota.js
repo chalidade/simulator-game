@@ -5,6 +5,7 @@ import { place } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
 import { MOBIL_PARKIR } from './data.js';
+import { RUMAH } from './rumah.js';
 import { LAPAK } from './usaha.js';
 import { GEROBAK, MEJA_KAFE } from './keseharian.js';
 import { BIS, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
@@ -219,6 +220,10 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     sign(8.6, 1, 27.3, 4.5, z0 - .32, Math.PI, (g, w, h) => tulis(g, w, h, '#1b1b1d', '#ffe2b0', 'KOPI MAHAL DIKIT', 'dikitnya di gelas'));
     for (const [x, z] of MEJA_KAFE) { box('wood', '#6b4a30', x - .34, x + .34, .7, .74, z - .34, z + .34); box('plain', '#22242a', x - .03, x + .03, 0, .7, z - .03, z + .03); block(x - .34, x + .34, z - .34, z + .34, .8); add(new THREE.CylinderGeometry(.045, .035, .1, 10), 'plain', '#f4efe2', x - .15, .79, z); box('plain', '#aeb2b6', x + .02, x + .26, .74, .755, z - .14, z + .14); } sebar(props.plastic_stool, MEJA_KAFE.flatMap(([x, z]) => [[x - .72, 0, z, 0], [x + .72, 0, z, 1]]));
     lamps.push([24.6, 3, 18, 9, '#ffcf8a'], [30.4, 3, 18, 9, '#ffcf8a']); pot.push([25.2, 14.5], [29.4, 14.5], [21.5, 14.6], [33.1, 14.6]); { const [a, , b] = GEROBAK.di; block(a - .8, a + .8, b - .4, b + .4, 2); }
+  }
+  { // bangku panjang di terminal, dan papan kamar kosong
+    const [x, z] = RUMAH[0].di; box('wood', '#8a6240', x - 1.1, x + 1.1, .42, .48, z - 1.1, z - .7); box('wood', '#8a6240', x - 1.1, x + 1.1, .7, .95, z - 1.12, z - 1.06); for (const e of [-.95, .95]) box('plain', '#4b4f52', x + e - .04, x + e + .04, 0, .95, z - 1.1, z - .72); block(x - 1.1, x + 1.1, z - 1.12, z - .7, 1);
+    for (const [R, warna, teks] of [[RUMAH[2], '#6b5aa8', 'ada jendela'], [RUMAH[3], '#2f7d5b', 'tiga petak, dua kunci']]) { const [a, b] = R.di; box('plain', '#4b4f52', a - .54, a - .48, 0, 2.3, b - .03, b + .03); block(a - .56, a - .46, b - .06, b + .06, 2.3); sign(1.5, .8, a - .47, 1.95, b, Math.PI / 2, (g, w, h) => tulis(g, w, h, warna, '#fff', R.nama.toUpperCase(), teks)); }
   }
   for (const [id, { di: [x, z] }] of Object.entries(LAPAK)) { block(x - .8, x + .8, z - .4, z + .4, 2); solid.at(-1).lapak = id; }      // gerobak pemain; dinyalakan di usaha.js
   { // sekolah, menghadap utara
