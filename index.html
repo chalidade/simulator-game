@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gang Sempit: Hari Pertama</title>
-<meta name="claude:search" content="Game simulator kehidupan 3D di browser, satu hari di gang sempit Jakarta. Pemain berjalan di gang, mengobrol dengan warga, mengantar pesanan dan galon untuk mencari uang, makan di warung, lalu membayar sewa kamar sebelum jam delapan malam. Bergaya komedi satir dengan pilihan yang mengubah akhir hari.">
+<meta name="claude:search" content="Game simulator kehidupan 3D di browser, satu hari di gang sempit Jakarta dan kampung kota di sekelilingnya. Pemain berjalan di gang, mengobrol dengan warga, ngojek naik motor, mengantar pesanan untuk mencari uang, makan di warung, lalu membayar sewa kamar sebelum jam delapan malam. Bergaya komedi satir dengan pilihan yang mengubah akhir hari.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
 <link rel="stylesheet" href="./src/style.css">
 </head>
@@ -13,14 +13,20 @@
 <div id="marks" aria-hidden="true"></div>
 
 <div id="hud" hidden>
-  <section id="waktu"><p id="jam">06.00</p><p id="tujuan" aria-live="polite"></p></section>
+  <section id="waktu"><p id="jam">06.00</p><p id="tujuan" aria-live="polite"></p><button id="batal" hidden>Batalkan pesanan <kbd>X</kbd></button></section>
   <section id="status">
     <p id="uang"><b></b><span id="selisih" aria-hidden="true"></span></p>
     <div class="bar" id="b-sewa"><span>Sewa</span><i><u></u></i><em></em></div>
     <div class="bar" id="b-tenaga"><span>Tenaga</span><i><u></u></i><em></em></div>
+    <div class="bar" id="b-bensin" hidden><span>Bensin</span><i><u></u></i><em></em></div>
+    <div class="bar" id="b-curiga" hidden><span>Curiga</span><i><u></u></i><em></em></div>
     <div class="bar" id="b-sehat"><span>Sehat</span><i><u></u></i><em></em></div>
   </section>
   <div id="kabar" role="status"></div>
+  <p id="celetuk" hidden></p>
+  <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
+  <p id="laju" hidden></p>
+  <canvas id="mini" width="320" height="320" role="button" aria-label="Buka peta"></canvas>
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
   <div id="tombol"><button id="lari" aria-pressed="false">Lari</button><button id="buka-koper">Koper <kbd>I</kbd></button><button id="buka-menu">Menu <kbd>Esc</kbd></button></div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
@@ -30,10 +36,13 @@
 
 <div class="layar" id="koper" hidden><div class="isi"><header><h2>Koper</h2><button data-tutup>Tutup</button></header><div id="kotak"></div><div id="rinci"></div><h3>Utang dan tagihan</h3><ul id="tagihan"></ul><h3>Orang yang mulai kenal kamu</h3><ul id="kenal"></ul></div></div>
 
+<div class="layar" id="peta" hidden><div class="isi"><header><h2>Peta</h2><button data-tutup>Tutup</button></header><canvas aria-label="Peta kampung"></canvas></div></div>
+
 <div class="layar" id="menu" hidden><div class="isi kecil"><header><h2>Menu</h2><button data-tutup>Lanjut main</button></header>
   <label><input type="checkbox" id="suara" checked> Suara</label>
   <label><input type="checkbox" id="hantu" checked> Hantu boleh muncul</label>
-  <p>Jalan: W A S D atau panah. Lari: Shift. Bicara dan ambil: E. Koper: I. Seret layar untuk memutar kamera, gulir untuk mendekat.</p>
+  <p>Jalan: W A S D atau panah. Lari: Shift. Bicara, ambil, naik dan turun motor: E. Batalkan pesanan ojol: X. Koper: I. Peta: M. Di motor: W gas, S rem, A dan D belok, Spasi klakson. Seret layar untuk memutar kamera, gulir untuk mendekat.</p>
+  <p id="dukung-menu" hidden></p>
   <p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0).<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p>
   <button id="ulang">Ulangi hari dari pagi</button></div></div>
 
@@ -42,11 +51,13 @@
   <p>Kemarin kamu tiba di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam. Sisa uangmu Rp<span id="modal"></span> ribu, dan kamar ini belum dibayar.</p>
   <p id="muat">Membangun gang…</p>
   <div id="mulai" hidden><button id="lanjutkan" hidden>Lanjutkan</button><button id="baru">Mulai hari pertama</button></div>
-  <small>Satu hari di game sekitar 9 menit. Paling enak di laptop.</small>
+  <p id="dukung-mulai" hidden></p>
+  <small>Satu hari di game sekitar 22 menit, dan tersimpan otomatis. Paling enak di laptop.</small>
 </div></div>
 
 <div class="layar" id="akhir" hidden><div class="isi"><p id="a-hari">Hari pertama selesai</p><h2 id="a-judul"></h2><p id="a-teks"></p>
   <div id="a-angka"></div><div id="a-kolom"><div><h3>Uang hari ini</h3><table id="a-uang"></table></div><div><h3>Yang ikut ke besok</h3><ul id="a-ingat"></ul></div></div>
+  <p id="dukung-akhir" hidden></p>
   <button id="lagi">Main lagi dari pagi</button><small>Hari kedua sedang dibuat.</small></div></div>
 <div id="gelap" aria-hidden="true"><p></p></div>
 <script type="module" src="./src/main.js"></script>

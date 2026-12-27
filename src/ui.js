@@ -1,16 +1,22 @@
-import { ATUR, BARANG, ORANG, penutup } from './data.js';
+import { ATUR, BARANG, OJEK, ORANG, PARKIRAN, penutup } from './data.js';
+import { lokasi } from './peta.js';
+import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
 
 export const $ = (q) => document.querySelector(q);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const rp = (n) => `${n < 0 ? '−' : ''}Rp${Math.abs(Math.round(n))} ribu`;
 
+// "Didukung oleh" hanya muncul kalau slot layar sedang disewa; daftar lengkapnya di menu
+{ const utama = isiSlot('layar'), tulis = (q, awal, daftar) => { const e = $(q); e.hidden = !daftar.length; e.replaceChildren(document.createTextNode(awal), ...daftar.flatMap((s, i) => { const a = el(s.tautan ? 'a' : 'span', '', s.nama); if (s.tautan) { a.href = s.tautan; a.target = '_blank'; a.rel = 'sponsored noopener'; } return i ? [document.createTextNode(', '), a] : [a]; })); };
+  for (const q of ['#dukung-mulai', '#dukung-akhir']) tulis(q, 'Season ini didukung oleh ', utama ? [utama] : []); tulis('#dukung-menu', 'Sponsor: ', sponsorAktif()); }
+
 // ---- HUD ------------------------------------------------------------------------
 const last = {};
 const put = (key, value, set) => { if (last[key] !== value) { last[key] = value; set(value); } };
 const bar = (id, frac, label, low) => put(id, `${Math.round(frac * 100)}|${label}|${low}`, () => { const b = $(id); b.querySelector('u').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; b.querySelector('em').textContent = label; b.classList.toggle('rendah', !!low); });
 
-export function hud(g) {
+export function hud(g, laju = null) {
   const s = g.s;
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; });
   put('tujuan', g.tujuan(), (v) => { $('#tujuan').textContent = v; });
@@ -19,6 +25,12 @@ export function hud(g) {
   put('sewa', k, (v) => { $('#b-sewa').hidden = !v; });
   if (k) bar('#b-sewa', Math.min(ATUR.sewa, w.bayar + s.uang) / ATUR.sewa, `${ATUR.sewa}`);
   bar('#b-tenaga', s.tenaga / 100, `${Math.round(s.tenaga)}`, s.tenaga < 20);
+  const isi = g.tangki().bensin, bermotor = s.motor.ada || !!(s.curian && s.pakaiCuri);
+  put('motor', bermotor, (v) => { $('#b-bensin').hidden = !v; });
+  if (bermotor) bar('#b-bensin', isi / 100, `${Math.round(isi)}`, isi < 12);
+  const c = s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
+  put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
+  put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { $('#laju').hidden = v === null; $('#laju').textContent = `${v} km/jam`; });
   bar('#b-sehat', s.sehat / 10, `${s.sehat}`, s.sehat < 4);
 }
 export function uangBerubah(n) {
@@ -29,6 +41,18 @@ export function kabar(teks, nada) {
   const p = el('p', nada === 'biasa' ? '' : nada, teks), box = $('#kabar'); box.append(p);
   while (box.children.length > 3) box.firstChild.remove();
   setTimeout(() => p.remove(), 2600 + teks.length * 45); play.kabar();
+}
+
+/** Ucapan orang yang dibonceng, tanpa menghentikan permainan. */
+let hilang;
+export function celetuk(id, teks) { const p = $('#celetuk'), b = el('b', '', ORANG[id].nama); b.style.color = ORANG[id].warna; p.replaceChildren(b, el('span', '', teks)); p.hidden = false; clearTimeout(hilang); hilang = setTimeout(() => { p.hidden = true; }, 2200 + teks.length * 55); play.kata(); }
+/** Kartu pesanan ojol yang menunggu jawaban. */
+export function tawaran(g) {
+  const k = $('#pesanan'); k.hidden = !g; if (!g) return;
+  const p = OJEK[g.s.ojek.i], sisa = ATUR.lewati - g.s.dilewati;
+  $('#p-jenis').textContent = { penumpang: 'Penumpang', makanan: 'Makanan', paket: 'Paket' }[p.jenis]; $('#p-ongkos').textContent = rp(g.tarifOjek());
+  $('#p-rute').textContent = `${lokasi(p.dari).nama} ke ${lokasi(p.ke).nama}`; $('#p-isi').textContent = `${p.siapa ? ORANG[p.siapa].nama : p.barang}, ${Math.round(g.jarakOjek() / 10) * 10} meter`;
+  const l = $('#lewati'); l.disabled = !sisa; l.firstChild.textContent = sisa ? `Lewati (sisa ${sisa}) ` : 'Tidak bisa lewat ';
 }
 
 // ---- dialogue --------------------------------------------------------------------
@@ -115,6 +139,7 @@ export function akhir(g) {
     s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',
     T.dodi === 'talang' && 'Dodi berutang mi padamu. Dia bilang besok.', T.dodi === 'balik' && 'Dodi tidur lapar, dan tidak marah.', T.pelamar === 'ingat' && 'Satu pelamar pulang dengan uangnya.', T.pelamar === 'biar' && 'Satu pelamar baru saja membayar seragam.',
+    ...s.maling.korban.map((i) => PARKIRAN[i].besok), s.curian && 'Motor orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.polisi && 'Polisi tahu alamatmu.', s.maling.dijual && !T.polisi && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
     T.rompal === 'pinjam' && 'Bang Rompal sekarang hafal pintumu.', T.rompal === 'tolak' && 'Bang Rompal mencentang sesuatu di sebelah namamu.', T.ibu === 'jujur' && 'Ibu tahu kantornya bohong.', T.ibu === 'baik' && 'Ibu percaya kamu baik-baik saja. Hampir.', T.putih && 'Ada yang menitip salam dari jemuran.',
   ].filter(Boolean);
   $('#a-ingat').replaceChildren(...ingat.map((t) => el('li', '', t))); $('#akhir').hidden = false; $('#lagi').focus({ preventScroll: true });

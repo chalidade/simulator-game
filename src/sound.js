@@ -1,5 +1,5 @@
 // Small synthesised sounds; nothing to download.
-let ctx, out, noise, bed, on = true;
+let ctx, out, noise, bed, knalpot, on = true;
 export function startSound() {
   if (ctx) return void ctx.resume?.();
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
@@ -32,8 +32,17 @@ export const play = {
   ketuk: () => { for (let i = 0; i < 3; i++) setTimeout(() => hit(320, 1.2, .09), i * 140); },
   langkah: (lari) => hit(lari ? 520 : 420, lari ? .5 : .3, .06),
   kabar: () => tone(660, 0, .18, .08, 'sine'),
+  klakson: () => { tone(440, 0, .22, .12, 'square'); tone(554, 0, .22, .1, 'square'); },
+  bentur: () => { hit(180, 1.6, .16); hit(900, .5, .08); },
+  peluit: () => { tone(2300, 0, .3, .1, 'square', 2500); tone(2300, .36, .5, .1, 'square', 2500); },
   bunyi: () => { tone(988, 0, .1, .12, 'square'); tone(1319, .12, .22, .1, 'square'); },
 };
+/** Suara mesin motor. laju dalam meter per detik, null untuk mati. */
+export function mesin(laju) {
+  if (!ctx) return;
+  if (!knalpot) { if (laju === null) return; const o = ctx.createOscillator(), p = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; p.type = 'square'; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; o.connect(f); p.connect(f); f.connect(g).connect(out); o.start(); p.start(); knalpot = { o, p, f, g }; }
+  const t = ctx.currentTime, r = 46 + (laju ?? 0) * 9; knalpot.o.frequency.setTargetAtTime(r, t, .08); knalpot.p.frequency.setTargetAtTime(r / 2, t, .08); knalpot.f.frequency.setTargetAtTime(260 + (laju ?? 0) * 60, t, .1); knalpot.g.gain.setTargetAtTime(laju === null ? 0 : .05 + laju * .007, t, .08);
+}
 let cricket = 0;
 /** Street rumble near the road, crickets at night. */
 export function ambience(dt, nearRoad, night) {
