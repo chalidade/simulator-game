@@ -1,3 +1,4 @@
+import { DAGANGAN, LAPAK } from './usaha.js';
 import { ATUR, ORANG, rp } from './data.js';
 import { JUMLAH_MOMEN, MOMEN, TINGKAT } from './momen.js';
 import { cariPesan } from './ponsel-data.js';
@@ -33,9 +34,10 @@ export function buatPonsel({ hari, peta, foto, simpan }) {
     },
     foto(m) { const g = el('img', 'hp-foto'); g.src = album.isi[m.id]; g.alt = m.takarir; return [el('h3', '', m.nama), g]; },
     dompet() {
-      const g = hari(), s = g.s, tab = el('div', 'hp-tab'); for (const [id, t] of [['uang', 'Uang'], ['utang', 'Utang']]) { const b = el('button', id === halaman ? 'on' : '', t); b.onclick = () => { halaman = id; pilih = null; gambar(); }; tab.append(b); }
+      const g = hari(), s = g.s, tab = el('div', 'hp-tab'); for (const [id, t] of [['uang', 'Uang'], ['utang', 'Utang'], ['usaha', 'Usaha']]) { const b = el('button', id === halaman ? 'on' : '', t); b.onclick = () => { halaman = id; pilih = null; gambar(); }; tab.append(b); }
       const besar = (n, cls) => el('p', `hp-saldo ${cls ?? ''}`, rp(n)), ul = el('ul');
       if (halaman === 'uang') { for (const [m, untuk, n] of s.catatan.slice(-9).reverse()) ul.append(baris(`${g.jamTeks(m)} ${untuk}`, `${n > 0 ? '+' : '−'}${rp(Math.abs(n))}`)); if (!ul.children.length) ul.append(baris('Belum ada uang yang lewat.', '')); return [tab, besar(s.uang), el('h3', '', 'Hari ini'), ul]; }
+      if (halaman === 'usaha') return [tab, ...usaha(g, besar)];
       if (s.sewa.status === 'jalan') ul.append(baris('Sewa kamar, malam ini', rp(g.sisaSewa())));
       s.utang.forEach(([k, n, tempo], i) => { const li = baris(k, rp(n)), b = el('button', 'hp-bayar', s.uang >= n || n <= 20 ? 'Bayar' : `Cicil ${rp(20)}`); if (tempo) li.firstChild.append(el('small', '', `Jatuh tempo hari ke-${tempo}`)); b.disabled = s.uang < Math.min(n, 20) || !!s.buron; b.onclick = () => { g.lunasi(i, s.uang >= n ? n : 20); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); });
       if (!ul.children.length) ul.append(baris('Tidak ada. Nikmati selagi bisa.', ''));
@@ -43,6 +45,12 @@ export function buatPonsel({ hari, peta, foto, simpan }) {
     },
     catatan() { const g = hari(), s = g.s, ul = el('ul'); if (s.sewa.status === 'jalan') ul.append(baris('Sewa kamar, malam ini', rp(g.sisaSewa()))); for (const [k, , tempo] of s.utang) if (tempo) ul.append(baris(k, `hari ke-${tempo}`)); if (!ul.children.length) ul.append(baris('Tidak ada yang jatuh tempo.', '')); return [el('h3', '', 'Sekarang'), el('p', '', g.tujuan()), el('h3', '', 'Yang jatuh tempo'), ul]; },
   };
+  function usaha(g, besar) {
+    const u = g.s.usaha, ul = el('ul'), hari = Object.entries(u.buku).slice(-7).reverse(), total = hari.reduce((a, [, n]) => a + n, 0), bon = u.bon.reduce((a, [, n]) => a + n, 0);
+    if (!u.jenis) { if (!hari.length) return [el('p', '', `Belum punya usaha. Bang Udin di pasar menjual gerobak bekas, ${rp(ATUR.usaha.modal)}.`)]; ul.append(baris('Gerobakmu sudah dijual.', '')); } else for (const [k, v] of [[DAGANGAN[u.jenis].nama, LAPAK[u.tempat].nama], ['Izin usaha', u.izin === 'ada' ? 'ada' : u.izin ? 'sedang antre' : 'belum ada'], ['Bon pelanggan', bon ? rp(bon) : 'kosong']]) ul.append(baris(k, v));
+    const buku = el('ul'); for (const [h, n] of hari) buku.append(baris(`Hari ke-${h}`, `${n < 0 ? '−' : '+'}${rp(Math.abs(n))}`)); if (!hari.length) buku.append(baris('Belum pernah buka.', ''));
+    return [besar(Math.abs(total), total < 0 && 'merah'), el('p', 'hp-kecil', `${total < 0 ? 'Rugi' : 'Hasil'} tujuh hari buka terakhir, sesudah bahan dan upah`), ul, el('h3', '', 'Buku hasil'), buku];
+  }
   /** Pilih jumlah, lalu ditanya untuk apa. Jawabannya dipakai orang untuk menyapa, bukan untuk menolak. */
   function pinjol(g) {
     const kotak = el('div', 'hp-pinjol'), lama = g.pinjaman(); kotak.append(el('b', '', 'SenyumCash'), el('small', '', 'Cair sepuluh detik. Menyesalnya menyusul.')); if (!g.bukaPinjol()) { kotak.append(el('p', '', 'Akunmu sedang diperiksa. Buka lagi besok.')); return [kotak]; }

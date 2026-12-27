@@ -1,6 +1,7 @@
 // Semua isi hari pertama ada di sini: nama, harga, jam, dan dialog.
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
+import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
 import { judulHari, malam } from './cerita.js';
 import { BANTU, JADWAL, KATA } from './jadwal-data.js';
@@ -47,6 +48,8 @@ export const ATUR = {
   curiMobil: { alarm: .8, bobol: 35, lapor: 20, jebakan: [.55, .75], bocor: .8, ganti: 1000, laju: 11.5 },
   bis: { ongkos: 4, buka: 5, tutup: 22, gelapPeluang: .5 },
   // kerja tanpa kendaraan, lihat shift.js
+  // gerobak sendiri, lihat usaha.js. sial: peluang hari buruk waktu dititipkan; kabur: peluang penjaga berupah murah membawa hasilnya; hilang: peluang ada yang hilang kalau bermalam di luar gang
+  usaha: { modal: 350, jam: 5, dasar: 45, pas: 30, lelah: 20, bon: 15, bonBayar: .6, upah: [45, 70], titip: [90, 210, .8], sial: .1, rugi: 60, kabur: .3, hilang: [.15, 40], denda: 80, suap: 40, lolos: .5, calo: 100 },
   toko: { upah: 110, potong: 20, lelah: 22 }, stand: { jam: 5, pokok: 50, perGelas: 2, lelah: 18 },
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
@@ -80,6 +83,7 @@ export const ORANG = {
   pembeli: { nama: 'Pembeli', warna: '#2c7a5b' },
   bocah: { nama: 'Anak kecil', warna: '#a8690c' },
   agen: { nama: 'Agen grosir', warna: '#6b5aa8' },
+  wawan: { nama: 'Mas Wawan', warna: '#2c7a5b' },
   satpol: { nama: 'Petugas ketertiban', warna: '#5a6b34' },
   rt: { nama: 'Pak RT', warna: '#7a5a1c' },
   sum: { nama: 'Mbak Sum', warna: '#a85f1c' },
@@ -546,7 +550,7 @@ export const DIALOG = {
     const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
     return { baris: [[id, n && sudah !== undefined && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
       b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => ({ baris: [[id, b.minta]], pilihan: [...b.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }) },
-      id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
+      id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'udin' && !s.buron && jualBeliGerobak(g), id === 'rt' && !s.buron && urusIzin(g), id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
       id === 'rt' && !s.buron && s.lirik.n >= 3 && { t: 'Titip maaf ke korban lewat Pak RT', harga: ATUR.dicari.maaf, aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf dua kali. Yang kedua baru terdengar seperti kamu.']] }; } },
       { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
       { t: 'Pamit' }] };

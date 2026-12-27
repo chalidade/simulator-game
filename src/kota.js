@@ -5,6 +5,7 @@ import { place } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
 import { MOBIL_PARKIR } from './data.js';
+import { LAPAK } from './usaha.js';
 import { GEROBAK, MEJA_KAFE } from './keseharian.js';
 import { BIS, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
@@ -219,6 +220,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     for (const [x, z] of MEJA_KAFE) { box('wood', '#6b4a30', x - .34, x + .34, .7, .74, z - .34, z + .34); box('plain', '#22242a', x - .03, x + .03, 0, .7, z - .03, z + .03); block(x - .34, x + .34, z - .34, z + .34, .8); add(new THREE.CylinderGeometry(.045, .035, .1, 10), 'plain', '#f4efe2', x - .15, .79, z); box('plain', '#aeb2b6', x + .02, x + .26, .74, .755, z - .14, z + .14); } sebar(props.plastic_stool, MEJA_KAFE.flatMap(([x, z]) => [[x - .72, 0, z, 0], [x + .72, 0, z, 1]]));
     lamps.push([24.6, 3, 18, 9, '#ffcf8a'], [30.4, 3, 18, 9, '#ffcf8a']); pot.push([25.2, 14.5], [29.4, 14.5], [21.5, 14.6], [33.1, 14.6]); { const [a, , b] = GEROBAK.di; block(a - .8, a + .8, b - .4, b + .4, 2); }
   }
+  for (const [id, { di: [x, z] }] of Object.entries(LAPAK)) { block(x - .8, x + .8, z - .4, z + .4, 2); solid.at(-1).lapak = id; }      // gerobak pemain; dinyalakan di usaha.js
   { // sekolah, menghadap utara
     const [x0, x1, , z1] = L('sekolah'); T.box('ground', '#b0a48f', x0, x1, -.1, .004, -54, z1); box('plaster', '#f0dca8', x0 + 1, x1 - 1, 0, 3.4, z1 - 8, z1); block(x0 + 1, x1 - 1, z1 - 8, z1, 3.4); add(pelana(x1 - x0 - 1, 10, 1.9), 'genteng', '#b5563a', (x0 + x1) / 2, 3.4, z1 - 4); box('plain', '#8a4a3a', x0 + 1, x1 - 1, 0, .9, z1 - 8.04, z1 - 8);
     for (let x = x0 + 4; x < x1 - 2; x += 5.4) { box('window', '#5f7f8c', x, x + 2.4, 1.2, 2.5, z1 - 8.06, z1 - 8); box('wood', '#8f1d1a', x + 3.1, x + 4, 0, 2.2, z1 - 8.06, z1 - 8); }
