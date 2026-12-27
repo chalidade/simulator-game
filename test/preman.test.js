@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ADEGAN, ATUR, DIALOG, ORANG, penutup } from '../src/data.js';
+import { lokasi } from '../src/peta.js';
+import { Hari } from '../src/state.js';
+
+const mulai = () => { const g = new Hari(); g.acak = () => 0; g.s.tanda.kenalIda = true; g.tagihanBaru(); return g; };
+const opsi = (n, t) => n.pilihan.find((p) => p.t.includes(t));
+
+test('melawan preman menaikkan nama dan tidak pernah dihitung kejahatan', () => {
+  for (const a of ADEGAN) {
+    const g = mulai(), n = g.s.nama; let hasil; opsi(DIALOG.preman(g, a, (h) => { hasil = h; }), 'lawan').aksi().selesai(); assert.equal(hasil, 'lawan'); assert.ok(lokasi(a.di) && ORANG[a.korban]);
+    g.lawanPreman(a.id); assert.equal(g.s.nama, n + ATUR.preman.nama); assert.equal(g.s.jahat.pukul, 0); assert.equal(g.s.jejakKotor, 0); assert.equal(g.s.buronPada, null);
+    assert.equal(g.s.preman.dendam, g.s.menit + ATUR.preman.dendam[0]);
+  }
+});
+
+test('setelah menang: menolak imbalan menaikkan nama lagi, menerima menambah uang', () => {
+  const g = mulai(), a = ADEGAN[0], n = g.s.nama, u = g.s.uang; opsi(DIALOG.diselamatkan(g, a), 'simpan').aksi().selesai(); assert.equal(g.s.nama, n + 1); assert.equal(g.s.uang, u);
+  opsi(DIALOG.diselamatkan(g, a), 'Terima').aksi().selesai(); assert.equal(g.s.nama, n + 1); assert.equal(g.s.uang, u + ATUR.preman.imbalan);
+});
+
+test('membayar mengundang mereka lagi, membiarkan menurunkan nama, kalah kehilangan uang', () => {
+  const a = ADEGAN[0], b = mulai(); opsi(DIALOG.preman(b, a, () => {}), 'Bayarkan').aksi().selesai(); assert.equal(b.s.uang, ATUR.uang - ATUR.preman.jatah); assert.ok(b.s.preman.dendam > b.s.menit);
+  const c = mulai(), n = c.s.nama; opsi(DIALOG.preman(c, a, () => {}), 'Bukan').aksi().selesai(); assert.equal(c.s.nama, n - 1); assert.equal(c.s.preman.dendam, null);
+  const d = mulai(); DIALOG.kalahPreman(d, a).selesai(); assert.equal(d.s.uang, ATUR.uang - 25); assert.equal(d.s.nama, n + 1); assert.equal(d.s.sehat, ATUR.sehat - 1);
+});
+
+test('Bang Rompal: nama naik sekali, dan utang kepadanya bertambah', () => {
+  const g = mulai(), n = g.s.nama; g.s.tanda.rompal = 'pinjam'; assert.ok(g.lawanRompal()); assert.equal(g.s.nama, n + 1); assert.equal(g.totalUtang(), 50); assert.equal(g.lawanRompal(), false); assert.equal(g.s.nama, n + 1);
+});
+
+test('dua kali membela warga punya penutup sendiri; simpanan lama tetap bisa dibuka', () => {
+  const g = mulai(); g.lawanPreman('pasar'); g.lawanPreman('halte'); assert.equal(penutup(g)[0], 'Namamu disebut orang');
+  const s = structuredClone(g.s); delete s.preman; assert.deepEqual(new Hari(s).s.preman.selesai, {});
+});

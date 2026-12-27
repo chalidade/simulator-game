@@ -8,6 +8,7 @@ import { Hari, VERSI } from './state.js';
 import { DATAR, LUBANG, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
 import { petaBesar, petaKecil } from './peta-layar.js';
 import { buatLaga } from './laga.js';
+import { buatPreman } from './preman.js';
 import { Motor } from './motor.js';
 import { gambarIklan } from './iklan.js';
 import { isiSlot } from './sponsor.js';
@@ -89,7 +90,7 @@ async function start(panas) {
   function mulai(d) {
     g = new Hari(d?.s); dengar(g); larut = false;
     const p = d ? V(d.x, 0, d.z) : bangun; hero.position.copy(p); hero.heading = d ? d.h : Math.PI / 2; hero.state = 'free'; hero.speed = 0;
-    naik = false; seragam(false); kejar = null; laga.bubar(); jejak.length = 0; motor = motorYanto; motorYanto.object.visible = g.s.motor.ada; aturParkir();
+    naik = false; seragam(false); kejar = null; laga.bubar(); preman.bubar(); jejak.length = 0; motor = motorYanto; motorYanto.object.visible = g.s.motor.ada; aturParkir();
     if (g.s.motor.ada) motorYanto.taruh(g.s.motor.x, g.s.motor.z, g.s.motor.h); if (g.s.curian) motorCuri.taruh(g.s.curian.x, g.s.curian.z, g.s.curian.h); if (d?.naik && (g.s.curian && g.s.pakaiCuri || g.s.motor.ada)) naikMotor(g.s.pakaiCuri ? motorCuri : motorYanto); tawaran(g.s.ojek?.tahap === 'tawar' ? g : null);
     cam.yaw = hero.heading + Math.PI; $('#judul').hidden = true; $('#akhir').hidden = true; $('#hud').hidden = false; $('#hantu').checked = g.s.hantu; main = true; jeda = false;
     for (const id in jalur) jalur[id].i = 0;
@@ -118,7 +119,7 @@ async function start(panas) {
     if (tampak('kantoran', (j > 7.2 && j < 8.1) || (j > 17.6 && j < 18.4))) { jalur.kantoran.i = 0; taruh('kantoran', .55, -35, 0); }
     const pg = T.pelamar && !bicara.aktif; if (tampak('pelamar', j > 8.3 && j < 10.6 && !(pg && jalur.pelamar.usai))) { jalur.pelamar.i = 0; jalur.pelamar.usai = false; taruh('pelamar', -9, 1, Math.PI / 2); }
     if (tampak('rompal', j > 18.5 && j < 21.8)) { jalur.rompal.i = 0; jalur.rompal.tunggu = 0; taruh('rompal', -.4, 2.4, Math.PI); }
-    for (const id of PENUMPANG) { if (warga[id].laga) continue; const o = s.ojek, p = o && OJEK[o.i]; if (p?.siapa === id && o.tahap === 'antar') { warga[id].object.visible = true; continue; } if (warga[id].state === 'riding') { warga[id].leave(); warga[id].object.rotation.z = 0; }
+    for (const id of PENUMPANG) { if (warga[id].laga || preman.pakai(id)) continue; const o = s.ojek, p = o && OJEK[o.i]; if (p?.siapa === id && o.tahap === 'antar') { warga[id].object.visible = true; continue; } if (warga[id].state === 'riding') { warga[id].leave(); warga[id].object.rotation.z = 0; }
       if (tampak(id, p?.siapa === id && o.tahap === 'jemput')) { const [x, z] = lokasi(p.dari).di, y = jalanRaya(x, z); taruh(id, x + y[0] * 2.6, z + y[1] * 2.6, Math.atan2(-y[0], -y[1])); warga[id].position.y = tinggi(warga[id].position.x, warga[id].position.z); } }
     world.ghost.visible = j >= 22.5 && s.hantu;
   }
@@ -302,18 +303,23 @@ async function start(panas) {
     if (g.s.motor.ada) dorong(motorYanto, .55); if (g.s.curian) dorong(motorCuri, .55); ramai.senggol(p, R);
   }
   // ---- berkelahi ---------------------------------------------------------------------------------------
-  const laga = buatLaga({ hero, warga, kolam: PENUMPANG, ramai, tembok, pandang, peluang: Math.random, sibuk: (id) => g.s.ojek && OJEK[g.s.ojek.i].siapa === id,
+  const dipesan = (id) => g.s.ojek && OJEK[g.s.ojek.i].siapa === id;
+  const laga = buatLaga({ hero, warga, preman: ['codet', 'gondrong', 'rompal'], kolam: PENUMPANG, ramai, tembok, pandang, peluang: Math.random, sibuk: (id) => dipesan(id) || preman.pakai(id),
     orangDekat: (x, z, r) => [...ramai.orang.filter((o) => !o.jauh && !o.ambil && Math.hypot(o.x - x, o.z - z) < r), ...Object.entries(warga).filter(([, p]) => p.object.visible && !p.laga && Math.hypot(p.position.x - x, p.position.z - z) < r).map(([id, p]) => ({ id, p, x: p.position.x, z: p.position.z }))],
     kabari: {
       bunyi: () => play.pukul(), lelah: (n) => g.lelah(n), memukul: (n, id) => g.memukul(n, id), keroyok: () => { celetuk('warga', 'Woi! Ada yang mukul orang! Pegangi!'); play.peluit(); },
-      kenal: (id, l) => { if (id === 'kakek') return kabar('Tanganmu berhenti sendiri.'); if (g.pukulKenal(id)) celetuk(id, id === 'rompal' ? 'Oh. Begitu caranya?' : 'Aduh! Kamu kenapa?'); laga.kerubung(l.filter((o) => o.id !== id)); },
+      kenal: (id, l) => { if (id === 'kakek') return kabar('Tanganmu berhenti sendiri.'); if (g.pukulKenal(id)) celetuk(id, 'Aduh! Kamu kenapa?'); laga.kerubung(l.filter((o) => o.id !== id)); },
+      tantang: (id) => { if (id !== 'rompal') preman.lawan(); else celetuk('rompal', 'Oh. Begitu caranya?'); }, menang: (id) => { if (id !== 'rompal') preman.menang(); else if (g.lawanRompal()) kabar('Dari balik beberapa pintu terdengar tepuk tangan, pelan sekali.', 'baik'); },
       polisi: () => g.keributan(),
-      kalah: (massa) => { ajak(massa ? DIALOG.dikeroyok(g) : DIALOG.kalah(g)).then(async () => { if (g.s.tamat) return laga.bubar(); await gelap(g.jamTeks(), 900, () => { laga.bubar(); kejar = null; ramai.pemburu.length = 0; if (massa) keluarKantor(); aturWarga(true); }); }); },
+      kalah: (massa, lawannya) => { ajak(massa ? DIALOG.dikeroyok(g) : lawannya ? lawannya === 'rompal' ? DIALOG.kalahPreman(g, null) : preman.kalah() : DIALOG.kalah(g)).then(async () => { if (g.s.tamat) return laga.bubar(); await gelap(g.jamTeks(), 900, () => { laga.bubar(); preman.bubar(); kejar = null; ramai.pemburu.length = 0; if (massa) keluarKantor(); aturWarga(true); }); }); },
     } });
+  const preman = buatPreman({ hero, warga, laga, hari: () => g, tembok, pandang, ajak, celetuk, kabar, bebas: (id) => !dipesan(id) && !warga[id].laga,
+    boleh: () => !naik && !kejar && !g.s.buron && hero.state === 'free' && !g.penuh() && !(hero.position.x < world.room.x1 && hero.position.x > world.room.x0 && hero.position.z > world.room.z0 && hero.position.z < world.room.z1) });
   const serang = (jenis) => { if (main && !jeda && !sibuk && !bicara.aktif && !naik && !g.penuh() && (hero.state === 'free' || hero.state === 'action')) laga.serang(jenis); };
   $('#pukul').onclick = () => serang('pukul'); $('#tendang').onclick = () => serang('tendang');
   /** Berdiri diam di dekat orang lewat, atau di dekat orang yang jatuh. */
   function pilihanLaga() {
+    const pr = !naik && hero.state === 'free' && preman.pilihan(); if (pr) return pr;
     if (naik || g.penuh() || g.s.ojek && g.s.ojek.tahap === 'antar') return null; const j = laga.dompet(), lihat = (f) => laga.saksi(f.p.position.x, f.p.position.z).length;
     if (j) return { aksi: 'Lihat dompetnya', node: () => DIALOG.dompet(g, j.id, () => { const l = laga.saksi(j.p.position.x, j.p.position.z); if (l.length) laga.kerubung(l); return l.length; }, () => { j.dompet = null; }) };
     if (laga.panas || hero.speed > .2 || hero.state !== 'free') return null; const t = laga.sasaran(1.6); if (!t?.o) return null;
@@ -384,7 +390,7 @@ async function start(panas) {
       if (!jeda) {
         hero.update(dt); motorYanto.pakai(naik && motor === motorYanto); motorCuri.pakai(naik && motor === motorCuri); if (naik) dudukkan(); else hero.position.y += (tinggi(hero.position.x, hero.position.z) - hero.position.y) * Math.min(1, dt * 14); if (hero.state === 'free' || hero.state === 'action') tabrak(hero.position);
         galon.visible = berat; paket.visible = g.punya('paket'); if (berat || paket.visible) pose(hero, 'bawa');
-        if (waktu) laga.update(dt); else laga.diam(dt); laga.poseHero(); gerakWarga(dt); $('#laga').hidden = naik || !(laga.panas || laga.sasaran(2.2));
+        if (waktu) { laga.update(dt); preman.update(dt); } else laga.diam(dt); laga.poseHero(); gerakWarga(dt); $('#laga').hidden = naik || !(laga.panas || laga.sasaran(2.2));
       }
       if (waktu) { g.motorDekat = Math.hypot(motorYanto.x + 5, motorYanto.z - 3) < 9; g.jalan(dt, !naik && lari && hero.speed > 2); aturWarga(); gerakKejar(dt); simpanLagi -= dt; if (simpanLagi < 0) { simpanLagi = 4; simpan(); } }
       if (larut && waktu) { larut = false; sibuk = true; if (naik) turun(); gelap('24.00', 700, () => { hero.position.copy(bangun); }).then(() => { sibuk = false; ajak(DIALOG.telepon(g)); }); }
@@ -461,7 +467,7 @@ async function start(panas) {
   $('#baru').onclick = () => { startSound(); mulai(); };
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g ? data() : null)); if (panas?.s) mulai(panas);
-  window.game = { lokasi, rute, OJEK, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
+  window.game = { lokasi, rute, OJEK, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 
 const gagal = (e) => { console.error(e); $('#muat').hidden = false; $('#muat').textContent = 'Gang gagal dimuat. Coba muat ulang halaman, atau pakai browser yang mendukung WebGL.'; };

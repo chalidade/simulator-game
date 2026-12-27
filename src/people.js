@@ -393,6 +393,11 @@ export const LOOKS_KOTA = {
     peci: '#17171b', moustache: '#1c1715', shirtMap: 'kotak:#c8d7c0:#4f7d5a:#2b4d3a', shirt: '#ffffff', cuff: '#c8d7c0', pants: '#4a4034',
   },
   raka: { height: 1.0, wide: .002, skin: '#d9b59b', hair: 'cap', face: { jaw: .04, brow: [548, 564, 550, 11] }, shirt: '#e0a02a', cuff: '#e0a02a', pants: '#2b2d33' },
+  codet: {
+    height: 1.04, wide: .03, belly: .03, skin: '#b88d72', hair: 'cap', face: { cheek: .06, jaw: .2, width: .05, brow: [540, 554, 556, 17], age: .4, stubble: 1 },
+    moustache: '#16110f', shirt: '#1c1c20', cuff: '#1c1c20', pants: '#3a4356',
+  },
+  gondrong: { height: 1.0, wide: .01, skin: '#c49a7e', hair: 'full', face: { jaw: .1, brow: [542, 556, 552, 14], stubble: .8 }, shirt: '#6d1f24', cuff: '#6d1f24', pants: '#23252b' },
   pengendara: { height: .98, wide: .008, skin: '#d6b49c', hair: 'cap', face: {}, helmet: '#e9e9e4', shirt: '#33506b', cuff: '#22262b', sleeve: '#33506b', pants: '#2b2d33' },
 };
 for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA)]) {

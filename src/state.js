@@ -16,6 +16,7 @@ export const awal = () => ({
   maling: { dicuri: 0, tertangkap: 0, dijual: 0, dikembalikan: 0, dikenali: false, hasil: 0, korban: [], motor: [] },   // motor: { i, akhir: dijual | kembali | tertangkap | ditinggal, ganti }, dipakai hari-hari berikutnya
   jahat: { pukul: 0, palak: 0, rampas: 0, hasil: 0, kantor: 0, korban: [] }, musuh: {}, ditangkap: 0,   // korban: { siapa, terlihat, uang, diganti }; ditangkap: semua kasus dihitung bersama
     // musuh: warga bernama yang pernah dipukul
+  preman: { selesai: {}, menang: 0, kalah: 0, dendam: null },   // selesai: tempat ke lawan | kalah | bayar | lewat | lari; dendam: menit teman-temannya datang
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
   jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang
   kejadian: 0, hantu: true, tamat: false,
@@ -23,7 +24,7 @@ export const awal = () => ({
 
 /** Aturan hari: jam, uang, koper, tagihan. Tidak tahu apa-apa soal tampilan. */
 export class Hari extends EventTarget {
-  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat } }; }
+  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat }, preman: { ...a.preman, ...simpanan?.preman } }; }
 
   #umum(jenis, isi) { this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
   kabar(teks, nada = 'biasa') { this.#umum('kabar', { teks, nada }); }
@@ -192,6 +193,21 @@ export class Hari extends EventTarget {
     const n = Math.min(ATUR.dendaPukul, s.uang); if (n) this.bayar(n, 'Denda dan ganti rugi'); if (n < ATUR.dendaPukul) this.utang(ATUR.dendaPukul - n, 'Denda dan ganti rugi'); this.lewat(240);
   }
   pingsan() { this.s.sehat = Math.max(1, this.s.sehat - 1); this.lelah(15); this.lewat(30); }
+  // ---- melawan preman ----
+  #dendam() { const s = this.s, [a, b] = ATUR.preman.dendam; s.preman.dendam ??= s.menit + a + (b - a) * this.acak(); }
+  /** Menang. tempat null: yang dilawan adalah mereka yang datang membalas, dan urusannya selesai di situ. */
+  lawanPreman(tempat) { const s = this.s; s.preman.menang++; this.namaBaik(tempat ? ATUR.preman.nama : 1); if (tempat) { s.preman.selesai[tempat] = 'lawan'; this.#dendam(); } }
+  /** Kalah juga dihargai kalau yang dibela warga, tapi dompetnya tetap diambil. */
+  kalahPreman(tempat) {
+    const s = this.s, P = ATUR.preman, n = Math.min(P.rampasMaks, Math.round(s.uang * P.rampas / 5) * 5); s.preman.kalah++; if (n) this.bayar(n, 'Diambil preman');
+    if (tempat) { s.preman.selesai[tempat] = 'kalah'; this.namaBaik(1); } this.pingsan();
+  }
+  bayarPreman(tempat) { this.bayar(ATUR.preman.jatah, 'Uang keamanan'); this.s.preman.selesai[tempat] = 'bayar'; this.#dendam(); }
+  lewatPreman(tempat) { this.s.preman.selesai[tempat] = 'lewat'; this.namaBaik(-1); }
+  balasDatang() { this.s.preman.dendam = null; }
+  /** Bang Rompal: warga lain diam-diam senang, tapi dia tidak meminjami lagi dan utangnya jadi lebih mahal. */
+  lawanRompal() { const s = this.s; if (s.musuh.rompal) return false; s.musuh.rompal = true; s.preman.menang++; this.namaBaik(1); if (s.tanda.rompal === 'pinjam') this.utang(50, 'Bang Rompal, “biaya sakit hati”'); this.#dendam(); return true; }
+
   /** Polisi datang ke tempat keributan. */
   keributan() { this.#jadiBuron('Polisi datang. Lari!'); this.#umum('dikejar'); }
 
