@@ -13,13 +13,14 @@ export const awal = () => ({
   motor: { ada: false, x: -6.3, z: 4.6, h: Math.PI / 2 }, motorKe: 0, bensin: ATUR.bensinAwal,
   ojek: null, ojekKe: 0, ojekBuka: 0, narik: 0, dilewati: 0, bintang: [],   // ojek: { i, tahap: tawar | jemput | antar, mulai, batas, goyang }
   curian: null, pakaiCuri: false, hilang: [],   // curian: { i, x, z, h, asal, bensin, lapor, dicari, curiga }; hilang: nomor motor parkir yang tidak di tempatnya
-  maling: { dicuri: 0, tertangkap: 0, dijual: 0, dikembalikan: 0, dikenali: false, hasil: 0, korban: [] },
+  maling: { dicuri: 0, tertangkap: 0, dijual: 0, dikembalikan: 0, dikenali: false, hasil: 0, korban: [], motor: [] },   // motor: { i, akhir: dijual | kembali | tertangkap | ditinggal, ganti }, dipakai hari-hari berikutnya
+  jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang
   kejadian: 0, hantu: true, tamat: false,
 });
 
 /** Aturan hari: jam, uang, koper, tagihan. Tidak tahu apa-apa soal tampilan. */
 export class Hari extends EventTarget {
-  constructor(simpanan) { super(); this.s = { ...awal(), ...simpanan }; }
+  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling } }; }
 
   #umum(jenis, isi) { this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
   kabar(teks, nada = 'biasa') { this.#umum('kabar', { teks, nada }); }
@@ -145,16 +146,16 @@ export class Hari extends EventTarget {
     const s = this.s; s.curian = { i, x, z, h, asal: [x, z, h], bensin: PARKIRAN[i % PARKIRAN.length].bensin, lapor: s.menit + ATUR.lapor, dicari: saksi > 0, curiga: 0 };
     s.hilang.push(i); s.maling.dicuri++; if (saksi) s.maling.dikenali = true; this.#umum('curian', { baru: true });
   }
-  #lepasCurian(pulang) { const s = this.s, i = s.curian.i; s.curian = null; s.pakaiCuri = false; if (pulang) s.hilang = s.hilang.filter((n) => n !== i); else s.maling.korban.push(i % PARKIRAN.length); this.#umum('curian', {}); }
+  #lepasCurian(akhir) { const s = this.s, i = s.curian.i, pulang = akhir !== 'dijual'; s.maling.motor.push({ i, akhir, ganti: false }); s.curian = null; s.pakaiCuri = false; if (pulang) s.hilang = s.hilang.filter((n) => n !== i); else s.maling.korban.push(i % PARKIRAN.length); this.#umum('curian', {}); }
   hargaCurian() { return this.s.curian.dicari ? ATUR.jualDicari : ATUR.jualMotor; }
-  jualCurian() { const s = this.s, n = this.hargaCurian(); this.#lepasCurian(false); s.maling.dijual++; s.maling.hasil += n; this.dapat(n, 'Jual motor curian'); this.namaBaik(-1); return n; }
+  jualCurian() { const s = this.s, n = this.hargaCurian(); this.#lepasCurian('dijual'); s.maling.dijual++; s.jejakKotor++; s.maling.hasil += n; this.dapat(n, 'Jual motor curian'); this.namaBaik(-1); return n; }
   /** Mengembalikan true kalau ketahuan. */
-  pulangkanCurian() { const s = this.s, tahu = s.curian.dicari; this.#lepasCurian(true); s.maling.dikembalikan++; if (tahu) this.namaBaik(-1); return tahu; }
+  pulangkanCurian() { const s = this.s, tahu = s.curian.dicari; this.#lepasCurian('kembali'); s.maling.dikembalikan++; if (tahu) this.namaBaik(-1); return tahu; }
   /** Tertangkap warga. Yang kedua berakhir di kantor polisi. */
   tertangkap(bohong) {
-    const s = this.s; this.#lepasCurian(true); s.maling.tertangkap++; s.maling.dikenali = true;
+    const s = this.s; this.#lepasCurian('tertangkap'); s.maling.tertangkap++; if (bohong) s.jejakKotor++; s.maling.dikenali = true;
     s.sehat = Math.max(1, s.sehat - (bohong ? 3 : 1)); this.namaBaik(-2); this.dekat('yanto', -1); this.dekat('ida', -1);
-    const n = Math.min(ATUR.gantiMotor, s.uang); if (n) this.bayar(n, 'Ganti rugi motor'); if (n < ATUR.gantiMotor) this.utang(ATUR.gantiMotor - n, 'Ganti rugi motor');
+    const n = Math.min(ATUR.gantiMotor, s.uang); if (n) this.bayar(n, 'Ganti rugi motor'); s.maling.motor.at(-1).ganti = n === ATUR.gantiMotor; if (n < ATUR.gantiMotor) this.utang(ATUR.gantiMotor - n, 'Ganti rugi motor');
     if (s.maling.tertangkap > 1) { s.tanda.sel = true; this.tamat(); } else this.lewat(120);
   }
   /** Polisi menyita hasil jual motor; yang sudah terpakai jadi utang. */
@@ -197,6 +198,7 @@ export class Hari extends EventTarget {
     if (s.sewa.status === 'jalan') this.gagalSewa();
     if (s.antar) this.batalAntar();
     if (s.motor.ada) this.kembaliMotor(ATUR.denda);
+    if (s.curian) s.maling.motor.push({ i: s.curian.i, akhir: 'ditinggal', ganti: false });
     if (s.tanda.polisi === 'datang') this.sita();
     s.alasan = [];
     if (s.makan < 2) { s.sehat--; s.alasan.push(s.makan ? 'cuma makan sekali' : 'tidak makan'); }

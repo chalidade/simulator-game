@@ -36,3 +36,10 @@ test('simpanan dari versi sebelum ada pencurian tetap bisa dibuka', () => {
   const lama = JSON.parse(JSON.stringify(mulai().s)); delete lama.maling; delete lama.hilang; delete lama.curian; delete lama.pakaiCuri;
   const g = new Hari(lama); g.lewat(30); assert.equal(g.s.maling.dicuri, 0); assert.equal(g.tangki(), g.s);
 });
+
+test('jejak kotor dan catatan tiap pemilik tersimpan untuk hari berikutnya', () => {
+  const g = mulai(); g.s.uang = 200; g.curi(4, di, 0); g.jualCurian(); assert.equal(g.s.jejakKotor, 1);
+  g.curi(2, di, 0); g.pulangkanCurian(); g.curi(3, di, 1); g.tertangkap(false); assert.equal(g.s.jejakKotor, 1); g.curi(3, di, 0); g.tertangkap(true); assert.equal(g.s.jejakKotor, 2);
+  assert.deepEqual(g.s.maling.motor.map((m) => [m.i, m.akhir, m.ganti]), [[4, 'dijual', false], [2, 'kembali', false], [3, 'tertangkap', true], [3, 'tertangkap', true]]);
+  const h = mulai(); h.curi(1, di, 0); h.tamat(); assert.equal(h.s.maling.motor[0].akhir, 'ditinggal');
+});
