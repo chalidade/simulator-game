@@ -23,5 +23,11 @@ export function ucapkan(siapa, teks) {
   });
   return d.durasi;
 }
+/** Rekaman penyiar radio, lewat pengeras suara `ke`. Mengembalikan { lama, henti } atau null kalau tidak ada rekamannya. */
+export function siarkan(penyiar, teks, ke) {
+  const d = cari(penyiar, teks), k = konteks(); if (!d || !k || !volume) return null; let s = null, batal = false;
+  ambil(d.berkas, k.ctx).then((b) => { if (!b || batal) return; const v = k.ctx.createGain(); v.gain.value = volume * 1.7; s = k.ctx.createBufferSource(); s.buffer = b; s.connect(v).connect(ke); s.start(); });
+  return { lama: d.durasi, henti: () => { batal = true; try { s?.stop(); } catch { /* sudah selesai */ } } };
+}
 export const volumeSuara = () => volume;
 export function aturVolume(v) { volume = v; if (!v) diamkan(); try { localStorage.setItem(SIMPAN, v); } catch { /* private window */ } }

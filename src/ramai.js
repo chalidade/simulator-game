@@ -110,7 +110,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
       const depan = diJalur(c.j, (c.s + 5) % c.j.panjang); if (Math.abs(Math.sin(depan.h - c.h)) > .3) mau = Math.min(mau, 4);
       c.tembus -= dt;
       const cek = (o, l, orangnya) => { const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 400) return; const f = dx * sx + dz * sz, s = Math.abs(dx * sz - dz * sx), jarak = f - (c.l + l) / 2; if (f <= 0 || s > (c.jenis === 'motor' ? .75 : 1.35) || jarak > 1.2 + c.v * .9) return; if (!orangnya) { if (c.tembus > 0) return; const searah = Math.cos(o.h - c.h); if (searah < .5 && o.id > c.id) return; } mau = Math.min(mau, jarak < 1 ? 0 : (jarak - 1) * 1.1); if (mau < .3) halang = !orangnya; };
-      for (const o of kendaraan) if (o !== c) cek(o, o.l); for (const p of pemain) cek(p, p.l, true);
+      for (const o of kendaraan) if (o !== c) cek(o, o.l); for (const p of pemain) cek(p, p.l ?? .5, true);
       if (c.halte) { // bis berhenti di tiap perhentian selama setengah menit lebih sedikit di jam game
         const sisa = (h) => (h.s - c.s + c.j.panjang) % c.j.panjang, h = c.halte.reduce((a, b) => (sisa(b) < sisa(a) ? b : a)); c.berikut = c.halte[(c.halte.indexOf(c.usai) + 1) % c.halte.length];
         if (c.henti > 0) { c.henti -= dt; mau = 0; if (c.henti <= 0) c.di = null; } else if (h !== c.usai && sisa(h) < 26) { mau = Math.min(mau, Math.max(.5, sisa(h) * .55)); if (sisa(h) < .6) { c.henti = 11; c.usai = c.di = h; c.berikut = c.halte[(c.halte.indexOf(h) + 1) % c.halte.length]; mau = 0; } }
