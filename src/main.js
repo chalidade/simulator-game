@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buatGedung } from './gedung.js';
 import { glbLoader, tertanam } from './loader.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { loadSky, softSpot } from './sky.js';
@@ -87,7 +88,7 @@ async function start(panas) {
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
   const [props, sky] = await Promise.all([loadProps(), loadSky()]);
   scene.environment = sky.light;
-  const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]);
+  const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan);
   await nextFrame();
   const warga = {};
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP, ...LOOKS_MISI }, BERJADWAL = Object.keys(LOOKS_JADWAL);
@@ -716,7 +717,7 @@ async function start(panas) {
     adegan.update(jeda ? 0 : dt); musikTegang(main && !jeda ? adegan.di ? 1 : bicara.aktif ? Math.min(1, misi.musik) : misi.musik : 0); if (g && (tikJejak = (tikJejak + 1) % 60) === 0) jejakMisi(g);
     const hour = g ? g.jam() : 6.6, night = world.light(hour, look.set(...adegan.pusat ?? [main ? hero.position.x : 0, 0, main ? hero.position.z : -8]), naik ? motor : null, main);
     renderer.toneMappingExposure = terangnya * (adegan.di ? 1 + .9 * night : 1);
-    gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
+    gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
     hemat.update(camera); camera.updateMatrixWorld(); gambarTanda(waktu);
   }
 
@@ -792,7 +793,7 @@ async function start(panas) {
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   rupaBaru().catch(console.warn);
-  window.game = { adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
+  window.game = { gedung, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 
 const gagal = (e) => { console.error(e); $('#muat').hidden = false; $('#muat').textContent = 'Gang gagal dimuat. Coba muat ulang halaman, atau pakai browser yang mendukung WebGL.'; };

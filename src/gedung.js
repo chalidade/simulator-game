@@ -1,0 +1,48 @@
+import * as THREE from 'three';
+import { GEDUNG, perluDetail } from './gedung-data.js';
+import { glbLoader } from './loader.js';
+
+// Bangunan dari aset character-3d. Bentuk jauhnya kecil dan selalu ada; yang detail diunduh saat pemain mendekat
+// dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
+
+/** @param cadangan benda yang tampil sampai bangunannya terunduh, atau seterusnya kalau tidak bisa mengunduh */
+export function buatGedung(scene, renderer, cadangan) {
+  const ada = new Map(), jauh = new Map(), semua = GEDUNG.map((g) => { const tempat = new THREE.Group(); tempat.position.set(g.x, 0, g.z); tempat.rotation.y = g.putar; tempat.scale.setScalar(g.s); tempat.updateMatrixWorld(true); scene.add(tempat); return { ...g, tempat }; });
+  let malam = 0, sibuk = false, siap = false, tunggu = 0;
+  const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
+  const nyalakan = (bahan) => { for (const m of bahan) if (m.userData.malam) m.emissiveIntensity = m.userData.malam * malam; };
+  async function ambil(berkas) {
+    const r = await fetch(`./gedung/${berkas}.glb`); if (!r.ok) throw new Error(`${berkas}: ${r.status}`); const { scene: isi } = await glbLoader().parseAsync(await r.arrayBuffer(), ''), bagian = [];
+    isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = .9; bagian.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); } }); return bagian;
+  }
+  function pasang(nama, bagian, bayang) {
+    const l = []; for (const g of semua) if (g.nama === nama) for (const b of bagian) { const m = new THREE.Mesh(b.geometry, b.material); m.matrixAutoUpdate = false; m.matrix.copy(b.matrix); m.castShadow = bayang && !b.material.transparent; m.receiveShadow = true; g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
+    return l;
+  }
+  function lepas(nama) {
+    const p = ada.get(nama); ada.delete(nama); for (const m of p.benda) m.removeFromParent(); for (const m of jauh.get(nama) ?? []) m.visible = true;
+    for (const { geometry, material } of p.bagian) { geometry.dispose(); for (const t of [material.map, material.emissiveMap]) t?.dispose(); material.dispose(); }
+  }
+  async function muat(nama) {
+    const bagian = await ambil(nama); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }      // gambar masuk satu per satu supaya tidak tersendat
+    const benda = pasang(nama, bagian, true); ada.set(nama, { bagian, benda }); nyalakan(bagian.map((b) => b.material)); for (const m of jauh.get(nama) ?? []) m.visible = false;
+  }
+  /** Bentuk jauh semua bangunan. Setelah lengkap, rumah kotaknya disembunyikan. */
+  async function mulai() {
+    if (!location.protocol.startsWith('http')) return;
+    try { await Promise.all([...new Set(GEDUNG.map((g) => g.nama))].map(async (nama) => { const bagian = await ambil(`${nama}_jauh`), l = pasang(nama, bagian, false); for (const m of l) m.visible = false; jauh.set(nama, l); jauh.get(nama).bahan = bagian.map((b) => b.material); })); } catch (e) { console.warn('bangunan lama dipakai:', e); for (const l of jauh.values()) for (const m of l) m.removeFromParent(); return; }
+    cadangan.visible = false; for (const l of jauh.values()) { for (const m of l) m.visible = true; nyalakan(l.bahan); } siap = true;
+  }
+  return {
+    mulai: mulai(),
+    malam(n) { if (Math.abs(n - malam) < .004) return; malam = n; for (const { bagian } of ada.values()) nyalakan(bagian.map((b) => b.material)); for (const l of jauh.values()) nyalakan(l.bahan ?? []); },
+    /** Dipanggil tiap gambar dengan letak pemain. Satu unduhan pada satu waktu. */
+    update(dt, x, z) {
+      if (!siap || navigator.connection?.saveData || (tunggu -= dt) > 0) return; tunggu = .4; const perlu = perluDetail(x, z, ada); for (const nama of [...ada.keys()]) if (!perlu.includes(nama)) lepas(nama);
+      if (sibuk) return; const nama = perlu.find((n) => !ada.has(n)); if (!nama) return; sibuk = true; muat(nama).catch((e) => { console.warn(nama, e); tunggu = 20; }).finally(() => { sibuk = false; });
+    },
+    /** Untuk mengukur beratnya. */
+    semuaTampil(ya) { for (const g of semua) g.tempat.visible = ya; },
+    get termuat() { return [...ada.keys()]; },
+  };
+}
