@@ -108,6 +108,7 @@ export const ORANG = {
   hansip: { nama: 'Hansip', warna: '#4a6b2f' }, pejabat: { nama: 'Pejabat', warna: '#8a6a1f' }, pocong: { nama: 'Pocong', warna: '#5d6a78' },
   petugas: { nama: 'Petugas loket', warna: '#1762a8' }, operator: { nama: 'Operator', warna: '#b3264a' }, grup_rt: { nama: 'Grup RT 03', warna: '#2f7d5b' }, penipu: { nama: 'Nomor tidak dikenal', warna: '#5c5c6b' }, penagih: { nama: 'Penagih', warna: '#7a1016' }, hrd: { nama: 'HRD', warna: '#1762a8' }, tanpa_nama: { nama: 'Tanpa nama', warna: '#1b1b2a' },
   senyumcash: { nama: 'SenyumCash', warna: '#a8283a' }, barista: { nama: 'Barista', warna: '#5b3d28' }, nasgor: { nama: 'Tukang nasi goreng', warna: '#2f8f5b' },
+  sari: { nama: 'Sari', warna: '#b3264a' }, rektor: { nama: 'Rektor', warna: '#7a5a1c' }, tetangga: { nama: 'Tetangga', warna: '#6f6238' }, jek: { nama: 'Bang Jek', warna: '#a81d30' }, teman: { nama: 'Teman kerja', warna: '#5a4a2a' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },
@@ -117,6 +118,8 @@ export const ORANG = {
 };
 
 export const BARANG = {
+  ricecooker: { nama: 'Rice cooker', isi: 'Tutupnya diikat karet. Nasinya tetap jadi.', jenis: 'Barang' }, legalisir: { nama: 'Ijazah dilegalisir', isi: 'Sepuluh lembar. Capnya lebih besar dari namamu.', jenis: 'Surat' },
+  bekal: { nama: 'Bekal dari Ibu', isi: 'Nasi, orek tempe, dan sambal yang diikat tiga lapis.', jenis: 'Makanan', tenaga: 40, makan: 1 },
   ktp: { nama: 'KTP', isi: 'Fotonya kamu. Alamatnya kampung.', jenis: 'Surat' },
   ijazah: { nama: 'Ijazah', isi: 'Berat, untuk ukuran selembar kertas.', jenis: 'Surat' },
   kemeja: { nama: 'Kemeja putih', isi: 'Dipakai sekali, waktu wawancara.', jenis: 'Baju' },

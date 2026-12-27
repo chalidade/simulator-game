@@ -123,8 +123,8 @@ function rigid(geo, bone) {
  */
 export function makePerson(gltf, look) {
   const root = SkeletonUtils.clone(gltf.scene);
-  const M = {};
-  root.traverse((o) => { if (o.isMesh) M[o.name] = o; });
+  const M = {}, sisa = { length: 0 };
+  root.traverse((o) => { if (o.isMesh) (M[o.name] && !o.visible || !o.name ? sisa : M)[o.name || sisa.length++] = o; }); for (const o of Object.values(sisa)) o.isMesh && o.removeFromParent();      // helm dan rompi yang sudah dipasang di pemain tidak ikut disalin
   const skel = M.Body.skeleton;
   const B = Object.fromEntries(skel.bones.map((b, i) => [b.name, i]));
   const drop = (...n) => n.forEach((k) => { M[k]?.removeFromParent(); delete M[k]; });
@@ -298,6 +298,35 @@ export function atributOjol(orang, isi) {
   return (tampak) => { for (const m of grup) m.visible = tampak; };
 }
 
+/** Pemakai kain tambahan di badan siapa saja yang bertulang sama. Mengembalikan [pakai, tulang, tampakkan]. */
+function penjahit(orang) {
+  let badan; orang.object.traverse((o) => { if (o.name === 'Body') badan = o; }); const skel = badan.skeleton, grup = [];
+  const pakai = (geo, opt) => { const m = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .85, ...opt })); m.bind(skel, badan.bindMatrix); m.frustumCulled = false; m.castShadow = true; badan.parent.add(m); grup.push(m); };
+  return [pakai, Object.fromEntries(skel.bones.map((b, i) => [b.name, i])), (v) => { for (const m of grup) m.visible = v; }];
+}
+/** Toga wisuda: jubah, selempang, dan topi. selempang: warnanya. */
+export function toga(orang, selempang = '#c8a02a') {
+  const [pakai, B, tampak] = penjahit(orang), rows = [], K = '#1d1d24';
+  const badan = (x, y) => { const a = smooth(y, .98, 1.12), b = smooth(y, 1.14, 1.3); return y < .98 ? legs(B)(x, y) : [[B.Hips, 1 - a], [B.Spine1, a * (1 - b)], [B.Spine2, a * b]]; };
+  for (let i = 0; i <= 30; i++) { const t = i / 30, y = lerp(1.475, .3, t), l = smooth(t, 0, .13), k = smooth(t, .25, 1); rows.push([y, .1 + .1 * l + .06 * k, .098 + .062 * l + .06 * k, .012, .05 * (1 - l)]); }
+  pakai(shell(rows, 52, badan, { folds: .05, foldCount: 12 }), { color: K });
+  pakai(shell([[1.485, .085, .1, .02, .1], [1.43, .172, .142, .02, .16], [1.36, .206, .166, .02, .3]], 40, badan), { color: selempang });
+  for (const s of [-1, 1]) pakai(rigid(new THREE.BoxGeometry(.055, .34, .006).rotateX(-.05).rotateZ(-s * .05).translate(s * .062, 1.2, .172), B.Spine1), { color: selempang });
+  pakai(shell([[1.70, .112, .14, .045], [1.765, .105, .133, .04], [1.8, .09, .115, .04]], 32, onHead(B)), { color: K });
+  pakai(rigid(new THREE.BoxGeometry(.29, .012, .29).rotateY(Math.PI / 4).translate(0, 1.808, .035), B.Head), { color: K });
+  pakai(rigid(new THREE.CylinderGeometry(.004, .004, .13, 6).translate(.15, 1.745, .1), B.Head), { color: selempang });
+  return tampak;
+}
+/** Rompi juru angkut dengan logo bibir tersenyum di punggung. */
+export function rompiJuru(orang, warna, lukis) {
+  const [pakai, B, tampak] = penjahit(orang), rows = [], c = canvas(1024, 512), g = c.getContext('2d');
+  const berat = (x, y) => { const a = smooth(y, 1.0, 1.12), b = smooth(y, 1.14, 1.28); return [[B.Hips, 1 - a], [B.Spine1, a * (1 - b)], [B.Spine2, a * b]]; };
+  for (let i = 0; i <= 14; i++) { const t = i / 14, l = smooth(t, 0, .28); rows.push([lerp(1.47, .93, t), .112 + .09 * l, .106 + .056 * l, .01 + .012 * (1 - t), .16]); }
+  g.fillStyle = warna; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#e9ecef'; g.fillRect(0, 400, 1024, 24); lukis(g, 512, 210);
+  const geo = shell(rows, 48, berat, { uv: [1, 1] }), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (1.47 - uv.getY(i)) / .54); pakai(geo, { map: toTexture(c) });
+  return tampak;
+}
+
 const Q = new THREE.Quaternion(), P = new THREE.Quaternion(), D = new THREE.Vector3(), R = new THREE.Vector3();
 
 /** Turn a bone so that it points along `dir`, given in the character's own space (z forward). */
@@ -316,6 +345,11 @@ const POSES = {
   bawa: [['Arm', 'ForeArm', [.34, -1, .16]], ['ForeArm', 'Hand', [-.32, .16, 1]]],
   // look at a phone in the right hand
   ponsel: [['Arm', 'ForeArm', [.16, -1, .22], 'Right'], ['ForeArm', 'Hand', [-.42, .62, 1], 'Right']],
+  // satu tangan di depan mulut waktu batuk; karung di pundak kanan; lengan terulur ke meja
+  batuk: [['Arm', 'ForeArm', [.1, -.75, .7], 'Right'], ['ForeArm', 'Hand', [-.42, 1, .22], 'Right']],
+  panggul: [['Arm', 'ForeArm', [.5, .35, .5], 'Right'], ['ForeArm', 'Hand', [-.35, 1, -.1], 'Right']],
+  ulur: [['Arm', 'ForeArm', [.05, -.75, .75], 'Right'], ['ForeArm', 'Hand', [-.15, -.12, 1], 'Right']],
+  tarik: [['Arm', 'ForeArm', [.22, -1, -.35], 'Right'], ['ForeArm', 'Hand', [.05, -1, -.3], 'Right']],
   // hold a note book against the body
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
 };
@@ -400,6 +434,13 @@ export const LOOKS_KOTA = {
   gondrong: { height: 1.0, wide: .01, skin: '#c49a7e', hair: 'full', face: { jaw: .1, brow: [542, 556, 552, 14], stubble: .8 }, shirt: '#6d1f24', cuff: '#6d1f24', pants: '#23252b' },
   pengendara: { height: .98, wide: .008, skin: '#d6b49c', hair: 'cap', face: {}, helmet: '#e9e9e4', shirt: '#33506b', cuff: '#22262b', sleeve: '#33506b', pants: '#2b2d33' },
 };
+/** Orang di video pembuka, lihat pembuka.js. */
+export const LOOKS_PEMBUKA = {
+  ibu: { height: .925, wide: .012, belly: .025, skin: '#dcbba4', hair: 'none', face: { cheek: .04, jaw: .02, width: .02, brow: [546, 566, 550, 6], browColor: '#4a3a30', age: 1, lip: '#c9726e' }, hijab: { color: '#7d8fa6' }, shirtMap: 'bunga:#5d4a6b:#e8c7a0:#d9e2ec', shirt: '#ffffff', cuff: '#5d4a6b', sleeve: '#5d4a6b', skirt: { color: '#3d3448', flare: .05 } },
+  sari: { height: .85, wide: -.012, skin: '#e6c6ae', hair: 'none', face: { cheek: .05, jaw: -.1, width: -.01, chin: .006, brow: [546, 574, 556, 5], browColor: '#2b1d18', lip: '#d87f7c' }, hijab: { color: '#ffffff' }, shirt: '#e8b13a', cuff: '#e8b13a', sleeve: '#e8b13a', skirt: { color: '#5a6f9c', flare: .06 } },
+  bapak: { height: .97, wide: .02, belly: .045, skin: '#c79f86', hair: 'cap', face: { cheek: .06, jaw: .12, width: .03, brow: [546, 562, 548, 12], age: 1 }, moustache: '#5b5654', glasses: { frame: '#2a2420' }, shirtMap: 'kotak:#d8cdb8:#8a6a3f:#4a3a2a', shirt: '#ffffff', cuff: '#d8cdb8', pants: '#3a3630' },
+  jek: { height: 1.0, wide: .014, belly: .02, skin: '#b98f74', hair: 'cap', face: { cheek: .06, jaw: .1, brow: [540, 566, 550, 13], age: .4, stubble: .7 }, moustache: '#1c1512', shirt: '#e9e4d8', cuff: '#e9e4d8', pants: '#3a4356' },
+};
 /** Warga yang punya jadwal sendiri, lihat jadwal.js. */
 /** Hansip: menjaga mulut gang kalau pemain dicari, dan muncul di beberapa kejadian acak. */
 export const LOOKS_HANSIP = { hansip: { height: .98, wide: .022, belly: .05, skin: '#b0815f', hair: 'cap', face: { cheek: .08, jaw: .16, width: .04, brow: [544, 558, 552, 14], age: .8, stubble: .5 }, moustache: '#1c1715', peci: '#23262d', shirt: '#4a5f35', cuff: '#4a5f35', sleeve: '#4a5f35', pants: '#3a4a2c' } };
@@ -416,7 +457,7 @@ export const LOOKS_JADWAL = {
   wulan: { height: .94, wide: .004, skin: '#ecd0bc', hair: 'none', face: { cheek: .02, jaw: -.04, brow: [542, 574, 552, 7], browColor: '#2b1d18', lip: '#b8434a' }, hijab: { color: '#8f1d3a' }, shirt: '#22262b', cuff: '#22262b', sleeve: '#22262b', pants: '#22262b', lanyard: '#ffc914' },
   rani: { height: .95, wide: -.002, skin: '#eccfba', hair: 'none', face: { cheek: .02, jaw: -.06, brow: [548, 570, 550, 7], browColor: '#2b1d18', age: .2, lip: '#c9666a' }, hijab: { color: '#7fa6c9' }, shirt: '#e9e9ee', cuff: '#e9e9ee', sleeve: '#e9e9ee', skirt: { color: '#2b2d33', flare: .03 } },
 };
-for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA), ...Object.values(LOOKS_JADWAL), ...Object.values(LOOKS_HANSIP)]) {
+for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA), ...Object.values(LOOKS_JADWAL), ...Object.values(LOOKS_HANSIP), ...Object.values(LOOKS_PEMBUKA)]) {
   const fix = (o, k) => { if (typeof o?.[k] === 'string') { const [n, ...c] = o[k].split(':'); let t; Object.defineProperty(o, k, { get: () => (t ??= PATTERN[n](...c)) }); } };
   fix(l, 'shirtMap'); fix(l.skirt, 'map');
 }

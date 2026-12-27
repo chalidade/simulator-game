@@ -35,6 +35,7 @@
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
   <div id="laga" hidden><button id="pukul">Pukul <kbd>F</kbd></button><button id="tendang">Tendang <kbd>G</kbd></button></div>
   </div>
+  <button id="sudahi" hidden>Langsung ke hari pertama</button>
   <div id="tombol"><button id="lari" aria-pressed="false">Lari</button><button id="radio" hidden>Radio <kbd>R</kbd></button><button id="buka-hp">Ponsel <kbd>P</kbd><em id="hp-baru" hidden></em></button><button id="buka-koper">Koper <kbd>I</kbd></button><button id="buka-menu">Menu <kbd>Esc</kbd></button></div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 </div>
@@ -60,9 +61,9 @@
 
 <div id="judul"><div>
   <h1>Gang Sempit</h1>
-  <p>Kemarin kamu tiba di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam. Sisa uangmu Rp<span id="modal"></span> ribu, dan kamar ini belum dibayar.</p>
+  <p>Kamu lulus kuliah, lalu dapat kerja di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam, dan kamarnya belum dibayar.</p>
   <p id="muat">Membangun gang…</p>
-  <div id="mulai" hidden><button id="lanjutkan" hidden>Lanjutkan</button><button id="baru">Mulai hari pertama</button></div>
+  <div id="mulai" hidden><button id="lanjutkan" hidden>Lanjutkan</button><button id="baru">Mulai dari kampung</button><button id="langsung">Langsung ke hari pertama</button><button id="tonton" hidden>Tonton pembukanya</button></div>
   <p id="dukung-mulai" hidden></p>
   <small>Satu hari di game sekitar 22 menit, dan tersimpan otomatis. Paling enak di laptop.</small>
 </div></div>
@@ -71,6 +72,14 @@
   <div id="a-angka"></div><div id="a-kolom"><div><h3>Uang hari ini</h3><table id="a-uang"></table></div><div><h3>Yang ikut ke besok</h3><ul id="a-ingat"></ul></div></div>
   <p id="dukung-akhir" hidden></p>
   <button id="besok">Lanjut ke hari berikutnya</button><button id="a-kartu">Bagikan kartu hari ini</button><button id="unduh-koper" hidden>Unduh koper untuk Season 2</button><button id="lagi">Ulang dari hari pertama</button><small id="a-nanti"></small></div></div>
+<section id="film" aria-label="Video pembuka" hidden>
+  <div id="f-hitam"></div><div id="f-kilat"></div>
+  <p id="f-judul" aria-hidden="true">Gang Sempit</p>
+  <p id="f-angka" hidden></p><div id="f-pesan" hidden><b></b><p></p></div>
+  <p id="f-teks" role="status" hidden></p>
+  <div id="f-pilih" hidden><h2 id="f-tanya"></h2><div id="f-opsi"></div><nav><button id="f-jadi" hidden>Tutup kopernya</button><button id="f-ulang" hidden>Pakai pilihan terakhir</button></nav></div>
+  <button id="f-lewati">Lewati <kbd>Esc</kbd></button>
+</section>
 <div id="gelap" aria-hidden="true"><p></p></div>
 <script type="module" src="./src/main.js"></script>
 </body>

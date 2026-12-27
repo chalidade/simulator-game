@@ -19,7 +19,7 @@ test('beli, ganti, dan yang lama masuk koper; semua baju bisa dibeli', () => {
 test('tiga hari dipakai jadi kotor, dicuci bersih lagi, jas kembali malam itu', () => {
   const g = mulai(); for (let i = 0; i < 3; i++) { g.s.sewa.status = 'lunas'; g.tamat(); g.besok(); } assert.ok(g.bajuKotor()); assert.match(opsi(toko(g), 'empat jam').kunci, /kotor/); assert.ok(opsi(DIALOG.warga(g, 'sum', 'mencuci'), 'cuci')); opsi(DIALOG.kasur(g), 'Cuci').aksi(); assert.ok(!g.bajuKotor());
   g.beliBaju('jas'); g.gantiBaju('jas'); const n = g.s.koper.length; g.tamat(); g.besok(); assert.ok(BAJU[g.s.baju.pakai] && g.s.baju.pakai !== 'jas' && !g.punya('jas')); assert.equal(g.s.koper.length, n - 1);
-  g.kejadianAcak(cariKejadian('hujan'), 1); assert.ok(g.bajuKotor());
+  g.buang('jashujan'); g.kejadianAcak(cariKejadian('hujan'), 1); assert.ok(g.bajuKotor());
 });
 
 test('batik menyelamatkan amplop kosong, jaket ojek mempercepat pesanan, baju kotor memotong bintang', () => {

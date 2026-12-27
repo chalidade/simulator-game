@@ -27,7 +27,7 @@ test('sehari berjualan: semua cabang selesai, hasilnya wajar, dan cuma sekali se
 test('titip: upah murah bisa kabur, hari sial jadi rugi, bon dibayar sebagian', () => {
   const g = mulai(); g.beliGerobak('kopi'); const u = g.s.uang; g.titipGerobak(1); besok(g); assert.equal(g.s.usaha.buku[1], 120 - 70); assert.ok(g.s.uang >= u); assert.equal(g.s.usaha.buka, false); assert.match(gerobakku(g).baris[0][1], /setor/);
   const h = mulai(.05); h.beliGerobak('kopi'); h.titipGerobak(0); h.tamat(); assert.equal(h.s.usaha.buku[1], 0); assert.match(h.s.usaha.kabar, /Merintis/);
-  const s = mulai(.05); s.beliGerobak('kopi'); s.s.uang = 0; s.titipGerobak(1); s.tamat(); assert.equal(s.s.usaha.buku[1], -ATUR.usaha.rugi); assert.equal(s.s.uang, 0); assert.ok(s.s.utang.some(([k]) => k === 'Rugi gerobak'));
+  const s = mulai(.05); s.beliGerobak('kopi'); s.s.uang = 0; s.buang('jashujan'); s.titipGerobak(1); s.tamat(); assert.equal(s.s.usaha.buku[1], -ATUR.usaha.rugi); assert.equal(s.s.uang, 0); assert.ok(s.s.utang.some(([k]) => k === 'Rugi gerobak'));
   const b = mulai(.9); b.beliGerobak('es'); b.s.usaha.bon = [[1, 15]]; for (let i = 0; i < 3; i++) besok(b); assert.equal(b.s.usaha.bon.length, 0);
 });
 
