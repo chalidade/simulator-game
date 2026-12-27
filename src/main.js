@@ -41,7 +41,7 @@ import { berangkat } from './asal.js';
 import { buatPembuka } from './pembuka.js';
 import { KEJAR, SESUDAH } from './pembuka-data.js';
 import { buatKejarKoper } from './kejar-koper.js';
-import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
+import { GEROBAK, KASIR, buatKeseharian, kafe, nasiGoreng, warteg } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, diriku, gelap, hud, ingatkanTujuan, kabar, koper, spanduk, tawaran, tombolDialog, uangBerubah } from './ui.js';
 import { aturCuaca } from './bahan.js';
 import { aturVolume, diamkan, dodiDiLuar, volumeSuara } from './suara.js';
@@ -320,11 +320,11 @@ async function start(panas) {
   for (const [x, z, h] of KURSI) { const s = { position: V(x, 0, z), heading: h }; benda.push({ r: 1.1, berat: .5, kursi: s, di: () => (Math.abs(x - hero.position.x) > 1.1 || adaOrang(x, z) ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) }); }
   benda.push({ r: 2.6, berat: -.5, di: () => V(50, 0, -5.4), aksi: 'Bicara dengan orang rental', siapa: 'rental', node: () => DIALOG.rental(g) }, { r: 2.4, berat: -.5, di: () => V(-56.2, 0, 23.9), aksi: 'Bicara dengan juragan becak', siapa: 'juragan', node: () => DIALOG.juragan(g) });
   benda.push({ r: 4, berat: -.8, di: () => (g.jam() >= 16.5 && g.jam() < 19 && !g.s.tanda.masjid ? V(TEMPAT.masjid.di[0], 0, TEMPAT.masjid.di[1]) : null), aksi: 'Nasi kotak di teras masjid', siapa: 'warga', node: () => DIALOG.masjid(g) });
-  benda.push({ r: 3.4, berat: -.5, di: () => V(TEMPAT.toko.di[0], 0, 2.6), aksi: 'Masuk minimarket', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
+  benda.push({ r: 1.9, berat: -.5, di: () => V(KASIR.toko[0], 0, KASIR.toko[1]), aksi: 'Ke kasir', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => denganNasib(g, id, DIALOG.warga(g, id, jadwal.cari(id).kini.kerja)) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
   for (const id of ['babak', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
-  benda.push({ r: 2.1, berat: -.4, di: () => V(26.4, 0, 19.7), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
+  benda.push({ r: 1.7, berat: -.4, di: () => V(KASIR.kafe[0], 0, KASIR.kafe[1]), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 1.7, berat: -.4, di: () => V(KASIR.warteg[0], 0, KASIR.warteg[1]), aksi: 'Pesan makan', siapa: 'warteg', node: () => warteg(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
   RUMAH.forEach((R, id) => id !== 1 && benda.push({ r: 2, berat: -.5, di: () => (id || !g.s.rumah.id ? V(R.di[0], 0, R.di[1]) : null), aksi: () => (g.s.rumah.id === id ? R.nama : `Tanya kamar, ${R.nama}`), node: () => (g.s.rumah.id === id ? pulang(g) : tanyaKamar(g, id)) }));
   benda.push({ r: 2, berat: -.4, di: () => gerobak.di(), aksi: 'Gerobakmu', node: () => gerobakku(g) }, { r: 1.7, berat: -.4, di: () => lapak.di(), aksi: () => (g.s.lapak.jenis ? 'Lapakmu' : 'Lihat lapak kosong'), node: () => lapakPasar(g) });
   // ---- jualan keliling: menawarkan ke orang yang lewat ----
@@ -589,7 +589,7 @@ async function start(panas) {
   const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, cetakan, rupa: (id) => URUT.indexOf(id), menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
     bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35),
     boleh: () => { const s = g.s; return !misi.kini && s.sewa.status !== 'belum' && !s.antar && (naik || !s.ojek || s.ojek.tahap === 'tawar') && !s.buron && s.lirik.n < 2 && !kejar && !korban && !bis && !laga.panas && !preman.siaga() && !g.penuh() && !s.jualan && !(s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .7 && g.jam() < ATUR.jamTagih + 1); } });
-  benda.push(kejadian.pilihan); const keseharian = buatKeseharian({ scene, props, ramai, hero, camera, hari: () => g, wadah: $('#marks') });
+  benda.push(kejadian.pilihan); const keseharian = buatKeseharian({ scene, props, ramai, hero, camera, hari: () => g, wadah: $('#marks'), cadangan: world.cadangan });
   // ---- naik bis ----------------------------------------------------------------------------------------
   let bis = null;       // bis: { c: kendaraan di ramai.js, gelap, bicara: detik sampai ada yang bicara lagi }
   const bisDekat = () => { if (naik || kejar || g.penuh() || korban || hero.state !== 'free' || g.jam() < ATUR.bis.buka || g.jam() >= ATUR.bis.tutup) return null; return ramai.kendaraan.find((c) => { if (!c.di || c.v > .3 || c.henti < 1) return false; const dx = hero.position.x - c.x, dz = hero.position.z - c.z, s = Math.sin(c.h), k = Math.cos(c.h); return Math.abs(dx * s + dz * k) < 7.5 && Math.abs(dx * k - dz * s) < 4.6; }); };

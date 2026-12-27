@@ -9,6 +9,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { buka, ringkas } from './glb-ringan.mjs';
 
 // dekat, jauh: penyimpangan bentuk yang boleh, dalam meter. gambarJauh: bahan yang gambarnya tetap dibawa di versi jauh.
+// masuk: pintunya dibuka supaya pemain bisa masuk, dan kursinya ikut dicatat.
 export const DAFTAR = {
   'warung-bu-tini': { dekat: .004, jauh: .06 },
   'toko-lama': { dekat: .005, jauh: .08 },
@@ -24,6 +25,11 @@ export const DAFTAR = {
   'stand-teh': { dekat: .005, jauh: .05 },
   'booth-risol': { dekat: .005, jauh: .05 },
   'gerobak-es': { dekat: .005, jauh: .05 },
+  'gerobak-bakso': { dekat: .004, jauh: .05 },
+  'gerobak-nasi-goreng': { dekat: .004, jauh: .05 },
+  warteg: { masuk: true, dekat: .006, jauh: .08 },
+  'kedai-kopi': { masuk: true, dekat: .006, jauh: .08 },
+  minimarket: { masuk: true, dekat: .01, jauh: .16 },
 };
 // pintu lipat berlipit tipis: kalau disederhanakan hilang. Yang dekat dibiarkan utuh, yang jauh jadi satu lembar rata
 const LIPIT = ['Gate'];
@@ -69,16 +75,17 @@ function tulis(extras, isi) {
   return [Buffer.concat([a, t, c, data]), segitiga, j.materials.length];
 }
 
-const blok = {}, lantai = {}, [, , asal, hanya] = process.argv, tujuan = new URL('../gedung/', import.meta.url);
+const blok = {}, lantai = {}, kursi = {}, [, , asal, hanya] = process.argv, tujuan = new URL('../gedung/', import.meta.url);
 await mkdir(tujuan, { recursive: true });
 for (const [nama, aturan] of Object.entries(DAFTAR)) {
   if (hanya && nama !== hanya) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${nama}.glb`)), rataan = new Map(), info = j.nodes[j.scenes[0].nodes[0]].extras;
-  const pintu = [info.shut ?? []].flat(info.shut?.[0]?.length ? 1 : 0).filter((b) => b.length); blok[nama] = [...info.blocks, ...pintu].filter((b) => !(b[5] > 1.6)).map((b) => b.slice(0, 5).map((v) => +v.toFixed(2)));      // [x0, x1, z0, z1, tinggi]
+  const pintu = [info.shut ?? []].flat(info.shut?.[0]?.length ? 1 : 0).filter((b) => b.length); blok[nama] = [...info.blocks, ...(aturan.masuk ? [] : pintu)].filter((b) => !(b[5] > 1.6)).map((b) => b.slice(0, 5).map((v) => +v.toFixed(2)));      // [x0, x1, z0, z1, tinggi]
   lantai[nama] = (info.floors ?? []).filter((b) => b[4] > .02 && b[5] === undefined).map((b) => b.map((v) => +v.toFixed(2)));
+  if (aturan.masuk) kursi[nama] = info.seats.map((b) => b.map((v) => +v.toFixed(2)));
   for (const jauh of aturan.hanyaJauh ? [true] : [false, true]) {
     const isi = new Map(), salah = jauh ? aturan.jauh : aturan.dekat;
     const telusur = (i, M) => {
-      const n = j.nodes[i], m = new Matrix4().multiplyMatrices(M, new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))));
+      const n = j.nodes[i], m = new Matrix4().multiplyMatrices(M, new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), aturan.masuk && n.extras?.openAngle ? new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), n.extras.openAngle) : new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))));
       if (n.mesh !== undefined) for (const p of j.meshes[n.mesh].primitives) {
         const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, tembus = b.alphaMode === 'BLEND', malam = b.extras?.night, seng = b.name === SENG && !b.doubleSided, dua = b.doubleSided || seng, R = pbr.roughnessFactor ?? 1, M_ = pbr.metallicFactor ?? 1; let f = pbr.baseColorFactor ?? [1, 1, 1, 1];
         const sumber = pbr.baseColorTexture && j.textures[pbr.baseColorTexture.index].source, bawa = sumber !== undefined && (!jauh || aturan.gambarJauh?.includes(b.name)); let pic = null; const bawaGambar = (g) => { const data = gambar(g); return { data, mime: mime(g), sidik: createHash('md5').update(data).digest('hex') }; };
@@ -107,4 +114,6 @@ if (!hanya) await writeFile(new URL('../src/gedung-blok.js', import.meta.url), `
 /** Kotak tabrakan: [x0, x1, z0, z1, tinggi]. */
 export const BLOK_GEDUNG = {\n${daftar(blok)}\n};
 /** Teras dan undakan yang bisa dipijak: [x0, x1, z0, z1, tinggi]. */
-export const LANTAI_GEDUNG = {\n${daftar(lantai)}\n};\n`);
+export const LANTAI_GEDUNG = {\n${daftar(lantai)}\n};
+/** Kursi di bangunan yang bisa dimasuki: [x, tinggi lantai, z, arah hadap]. */
+export const KURSI_GEDUNG = {\n${daftar(kursi)}\n};\n`);

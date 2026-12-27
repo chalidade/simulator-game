@@ -1,4 +1,5 @@
 import { JADWAL, KELUAR } from './jadwal-data.js';
+import { diPintu, teras } from './gedung-data.js';
 import { DATAR, TEGAK, TEMPAT, diGang, keJalan, lokasi, rute, tinggi } from './peta.js';
 
 const jarak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -35,7 +36,7 @@ export function buatJadwal({ bebas, lapang = () => true, kosong = () => true }) 
   /** Tempat berdiri: di pinggir trotoar depan tempatnya, tidak berebut dengan yang lain. */
   function berdiri(o, tempat) {
     if (tempat === 'gang') return o.gang ?? TEMPAT.gang.di; const [x, z] = lokasi(tempat ?? 'halte').di, j = keJalan([x, z]), u = ukur(j), e = sisi([x, z], j);
-    for (const luar of [1.75, .95]) for (let k = 0; k < 24; k++) { const s = (k % 2 ? -1 : 1) * (1.3 + (Math.floor(k / 2) + o.urut % 4) * 1.15), p = j.tegak ? [u.p + e * (u.l / 2 + luar), z + s] : [x + s, u.p + e * (u.l / 2 + luar)]; if (bebas(...p) && kosong(...p) && !orang.some((q) => q !== o && q.tuju && jarak(q.tuju, p) < .9)) return p; }
+    for (const luar of [1.75, .95]) for (let k = 0; k < 24; k++) { const s = (k % 2 ? -1 : 1) * (1.3 + (Math.floor(k / 2) + o.urut % 4) * 1.15), p = j.tegak ? [u.p + e * (u.l / 2 + luar), z + s] : [x + s, u.p + e * (u.l / 2 + luar)]; if (bebas(...p) && kosong(...p) && !diPintu(...p) && !orang.some((q) => q !== o && q.tuju && jarak(q.tuju, p) < .9)) return p; }
     return [x + (o.urut % 5 - 2) * .9, z + (Math.floor(o.urut / 5) - 1) * .9];
   }
   const hadap = (o) => { if (o.gang && diGang([o.x, o.z])) return o.x > 0 ? -Math.PI / 2 : Math.PI / 2; const j = keJalan([o.x, o.z]), e = sisi([o.x, o.z], j); return j.tegak ? -e * Math.PI / 2 : e > 0 ? Math.PI : 0; };
@@ -70,7 +71,7 @@ export function buatJadwal({ bebas, lapang = () => true, kosong = () => true }) 
         else berangkat(o, e);
       }
       const jalan = o.jalan && !diam(o.id); if (jalan) maju(o, detik * LAJU * (jauh && jarak([o.x, o.z], hero) > JAUH ? 5 : 1), hero);
-      o.v = jalan && !o.terhalang ? LAJU : 0; o.y = tinggi(o.x, o.z);
+      o.v = jalan && !o.terhalang ? LAJU : 0; o.y = Math.max(tinggi(o.x, o.z), teras(o.x, o.z, .3));
     }
   }
   return { orang, tokoh, update, reset() { for (const o of [...orang, ...tokoh]) { o.kini = null; o.hadir = false; o.tahan = false; o.tuju = null; } }, cari: (id) => orang.find((o) => o.id === id) ?? tokoh.find((o) => o.id === id) };

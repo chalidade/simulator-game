@@ -31,7 +31,7 @@ export const TEMPAT = {
   halte: { nama: 'Halte', di: [36, 4.2], ikon: 'H', lahan: [31, 41, 0, 3.2], tahu: 'Jam di halte berhenti pukul 07.12. Busnya ikut.' },
   rental: { nama: 'Rental mobil', di: [50, 4.2], ikon: 'S', lahan: [43, 57, -13, 3.2] },
   becak: { nama: 'Pangkalan becak', di: [-58.4, 26.5], ikon: '3', lahan: null },
-  toko: { nama: 'Minimarket', di: [-132.8, 3.8], ikon: '$', lahan: null },
+  toko: { nama: 'Minimarket', di: [-129.3, 3.8], ikon: '$', lahan: null },
   stand: { nama: 'Stand es teh', di: [-27, 12.4], ikon: 'E', lahan: null },
   ruko: { nama: 'Ruko Senyum Rakyat', di: [75, 4.2], ikon: 'R', lahan: [66, 84, -14, 3.2], tahu: 'Lantai tiga masih menyala. Lowongannya masih dibuka.' },
   spbu: { nama: 'SPBU', di: [-84, 2.4], ikon: 'B', lahan: [-101, -67, -20, 3.2] },
@@ -41,7 +41,7 @@ export const TEMPAT = {
   terminal: { nama: 'Terminal', di: [112, 82.6], ikon: 'T', lahan: [92, 134, 46, 82], tahu: 'Di sini kamu turun dengan satu koper. Toiletnya masih dua ribu.' },
   kali: { nama: 'Tepi kali', di: [-98, -112.4], ikon: 'K', lahan: null, tahu: 'Airnya cokelat dan pelan. Garis banjir di tembok lebih tinggi dari kepalamu.' },
   makam: { nama: 'Pemakaman', di: [112, -107.6], ikon: '†', lahan: [94, 134, -107, -78], tahu: 'Pagarnya tidak dikunci. Kata penjaganya, yang di dalam tidak pernah kabur.' },
-  warteg: { nama: 'Warteg Bahari Jaya', di: [-22, 82.6], ikon: 'W', lahan: [-29, -15, 70, 82] },
+  warteg: { nama: 'Warteg Bahagia', di: [-22, 82.6], ikon: 'W', lahan: [-29, -15, 70, 82] },
   kafe: { nama: 'Kopi Mahal Dikit', di: [27, 12.3], ikon: 'C', lahan: [21, 33.6, 13, 24] },
   sekolah: { nama: 'SD Kampung Kapuk', di: [-106, -54.4], ikon: 'S', lahan: [-124, -88, -54, -33] },
 };
