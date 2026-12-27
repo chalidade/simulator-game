@@ -31,6 +31,10 @@ export const SIARAN = [
   { id: 'sn-1', stasiun: 'senyum', jenis: 'motivasi', penyiar: 'senyum', teks: 'Orang sukses bangun jam empat pagi. Kalau kamu bangun jam empat dan belum sukses, coba jam tiga. Teruslah mencoba. Kami tidur sampai jam sembilan.' },
   { id: 'sn-2', stasiun: 'senyum', jenis: 'motivasi', penyiar: 'senyum', teks: 'Miskin itu pola pikir. Pikirkan uang yang banyak, lalu buka mata. Kalau uangnya belum ada, berarti pikiranmu kurang sopan.' },
   { id: 'sn-3', stasiun: 'senyum', jenis: 'lowongan', penyiar: 'senyum', teks: 'Senyum Rakyat membuka lowongan untuk semua lulusan. Gaji menarik. Seragam ditanggung pelamar. Senyum ditanggung bersama.' },
+  { id: 'kb-misi-kejar', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_kejar', teks: 'Video seorang pemuda dikejar polisi pasar sudah ditonton dua ratus ribu kali. Dari sepuluh perekam, yang bertanya ada apa berjumlah nol.' },
+  { id: 'kb-misi-serah', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_serah', teks: 'Ralat. Pemuda dalam video pasar ternyata bukan pencopet, melainkan yang menangkapnya. Ralat ini diperkirakan akan ditonton empat puluh orang.' },
+  { id: 'kb-misi-lepas', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_lepas', teks: 'Sebuah dompet kembali kepada pemiliknya di pasar, lengkap dengan isinya. Pemiliknya menghitung tiga kali, lalu menangis sekali.' },
+  { id: 'kb-misi-dodi', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_dodi', teks: 'Dua penagih utang melapor kehilangan seorang peminjam dan satu buah kursi. Kursinya sudah ditemukan.' },
   { id: 'sn-aneh', stasiun: 'senyum', jenis: 'rahasia', penyiar: 'senyum', kapan: 'tengah malam', teks: 'Untuk petugas lapangan. Buku kecil disetor sebelum jam dua belas. Gang nomor tiga masih kurang. Ulangi, masih kurang. Selamat malam, dan tetap tersenyum.' },
   { id: 'ik-kopi', stasiun: 'semua', jenis: 'iklan', penyiar: 'jali', teks: 'Ngantuk? Kopi Melek Sebentar! Kuat sampai jam sepuluh. Lewat jam sepuluh, itu urusan Anda.' },
   { id: 'ik-mi', stasiun: 'semua', jenis: 'iklan', penyiar: 'jali', teks: 'Tanggal muda makan enak, tanggal tua makan Mi Tanggal Tua. Rasa ayam, katanya.' },
@@ -52,6 +56,10 @@ export function bolehSiar(siaran, g) {
     case 'tolong_korban': return s.tabrak.tolong > 0;
     case 'buron': return !!s.buron;
     case 'lawan_preman': return s.preman.menang > 0;
+    case 'misi_kejar': return s.misi.bukan === 'copet';
+    case 'misi_serah': return s.misi.bukan === 'serah';
+    case 'misi_lepas': return s.misi.bukan === 'lepas';
+    case 'misi_dodi': return s.misi.dodi === 'bebas';
     default: return false;      // banjir dan minggu keempat belum ada di hari pertama
   }
 }

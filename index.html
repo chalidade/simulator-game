@@ -15,6 +15,9 @@
   <symbol id="i-hp" viewBox="0 0 24 24"><path d="M8 1.5h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2zm0 3v12.5h8V4.5zm4 14.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></symbol>
   <symbol id="i-koper" viewBox="0 0 24 24"><path d="M9 3h6a2 2 0 0 1 2 2v2h3a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 21H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 7h3V5a2 2 0 0 1 2-2zm0 4h6V5H9z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 5h17v2.8h-17zm0 5.6h17v2.8h-17zm0 5.6h17V19h-17z"/></symbol>
+  <symbol id="i-tenaga" viewBox="0 0 24 24"><path d="M13.5 1.5 4 13.500h6.500L9 22.500l10-12.800h-6.800z"/></symbol>
+  <symbol id="i-sehat" viewBox="0 0 24 24"><path d="M12 21.500C5 16 2 12.6 2 8.500A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.500c0 4.1-3 7.5-10 13z"/></symbol>
+  <symbol id="i-bensin" viewBox="0 0 24 24"><path d="M12 1.500S4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 12 1.5 12 1.500z"/></symbol>
   <symbol id="i-radio" viewBox="0 0 24 24"><path d="M17 2.5 18 4.3 9.5 8H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 21H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 8h1zM8 11.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm6 1V15h5v-2.5z"/></symbol>
   <symbol id="i-lompat" viewBox="0 0 24 24"><path d="M12 2.5 20 11h-4.800v6H8.800v-6H4zM5 19h14v2.5H5z"/></symbol>
   <symbol id="i-lari" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7V5zm9 0 8 7-8 7z"/></symbol>
@@ -23,59 +26,59 @@
 <div id="marks" aria-hidden="true"></div>
 
 <div id="hud" hidden>
-  <div id="kiri"><section id="waktu"><p id="jam">06.00</p><p id="hari"></p><p id="dicari" role="img" hidden><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg></p><p id="tujuan" aria-live="polite"></p><button id="batal" hidden>Batalkan pesanan <kbd>X</kbd></button></section>
-  <div id="kabar" role="status"></div></div>
-  <div id="kanan"><section id="status">
+  <div id="kanan"><button id="jam" title="Lihat tujuan lagi (Tab)">06.00</button>
     <p id="uang"><b></b><span id="selisih" aria-hidden="true"></span></p>
-    <p id="utang" hidden><span>Utang</span><b></b></p>
-    <div class="bar" id="b-sewa"><span>Sewa</span><i><u></u></i><em></em></div>
-    <div class="bar" id="b-tenaga"><span>Tenaga</span><i><u></u></i><em></em></div>
-    <div class="bar" id="b-bensin" hidden><span>Bensin</span><i><u></u></i><em></em></div>
-    <div class="bar" id="b-curiga" hidden><span>Curiga</span><i><u></u></i><em></em></div>
-    <div class="bar" id="b-misi" hidden><span></span><i><u></u></i><em></em></div>
-    <div class="bar" id="b-darah" hidden><span>Nyawa</span><i><u></u></i><em></em></div>
-    <div class="bar" id="b-sehat"><span>Sehat</span><i><u></u></i><em></em></div>
-  </section>
-  <canvas id="mini" width="320" height="320" role="button" aria-label="Buka peta"></canvas></div>
-  <div id="bawah">
+    <p id="dicari" role="img" hidden><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg><svg><use href="#i-sandal"/></svg></p>
+    <div class="bar" id="b-curiga" hidden><span>Curiga</span><i><u></u></i></div>
+    <div class="bar" id="b-misi" hidden><span></span><i><u></u></i></div>
+    <div class="bar" id="b-darah" hidden><span>Nyawa</span><i><u></u></i></div>
+    <button id="batal" hidden>Batalkan pesanan <kbd>X</kbd></button></div>
+  <div id="kiri"><div id="kabar" role="status"></div>
+    <div id="radar"><canvas id="mini" width="408" height="264" role="button" aria-label="Buka peta"></canvas><p id="laju" hidden></p>
+      <div id="badan"><div id="b-tenaga" role="img"><svg><use href="#i-tenaga"/></svg><i><u></u></i></div><div id="b-sehat" role="img"><svg><use href="#i-sehat"/></svg><i><u></u></i></div><div id="b-bensin" role="img" hidden><svg><use href="#i-bensin"/></svg><i><u></u></i></div></div></div></div>
   <p id="siaran" hidden><b></b><span></span></p>
+  <div id="bawah">
   <p id="celetuk" hidden></p>
-  <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
-  <p id="laju" hidden></p>
   <button id="foto" hidden>Foto momen ini <kbd>C</kbd></button>
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
   <div id="laga" hidden><button id="pukul">Pukul <kbd>F</kbd></button><button id="tendang">Tendang <kbd>G</kbd></button></div>
+  <p id="tujuan" aria-live="polite"></p>
   </div>
+  <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
   <button id="sudahi" hidden>Langsung ke hari pertama</button>
-  <nav id="tombol" aria-label="Menu permainan"><button id="buka-peta"><svg><use href="#i-peta"/></svg><span>Peta</span><kbd>M</kbd></button><button id="buka-hp"><svg><use href="#i-hp"/></svg><span>Ponsel</span><kbd>P</kbd><em id="hp-baru" hidden></em></button><button id="buka-koper"><svg><use href="#i-koper"/></svg><span>Koper</span><kbd>I</kbd></button><button id="radio" hidden><svg><use href="#i-radio"/></svg><span>Radio</span><kbd>R</kbd></button><button id="buka-menu"><svg><use href="#i-menu"/></svg><span>Menu</span><kbd>Esc</kbd></button></nav>
+  <nav id="tombol" aria-label="Menu permainan"><button id="radio" aria-label="Ganti stasiun radio" hidden><svg><use href="#i-radio"/></svg></button><button id="buka-hp" aria-label="Ponsel" title="Ponsel (P)"><svg><use href="#i-hp"/></svg><em id="hp-baru" hidden></em></button><button id="buka-menu" aria-label="Menu dan peta" title="Menu dan peta (Esc)"><svg><use href="#i-menu"/></svg></button></nav>
   <div id="gerak"><button id="lari" aria-pressed="false"><svg><use href="#i-lari"/></svg><span>Lari</span></button><button id="lompat"><svg><use href="#i-lompat"/></svg><span>Lompat</span></button></div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 </div>
 
 <section id="dialog" hidden aria-live="polite"><p id="siapa"></p><p id="kata"></p><div id="kartu" hidden></div><div id="pilihan"></div><button id="lanjut">Lanjut <kbd>Spasi</kbd></button></section>
 
-<div class="layar" id="koper" hidden><div class="isi"><header><h2>Koper</h2><button data-tutup>Tutup</button></header><div id="kotak"></div><div id="rinci"></div><h3>Kemampuan</h3><ul id="mahir"></ul><h3>Utang dan tagihan</h3><ul id="tagihan"></ul><h3>Bukti</h3><ul id="bukti"></ul><h3>Orang yang mulai kenal kamu</h3><ul id="kenal"></ul></div></div>
-
-<div class="layar penuh" id="peta" hidden><div class="isi"><header><h2>Peta</h2><button data-tutup>Tutup</button></header>
-  <div class="peta-gambar"><canvas aria-label="Peta kampung. Geser untuk melihat, cubit atau gulir untuk memperbesar"></canvas><div class="zum"><button id="zum-dekat" aria-label="Perbesar">+</button><button id="zum-jauh" aria-label="Perkecil">−</button><button id="zum-aku" aria-label="Ke tempatku"><svg><use href="#i-peta"/></svg></button></div></div>
-  <aside><nav class="tab" id="peta-tab"></nav><div id="tempat"></div></aside></div></div>
-
 <div class="layar" id="ponsel" hidden><div class="hp"><header><button id="hp-kembali" aria-label="Kembali" hidden>‹</button><b id="hp-judul"></b><button data-tutup>Tutup</button></header><div id="hp-isi"></div></div></div>
 
 <div class="layar" id="kartu-bagi" role="dialog" aria-label="Kartu untuk dibagikan" hidden><div><img id="k-gambar" alt=""><p id="k-pesan" role="status"></p><nav><button id="k-bagi">Bagikan</button><button id="k-simpan">Simpan</button><button id="k-tutup">Tutup</button></nav></div></div>
 
-<div class="layar" id="menu" hidden><div class="isi kecil"><header><h2>Menu</h2><button data-tutup>Lanjut main</button></header>
-  <label class="saklar">Suara<input type="checkbox" id="suara" checked></label>
-  <label>Suara tokoh<input type="range" id="volume" min="0" max="100" step="5"></label>
-  <label class="saklar">Hantu boleh muncul<input type="checkbox" id="hantu" checked></label>
-  <details class="kendali"><summary>Tombol permainan</summary>
+<div class="layar" id="menu" tabindex="-1" role="dialog" aria-label="Menu" hidden>
+  <header><nav id="menu-tab"></nav><p id="menu-ringkas"></p><button id="menu-tutup">Lanjut main <kbd>Esc</kbd></button></header>
+  <section class="panel" id="peta" hidden>
+  <div class="peta-gambar"><canvas aria-label="Peta kampung. Geser untuk melihat, cubit atau gulir untuk memperbesar"></canvas><div class="zum"><button id="zum-dekat" aria-label="Perbesar">+</button><button id="zum-jauh" aria-label="Perkecil">−</button><button id="zum-aku" aria-label="Ke tempatku"><svg><use href="#i-peta"/></svg></button></div></div>
+  <aside><nav class="tab" id="peta-tab"></nav><div id="tempat"></div></aside></section>
+  <section class="panel gulir" id="koper" hidden><div id="kotak"></div><div id="rinci" aria-live="polite"></div></section>
+  <section class="panel gulir" id="diri" hidden>
+    <section><h3>Kemampuan</h3><ul id="mahir"></ul></section>
+    <section><h3>Utang dan tagihan</h3><p class="besar" id="total-utang"></p><ul id="tagihan"></ul></section>
+    <section><h3>Orang yang kenal kamu</h3><ul id="kenal"></ul><h3>Bukti</h3><ul id="bukti"></ul></section></section>
+  <section class="panel gulir" id="setelan" hidden>
+    <label class="saklar">Suara<input type="checkbox" id="suara" checked></label>
+    <label>Suara tokoh<input type="range" id="volume" min="0" max="100" step="5"></label>
+    <label class="saklar">Hantu boleh muncul<input type="checkbox" id="hantu" checked></label>
+    <details class="kendali"><summary>Tombol permainan</summary>
     <h3>Jalan kaki</h3><ul><li><span>Jalan</span><b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></b></li><li><span>Lari</span><b><kbd>Shift</kbd></b></li><li><span>Lompat, naik ke benda</span><b><kbd>Spasi</kbd></b></li><li><span>Bicara, ambil, duduk, naik</span><b><kbd>E</kbd></b></li><li><span>Pukul preman</span><b><kbd>F</kbd></b></li><li><span>Tendang preman</span><b><kbd>G</kbd></b></li></ul>
     <h3>Berkendara</h3><ul><li><span>Gas dan rem</span><b><kbd>W</kbd><kbd>S</kbd></b></li><li><span>Belok</span><b><kbd>A</kbd><kbd>D</kbd></b></li><li><span>Klakson</span><b><kbd>Spasi</kbd></b></li><li><span>Turun</span><b><kbd>E</kbd></b></li><li><span>Batalkan pesanan</span><b><kbd>X</kbd></b></li><li><span>Ganti stasiun radio</span><b><kbd>R</kbd></b></li></ul>
-    <h3>Lainnya</h3><ul><li><span>Peta dan quest</span><b><kbd>M</kbd></b></li><li><span>Ponsel</span><b><kbd>P</kbd></b></li><li><span>Koper</span><b><kbd>I</kbd></b></li><li><span>Foto</span><b><kbd>C</kbd></b></li></ul>
+    <h3>Lainnya</h3><ul><li><span>Lihat tujuan</span><b><kbd>Tab</kbd></b></li><li><span>Menu dan peta</span><b><kbd>Esc</kbd></b></li><li><span>Pindah tab menu</span><b><kbd>Q</kbd><kbd>E</kbd></b></li><li><span>Ponsel</span><b><kbd>P</kbd></b></li><li><span>Tas</span><b><kbd>I</kbd></b></li><li><span>Foto</span><b><kbd>C</kbd></b></li></ul>
     <p>Seret layar untuk memutar kamera, gulir untuk mendekat.</p></details>
-  <p id="dukung-menu" hidden></p>
-  <details><summary>Kredit dan lisensi</summary><p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0). Suara dibuat dengan AI (VoxCPM2). Musik radio: “Naraina”, “Jalandhar”, “Montego”, “Bossa Antigua”, “Airport Lounge”, “Motivator”, “Carefree” oleh <a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod (incompetech.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, dijadikan mono dan dikecilkan.<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p></details>
-  <button id="ulang" class="bahaya">Mulai ulang dari hari pertama</button></div></div>
+    <details><summary>Kredit dan lisensi</summary><p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0). Suara dibuat dengan AI (VoxCPM2). Musik radio: “Naraina”, “Jalandhar”, “Montego”, “Bossa Antigua”, “Airport Lounge”, “Motivator”, “Carefree” oleh <a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod (incompetech.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, dijadikan mono dan dikecilkan.<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p></details>
+    <p id="dukung-menu" hidden></p>
+    <button id="ulang" class="bahaya">Mulai ulang dari hari pertama</button></section></div>
 
 <div id="judul"><div>
   <h1>Gang Sempit</h1>
@@ -101,6 +104,7 @@
   <div id="f-pilih" hidden><h2 id="f-tanya"></h2><div id="f-opsi"></div><nav><button id="f-jadi" hidden>Tutup kopernya</button><button id="f-ulang" hidden>Pakai pilihan terakhir</button></nav></div>
   <button id="f-lewati">Lewati <kbd>Esc</kbd></button>
 </section>
+<section id="adegan" aria-label="Adegan" hidden><p role="status"></p><button>Lewati <kbd>Esc</kbd></button></section>
 <div id="spanduk" role="status"></div>
 <div id="gelap" aria-hidden="true"><p></p></div>
 <script type="module" src="./src/main.js"></script>

@@ -7,7 +7,7 @@ import { TEMPAT } from './peta.js';
 // s.misi.kabur: jelas | lolos | tertangkap | damai. s.misi.dodi: null | bebas | tebus | biar
 export const MISI = {
   uang: { imbalan: 40, bagi: 90, damai: 50, tebus: 150 }, periksa: 120, percaya: 4,
-  bukan: { nama: 'Bukan Aku', jam: [8, 17], di: [-38, 10.8] },
+  bukan: { nama: 'Bukan Aku', jam: [8, 17], di: [-38, 13.4] },
   dodi: { nama: 'Jemput Dodi', jam: [18, 22.5], di: [1.2, -3.3], hari: 2, kursi: [-21.6, 44.6, Math.PI], masuk: [-38, 14.5], pulang: [.6, -2.6] },
   // tempat copet itu bersembunyi, dan ke mana dia lari
   copet: [[[57.8, 44], [-22, 82.6]], [[-14, -57.4], [62.2, -32]]],
@@ -15,7 +15,7 @@ export const MISI = {
   panci: [[-49.6, 27], [-38, 34], [-32.2, 23.5]],
 };
 const M = MISI, layar = (t) => ['layar', t];
-export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, hari: {}, gagal: 0 });
+export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, hari: {}, gagal: 0, tonton: {} });
 const dalam = ([a, b], j) => j >= a && j < b;
 
 /** Misi yang bisa dimulai sekarang: bukan | copet | dodi, atau null. */
@@ -40,7 +40,7 @@ export function lepasPolisi(g, cara) { g.s.misi.kabur = cara; g.s.misi.bukan = '
 // ---- Bukan Aku ---------------------------------------------------------------------------------------------
 /** @param pilih(cara) lari | copet, dipanggil waktu percakapannya selesai */
 export const dituduh = (g, pilih) => ({
-  baris: [layar('Seorang laki-laki berkemeja kotak merah menabrakmu, minta maaf terlalu cepat, lalu hilang di antara lapak. Sakumu tiba-tiba berat.'), ['wati', 'Dompet saya! Itu! Itu di sakunya!'], ['polisi', 'Mas. Jangan ke mana-mana.'], layar('Sepuluh ponsel terangkat. Yang dipakai menelepon tidak ada.')],
+  baris: [layar('Sakumu berat. Ada dompet di dalamnya, dan bukan dompetmu.'), ['polisi', 'Isi sakunya, Mas. Pelan-pelan saja, ini sedang direkam.']],
   pilihan: [
     { t: 'Lari', aksi: () => ({ baris: [['kamu', '(kakimu memutuskan lebih dulu)'], ['polisi', 'Woi! Berhenti!']], selesai: () => pilih('lari') }) },
     { t: '“Bukan saya, Pak. Orangnya ke sana.”', aksi: () => (g.s.nama >= M.percaya

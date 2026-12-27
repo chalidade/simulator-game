@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { pose } from './people.js';
@@ -6,13 +7,14 @@ import { pose } from './people.js';
 // Karena itu yang dekat pemain digantikan tubuh utuh: bentuk, gambar, dan gerak yang sama dengan warga.
 const JARAK = 10, LEPAS = 11.5, BANYAK = 8, PER_RUPA = 2;
 const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp'];
+const PONSEL = new THREE.BoxGeometry(.075, .15, .01), HITAM = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 });      // ponsel orang yang sedang merekam
 
 export function buatDekat(scene) {
   const kolam = new Map(), calon = [];
   /** Salin satu orang. Bentuk, bahan, dan gambarnya dipakai bersama; hanya tulangnya yang baru. */
   function salin(asal) {
     const b = new Character({ scene: SkeletonUtils.clone(asal.object.children.find((c) => c.getObjectByName('Hips'))), animations: asal.clips.filter((c) => GERAK.includes(c.name)) });
-    b.hips = asal.hips; b.object.visible = false; b.o = null; scene.add(b.object); return b;
+    b.hips = asal.hips; b.object.visible = false; b.o = null; b.telepon = new THREE.Mesh(PONSEL, HITAM); b.telepon.position.set(-.1, 1.56, .36); b.telepon.visible = false; b.object.add(b.telepon); scene.add(b.object); return b;
   }
   const lepas = (b) => { if (b.o) b.o.fase = b.phase * 8 % 8; b.o = null; b.object.visible = false; if (b.state !== 'free') b.state = 'free'; };
   function pakai(b, o) {
@@ -36,7 +38,7 @@ export function buatDekat(scene) {
         const b = o.tubuh; if (!b) { kasar(o, y); continue; }
         if (b.state === 'free') langkah(b, o, dt); else b.update(dt);
         const g = b.geser, c = Math.cos(o.h), s = Math.sin(o.h), k = o.skala; b.object.scale.setScalar(k); b.heading = o.h; b.position.set(o.x + (g ? (g.x * c + g.z * s) * k : 0), y, o.z + (g ? (g.z * c - g.x * s) * k : 0));
-        if (o.diam && o.gaya === 9) pose(b, 'ponsel');
+        if (o.rekam > 0) pose(b, 'rekam'); else if (o.diam && o.gaya === 9) pose(b, 'ponsel'); b.telepon.visible = o.rekam > 0;
       }
       calon.length = 0;
     },
