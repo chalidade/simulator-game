@@ -201,7 +201,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   for (const [x, , z, , s = 1] of mangga) block(x - .25 * s, x + .25 * s, z - .25 * s, z + .25 * s, 3);
   sebar(props.banana_plant, pisang); sebar(props.coconut_palm, kelapa); sebar(props.mango_tree, mangga);
   for (const [x, z] of pot) { add(new THREE.CylinderGeometry(.16, .12, .28, 9), 'plain', pick(['#b5563a', '#e9e9e4', '#3a3f44']), x, .14, z); for (let i = 0; i < 5; i++) add(new THREE.PlaneGeometry(.09, .5), 'leaf', pick(['#4f7d3a', '#6b9a45', '#3d6b3a']), x, .48, z, .3, i * 1.26); }
-  for (const [x, , z] of motor) block(x - .35, x + .35, z - .8, z + .8, 1);
+  const kotakMotor = motor.map(([x, , z]) => { block(x - .35, x + .35, z - .8, z + .8, 1); return solid.at(-1); });
   sebar(props.traffic_light, [[-64.2, 0, 2.4, Math.PI / 2], [-55.8, 0, 13.8, -Math.PI / 2], [55.8, 0, 2.4, Math.PI / 2], [64.2, 0, 13.8, -Math.PI / 2]]); for (const [x, z] of [[-64.2, 2.4], [-55.8, 13.8], [55.8, 2.4], [64.2, 13.8]]) block(x - .15, x + .15, z - .15, z + .15);
   { const [c, g] = makeCanvas(1024, 1536); g.textAlign = 'center'; g.textBaseline = 'middle'; TOKO.forEach(([t, w], i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * 128; g.fillStyle = w; g.fillRect(x, y, 512, 128); g.fillStyle = '#fff'; g.fillRect(x, y + 112, 512, 6); g.font = `58px ${FONT}`; g.fillText(t, x + 256, y + 58, 470); });
     const per = new Map(), bahan = new THREE.MeshStandardMaterial({ map: texture(c), roughness: .85 });
@@ -213,5 +213,5 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   const [c, g] = makeCanvas(64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
   const sinar = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), cahaya.length), M = new THREE.Matrix4();
   cahaya.forEach(([x, z], i) => sinar.setMatrixAt(i, M.makeTranslation(x, .02, z))); sinar.visible = false; scene.add(sinar);
-  return { parkir: motor.map(([x, , z, h]) => ({ x, z, h })), malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
+  return { parkir: motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
 }

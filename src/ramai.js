@@ -84,6 +84,10 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const tepi = []; for (const d of DATAR) for (let i = 0; i < 3; i++) for (const e of [-1, 1]) tepi.push({ datar: true, p: d.p, o: e * (d.l / 2 + .95), a: TEGAK[i].p + 5, b: TEGAK[i + 1].p - 5 }); for (const t of TEGAK) for (let i = 0; i < 3; i++) for (const e of [-1, 1]) tepi.push({ datar: false, p: t.p, o: e * (t.l / 2 + .95), a: DATAR[i].p + 7, b: DATAR[i + 1].p - 7 });
   for (let i = 0; i < 84; i++) { const t = tepi[(i * 7) % tepi.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(.95, 1.35), rupa: i % langkah.length, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05) }); }
   for (const [x, z, h] of [[-40, 18, 0], [-46.5, 23.6, 3], [-34, 23.4, 3], [-28.5, 24, 2], [-41, 30.6, 0], [-30, 31, 1], [-52, 24, 3], [-36, 37.5, 3], [33, 1.4, 0], [38.6, 1.2, 0], [102, 72, 1], [108, 75, 4], [116, 60, 0], [121, 77, 2], [-91, 17.5, 0], [-90, 18.7, 0], [-89.2, 19.9, 0], [68.8, -34, -1.6], [68.8, -30, -1.6], [-21, 79, 3], [-79, 1.4, 2], [-10, -84, 1], [-4.5, -78, 3], [-1, -90, 5], [-24, -60, 0]]) orang.push({ diam: true, x, z, h, rupa: orang.length % langkah.length, skala: rnd(.93, 1.04), fase: 0 });
+  /** Warga yang mengejar pencuri motor: { x, z, h }. Diisi dari main.js. */
+  const pemburu = [];
+  /** Banyaknya orang dan kendaraan dalam jarak r yang bisa jadi saksi. */
+  const saksi = (x, z, r) => orang.filter((o) => !o.jauh && Math.hypot(o.x - x, o.z - z) < r).length + kendaraan.filter((c) => Math.hypot(c.x - x, c.z - z) < r * .6).length;
   let pusat = { x: 0, z: 0 };
   const jamSibuk = (j) => (j > 7 && j < 9) || (j > 17 && j < 19), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), muka = new THREE.Vector3();
   const pasang = (k, o, y = 0, s = 1) => k.isi(M.compose(V.set(o.x, y, o.z), Q.setFromEuler(E.set(0, o.h, 0)), S.setScalar(s)), (o.x - pusat.x) ** 2 + (o.z - pusat.z) ** 2 < 260);
@@ -103,7 +107,8 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
       const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = JENIS[c.jenis];      // jangan menggambar kendaraan yang sedang menembus kamera
       pasang(d < 11 || !J.jauh ? J.dekat : J.jauh, c, -.12); if (c.jenis === 'motor') pasang(c.ojol ? J.ojol : J.warga, c, -.12);
     }
-    for (const m of parkir) { const d = lihat(m, 90); if (d) pasang(d < 11 ? JENIS.motor.dekat : JENIS.motor.jauh, m); }
+    for (const p of pemburu) if (lihat(p, 130)) { pasang(JENIS.motor.dekat, p, -.12); pasang(JENIS.motor.warga, p, -.12); }
+    for (const m of parkir) { if (m.hilang) continue; const d = lihat(m, 90); if (d) pasang(d < 11 ? JENIS.motor.dekat : JENIS.motor.jauh, m); }
     for (const J of Object.values(JENIS)) { J.dekat.tutup(); J.jauh?.tutup(); J.ojol?.tutup(); J.warga?.tutup(); }
     orang.forEach((o, i) => {
       if ((jam > 21 && i % 4) || (jam > 23 && i % 9)) { o.x += o.diam ? 0 : 0; o.jauh = true; return; }
@@ -125,5 +130,5 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const o of orang) if (!o.jauh && Math.abs(o.x - p.x) < 1.5 && dorong(o.x, o.z, .24 + r)) kena ??= o;
     return kena;
   }
-  return { update, senggol, kendaraan, orang };
+  return { update, senggol, saksi, pemburu, kendaraan, orang };
 }

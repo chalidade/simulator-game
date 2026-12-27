@@ -96,3 +96,5 @@ h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -we
 #peta canvas { position: static; width: 100%; height: auto; max-height: 72vh; object-fit: contain; margin-top: 12px; border-radius: 8px; cursor: default; } #peta .isi { width: min(1000px, 100%); }
 #b-bensin u { background: #f07a13; } #b-bensin.rendah u { background: var(--merah); }
 @media (max-height: 520px) { #pesanan, .touch #pesanan { left: 50%; translate: -50% 0; bottom: auto; top: calc(58px + env(safe-area-inset-top)); } .touch #mini { inset: auto 14px calc(72px + env(safe-area-inset-bottom)) auto; width: 92px; height: 92px; } .touch #laju { right: auto; left: 160px; bottom: calc(14px + env(safe-area-inset-bottom)); } #ajak { bottom: calc(24px + env(safe-area-inset-bottom)); } }
+#b-curiga u { background: #8f1d1a; } #b-curiga.rendah span { color: var(--merah); }
+#batal { pointer-events: auto; margin-top: 6px; padding: 7px 11px; font-size: 14px; background: #fff; color: #8f1d1a; }
