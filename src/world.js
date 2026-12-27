@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { Builder, FONT, board, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
 import { buildTown } from './kota.js';
 import { pasangIklan } from './iklan.js';
-import { place, single } from './props.js';
+import { place, placeDua, single } from './props.js';
 
 // Gang membujur ke arah -z dari jalan raya (z > 0). Lebarnya x -1.7 sampai 1.7.
 // Gang samping mulai z -16 sampai -18.4 ke arah +x. Satuan meter.
 
 export function buildWorld(scene, props, photo) {
   const b = new Builder(), solid = [], doors = [], spots = {};
-  const block = (x0, x1, z0, z1, h = 4) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h });
+  const block = (x0, x1, z0, z1, h) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h: h ?? 4, buta: h >= 3 });
   const sign = (w, h, x, y, z, ry, draw, parent = scene) => { const m = board(w, h, draw); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; parent.add(m); return m; };
 
   // ---- ground ---------------------------------------------------------------
@@ -160,7 +160,7 @@ export function buildWorld(scene, props, photo) {
   for (const [x0, x1, c, t] of shops) { b.box('zinc', '#aab0b2', x0 + .2, x1 - .2, 0, 2.3, -.22, -.16); sign(x1 - x0 - .3, .7, (x0 + x1) / 2, 2.85, -.17, 0, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .5}px ${FONT}`; g.fillText(t, w / 2, h / 2, w * .92); }); }
 
   // parked motorbikes, one with Mas Yanto's bag
-  place(scene, props['motor-matic_parkir'], [[-6.3, 0, 1.8, .5], [1.18, 0, -27.6, Math.PI]], true, ['#e8e6df', '#7a1f2b']); place(scene, props['motor-trail_parkir'], [[-7.4, 0, 1.9, .62]], true, ['#1c5f3a']);
+  for (const [n, at, warna] of [['matic', [-6.3, 0, 1.8, .5], '#e8e6df'], ['matic', [1.18, 0, -27.6, Math.PI], '#7a1f2b'], ['trail', [-7.4, 0, 1.9, .62], '#1c5f3a']]) placeDua(scene, props[`motor-${n}_parkir`], props[`motor-${n}_jauh`], at, [warna]);
   block(-6.8, -5.8, 1.2, 2.4, 1); block(-7.9, -6.9, 1.35, 2.5, 1); block(.85, 1.5, -28.5, -26.7, 1);
   // the bakso cart whose owner is always just away
   place(scene, props.bakso_cart_printed, [[5.2, 0, 1.15, 0]]); block(4.1, 6.3, .6, 1.7, 1); place(scene, props.market_umbrella, [[7.1, 0, 1.6, .3]]); block(7.0, 7.2, 1.5, 1.7, 3);

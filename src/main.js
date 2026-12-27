@@ -22,6 +22,7 @@ import { isiSlot } from './sponsor.js';
 import { bekukan, buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadProps, muatBis } from './props.js';
+import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, helm, makePerson, gerakLaga, pose } from './people.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
@@ -55,6 +56,7 @@ const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
+const bayangi = (p, ya) => p.object.traverse((q) => { if (q.isMesh) q.castShadow = ya && !/Teeth|Lash|Eye/.test(`${q.name} ${q.material?.name}`); });
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .1, 340);
 let detail = Math.min(devicePixelRatio, 2), kameraFilm = null;
 function resize() { renderer.setPixelRatio(detail); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 60 : 45; camera.updateProjectionMatrix(); if (kameraFilm) kameraFilm.aspect = camera.aspect; }
@@ -71,7 +73,7 @@ async function start(panas) {
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
   const [props, sky] = await Promise.all([loadProps(), loadSky()]);
   scene.environment = sky.light;
-  const world = buildWorld(scene, props, sky.photo);
+  const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]);
   await nextFrame();
   const warga = {};
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP }, BERJADWAL = Object.keys(LOOKS_JADWAL);
@@ -82,6 +84,7 @@ async function start(panas) {
   // motor pinjaman, kendaraan curian, dan kendaraan sewaan; `motor` adalah yang sedang atau terakhir dipakai
   const SEWAAN = { mobil: ['mobil-hatchback', '#e8e8e6'], becak: ['becak', '#ffffff'] };
   const motorYanto = new Motor(props, MOTOR_YANTO), motorCuri = new Motor(props, parkiran(0).rupa), motorSewa = new Motor(props, SEWAAN.mobil), semuaMotor = [motorYanto, motorCuri, motorSewa]; let motor = motorYanto; scene.add(...semuaMotor.map((m) => m.object));
+  bayangi(hero, true);
   const kardus = new THREE.Mesh(new THREE.BoxGeometry(.38, .32, .36), gambarIklan(isiSlot('paket-antaran'), 256, 216)); kardus.position.set(0, 1.09, -.6); kardus.castShadow = true; kardus.visible = false; motorYanto.badan.add(kardus); const muatan = new THREE.Mesh(new THREE.BoxGeometry(.62, .5, .5), kardus.material); muatan.position.set(0, .66, .24); muatan.castShadow = true; muatan.visible = false;
   // orang di kendaraan memutar klip; tempatnya diatur dari luar, jadi mereka tetap anak dari benda diam ini
   const diam = new THREE.Group(); scene.add(diam);
@@ -194,8 +197,13 @@ async function start(panas) {
       const d = Math.hypot(o.x - hero.position.x, o.z - hero.position.z), utuh = o.hadir && d < (o.cerita ? 75 : o.utuh ? 17 : 15); if (!o.cerita) o.utuh = utuh; p.object.visible = utuh; if (!utuh) continue;
       const mau = bicaranya(o.id) ? Math.atan2(hero.position.x - o.x, hero.position.z - o.z) : o.h, x = o.x + (o.sx || 0), z = o.z + (o.sz || 0), k = o.v / 1.45; p.position.set(x, 0, z); if (o.v) p.move(Math.sin(o.h) * k, Math.cos(o.h) * k); else { p.move(0, 0); p.heading += Math.atan2(Math.sin(mau - p.heading), Math.cos(mau - p.heading)) * Math.min(1, dt * 6); }
       p.update(dt); p.position.set(x, o.y + (p.position.y - o.y) * Math.exp(-14 * dt), z); pose(p, o.v ? null : { rt: 'buku', cepat: 'ponsel', wulan: 'buku', rani: 'buku', rini: 'ponsel', heru: 'ponsel' }[o.id]);
-      const bayang = d < 7; if (p.bayang !== bayang) { p.bayang = bayang; p.object.traverse((q) => { if (q.isMesh) q.castShadow = bayang; }); }
+      rincian(p); const bayang = d < 7; if (p.bayang !== bayang) { p.bayang = bayang; bayangi(p, bayang); }
     }
+  }
+  /** Rincian yang tidak terbaca dari jauh, seperti gigi dan bulu mata, hanya digambar di dekat kamera. */
+  function rincian(p) {
+    p.halusnya ??= (() => { const l = []; p.object.traverse((q) => { if (q.isMesh && /Teeth|Lash/.test(`${q.name} ${q.material?.name}`)) l.push(q); }); return l; })();
+    const dekat = p.position.distanceToSquared(camera.position) < 36; for (const q of p.halusnya) q.visible = dekat;
   }
   function gerakWarga(dt) {
     const T = g.s.tanda;
@@ -203,9 +211,9 @@ async function start(panas) {
       if (!p.object.visible) continue;
       if (p.laga || diJadwal.has(id)) continue;       // digerakkan laga.js atau jadwal
       if (p.state === 'riding' && PENUMPANG.includes(id)) continue;       // sedang dibonceng
-      const jauh = p.position.distanceToSquared(camera.position) > 900, bicaraDengan = bicara.siapa === id && bicara.aktif;
+      const bicaraDengan = bicara.siapa === id && bicara.aktif, jauh = !bicaraDengan && (p.position.distanceToSquared(camera.position) > 900 || !ramai.tampak(p.position));
       for (const c of p.object.children) c.visible = !jauh;       // too far to make out: skip drawing
-      const bayang = p.position.distanceToSquared(hero.position) < 45; if (p.bayang !== bayang) { p.bayang = bayang; p.object.traverse((o) => { if (o.isMesh) o.castShadow = bayang; }); }   // farther away the soft spot is enough
+      const bayang = p.position.distanceToSquared(hero.position) < 45; if (p.bayang !== bayang) { p.bayang = bayang; bayangi(p, bayang); }   // farther away the soft spot is enough
       let r = jalur[id], tuju = null;
       if (id === 'ida' && idaDi === 'sapu' && !bicaraDengan) { const dx = -1.0 - p.position.x, dz = -23.75 - p.position.z; if (Math.hypot(dx, dz) > .12) tuju = [dx, dz, 1]; else if (Math.abs(p.heading - Math.PI / 2) > .1) p.heading = damp(p.heading, Math.PI / 2, 4, dt); }
       if (r && !bicaraDengan) {
@@ -218,7 +226,7 @@ async function start(panas) {
       }
       if (tuju && hero.position.distanceTo(p.position) > .62) { const l = Math.hypot(tuju[0], tuju[1]), k = Math.min(1, tuju[2] / 1.45); p.move(tuju[0] / l * k, tuju[1] / l * k); } else p.move(0, 0);
       if (bicaraDengan && p.state === 'free') { const a = Math.atan2(hero.position.x - p.position.x, hero.position.z - p.position.z); const d = Math.atan2(Math.sin(a - p.heading), Math.cos(a - p.heading)); p.heading += d * Math.min(1, dt * 6); }
-      if (!jauh) { p.update(dt); pose(p, p.state === 'action' ? null : id === 'kantoran' ? 'ponsel' : id === 'rompal' || id === 'pelamar' ? 'buku' : null); if (p.kenaPukul > 0 && p.state === 'sitting') { p.kenaPukul -= dt; gerakLaga(p, 'kena', Math.max(0, Math.sin(p.kenaPukul / .4 * Math.PI))); } }
+      if (!jauh) { rincian(p); p.update(dt); pose(p, p.state === 'action' ? null : id === 'kantoran' ? 'ponsel' : id === 'rompal' || id === 'pelamar' ? 'buku' : null); if (p.kenaPukul > 0 && p.state === 'sitting') { p.kenaPukul -= dt; gerakLaga(p, 'kena', Math.max(0, Math.sin(p.kenaPukul / .4 * Math.PI))); } }
       else if (tuju) p.update(dt);
     }
   }
@@ -663,7 +671,7 @@ async function start(panas) {
     kamera(dt); if (film.di) { hero.object.visible = true; kejarKoper.sutradara(camera, film.adegan, film.t, dt); }
     const hour = g ? g.jam() : 6.6, night = world.light(hour, look.set(main ? hero.position.x : 0, 0, main ? hero.position.z : -8), naik ? motor : null, main);
     gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
-    camera.updateMatrixWorld(); gambarTanda(waktu);
+    hemat.update(camera); camera.updateMatrixWorld(); gambarTanda(waktu);
   }
 
   function dudukkan() {

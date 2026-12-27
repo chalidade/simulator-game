@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries as gabung } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, FONT, board, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
-import { place } from './props.js';
+import { place, placeDua } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
 import { MOBIL_PARKIR } from './data.js';
@@ -33,7 +33,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), ini = (x, z) => { const k = `${Math.floor(x / PETAK)},${Math.floor(z / PETAK)}`; if (!bagian.has(k)) bagian.set(k, new Builder()); return bagian.get(k); };
   const box = (k, c, x0, x1, y0, y1, z0, z1) => ini((x0 + x1) / 2, (z0 + z1) / 2).box(k, c, Math.min(x0, x1), Math.max(x0, x1), y0, y1, Math.min(z0, z1), Math.max(z0, z1));
   const add = (geo, k, c, x, y, z, rx, ry, rz) => ini(x, z).add(geo, k, c, x, y, z, rx, ry, rz);
-  const block = (x0, x1, z0, z1, h = 4) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h });
+  const block = (x0, x1, z0, z1, h) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h: h ?? 4, buta: h >= 3 });
   const sign = (w, h, x, y, z, ry, draw, res = 128) => { const m = board(w, h, draw, res); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
   const tulis = (g, w, h, bg, fg, ...baris) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; baris.forEach((t, i) => { g.font = `${h * (baris.length > 1 ? (i ? .24 : .4) : .56)}px ${FONT}`; g.fillText(t, w / 2, h * (baris.length > 1 ? (i ? .78 : .36) : .53), w * .92); }); };
   const sebar = (prop, at, bayang = true) => { const per = new Map(); for (const a of at) { const k = `${Math.floor(a[0] / 90)},${Math.floor(a[2] / 90)}`; if (!per.has(k)) per.set(k, []); per.get(k).push(a); } for (const l of per.values()) place(scene, prop, l, bayang); };
@@ -168,7 +168,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     for (const x of [45.2, 48.6, 52, 55.2]) box('plain', '#e9e6dc', x - .05, x + .05, 0, .012, -5.4, -.4);
   }
   { // pangkalan becak di samping pasar
-    const at = [[-54.9, 0, 29.6, -Math.PI / 2], [-54.9, 0, 31.6, -Math.PI / 2]]; sebar(props.becak, at); for (const [x, , z] of at) block(x - 1.25, x + 1.25, z - .5, z + .5, 1.6); sebar(props.market_umbrella, [[-55, 0, 22.6, 0]]);
+    const at = [[-54.9, 0, 29.6, -Math.PI / 2], [-54.9, 0, 31.6, -Math.PI / 2]]; for (const a of at) placeDua(scene, props.becak, props.becak_jauh, a); for (const [x, , z] of at) block(x - 1.25, x + 1.25, z - .5, z + .5, 1.6); sebar(props.market_umbrella, [[-55, 0, 22.6, 0]]);
     for (const e of [-1, 1]) sign(1.8, .6, -56.87 + e * .06, 1.9, 24.9, e * Math.PI / 2, (g, w, h) => tulis(g, w, h, '#7a4a1a', '#fff', 'BECAK', 'tanpa aplikasi')); box('plain', '#4b4f52', -56.9, -56.84, 0, 2.2, 24.87, 24.93);
   }
   { // SPBU
