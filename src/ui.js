@@ -1,11 +1,10 @@
-import { ATUR, BARANG, OJEK, ORANG, PARKIRAN, penutup } from './data.js';
+import { ATUR, BARANG, OJEK, ORANG, PARKIRAN, penutup, rp } from './data.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
 
 export const $ = (q) => document.querySelector(q);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const rp = (n) => `${n < 0 ? '−' : ''}Rp${Math.abs(Math.round(n))} ribu`;
 
 // "Didukung oleh" hanya muncul kalau slot layar sedang disewa; daftar lengkapnya di menu
 { const utama = isiSlot('layar'), tulis = (q, awal, daftar) => { const e = $(q); e.hidden = !daftar.length; e.replaceChildren(document.createTextNode(awal), ...daftar.flatMap((s, i) => { const a = el(s.tautan ? 'a' : 'span', '', s.nama); if (s.tautan) { a.href = s.tautan; a.target = '_blank'; a.rel = 'sponsored noopener'; } return i ? [document.createTextNode(', '), a] : [a]; })); };
@@ -28,7 +27,7 @@ export function hud(g, laju = null) {
   const isi = g.tangki().bensin, bermotor = s.motor.ada || !!(s.curian && s.pakaiCuri);
   put('motor', bermotor, (v) => { $('#b-bensin').hidden = !v; });
   if (bermotor) bar('#b-bensin', isi / 100, `${Math.round(isi)}`, isi < 12);
-  const c = s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
+  const c = s.buron ? s.buron.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
   put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { $('#laju').hidden = v === null; $('#laju').textContent = `${v} km/jam`; });
   bar('#b-sehat', s.sehat / 10, `${s.sehat}`, s.sehat < 4);
@@ -139,7 +138,7 @@ export function akhir(g) {
     s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',
     T.dodi === 'talang' && 'Dodi berutang mi padamu. Dia bilang besok.', T.dodi === 'balik' && 'Dodi tidur lapar, dan tidak marah.', T.pelamar === 'ingat' && 'Satu pelamar pulang dengan uangnya.', T.pelamar === 'biar' && 'Satu pelamar baru saja membayar seragam.',
-    ...s.maling.korban.map((i) => PARKIRAN[i].besok), s.curian && 'Motor orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.polisi && 'Polisi tahu alamatmu.', s.maling.dijual && !T.polisi && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
+    ...s.maling.korban.map((i) => PARKIRAN[i].besok), s.curian && 'Motor orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.sel && 'Kopermu dititipkan di gudang barang bukti.', T.serah && 'Kamu yang datang sendiri. Itu ditulis juga.', T.kabur && 'Ibu menelepon sebelas kali.', T.kabur && 'Fotomu ditempel di terminal, di sebelah lowongan kerja.', s.maling.dijual && !s.buron && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
     T.rompal === 'pinjam' && 'Bang Rompal sekarang hafal pintumu.', T.rompal === 'tolak' && 'Bang Rompal mencentang sesuatu di sebelah namamu.', T.ibu === 'jujur' && 'Ibu tahu kantornya bohong.', T.ibu === 'baik' && 'Ibu percaya kamu baik-baik saja. Hampir.', T.putih && 'Ada yang menitip salam dari jemuran.',
   ].filter(Boolean);
   $('#a-ingat').replaceChildren(...ingat.map((t) => el('li', '', t))); $('#akhir').hidden = false; $('#lagi').focus({ preventScroll: true });
