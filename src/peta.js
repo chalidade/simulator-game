@@ -42,6 +42,7 @@ export const TEMPAT = {
   kali: { nama: 'Tepi kali', di: [-98, -112.4], ikon: 'K', lahan: null, tahu: 'Airnya cokelat dan pelan. Garis banjir di tembok lebih tinggi dari kepalamu.' },
   makam: { nama: 'Pemakaman', di: [112, -107.6], ikon: '†', lahan: [94, 134, -107, -78], tahu: 'Pagarnya tidak dikunci. Kata penjaganya, yang di dalam tidak pernah kabur.' },
   warteg: { nama: 'Warteg Bahari Jaya', di: [-22, 82.6], ikon: 'W', lahan: [-29, -15, 70, 82] },
+  kafe: { nama: 'Kopi Mahal Dikit', di: [27, 12.3], ikon: 'C', lahan: [21, 33.6, 13, 24] },
   sekolah: { nama: 'SD Kampung Kapuk', di: [-106, -54.4], ikon: 'S', lahan: [-124, -88, -54, -33] },
 };
 
