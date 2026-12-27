@@ -68,7 +68,7 @@ const opsi = (n, t) => n.pilihan.filter(Boolean).find((p) => p.t.startsWith(t));
 
 test('bensin habis di tengah pesanan: bisa dibatalkan, dan bisa isi walau uang tidak cukup', () => {
   const g = narik(); g.lewat(ATUR.jedaOjek + 1); g.terimaOjek(); g.jalanMotor(9999); assert.equal(g.s.bensin, 0); assert.match(g.tujuan(), /SPBU.*batalkan/);
-  g.s.uang = -ATUR.minus; assert.ok(!opsi(DIALOG.spbu(g), 'Minta seliter').kunci); opsi(DIALOG.spbu(g), 'Minta seliter').aksi(); assert.equal(g.s.bensin, 20); assert.equal(g.totalUtang(), ATUR.bensinUtang);
+  g.s.uang = 0; g.utang(ATUR.kasbon, 'Kasbon warung'); assert.ok(!opsi(DIALOG.spbu(g), 'Minta seliter').kunci); opsi(DIALOG.spbu(g), 'Minta seliter').aksi(); assert.equal(g.s.bensin, 20); assert.equal(g.totalUtang(), ATUR.kasbon + ATUR.bensinUtang);
   const jatah = g.sisaJatah(); opsi(DIALOG.batal(g), 'Batalkan').aksi(); assert.equal(g.s.ojek, null); assert.equal(g.sisaJatah(), jatah); assert.equal(g.bintang(), 2);
   g.lewat(ATUR.jedaOjek + 1); assert.equal(g.s.ojek?.tahap, 'tawar');
 });

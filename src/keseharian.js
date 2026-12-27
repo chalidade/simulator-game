@@ -53,7 +53,7 @@ export const OBROLAN = [
   [null, 'Ada lowongan, katanya.', 'Ada. Bayar seragam dulu.'],
   [null, 'Jalannya baru diaspal, ya?', 'Baru. Besok digali.'],
   [null, 'Arisan jadi?', 'Jadi. Yang dapat Bu Ida lagi.'],
-  [(g) => g.s.uang < 0, 'Anak kamar tiga itu utangnya sudah berapa?', 'Sudah sampai orang bisik-bisik begini.'],
+  [(g) => g.totalUtang() >= 200, 'Anak kamar tiga itu utangnya sudah berapa?', 'Sudah sampai orang bisik-bisik begini.'],
   [(g) => g.s.uang > 1500, 'Anak kamar tiga banyak uang, ya?', 'Iya. Tiba-tiba semua orang jadi saudaranya.'],
   [(g) => g.tingkat() >= 2, 'Kamu lihat orang yang dicari itu?', 'Jangan menoleh.'],
   [(g) => g.s.nama >= 6, 'Itu yang suka menolong orang?', 'Iya. Jangan bilang, nanti dimintai jadi ketua panitia.'],
@@ -68,7 +68,7 @@ export const OBROLAN = [
 export const SAPAAN = [
   [(g) => g.s.nama >= 5, 'Mas! Sudah makan? Kalau belum, nanti juga lapar sendiri. Semangat!'], [(g) => g.s.nama >= 3, 'Permisi, Mas. Titip salam buat Ibu di kampung.'],
   [(g) => g.s.nama <= -3, '(memindahkan tasnya ke sisi yang jauh darimu)'], [(g) => g.tingkat() >= 3, 'Saya tidak lihat apa-apa. Saya tidak lihat siapa-siapa.'],
-  [(g) => g.s.uang < -50, 'Mas, dicari orang bawa buku. Bukan buku bacaan.'], [HASIL('rob', 0), 'Bang! PR-nya ucup dapat enam puluh. Kering, kok.'],
+  [(g) => g.totalUtang() >= 300, 'Mas, dicari orang bawa buku. Bukan buku bacaan.'], [HASIL('rob', 0), 'Bang! PR-nya ucup dapat enam puluh. Kering, kok.'],
 ];
 const cocok = (l, g, t, j) => l.filter(([s]) => !s || s(g, t, j));
 

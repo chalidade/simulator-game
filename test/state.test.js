@@ -79,8 +79,15 @@ test('simpanan bisa dibuka lagi', () => {
   assert.deepEqual(h.s, g.s); assert.equal(PESANAN.length, ATUR.maksAntar);
 });
 
-test('uang boleh minus: pokok sampai batas, denda tanpa batas, yang lain tetap tunai', () => {
-  const g = mulai(); g.s.uang = 10; assert.throws(() => g.bayar(20, 'baju')); g.bayar(15, 'makan', 'pokok'); assert.equal(g.s.uang, -5); assert.ok(!g.mampu(1)); assert.ok(!g.mampu(ATUR.minus, 'pokok'));
-  g.bayar(2000, 'denda', 'wajib'); assert.equal(g.s.uang, -2005); assert.equal(g.tunai(), 0); assert.ok(g.tujuan()); g.makanMasjid(); assert.equal(g.s.makan, 1);
-  g.s.sewa.status = 'lunas'; g.s.hari = 2; g.tamat(); assert.ok(g.besok()); assert.equal(g.s.uang, -2005);
+test('uang paling rendah nol, kekurangannya jadi utang bernama', () => {
+  const g = mulai(); g.s.uang = 10; assert.throws(() => g.bayar(20, 'baju')); g.bayar(15, 'Bensin', 'pokok'); g.bayar(4, 'Ongkos bis', 'pokok'); g.bayar(15, 'Bensin', 'pokok');
+  assert.equal(g.s.uang, 0); assert.deepEqual(g.s.utang, [['Kasbon SPBU', 20], ['Kasbon kernet bis', 4]]); assert.ok(!g.mampu(1)); assert.ok(g.mampu(ATUR.kasbon - 24, 'pokok')); assert.ok(!g.mampu(ATUR.kasbon - 23, 'pokok'));
+  g.bayar(2000, 'Tilang', 'wajib'); assert.equal(g.s.uang, 0); assert.equal(g.totalUtang(), 2024); assert.ok(g.tujuan()); g.s.sewa.status = 'lunas'; g.s.hari = 2; g.tamat(); assert.ok(g.besok());
+  const lama = new Hari({ ...g.s, utang: [], uang: -85 }); assert.equal(lama.s.uang, 0); assert.equal(lama.totalUtang(), 85);
+});
+
+test('SenyumCash: mulai hari kedua, satu pinjaman, bisa gali lubang, tumbuh setelah jatuh tempo', () => {
+  const g = mulai(); assert.equal(g.pinjol(0, 'usaha'), false); g.s.hari = 2; const u = g.s.uang; assert.ok(g.pinjol(0, 'usaha')); assert.equal(g.s.uang, u + 200); assert.deepEqual(g.pinjaman(), ['SenyumCash', 450, 9]);
+  assert.equal(g.pinjol(1, 'hidup'), false); assert.ok(g.pinjol(2, 'hidup')); assert.equal(g.s.uang, u + 250); assert.equal(g.pinjaman()[1], 1100); assert.equal(g.s.utang.length, 1); assert.equal(g.s.pinjol.kali, 2);
+  g.s.hari = 7; g.s.sewa.status = 'lunas'; g.tamat(); assert.equal(g.pinjaman()[1], 1100);
 });
