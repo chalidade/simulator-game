@@ -27,6 +27,8 @@ export const ATUR = {
   kejar: { laju: 8.3, lajuLari: 3.1, gas: 3.4, jarak: 20, lolos: 50, lama: 50, tunda: 6, tangkap: 2.6 },   // meter dan detik sungguhan
   // berkelahi. Waktu dalam detik, jarak dalam meter
   laga: { pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
+  // melawan preman itu baik: namanya naik, tapi mereka ingat
+  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, nama: 2, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
@@ -49,6 +51,7 @@ export const ORANG = {
   putih: { nama: 'Mbak Putih', warna: '#6f7f8f' },
   warga: { nama: 'Warga', warna: '#8a4b14' },
   penadah: { nama: 'Bengkel tanpa papan', warna: '#4a4a52' },
+  preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },
   kucing: { nama: 'Pak Lurah', warna: '#c4702a' },
   kamu: { nama: 'Kamu', warna: '#1b1b2a' },
@@ -136,6 +139,13 @@ export const KORBAN = {
   slamet: { kuat: 4, berani: .5, uang: [20, 60], lihat: 'Jalannya pelan. Mapnya berisi nomor antrean kemarin.', dompet: 'Kartu berobat, nomor antrean, foto cucu.' },
   raka: { kuat: 4, berani: .6, uang: [50, 150], lihat: 'Seumuranmu. Sepatunya baru disemir, seperti orang mau wawancara.', dompet: 'Ongkos pulang kampung, dibungkus kertas bertuliskan “jangan dipakai”.' },
 };
+
+// Preman memalak warga: muncul sekali sehari di tiap tempat. geser: letak korban dari titik tempatnya, dan arah hadapnya.
+export const ADEGAN = [
+  { id: 'pasar', di: 'pasar', geser: [7, .6, Math.PI / 2], jam: [7.5, 12.5], korban: 'wati', jumlah: 1, kata: 'Uang keamanan, Bu. Biar aman dari saya.', terima: 'Itu uang belanja sampai Kamis. Makasih, ya, Nak. Tangannya tidak apa-apa?', ingat: 'Bu Wati pulang dengan uang belanjanya, dan bercerita ke seluruh pasar.' },
+  { id: 'terminal', di: 'terminal', geser: [-7, 1.2, -Math.PI / 2], jam: [12.5, 17.5], korban: 'slamet', jumlah: 2, kata: 'Duduk di terminal bayar, Pak. Berdiri juga bayar.', terima: 'Saya kira tidak ada yang mau berhenti. Biasanya orang tiba-tiba sibuk melihat ponsel.', ingat: 'Pak Slamet masih punya ongkos ke puskesmas.' },
+  { id: 'halte', di: 'halte', geser: [-9, -1.8, -Math.PI / 2], jam: [17.8, 22], korban: 'sinta', jumlah: 1, kata: 'Ponselnya bagus, Mbak. Pinjam. Selamanya.', terima: 'Tadi ada tiga orang lewat. Kamu yang keempat. Makasih.', ingat: 'Mbak Sinta sampai rumah, dengan ponselnya.' },
+];
 
 const NGOBROL = {
   tini: [
@@ -346,6 +356,15 @@ export const DIALOG = {
       { t: `Ambil uangnya, ${rp(n)}`, aksi: () => { g.rampas(n, lihat(), id); hasil('ambil'); return { baris: [['layar', 'Uangnya kamu ambil. Fotonya kamu masukkan lagi. Seolah itu membantu.']] }; } },
       { t: 'Bantu dia berdiri', aksi: () => { hasil('bantu'); return { baris: [['warga', '(menepis tanganmu) Jangan. Jangan dibantu.']] }; } }] };
   },
+  // ---- preman ----
+  preman: (g, a, hasil) => ({ baris: [['preman', a.kata], ['layar', a.jumlah > 1 ? `Mereka berdua. ${ORANG[a.korban].nama} melihat ke arahmu, lalu ke tanah.` : `${ORANG[a.korban].nama} melihat ke arahmu, lalu ke tanah.`]], pilihan: [
+    { t: '“Lepaskan. Sekarang.” (lawan)', aksi: () => ({ baris: [['kamu', 'Lepaskan. Sekarang.'], ['preman', 'Wah. Ada pahlawan. Pahlawan biasanya namanya jadi nama jalan, tahu kenapa?']], selesai: () => hasil('lawan') }) },
+    { t: 'Bayarkan jatahnya', harga: ATUR.preman.jatah, aksi: () => ({ baris: [['preman', 'Nah. Begini kan enak. Besok saya cari kamu lagi.'], [a.korban, 'Harusnya jangan, Mas. Sekarang dia tahu kamu bisa bayar.']], selesai: () => { g.bayarPreman(a.id); hasil('bayar'); } }) },
+    { t: 'Bukan urusanku', aksi: () => ({ baris: [['layar', `Kamu berjalan terus. ${ORANG[a.korban].nama} sempat melihat wajahmu.`]], selesai: () => { g.lewatPreman(a.id); hasil('lewat'); } }) }] }),
+  diselamatkan: (g, a) => ({ baris: [[a.korban, a.terima]], pilihan: [
+    { t: '“Tidak usah, simpan saja.”', aksi: () => ({ baris: [[a.korban, '(memasukkan uangnya lagi, pelan-pelan) Nama Mas siapa? Biar saya ceritakan yang benar.']], selesai: () => g.namaBaik(1) }) },
+    { t: `Terima ${rp(ATUR.preman.imbalan)} untuk beli obat`, aksi: () => ({ baris: [[a.korban, 'Ambil. Luka juga butuh ongkos.']], selesai: () => g.dapat(ATUR.preman.imbalan, 'Terima kasih warga') }) }] }),
+  kalahPreman: (g, a) => ({ baris: [['layar', 'Aspalnya hangat. Tangan yang masuk ke sakumu lebih hangat lagi.'], a ? [a.korban, 'Mas? Mas, bangun. Sudah pergi orangnya. Makasih sudah berhenti.'] : ['warga', 'Bangun, Mas. Yang kayak begitu memang datangnya selalu berdua.']], selesai: () => g.kalahPreman(a?.id ?? null) }),
   dikeroyok: (g) => ({ baris: [['layar', 'Kamu tidak sempat menghitung ada berapa orang.'], ['warga', 'Sudah, sudah! Jangan sampai mati! Bawa ke kantor!'], ['polisi', g.s.ditangkap || g.s.buron ? 'Kamu lagi. Kali ini menginap.' : `Tanda tangan di sini. Denda dan ganti rugi ${rp(ATUR.dendaPukul)}.`]], selesai: () => g.dikeroyok() }),
   kalah: (g) => ({ baris: [['layar', 'Aspalnya hangat. Langitnya bagus.'], ['layar', 'Setengah jam kemudian ada yang menaruh air mineral di sebelah kepalamu, lalu pergi.']], selesai: () => g.pingsan() }),
   musuh: (g, id) => ({ baris: [[id, 'Pergi. Saya masih ingat tanganmu.']] }),
@@ -491,6 +510,7 @@ export function penutup(g) {
   if (s.tanda.sel) return ['Kamar gratis', 'Lantainya ubin, lampunya tidak pernah mati. Bu Ida sudah menurunkan kopermu ke depan pintu.'];
   if (s.jahat.rampas || s.jahat.hasil) return ['Tanganmu masih sakit', 'Uangnya cukup untuk makan. Kamu makan pelan-pelan, karena buku jarimu lecet.'];
   if (s.maling.dijual) return ['Uang siapa ini', 'Tumpukannya pas di telapak tangan. Di suatu rumah, seseorang masih berdiri di tempat motornya tadi.'];
+  if (s.preman.menang > 1) return ['Namamu disebut orang', 'Ada yang menaruh gorengan di depan pintumu, tanpa nama. Buku jarimu perih waktu memegang yang masih panas.'];
   if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewanya lunas dengan uang orang lain. Di luar, sebuah buku kecil punya satu nama baru.'];
   if (s.sewa.status === 'utang') return ['Masih berutang', 'Kertas kecil di pintumu bergerak kena angin. Angkanya jelas dibaca dari gang.'];
   if (s.sewa.status === 'tempo') return ['Dikasih tiga hari', 'Belum lunas, tapi ada yang mau menunggu. Itu juga semacam uang.'];

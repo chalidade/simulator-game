@@ -9,7 +9,7 @@ const belok = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
  * supaya bisa membalas, lari, atau jatuh. Uang dan nama baik diurus state.js lewat `kabari`.
  * @param alat { hero, warga, kolam, sibuk(id), ramai, tembok, pandang, orangDekat(x, z, r), peluang(), kabari }
  */
-export function buatLaga({ hero, warga, kolam, sibuk, ramai, tembok, pandang, orangDekat, peluang, kabari }) {
+export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pandang, orangDekat, peluang, kabari }) {
   const L = ATUR.laga, semua = [], pemain = { aksi: null, kena: 0, jatuh: 0 };
   let darah = 100, ribut = 0, tenang = 9;
   for (const p of [hero, ...Object.values(warga)]) p.object.rotation.order = 'YXZ';
@@ -23,15 +23,18 @@ export function buatLaga({ hero, warga, kolam, sibuk, ramai, tembok, pandang, or
     const p = warga[id], f = { id, p, o, hp: KORBAN[id].kuat, mode, t: 0, cd: .5 + peluang(), aksi: null, kena: 0, jatuh: 0 };
     p.position.set(o.x, tinggi(o.x, o.z), o.z); p.heading = o.h; p.speed = 0; p.state = 'free'; p.object.visible = true; p.laga = f; o.ambil = true; semua.push(f); return f;
   }
+  /** Preman masuk perkelahian. Dia tokoh utuh, jadi tidak perlu menggantikan siapa-siapa. */
+  function tantang(id) { const p = warga[id]; if (p.laga) return p.laga; const f = { id, p, preman: true, hp: ATUR.preman.kuat[id], mode: 'lawan', t: 0, cd: .6 + peluang() * .8, aksi: null, kena: 0, jatuh: 0 }; p.handsUp(false); p.laga = f; semua.push(f); tenang = Math.min(tenang, 3); return f; }
   const bangunkan = (p) => { if (p.state !== 'riding' && p.state !== 'sitting') p.state = 'free'; };
   function lepas(f) { f.p.laga = null; bangunkan(f.p); if (f.o) { f.o.ambil = false; f.p.object.visible = false; } semua.splice(semua.indexOf(f), 1); }
   function mode(f, m) { f.mode = m; f.t = 0; }
 
   /** Yang paling dekat di depan pemain. */
   function sasaran(r = L.jangkau) {
-    let best = null, skor = r;
+    let best = null, skor = r; const adaPreman = semua.some((f) => f.preman && f.mode === 'lawan');
     const coba = (x, z, isi) => { const dx = x - hero.position.x, dz = z - hero.position.z, d = Math.hypot(dx, dz); if (d < skor && (d < .5 || Math.cos(Math.atan2(dx, dz) - hero.heading) > .3)) { skor = d; best = isi; } };
-    for (const f of semua) if (f.mode !== 'jatuh') coba(f.p.position.x, f.p.position.z, { f });
+    for (const f of semua) if (f.mode !== 'jatuh' && (!adaPreman || f.preman)) coba(f.p.position.x, f.p.position.z, { f });
+    if (adaPreman) return best;       // jangan sampai yang dibela ikut terpukul
     for (const o of ramai.orang) if (!o.jauh && !o.ambil) coba(o.x, o.z, { o });
     for (const [id, p] of Object.entries(warga)) if (p.object.visible && !p.laga) coba(p.position.x, p.position.z, { id });
     return best;
@@ -44,12 +47,13 @@ export function buatLaga({ hero, warga, kolam, sibuk, ramai, tembok, pandang, or
   function hantam(jenis) {
     const t = sasaran(L.jangkau + .15); if (!t) return;
     const kuat = L[jenis].kuat, { x, z } = hero.position;
-    if (t.id && !t.f) { const p = warga[t.id]; if (t.id !== 'kakek') { p.kenaPukul = .4; p.hit(); kabari.bunyi(); } kabari.kenal(t.id, saksi(x, z, t.id)); if (t.id === 'rompal') { p.laga = { id: 'rompal', p, hp: 9, mode: 'lawan', t: 0, cd: .6, aksi: null, kena: .3, jatuh: 0 }; semua.push(p.laga); } return; }
+    if (t.id && preman.includes(t.id)) { kabari.tantang(t.id); t.f = tantang(t.id); }
+    if (t.id && !t.f) { const p = warga[t.id]; if (t.id !== 'kakek') { p.kenaPukul = .4; p.hit(); kabari.bunyi(); } kabari.kenal(t.id, saksi(x, z, t.id)); return; }
     const f = t.f ?? ambil(t.o, 'diam'); if (!f) return; const lihat = saksi(f.p.position.x, f.p.position.z);
     f.hp -= kuat; f.kena = .45; f.aksi = null; f.p.handsUp(false); f.p.hit(); kabari.bunyi();
-    if (!f.dipukul && !f.massa) { f.dipukul = true; kabari.memukul(lihat.length, f.id); if (f.id !== 'rompal') mode(f, peluang() < KORBAN[f.id].berani ? 'lawan' : 'lari'); }
-    if (f.hp <= 0) { mode(f, 'jatuh'); f.dompet ??= f.massa || !f.o ? null : KORBAN[f.id]; }
-    if (lihat.length && kerubung(lihat) && !ribut) { ribut = .01; kabari.keroyok(); }
+    if (!f.dipukul && !f.massa && !f.preman) { f.dipukul = true; kabari.memukul(lihat.length, f.id); mode(f, peluang() < KORBAN[f.id].berani ? 'lawan' : 'lari'); }
+    if (f.hp <= 0) { mode(f, 'jatuh'); f.dompet ??= f.massa || !f.o ? null : KORBAN[f.id]; if (f.preman && !semua.some((q) => q.preman && q.mode === 'lawan')) kabari.menang(f.id); }
+    if (!f.preman && lihat.length && kerubung(lihat) && !ribut) { ribut = .01; kabari.keroyok(); }
   }
   function serang(jenis) {
     if (pemain.aksi || pemain.kena > .15 || pemain.jatuh) return; const t = sasaran(2.2), q = t?.f?.p.position ?? t?.o ?? (t?.id && warga[t.id].position);
@@ -70,14 +74,14 @@ export function buatLaga({ hero, warga, kolam, sibuk, ramai, tembok, pandang, or
         else if (d > .95) { gx = dx / d; gz = dz / d; lari = d > 2.2; for (const o of semua) if (o !== f && o.mode === 'lawan') { const ex = p.position.x - o.p.position.x, ez = p.position.z - o.p.position.z, e = Math.hypot(ex, ez) || .01; if (e < 1) { gx += ex / e * .8; gz += ez / e * .8; } } }
         else { p.heading += belok(p.heading, Math.atan2(dx, dz)) * Math.min(1, dt * 10); if (f.cd < 0 && !pemain.jatuh) { f.aksi = { jenis: 'pukul', t: 0, kena: false }; p.punch(); f.cd = L.jeda + peluang() * .8; } }
       } else if (f.mode === 'jatuh' && f.t > (f.dompet ? 14 : 8)) { f.hp = 2; mode(f, 'lari'); }
-      if (f.aksi) { if (maju(f.aksi, dt) && d < 1.4 && !pemain.jatuh) { darah -= f.massa ? L.lukaMassa : L.luka; pemain.kena = .3; if (!pemain.aksi) hero.hit(); tenang = 0; kabari.bunyi(); } if (f.aksi.t > L.pukul.lama) f.aksi = null; }
+      if (f.aksi) { if (maju(f.aksi, dt) && d < 1.4 && !pemain.jatuh) { darah -= f.massa ? L.lukaMassa : f.preman ? ATUR.preman.luka : L.luka; pemain.kena = .3; if (!pemain.aksi) hero.hit(); tenang = 0; kabari.bunyi(); } if (f.aksi.t > L.pukul.lama) f.aksi = null; }
       // jatuh, berbaring, lalu bangun lagi: klipnya sendiri yang menentukan lamanya
       if (f.mode === 'jatuh') { if (p.state !== 'down') { p.handsUp(false); p.fall(); } f.jatuh = Math.min(1, f.jatuh + dt); } else { f.jatuh = 0; if (p.state === 'down') p.getUp(); }
       if (f.mode === 'diam') p.handsUp(); if (f.aksi || f.kena || p.state === 'down' || p.state === 'getUp') gx = gz = 0;
       p.move(gx, gz, lari); p.update(dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); gambar(p, f);
       if (f.mode === 'diam') { p.heading += belok(p.heading, Math.atan2(dx, dz)) * Math.min(1, dt * 8); }
     }
-    if (darah <= 0 && !pemain.jatuh) { pemain.jatuh = 1; bangunkan(hero); hero.fall(); const massa = semua.some((f) => f.massa && f.mode === 'lawan'); darah = 1; kabari.kalah(massa); }
+    if (darah <= 0 && !pemain.jatuh) { pemain.jatuh = 1; bangunkan(hero); hero.fall(); const massa = semua.some((f) => f.massa && f.mode === 'lawan'); darah = 1; kabari.kalah(massa, semua.find((f) => f.preman && f.mode === 'lawan')?.id); }
     if (ribut > L.polisi) { ribut = -1e9; for (const f of semua) if (f.mode === 'lawan') mode(f, 'lari'); kabari.polisi(); }
     if (ribut && !semua.some((f) => f.massa)) ribut = 0;
   }
@@ -94,7 +98,7 @@ export function buatLaga({ hero, warga, kolam, sibuk, ramai, tembok, pandang, or
   function bubar() { for (const f of [...semua]) lepas(f); pemain.aksi = null; pemain.kena = pemain.jatuh = 0; bangunkan(hero); darah = 100; ribut = 0; tenang = 9; }
 
   return {
-    update, diam, poseHero, serang, bubar, saksi, sasaran, semua, mode, lepas, kerubung(l) { if (l.length && kerubung(l) && !ribut) { ribut = .01; kabari.keroyok(); } },
+    update, diam, poseHero, serang, tantang, bubar, saksi, sasaran, semua, mode, lepas, kerubung(l) { if (l.length && kerubung(l) && !ribut) { ribut = .01; kabari.keroyok(); } },
     cegat: (o) => ambil(o, 'diam'), get darah() { return darah; }, get panas() { return tenang < 6 || semua.some((f) => f.mode === 'lawan'); }, get jatuh() { return pemain.jatuh > 0; }, get sedang() { return !!pemain.aksi; },
     dompet: () => semua.find((f) => f.mode === 'jatuh' && f.dompet && f.jatuh > .8 && Math.hypot(f.p.position.x - hero.position.x, f.p.position.z - hero.position.z) < 1.7),
   };
