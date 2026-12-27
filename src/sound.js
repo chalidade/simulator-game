@@ -33,6 +33,7 @@ export const play = {
   kata: () => tone(300 + Math.random() * 60, 0, .05, .05),
   ketuk: () => { for (let i = 0; i < 3; i++) setTimeout(() => hit(320, 1.2, .09), i * 140); },
   langkah: (lari) => hit(lari ? 520 : 420, lari ? .5 : .3, .06),
+  jepret: () => { hit(2600, .8, .03); setTimeout(() => hit(1700, .7, .05), 70); },
   kabar: () => tone(660, 0, .18, .08, 'sine'),
   klakson: () => { tone(440, 0, .22, .12, 'square'); tone(554, 0, .22, .1, 'square'); },
   bentur: () => { hit(180, 1.6, .16); hit(900, .5, .08); },

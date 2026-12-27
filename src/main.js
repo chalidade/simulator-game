@@ -3,7 +3,7 @@ import { glbLoader, tertanam } from './loader.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
-import { ATUR, DIALOG, MOTOR_YANTO, ORANG, DI_BIS, daftarPesanan, parkiran } from './data.js';
+import { ATUR, DIALOG, rp, MOTOR_YANTO, ORANG, DI_BIS, daftarPesanan, parkiran } from './data.js';
 import { Hari, VERSI } from './state.js';
 import { DATAR, LUBANG, TEGAK, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
 import { petaBesar, petaKecil } from './peta-layar.js';
@@ -22,6 +22,10 @@ import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
 import { $, akhir, bicara, celetuk, dialog, gelap, hud, kabar, koper, tawaran, tombolDialog, uangBerubah } from './ui.js';
 import { aturVolume, diamkan, volumeSuara } from './suara.js';
+import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
+import { JUMLAH_MOMEN, TINGKAT, bawaan } from './momen.js';
+import { nasib } from './ponsel-data.js';
+import { album, buatPonsel } from './ponsel.js';
 import { buatRadio } from './radio.js';
 import { ambience, mesin, play, setSound, startSound } from './sound.js';
 
@@ -67,10 +71,10 @@ async function start(panas) {
   // orang di kendaraan memutar klip; tempatnya diatur dari luar, jadi mereka tetap anak dari benda diam ini
   const diam = new THREE.Group(); scene.add(diam);
   const naikkan = (p, klip) => { if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(diam, klip); for (let i = 0; i < 6; i++) p.update(.05); };
-  const berjalan = (p) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }];
+  const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi)] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
-  const cetakan = { jalan: [], umum: PENUMPANG.length }; for (const id of [...PENUMPANG, ...BERJADWAL, 'hansip']) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id]))); await nextFrame(); }
-  for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
+  const cetakan = { jalan: [], umum: PENUMPANG.length }; for (const id of [...PENUMPANG, ...BERJADWAL, 'hansip']) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); await nextFrame(); }
+  for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
   const ramai = buatRamai(scene, props, cetakan, world); let naik = false;
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32) }); let menitJadwal = 0;
   for (const o of jadwal.orang) ramai.orang.push(Object.assign(o, { nama: o.id, rupa: PENUMPANG.length + BERJADWAL.indexOf(o.id), fase: 0, skala: LOOKS_JADWAL[o.id].height, aman: o.id === 'ucup' }));
@@ -85,6 +89,7 @@ async function start(panas) {
     h.addEventListener('tagih', () => { kabar('Bu Ida sudah berdiri di depan kamarmu', 'buruk'); play.ketuk(); });
     h.addEventListener('larut', () => { larut = true; });
     h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
+    h.addEventListener('pesan', (e) => { play.bunyi(); kabar(`Pesan dari ${ORANG[e.pesan.dari].nama}`); ponsel.lencana(); });
     h.addEventListener('sewa', () => { aturSewa(); if (!h.s.sewaan && naik && motor === motorSewa) turun(); });
     h.addEventListener('curian', (e) => { if (!h.s.curian && naik && motor === motorCuri) turun(); aturParkir(); if (h.s.curian) motorCuri.taruh(h.s.curian.x, h.s.curian.z, h.s.curian.h); else kejar = null; if (e.baru) { jejak.length = 0; if (!h.mobilCurian()) motorCuri.taruh(motorCuri.x, motorCuri.z, motorCuri.h + Math.PI);      // motor parkir menghadap tembok, jadi diputar dulu ke jalan
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
@@ -301,21 +306,50 @@ async function start(panas) {
 
   // ---- input -------------------------------------------------------------------------------------------
   const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: Math.PI, pitch: .2, dist: 3.1, now: 3.1, look: V(0, 1.4, 0), pos: V(0, 2, 0), bebas: 0, kamar: 0 };
-  const buka = (id) => { if (!main || bicara.aktif) return; jeda = true; keys.clear(); if (id === 'koper') koper(g); if (id === 'peta') petaBesar($('#peta canvas'), keadaanPeta()); $('#' + id).hidden = false; $(`#${id} [data-tutup]`).focus(); };
-  const tutup = () => { $('#koper').hidden = $('#menu').hidden = $('#peta').hidden = true; jeda = false; document.activeElement?.blur?.(); };
+  const buka = (id) => { if (!main || bicara.aktif) return; jeda = true; keys.clear(); if (id === 'koper') koper(g); if (id === 'peta') { petaBesar($('#peta canvas'), keadaanPeta()); daftarTempat(); } if (id === 'ponsel') ponsel.buka(); $('#' + id).hidden = false; $(`#${id} [data-tutup]`).focus(); };
+  const tutup = () => { $('#koper').hidden = $('#menu').hidden = $('#peta').hidden = $('#ponsel').hidden = true; jeda = false; document.activeElement?.blur?.(); };
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (main && tombolDialog(e)) return;
-    if (jeda) { if (['Escape', 'KeyI', 'KeyM'].includes(e.code)) { e.preventDefault(); tutup(); } return; }
+    if (!$('#kartu-bagi').hidden) { if (e.code === 'Escape') { e.preventDefault(); tutupKartu(); } return; }
+    if (jeda) { if (['Escape', 'KeyI', 'KeyM', 'KeyP'].includes(e.code)) { e.preventDefault(); tutup(); } return; }
     if (!main) return;
     if (/^Arrow|^Space$/.test(e.code)) e.preventDefault();
-    if (!e.repeat) { if (e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); pakai(); } if (e.code === 'KeyI') buka('koper'); if (e.code === 'KeyM') buka('peta'); if (e.code === 'KeyR') radio.ganti(); if (e.code === 'KeyT') jawab(true); if (e.code === 'KeyX') jawab(false); if (e.code === 'KeyF') serang('pukul'); if (e.code === 'KeyG') serang('tendang'); if (e.code === 'Escape') buka('menu'); if (e.code === 'Space') { if (naik) play.klakson(); else if (!bis) hero.jump(); } }
+    if (!e.repeat) { if (e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); pakai(); } if (e.code === 'KeyI') buka('koper'); if (e.code === 'KeyM') buka('peta'); if (e.code === 'KeyR') radio.ganti(); if (e.code === 'KeyP') buka('ponsel'); if (e.code === 'KeyC') memotret(); if (e.code === 'KeyT') jawab(true); if (e.code === 'KeyX') jawab(false); if (e.code === 'KeyF') serang('pukul'); if (e.code === 'KeyG') serang('tendang'); if (e.code === 'Escape') buka('menu'); if (e.code === 'Space') { if (naik) play.klakson(); else if (!bis) hero.jump(); } }
     keys.add(e.code);
   });
   addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   $('#ajak').onclick = pakai; $('#buka-koper').onclick = () => buka('koper'); $('#buka-menu').onclick = () => buka('menu'); $('#mini').onclick = () => buka('peta');
   const batal = () => { if (main && !jeda && !sibuk && !bicara.aktif && g.s.ojek && g.s.ojek.tahap !== 'tawar' && !g.s.pakaiCuri) { keys.clear(); ajak(DIALOG.batal(g)); } }; $('#batal').onclick = batal;
   const jawab = (ya) => { if (!main) return; if (g.s.ojek && g.s.ojek.tahap !== 'tawar' && !ya) return batal(); if (g.s.ojek?.tahap !== 'tawar') return; if (ya) g.terimaOjek(); else if (!g.lewatiOjek()) kabar('Sudah dua kali lewat. Aplikasinya tersinggung.', 'buruk'); simpan(); };
+  // ---- ponsel, kamera, dan kartu ----
+  const ponsel = buatPonsel({ hari: () => g, peta: () => { tutup(); buka('peta'); }, foto: (saya) => { tutup(); memotret(saya); }, simpan: () => simpan() }); $('#buka-hp').onclick = () => buka('ponsel'); $('#foto').onclick = () => memotret();
+  function daftarTempat() { const pilih = (id) => { g.s.tuju = id; tutup(); simpan(); if (id) kabar(`Garis biru di peta menunjuk ke ${lokasi(id).nama}`); }; $('#tempat').replaceChildren(...Object.entries(TEMPAT).map(([id, t]) => { const b = document.createElement('button'); b.textContent = t.nama; b.setAttribute('aria-pressed', g.s.tuju === id); b.onclick = () => pilih(g.s.tuju === id ? null : id); return b; })); }
+  /** Gambar dunia dari satu titik ke canvas. pusat: { x, z, r } yang dibersihkan dari kendaraan dan orang lewat. */
+  function potret(dari, ke, fov, l = 1080, t = 1330, pusat = null) {
+    const c = new THREE.PerspectiveCamera(fov, l / t, .05, 340), k = Object.assign(document.createElement('canvas'), { width: l, height: t }); c.position.copy(dari); c.lookAt(ke); c.updateMatrixWorld();
+    ramai.update(0, g.jam(), [], pusat ?? hero.position, c, pusat); world.light(g.jam(), look.set(hero.position.x, 0, hero.position.z), null, true); renderer.setPixelRatio(1); renderer.setSize(l, t, false); renderer.shadowMap.needsUpdate = true; renderer.render(scene, c); k.getContext('2d').drawImage(canvas, 0, 0); resize(); return k;
+  }
+  /** Momen viral punya sudut kameranya sendiri. Tanpa momen: pemandangan di depan pemain, atau wajah pemain. */
+  async function memotret(saya = false) {
+    if (!main || jeda || sibuk || bicara.aktif || kejar) return; const m = !saya && kejadian.momen(); keys.clear(); if (!naik) hero.move(0, 0); let kartu, teks, nama; const tampak = hero.object.visible, p0 = hero.position.clone(), h0 = hero.heading;
+    if (m) {
+      const { k, x, z, h, y } = m, s = Math.sin(h), c = Math.cos(h), ke = ([a, b, d]) => V(x + c * a + s * d, y + b, z - s * a + c * d), f = k.foto, benda = new THREE.Group(); const lain = Object.values(warga).filter((w) => w.object.visible && Math.hypot(w.position.x - x, w.position.z - z) < 7); for (const w of lain) w.object.visible = false;
+      if (k.pahlawan) { const [a, d, b] = k.pahlawan.di, q = ke([a, 0, d]); hero.position.set(q.x, tinggi(q.x, q.z), q.z); hero.heading = h + b; for (let i = 0; i < 12; i++) hero.update(.05); hero.position.set(q.x, tinggi(q.x, q.z), q.z); hero.object.rotation.y = h + b; hero.object.visible = true; pose(hero, k.pahlawan.pose); bawaan(k.id, benda); hero.object.add(benda); } else hero.object.visible = false;
+      const foto = potret(ke(f), ke(f.slice(3)), f[6], 1080, 1330, { x, z, r: 11 }); benda.removeFromParent(); hero.position.copy(p0); hero.heading = h0; hero.object.visible = tampak; for (const w of lain) w.object.visible = true; g.fotoMomen(k); teks = k.takarir; nama = `gang-sempit-${k.id}`;
+      const nomor = album.banyak() + (album.isi[k.id] ? 0 : 1); kartu = gambarKartu({ foto, takarir: teks, label: [TINGKAT[k.langka][0], TINGKAT[k.langka][1]], nomor: `Album ${nomor} dari ${JUMLAH_MOMEN}` }); album.tambah(k.id, kartu);
+    } else {
+      const p = hero.position, d = saya ? hero.heading : cam.yaw + Math.PI, a = V(Math.sin(d), 0, Math.cos(d)); let foto; if (saya) { if (!naik) hero.express('happy', 2); const jarak = Math.max(.7, pandang(V(p.x, 1.5, p.z), a, 1.5) - .1); hero.object.visible = true; foto = potret(V(p.x + a.x * jarak + a.z * .25, p.y + 1.62, p.z + a.z * jarak - a.x * .25), V(p.x, p.y + 1.42, p.z), 46); } else { hero.object.visible = false; foto = potret(V(p.x, p.y + 1.6, p.z), V(p.x + a.x, p.y + 1.6 - Math.max(-.2, cam.pitch - .2), p.z + a.z), 58); } hero.object.visible = tampak;
+      teks = saya ? nasib(g) : `Jam ${g.jamTeks()}, ${tempatTerdekat()}.`; nama = 'gang-sempit-foto'; kartu = gambarKartu({ foto, takarir: teks, label: [`Hari ke-${g.s.hari}`, '#1762a8'] });
+    }
+    play.jepret(); jeda = true; await tampilkanKartu(kartu, nama, teks); jeda = false; simpan();
+  }
+  const tempatTerdekat = () => { const [, t] = Object.entries(TEMPAT).map(([, t]) => [jarakKe(...t.di), t]).sort((a, b) => a[0] - b[0])[0]; return hero.position.x > -8 && hero.position.x < 14 && hero.position.z < 0 && hero.position.z > -36 ? 'Gang Sempit' : `dekat ${t.nama}`; };
+  $('#a-kartu').onclick = async () => {
+    const s = g.s, tahan = s.tanda.sel || s.tanda.serah || s.buron; hero.state = 'free'; hero.speed = 0; hero.object.rotation.set(0, 0, 0); hero.object.visible = true; if (tahan) hero.handsUp(true); else hero.express(s.sehat < 5 || g.totalUtang() > 100 ? 'sad' : 'happy', 5); hero.position.set(-.35, 0, 2.3); hero.heading = 0; for (let i = 0; i < 30; i++) hero.update(.05); hero.position.set(-.35, 0, 2.3); hero.object.position.copy(hero.position); hero.object.rotation.y = 0;
+    const lain = Object.values(warga).filter((w) => w.object.visible && Math.hypot(w.position.x, w.position.z - 2) < 4); for (const w of lain) w.object.visible = false; const foto = potret(V(.25, 1.35, 5.7), V(.05, 1.75, 1), 48, 1080, 1220, { x: 0, z: 3, r: 7 }); for (const w of lain) w.object.visible = true; if (tahan) hero.handsUp(false);
+    const teks = nasib(g); await tampilkanKartu(gambarKartu({ foto, takarir: teks, label: [`Hari ke-${s.hari}`, '#a81d30'], angka: [['Uang', rp(s.uang)], ['Utang', rp(g.totalUtang())], ['Nama baik', `${s.nama}`]] }), `gang-sempit-hari-${s.hari}`, teks);
+  };
   // radio: di kendaraan bermesin, di bis, dan di dekat warung Bu Tini
   const radio = buatRadio({ hari: () => g, ada: () => main && (naik ? motor.model.jenis !== 'becak' : !!bis || jarakKe(2.6, -3.3) < 4.5 && warga.tini.object.visible), pelan: () => bicara.aktif || jeda || !!kejar }); $('#radio').onclick = () => { radio.ganti(); $('#radio').blur(); };
   $('#terima').onclick = () => jawab(true); $('#lewati').onclick = () => jawab(false);
@@ -377,7 +411,7 @@ async function start(panas) {
     return { aksi: 'Cegat orang ini', cegat: t.o, node() { const f = laga.cegat(t.o); if (!f) return null; this.siapa = f.id; hero.heading = Math.atan2(t.o.x - hero.position.x, t.o.z - hero.position.z); f.p.heading = hero.heading + Math.PI; const l = laga.saksi(f.p.position.x, f.p.position.z); return DIALOG.palak(g, f.id, l.length, (h) => { laga.mode(f, h === 'lawan' ? 'lawan' : h === 'lepas' ? 'lepas' : 'lari'); f.dipukul = true; if (h === 'lepas') laga.lepas(f); if (h === 'teriak') laga.kerubung(l); }); } };
   }
   // ---- kejadian acak -----------------------------------------------------------------------------------
-  const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, rupaHansip: cetakan.jalan.length - 1, menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
+  const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, cetakan, rupa: (id) => (id === 'hansip' ? cetakan.jalan.length - 1 : PENUMPANG.length + BERJADWAL.indexOf(id)), menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
     bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35),
     boleh: () => { const s = g.s; return s.sewa.status !== 'belum' && !s.antar && (naik || !s.ojek || s.ojek.tahap === 'tawar') && !s.buron && s.lirik.n < 2 && !kejar && !korban && !bis && !laga.panas && !preman.siaga() && !g.penuh() && !s.jualan && !(s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .7 && g.jam() < ATUR.jamTagih + 1); } });
   benda.push(kejadian.pilihan);
@@ -429,6 +463,7 @@ async function start(panas) {
   function sasaran() {
     const s = g.s, T = s.tanda, k = g.sisaSewa(), ida = ['Bu Ida', warga.ida.position, 1.95];
     if (s.sewa.status === 'belum') return [ida];
+    if (s.tuju && !korban) { const t = lokasi(s.tuju); if (jarakKe(...t.di) < 6) s.tuju = null; else return [[t.nama, V(t.di[0], 0, t.di[1]), 2.4]]; }
     if (korban) return [['Korban', korban.f.p.position, 1.2]];
     if (s.curian && s.pakaiCuri) { const [ax, az] = s.curian.asal; if (kejar) return []; if (s.curian.bensin <= 0) return [['SPBU', V(TEMPAT.spbu.di[0], 0, TEMPAT.spbu.di[1]), 3]]; return [['Tepi kali', V(TEMPAT.kali.di[0], 0, TEMPAT.kali.di[1]), 2.4], ['Tempat asal', V(ax, 0, az), 1.7]]; }
     if (s.buron) return kejar ? [] : [TEMPAT.terminal, TEMPAT.layanan].map((t) => [t.nama, V(t.di[0], 0, t.di[1]), 2.4]);
@@ -485,7 +520,7 @@ async function start(panas) {
       const fase = Math.floor(hero.phase * 2); if (hero.speed > .5 && fase !== kaki) play.langkah(hero.speed > 2.4); kaki = fase; ramai.update(jeda ? 0 : dt, g.jam(), [...(bis ? [] : [{ x: hero.position.x, z: hero.position.z, l: naik ? motor.model.panjang : .5 }]), ...[...jadwal.orang, ...jadwal.tokoh].filter((o) => o.hadir && o.jalan && o.y < -.05)], hero.position, camera); if ((tikMini = (tikMini + 1) % 4) === 0) petaKecil($('#mini'), keadaanPeta());
       pilihan = waktu ? terdekat() : null; const b = $('#ajak'); b.hidden = !pilihan; if (pilihan) { const t = typeof pilihan.aksi === 'function' ? pilihan.aksi() : pilihan.aksi ?? `Bicara dengan ${pilihan.kata}`; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; }
       kardus.visible = g.s.ojek?.tahap === 'antar' && !g.pesananOjek().siapa; muatan.visible = kardus.visible && g.kerja() === 'becak';
-      radio.update(jeda ? 0 : dt); $('#lari').hidden = naik || !!bis;
+      radio.update(jeda ? 0 : dt); $('#lari').hidden = naik || !!bis; $('#foto').hidden = !waktu || !kejadian.momen();
       hud(g, naik ? motor.v : null, laga.darah);
     } else ramai.update(dt, 6.6, [{ x: 0, z: 5, l: 1 }], { x: 0, z: 5 }, camera);
     kamera(dt);
