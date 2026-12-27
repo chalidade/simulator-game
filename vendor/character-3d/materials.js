@@ -1,0 +1,154 @@
+// Finer looks for the character's materials than plain glTF can describe: light that bleeds
+// through skin, pores, woven cloth, and soft hair edges. Matched by material name in the model.
+import * as THREE from 'three';
+
+const N = 128;
+
+/** Deterministic tiling height field (0..1) with mipmaps. */
+function heightTexture(height) {
+  const data = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    data.fill(THREE.MathUtils.clamp(height(x, y), 0, 1) * 255, (y * N + x) * 4, (y * N + x) * 4 + 4);
+  }
+  const t = new THREE.DataTexture(data, N, N);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
+
+function random(seed) {
+  return () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+}
+
+/** Skin cells: ridges between scattered points, as seen on a cheek up close. */
+function poreTexture() {
+  const rnd = random(11);
+  const dots = Array.from({ length: 220 }, () => [rnd() * N, rnd() * N, 0.6 + rnd() * 0.4]);
+  const wrap = (d) => { d = Math.abs(d); return Math.min(d, N - d); };
+  return heightTexture((x, y) => {
+    let a = 1e9, b = 1e9;
+    for (const [px, py] of dots) {
+      const d = Math.hypot(wrap(x - px), wrap(y - py));
+      if (d < a) { b = a; a = d; } else if (d < b) b = d;
+    }
+    return Math.min((b - a) / 5, 1) * 0.7 + 0.3 * Math.min(a / 3, 1);
+  });
+}
+
+/** Plain weave, sixteen threads each way, no two quite alike. */
+function weaveTexture() {
+  const rnd = random(5);
+  const T = 16, w = N / T;
+  const across = Array.from({ length: T }, () => 0.75 + rnd() * 0.25);
+  const down = Array.from({ length: T }, () => 0.75 + rnd() * 0.25);
+  return heightTexture((x, y) => {
+    const i = Math.floor(x / w), j = Math.floor(y / w);
+    const u = Math.sin(((x + 0.5) / w - i) * Math.PI), v = Math.sin(((y + 0.5) / w - j) * Math.PI);
+    return ((i + j) % 2 ? u * across[i] * (0.55 + 0.45 * v) : v * down[j] * (0.55 + 0.45 * u));
+  });
+}
+
+const DETAIL = /* glsl */`
+  uniform sampler2D detailMap;
+  uniform vec2 detailScale; // tiles per UV unit, depth in metres
+  float detailHeight;
+  vec3 detailNormal(vec3 p, vec3 n) {
+    vec2 uv = vMapUv * detailScale.x, dx = dFdx(uv), dy = dFdy(uv);
+    detailHeight = texture2D(detailMap, uv).r;
+    vec2 dh = detailScale.y * vec2(texture2D(detailMap, uv + dx).r - detailHeight, texture2D(detailMap, uv + dy).r - detailHeight);
+    vec3 px = dFdx(p), py = dFdy(p);
+    vec3 r1 = cross(py, n), r2 = cross(n, px);
+    float det = dot(px, r1);
+    vec3 slope = (dh.x * r1 + dh.y * r2) / (det + sign(det) * 1e-12);
+    return normalize(n - slope * min(1.0, 0.6 / max(length(slope), 1e-6))); // edge-on pixels stay calm
+  }
+`;
+
+function addDetail(shader, map, tiles, depth, shade) {
+  shader.uniforms.detailMap = { value: map };
+  shader.uniforms.detailScale = { value: new THREE.Vector2(tiles, depth) };
+  shader.fragmentShader = shader.fragmentShader
+    .replace('void main() {', `${DETAIL}\nvoid main() {`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal = detailNormal(-vViewPosition, normal);
+      diffuseColor.rgb *= mix(1.0, 0.55 + detailHeight, ${shade.toFixed(2)});`);
+}
+
+// Light scatters under skin, red the furthest: shadows end in a warm, soft edge instead of a line.
+const SCATTER = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+  'vec3 irradiance = dotNL * directLight.color;',
+  `const vec3 bleed = vec3(0.22, 0.09, 0.05);
+   float facing = dot(geometryNormal, directLight.direction);
+   vec3 irradiance = pow(saturate((facing + bleed) / (1.0 + bleed)), 1.0 + bleed) * directLight.color;`);
+
+// Hair shines in bands across the strands (Kajiya-Kay): a sharp one the colour of the light and a
+// broad one tinted by the hair. Strands run along V in the model's hair texture.
+const SHINE = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+  'reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;',
+  `vec3 halfway = normalize(directLight.direction + geometryViewDir);
+   vec2 along = vec2(dot(normalize(hairStrand + geometryNormal * (hairShift - 0.12)), halfway),
+                     dot(normalize(hairStrand + geometryNormal * (hairShift + 0.10)), halfway));
+   vec2 band = pow(sqrt(max(1.0 - along * along, 0.0)), vec2(160.0, 28.0));
+   reflectedLight.directSpecular += irradiance * (0.030 * band.x + vec3(0.014, 0.012, 0.010) * band.y) * hairGloss;`);
+
+function addShine(shader) {
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvec3 hairStrand; float hairShift; float hairGloss;')
+    .replace('#include <lights_physical_pars_fragment>', SHINE)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec2 du = vec2(dFdx(vMapUv.x), dFdy(vMapUv.x));
+      vec3 strand = dFdy(-vViewPosition) * du.x - dFdx(-vViewPosition) * du.y;
+      strand -= normal * dot(strand, normal);
+      hairStrand = strand / max(length(strand), 1e-9);
+      float tone = dot(sampledDiffuseColor.rgb, vec3(0.333));
+      hairShift = clamp((tone - 0.02) * 6.0, -0.15, 0.25);
+      hairGloss = clamp(tone * 45.0, 0.2, 2.0);`);
+}
+
+const refined = new WeakSet();
+
+/**
+ * Upgrade the materials of a loaded character.glb in place. Safe to call again, for example after
+ * cloning materials to recolour them: three.js does not copy shader changes to a clone.
+ */
+export function refineMaterials(root) {
+  const textures = {};
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of [o.material].flat()) refine(m, textures);
+  });
+}
+
+function refine(m, textures) {
+  if (refined.has(m)) return;
+  if (m.map) m.map.anisotropy = 8;
+  if (m.name === 'Skin') {
+    const pores = textures.pores ??= poreTexture();
+    m.onBeforeCompile = (s) => {
+      addDetail(s, pores, 60, 0.00012, 0.06);
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', SCATTER);
+    };
+  } else if (m.name === 'Clothes') {
+    const weave = textures.weave ??= weaveTexture();
+    m.onBeforeCompile = (s) => addDetail(s, weave, 90, 0.0003, 0.5);
+  } else if (m.name === 'Eyes') {
+    m.envMapIntensity = 2.2; // wet
+    m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is
+      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `
+        vec3 bounce = reflect(-normalize(vViewPosition), normal);
+        totalEmissiveRadiance += 0.8 * smoothstep(0.984, 0.994, dot(bounce, normalize(vec3(-0.22, -0.24, 0.94)))) * vColor.r;`);
+    };
+  } else if (m.name === 'Hair' || m.name === 'HairCap') {
+    if (m.name === 'Hair') m.onBeforeCompile = addShine;
+    m.alphaToCoverage = true; // feathered tips where the canvas is antialiased
+    Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor,
+      blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor }); // but keep the canvas itself opaque
+  } else return;
+  m.customProgramCacheKey = () => `character-${m.name}`;
+  refined.add(m);
+  m.needsUpdate = true;
+}

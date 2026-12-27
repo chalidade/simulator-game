@@ -1,0 +1,44 @@
+// Small synthesised sounds; nothing to download.
+let ctx, out, noise, bed, on = true;
+export function startSound() {
+  if (ctx) return void ctx.resume?.();
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  out = ctx.createGain(); out.gain.value = on ? .5 : 0; out.connect(ctx.destination);
+  noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = noise.getChannelData(0); let v = 0;
+  for (let i = 0; i < d.length; i++) { v = v * .97 + (Math.random() * 2 - 1) * .03; d[i] = v * 6; }
+  const src = ctx.createBufferSource(), low = ctx.createBiquadFilter(); bed = ctx.createGain();
+  src.buffer = noise; src.loop = true; low.type = 'lowpass'; low.frequency.value = 260; bed.gain.value = .0;
+  src.connect(low).connect(bed).connect(out); src.start();
+}
+export function setSound(v) { on = v; if (out) out.gain.value = v ? .5 : 0; }
+function tone(f, at, len, vol = .15, type = 'triangle', to = f) {
+  if (!ctx || !on) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  o.connect(g).connect(out); o.start(t); o.stop(t + len);
+}
+function hit(freq, vol, len = .07) {
+  if (!ctx || !on) return;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+  s.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + len);
+}
+export const play = {
+  masuk: () => { tone(880, 0, .12); tone(1320, .08, .2); },
+  keluar: () => { tone(520, 0, .12); tone(390, .08, .18); },
+  kata: () => tone(300 + Math.random() * 60, 0, .05, .05),
+  ketuk: () => { for (let i = 0; i < 3; i++) setTimeout(() => hit(320, 1.2, .09), i * 140); },
+  langkah: (lari) => hit(lari ? 520 : 420, lari ? .5 : .3, .06),
+  kabar: () => tone(660, 0, .18, .08, 'sine'),
+  bunyi: () => { tone(988, 0, .1, .12, 'square'); tone(1319, .12, .22, .1, 'square'); },
+};
+let cricket = 0;
+/** Street rumble near the road, crickets at night. */
+export function ambience(dt, nearRoad, night) {
+  if (!ctx) return;
+  bed.gain.value += ((.12 + nearRoad * .7) * (1 - night * .5) - bed.gain.value) * Math.min(1, dt * 2);
+  cricket -= dt;
+  if (night > .8 && cricket < 0) { cricket = .9 + Math.random() * 1.6; for (let i = 0; i < 4; i++) tone(4200, i * .055, .035, .02, 'sine'); }
+}

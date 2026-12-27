@@ -1,0 +1,74 @@
+LISENSI GANG SEMPIT / GANG SEMPIT LICENSE
+Hak Cipta (c) 2026 Chalid Ade Rahman (github.com/chalidade). Semua hak dilindungi.
+Copyright (c) 2026 Chalid Ade Rahman (github.com/chalidade). All rights reserved.
+
+Repo ini terbuka untuk dilihat, tetapi BUKAN open source.
+This repository is public to view, but it is NOT open source.
+
+BAHASA INDONESIA
+
+1. Yang dilindungi. "Karya" berarti kode, cerita, dialog, nama tokoh, desain,
+   karakter, dan hasil build di repo ini, kecuali bagian pihak ketiga pada
+   pasal 6.
+2. Yang boleh tanpa izin. Melihat isi repo, memainkan game di alamat resminya,
+   dan hal yang memang diberikan kepada pengguna GitHub oleh Ketentuan Layanan
+   GitHub, seperti melihat dan melakukan fork di dalam GitHub.
+3. Yang wajib izin tertulis lebih dulu. Semua pemakaian lain, termasuk
+   menyalin, mengubah, menyebarkan, mengunggah ulang, atau memasukkan Karya
+   maupun turunannya ke proyek lain, berbayar atau gratis.
+4. Pemakaian komersial. Menjual Karya atau turunannya, atau memakainya untuk
+   memperoleh uang (termasuk iklan, langganan, donasi, dan pembelian di dalam
+   aplikasi), hanya boleh dengan perjanjian tertulis yang memuat sekurangnya:
+   a. kredit yang mudah terlihat di produk dan halaman jualnya, berbunyi:
+      "Berdasarkan Gang Sempit karya Chalid Ade Rahman,
+      github.com/chalidade/simulator-game"; dan
+   b. royalti kepada pemegang hak cipta, dengan besar dan cara bayar yang
+      disepakati dalam perjanjian itu.
+   Tanpa perjanjian tersebut, pemakaian komersial tidak diizinkan.
+5. Meminta izin. Buka issue di github.com/chalidade/simulator-game/issues dan
+   jelaskan rencana pemakaiannya. Tidak adanya jawaban bukan izin.
+6. Bagian pihak ketiga. Isi vendor/asia-3d-assets, bahan sumber karakter yang
+   disebut di vendor/character-3d/CREDITS.md, dan paket npm tetap mengikuti
+   lisensinya masing-masing. Lisensi ini tidak mengurangi hak yang diberikan
+   lisensi tersebut. Bila repo github.com/chalidade/character-3d memuat
+   lisensinya sendiri, lisensi itulah yang berlaku untuk karakter di
+   vendor/character-3d.
+7. Pelanggaran. Izin berakhir otomatis bila syaratnya dilanggar.
+8. Tanpa jaminan. Karya disediakan apa adanya. Sejauh diizinkan hukum,
+   pemegang hak cipta tidak bertanggung jawab atas kerugian akibat
+   pemakaiannya.
+
+ENGLISH
+
+1. What is covered. The "Work" is the code, story, dialogue, character names,
+   designs, characters and builds in this repository, except the third-party
+   parts in section 6.
+2. Allowed without permission. Viewing the repository, playing the game at its
+   official address, and what the GitHub Terms of Service grant to GitHub users,
+   such as viewing and forking within GitHub.
+3. Prior written permission required. Every other use, including copying,
+   modifying, distributing, re-uploading, or including the Work or anything
+   derived from it in another project, paid or free.
+4. Commercial use. Selling the Work or anything derived from it, or using it to
+   earn money (including ads, subscriptions, donations and in-app purchases),
+   requires a written agreement that includes at least:
+   a. clearly visible credit in the product and on its sales page, reading:
+      "Based on Gang Sempit by Chalid Ade Rahman,
+      github.com/chalidade/simulator-game"; and
+   b. a royalty to the copyright holder, at the rate and on the payment terms
+      set in that agreement.
+   Without such an agreement, commercial use is not permitted.
+5. Asking for permission. Open an issue at
+   github.com/chalidade/simulator-game/issues and describe the intended use.
+   Silence is not permission.
+6. Third-party parts. The contents of vendor/asia-3d-assets, the source material
+   of the character listed in vendor/character-3d/CREDITS.md, and npm packages
+   stay under their own licences. Nothing here limits the rights those licences
+   grant. If the repository github.com/chalidade/character-3d carries its own
+   licence, that licence governs the character in vendor/character-3d.
+7. Breach. Any permission ends automatically if its terms are broken.
+8. No warranty. The Work is provided as is. To the extent the law allows, the
+   copyright holder is not liable for damage arising from its use.
+
+Bila kedua versi berbeda, versi Bahasa Indonesia yang berlaku.
+If the two versions differ, the Indonesian version prevails.
