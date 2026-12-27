@@ -20,7 +20,7 @@ export const EXPRESSIONS = {
   surprised: { browUp: 1, eyesWide: 1, mouthOpen: 0.7 },
   thinking: { browDown: 0.35, browInnerUp: 0.3, pucker: 0.35, squint: 0.3 },
 };
-const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised', Scold: 'angry', Cheer: 'happy' };
+const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised', Scold: 'angry', Cheer: 'happy', Offer: 'happy' };
 const ROUGH = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/; // not lent to children
 
 /**
@@ -161,7 +161,7 @@ export class Character extends THREE.EventDispatcher {
   wave() { return this.#play('Wave'); }
   dance() { return this.#play('Dance'); }
   /**
-   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone' or 'Count'.
+   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone', 'Count' or 'Offer'.
    * What it needs in the hand (`info[name].prop`) shows up while it lasts.
    */
   act(name) { return this.#play(name); }
