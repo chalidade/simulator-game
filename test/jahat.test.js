@@ -22,7 +22,7 @@ test('memalak: diberi, dilawan, atau diteriaki', () => {
 });
 
 test('dikeroyok: kantor polisi, uang hasil disita, denda; yang kedua ditahan', () => {
-  const g = mulai(); g.palak(50, 1); const jam = g.jam(), sehat = g.s.sehat; DIALOG.dikeroyok(g).selesai(); assert.equal(g.s.sehat, sehat - 3); assert.equal(g.hasilKotor(), 0); assert.equal(g.s.uang, ATUR.uang - ATUR.dendaPukul); assert.ok(g.jam() >= jam + 4); assert.ok(!g.s.tamat);
+  const g = mulai(); g.palak(50, 1); const jam = g.jam(), sehat = g.s.sehat; DIALOG.dikeroyok(g).selesai(); assert.equal(g.s.sehat, sehat - 3); assert.equal(g.hasilKotor(), 0); assert.equal(g.s.uang - g.totalUtang(), ATUR.uang - ATUR.dendaPukul); assert.ok(g.jam() >= jam + 4); assert.ok(!g.s.tamat);
   assert.ok(opsi(DIALOG.yanto(g), 'Pinjam motor').kunci); DIALOG.dikeroyok(g).selesai(); assert.ok(g.s.tamat); assert.equal(penutup(g)[0], 'Kamar gratis');
 });
 

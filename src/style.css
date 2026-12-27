@@ -146,4 +146,6 @@ body:not(.touch) #siaran { position: absolute; left: 196px; bottom: calc(62px + 
 @media (orientation: portrait) { .touch #tombol { display: grid; grid-template-columns: 1fr 1fr; max-width: 190px; } }
 #besok { background: var(--biru); color: #fff; margin: 0 10px 10px 0; }
 .hp li:has(.hp-bayar) { align-items: center; } .hp li:has(.hp-bayar) span { flex: 1; } .hp-bayar { background: var(--kuning); padding: 6px 12px; } .hp-bayar:disabled { opacity: .5; }
-#uang.minus b { color: var(--merah); }
+#utang { display: flex; justify-content: space-between; margin: 0 0 4px; font-size: 14px; color: var(--merah); } #utang[hidden] { display: none; } #utang b { font-weight: 800; }
+.hp-tab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .hp-tab .on { background: var(--biru); color: #fff; } .hp-saldo { font: 40px/1.1 var(--spanduk); color: var(--biru); text-align: center; margin: 6px 0; } .hp-saldo.merah { color: var(--merah); } .hp li small { display: block; font-weight: 500; opacity: .75; }
+.hp-pinjol { background: #fff; border-top: 5px solid #a8283a; border-radius: 10px; padding: 12px; display: grid; gap: 8px; margin-top: 8px; } .hp-pinjol > b { font: 20px/1 var(--spanduk); font-weight: 400; color: #a8283a; } .hp-pinjol button { background: #f6e3e5; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; } .hp-pinjol button:disabled { opacity: .5; } .hp-pinjol .batal { background: none; justify-content: center; }
