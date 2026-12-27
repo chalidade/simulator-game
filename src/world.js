@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { Builder, FONT, board, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Builder, FONT, acak, benihkan, board, kakiDinding, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
 import { buildTown } from './kota.js';
 import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
+
+const BENIH_KOTA = 1397809217;
 
 // Gang membujur ke arah -z dari jalan raya (z > 0). Lebarnya x -1.7 sampai 1.7.
 // Gang samping mulai z -16 sampai -18.4 ke arah +x. Satuan meter.
@@ -16,7 +19,7 @@ export function buildWorld(scene, props, photo) {
   b.box('ground', '#a39c90', -1.7, 1.7, -.1, 0, -36, 0);
   b.box('ground', '#9d968b', 1.7, 14, -.1, 0, -18.4, -16);
   b.box('ground', '#a59b88', 9.6, 14, -.1, 0, -21, -18.4);
-  b.box('ground', '#b0a99d', -26, 26, -.1, .0, 0, 3.2);
+  b.box('paving', '#a8a196', -26, 26, -.1, .0, 0, 3.2);
   for (let x = -26; x < 26; x += 1) b.box('plain', x % 2 ? '#1c1c1e' : '#e8c12d', x, x + 1, -.12, .02, 3.12, 3.24);
   // open drain with slabs along the west side
   b.box('plain', '#23251f', -1.62, -1.36, -.02, .004, -36, 0);
@@ -56,7 +59,7 @@ export function buildWorld(scene, props, photo) {
   }
   function windowAt(B, f, s, z, y, w, h) {
     B.box('plain', '#ece6d8', f - s * .05, f, y - h / 2 - .06, y + h / 2 + .06, z - w / 2 - .06, z + w / 2 + .06);
-    B.box('window', '#5f7f8c', f - s * .062, f - s * .02, y - h / 2, y + h / 2, z - w / 2, z + w / 2);
+    B.box('window', '#4c606a', f - s * .062, f - s * .02, y - h / 2, y + h / 2, z - w / 2, z + w / 2);
     for (let i = 1; i < 6; i++) B.box('plain', '#33383a', f - s * .085, f - s * .07, y - h / 2, y + h / 2, z - w / 2 + w * i / 6 - .008, z - w / 2 + w * i / 6 + .008);
   }
 
@@ -179,10 +182,10 @@ export function buildWorld(scene, props, photo) {
   b.box('plaster', '#cdbb98', 9.2, 9.6, 0, 2.6, -24, -18.4); block(9.2, 9.6, -24, -18.4, 2.6);
   b.box('brick', '#b87f60', 14, 14.3, 0, 2.6, -21.3, -11); block(14, 14.6, -21.3, -11, 2.6); b.box('brick', '#a8755a', 9.6, 14.3, 0, 2.4, -21.3, -21); block(9.4, 14.6, -21.6, -21, 2.4);
   b.box('wood', '#5c4430', 10.1, 10.95, .02, 2.0, -16.03, -15.98); for (const x of [10.02, 10.95]) b.box('plain', '#ded8cb', x, x + .08, 0, 2.08, -16.05, -15.97);
-  b.box('plain', '#ece6d8', 11.9, 13.0, .95, 1.95, -16.05, -15.98); b.box('window', '#5f7f8c', 11.96, 12.94, 1.01, 1.89, -16.07, -16.0);
+  b.box('plain', '#ece6d8', 11.9, 13.0, .95, 1.95, -16.05, -15.98); b.box('window', '#4c606a', 11.96, 12.94, 1.01, 1.89, -16.07, -16.0);
   bench(12.4, -16.6, 1.3, false, '#9b7448'); seats.push({ position: new THREE.Vector3(12.4, 0, -16.6), heading: Math.PI });
   spots.pintuKakek = { x: 10.5, z: -16.55 };
-  b.box('window', '#5f7f8c', 7.6, 8.5, 1.05, 1.9, -16.05, -15.98); b.box('plain', '#ece6d8', 7.53, 8.57, .98, 1.97, -16.03, -15.98);
+  b.box('window', '#4c606a', 7.6, 8.5, 1.05, 1.9, -16.05, -15.98); b.box('plain', '#ece6d8', 7.53, 8.57, .98, 1.97, -16.03, -15.98);
   // washing line; index 7 is the extra white one that appears late at night
   for (const z of [-19.9, -19.2]) for (const x of [9.9, 13.7]) b.add(new THREE.CylinderGeometry(.02, .02, 2.1, 6), 'plain', '#4b4f52', x, 1.05, z);
   const cloths = [], line = (x, z, w, h, c) => { const g = new THREE.PlaneGeometry(w, h, 6, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9 + x) * .025 * (1 - (p.getY(i) + h / 2) / h) * 2); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .95 })); m.position.set(x, 2.02 - h / 2, z); m.castShadow = true; scene.add(m); cloths.push(m); return m; };
@@ -230,22 +233,34 @@ export function buildWorld(scene, props, photo) {
   cat.position.set(-.1, 0, -15.0); cat.rotation.y = .5; scene.add(cat); spots.kucing = { x: -.1, z: -15.0 };
 
   // ---- skyline: another Jakarta just behind the roofs --------------------------------------
-  const [tc, tg] = makeCanvas(128, 256); tg.fillStyle = '#8fa9ba'; tg.fillRect(0, 0, 128, 256); const [ec, eg] = makeCanvas(128, 256); eg.fillStyle = '#000'; eg.fillRect(0, 0, 128, 256);
-  for (let y = 0; y < 256; y += 8) for (let x = 0; x < 128; x += 8) { const v = rnd(95, 165); tg.fillStyle = `rgb(${v * .8},${v},${v * 1.12})`; tg.fillRect(x + 1, y + 2, 6, 5); if (rnd() < .34) { eg.fillStyle = pick(['#ffdf9a', '#fff1c9', '#bcd8ff']); eg.fillRect(x + 1, y + 2, 6, 5); } }
-  const glass = new THREE.MeshStandardMaterial({ map: texture(tc, true), emissiveMap: texture(ec, true), emissive: '#ffffff', emissiveIntensity: 0, roughness: .35 });
-  for (const [x, z, w, h] of [[-150, -205, 22, 90], [-105, -230, 26, 130], [-52, -215, 20, 105], [-8, -240, 30, 150], [40, -212, 20, 96], [86, -228, 26, 138], [138, -206, 22, 84], [205, -120, 24, 110], [225, -60, 26, 140], [208, 0, 20, 92], [230, 62, 28, 126], [204, 118, 22, 88], [-204, -108, 22, 96], [-226, -48, 26, 128], [-206, 22, 22, 90], [-228, 84, 26, 118], [-130, 160, 24, 84], [-70, 178, 28, 112], [-14, 160, 22, 78], [44, 182, 26, 120], [104, 164, 22, 92], [160, 176, 26, 104]]) {
-    const g = new THREE.BoxGeometry(w, h * .55, w); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 8, uv.getY(i) * h / 16);
-    const m = new THREE.Mesh(g, glass); m.position.set(x, h * .275 - 1, z); scene.add(m);
-  }
+  // Fasadnya digambar terang, lalu kabut kota menelannya dari bawah: pucuk paling jelas, kaki hampir hilang.
+  const [tc, tg] = makeCanvas(256, 512), [ec, eg] = makeCanvas(256, 512); tg.fillStyle = '#b9b6ae'; tg.fillRect(0, 0, 256, 512); eg.fillStyle = '#000'; eg.fillRect(0, 0, 256, 512);
+  for (let y = 0; y < 512; y += 16) for (let x = 0; x < 256; x += 16) { const v = acak(92, 140); tg.fillStyle = `rgb(${v * .86},${v},${v * 1.1})`; tg.fillRect(x + 2, y + 4, 13, 10); if (acak() < .34) { eg.fillStyle = ['#ffdf9a', '#fff1c9', '#bcd8ff'][Math.floor(acak(3))]; eg.fillRect(x + 2, y + 4, 13, 10); } }
+  const kabut = { value: new THREE.Color() }, terang = { value: new THREE.Color() }, malamGedung = { value: 0 };
+  const glass = new THREE.ShaderMaterial({ fog: false, uniforms: { peta: { value: texture(tc, true) }, nyala: { value: texture(ec, true) }, kabut, terang, malam: malamGedung }, vertexShader: 'varying vec2 u;varying float t;varying vec3 n;void main(){u=uv;t=position.y;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform sampler2D peta;uniform sampler2D nyala;uniform vec3 kabut;uniform vec3 terang;uniform float malam;varying vec2 u;varying float t;varying vec3 n;void main(){vec3 c=texture2D(peta,u).rgb*terang*(.62+.3*n.x+.22*abs(n.z)+.25*n.y);c+=texture2D(nyala,u).rgb*malam*.8;gl_FragColor=vec4(mix(c,kabut,1.-.46*smoothstep(4.,78.,t)),1.);\n#include <colorspace_fragment>\n}' });
+  const menara = [], kotakMenara = (x, z, w, d, y0, y1) => { const g = new THREE.BoxGeometry(w, y1 - y0, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(w / 24)), uv.getY(i) * (y1 - y0) / 62); menara.push(g.translate(x, (y0 + y1) / 2, z)); };
+  [[-150, -205, 22, 90], [-105, -230, 26, 130], [-52, -215, 20, 105], [-8, -240, 30, 150], [40, -212, 20, 96], [86, -228, 26, 138], [138, -206, 22, 84], [205, -120, 24, 110], [225, -60, 26, 140], [208, 0, 20, 92], [230, 62, 28, 126], [204, 118, 22, 88], [-204, -108, 22, 96], [-226, -48, 26, 128], [-206, 22, 22, 90], [-228, 84, 26, 118], [-130, 160, 24, 84], [-70, 178, 28, 112], [-14, 160, 22, 78], [44, 182, 26, 120], [104, 164, 22, 92], [160, 176, 26, 104]].forEach(([x, z, w, h], i) => {
+    const t = h * .55; if (i % 3 === 0) { kotakMenara(x, z, w, w, -1, t * .78); kotakMenara(x, z, w * .68, w * .68, t * .78, t); kotakMenara(x, z, .7, .7, t, t + 9); } else if (i % 3 === 1) { kotakMenara(x - w * .2, z, w * .58, w * .8, -1, t); kotakMenara(x + w * .26, z + 2, w * .5, w * .7, -1, t * .84); } else { kotakMenara(x, z, w, w * .7, -1, t); kotakMenara(x, z, w * .35, w * .35, t, t + 3); }
+  });
+  { const m = new THREE.Mesh(mergeGeometries(menara), glass); m.frustumCulled = false; scene.add(m); }
+  // barisan pohon jauh di belakang rumah tepi, satu gambar yang diulang
+  { const [c, g] = makeCanvas(1024, 128); for (let i = 0; i < 260; i++) { const x = acak(1024), y = acak(34, 120) + 10 * Math.sin(x / 1024 * 18.85), r = acak(9, 24), v = acak(.75, 1.15); for (const d of [-1024, 0, 1024]) { g.fillStyle = `rgb(${78 * v},${98 * v},${64 * v})`; g.beginPath(); g.ellipse(x + d, y + r, r, r * .8, 0, 0, 7); g.fill(); } }
+    for (let i = 0; i < 2600; i++) { const v = acak(.6, 1.3); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${84 * v},${106 * v},${66 * v},.5)`; g.fillRect(acak(1024), acak(128), acak(1, 5), acak(1, 4)); }
+    const lembar = [[-180, 118, 180, 118], [180, -150, -180, -150], [-172, 118, -172, -150], [172, -150, 172, 118]].map(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), q = new THREE.PlaneGeometry(l, 15); for (let i = 0; i < 4; i++) q.attributes.uv.setX(i, q.attributes.uv.getX(i) * Math.round(l / 90)); return q.rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, 6.5, (z0 + z1) / 2); });
+    const pohon = new THREE.Mesh(mergeGeometries(lembar), new THREE.ShaderMaterial({ fog: false, side: THREE.DoubleSide, uniforms: { peta: { value: texture(c, true) }, kabut, terang }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D peta;uniform vec3 kabut;uniform vec3 terang;varying vec2 u;void main(){vec4 c=texture2D(peta,u);if(c.a<.5)discard;gl_FragColor=vec4(mix(c.rgb*terang,kabut,.5),1.);\n#include <colorspace_fragment>\n}' })); pohon.frustumCulled = false; scene.add(pohon); }
   // rumah lampu: [x, y, z, jangkauan, warna, kuat]. Hanya yang terdekat yang benar-benar menyala.
   const suasana = { padam: false, air: 0 }, GANG = 6;      // padam: listrik gang mati; air: tinggi banjir dalam meter
   const air = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: '#8a6a3c', roughness: .3, transparent: true, opacity: .88 }); for (const [x0, x1, z0, z1] of [[-1.72, 1.72, -36, .1], [1.7, 14, -18.4, -16], [9.6, 14, -21, -18.4], [-4.75, -1.7, -26.9, -24.3]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), m); p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); p.receiveShadow = true; air.add(p); } air.visible = false; scene.add(air); }
   const lampu = [[2.9, 2.3, -3.2, 9, '#ffd9a0'], [-.2, 3.0, -12.5, 7, '#ffcf8a'], [-.9, 2.4, -25.0, 7, '#ffcf8a'], [11, 2.5, -17.4, 7, '#ffd9a0'], [-5, 2.1, 1.6, 8, '#fff0d0'], [-3.2, 2.1, -25.6, 5, '#ffe2b0']];
   const bola = new THREE.MeshBasicMaterial();
   for (const [x, y, z] of lampu) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), bola); m.position.set(x, y, z); scene.add(m); }
+  benihkan(BENIH_KOTA);      // letak rumah, pohon, dan toko tetap sama walau gambar di atasnya berubah
   const kota = buildTown(scene, props, { inti: b, solid, lamps: lampu });
   const iklanMalam = pasangIklan(scene, block);
   b.finish(scene);
+  // bekas kotor dan teduh di kaki bangunan; kendaraan parkir bisa pindah, jadi tidak ikut
+  { const pindah = new Set(kota.parkir.map((p) => p.kotak)); scene.add(kakiDinding(solid.filter((o) => !pindah.has(o) && !o.lapak && o.x1 - o.x0 < 60 && o.z1 - o.z0 < 60 && o.x1 - o.x0 > .25 && o.z1 - o.z0 > .1).map((o) => { const besar = Math.min(o.x1 - o.x0, o.z1 - o.z0) > 1.5 && (o.h ?? 3) > 2; return [o.x0, o.x1, o.z0, o.z1, besar ? .85 : .35, besar ? .55 : .32, !besar]; }))); }
 
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
@@ -254,7 +269,7 @@ export function buildWorld(scene, props, photo) {
   scene.add(hemi, sun, sun.target);
   // lima lampu titik untuk seluruh kota: empat mengikuti lampu terdekat, satu untuk lampu motor
   const titik = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#fff', 0, 10, 1.6); scene.add(l); return l; }), sorot = titik[4];
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { photo: { value: photo }, siang: { value: 1 }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D photo;uniform float siang;uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){vec3 d=normalize(p);vec3 dusk=mix(b,a,smoothstep(0.,.55,d.y));vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(mix(.42,1.,clamp(d.y,0.,1.)))*.31830989+.5);vec3 c=min(texture2D(photo,uv).rgb,vec3(3.))*.88;float g=dot(c,vec3(.3,.6,.1));c=mix(c,vec3(1.,.97,.9)*g,smoothstep(.8,2.5,g));gl_FragColor=vec4(mix(dusk,c,siang*smoothstep(-.02,.12,d.y)),1.);\n#include <colorspace_fragment>\n}' }));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { photo: { value: photo }, siang: { value: 1 }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D photo;uniform float siang;uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){vec3 d=normalize(p);vec3 dusk=mix(b,a,smoothstep(0.,.55,d.y));vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(mix(.42,1.,clamp(d.y,0.,1.)))*.31830989+.5);vec3 c=min(texture2D(photo,uv).rgb,vec3(3.))*.88;float g=dot(c,vec3(.3,.6,.1));c=mix(c,vec3(1.,.97,.9)*g,smoothstep(.8,2.5,g));gl_FragColor=vec4(mix(dusk,mix(c,vec3(.62,.72,.8),.16),siang*smoothstep(.02,.34,d.y)),1.);\n#include <colorspace_fragment>\n}' }));
   dome.renderOrder = -1; scene.add(dome);
   scene.fog = new THREE.Fog('#cfe3ee', 35, 235);
 
@@ -275,7 +290,7 @@ export function buildWorld(scene, props, photo) {
     for (let i = 0; i < 4; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = suasana.padam && k < GANG ? 0 : on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[4][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); }
     semuaLampu(n > .02 || (main && focus.x < -1.7 && focus.x > -4.7 && focus.z > -26.9 && focus.z < -24.3));
     bola.color.set(n > .2 && !suasana.padam ? '#fff3d6' : '#b9b4a6'); dome.position.set(focus.x, 0, focus.z); kota.malam(n); iklanMalam(n);
-    b.material('window').emissiveIntensity = suasana.padam ? 0 : n * .75; b.material('lamp').emissiveIntensity = suasana.padam ? 0 : n; glass.emissiveIntensity = n * .9;
+    b.material('window').emissiveIntensity = suasana.padam ? 0 : n * .75; b.material('lamp').emissiveIntensity = suasana.padam ? 0 : n; malamGedung.value = n; kabut.value.copy(scene.fog.color); terang.value.copy(sun.color).multiplyScalar(Math.min(1.15, sun.intensity * .4 + .06));
     sorot.intensity = motor && n > .05 ? 26 * n : 0; if (motor) { sorot.position.set(motor.x + Math.sin(motor.h) * 3.2, 1.3, motor.z + Math.cos(motor.h) * 3.2); sorot.distance = 14; sorot.color.set('#fff3d6'); }
     return n;
   }

@@ -5,59 +5,139 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 let seed = 11;
 export const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const v = seed / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
+export const benihkan = (n) => { seed = n; };
 export const pick = (a) => a[Math.floor(rnd(a.length))];
 export const makeCanvas = (w, h = w) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d')]; };
 export const texture = (c, repeat) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
 // ---- surfaces: greyscale detail, tinted by vertex colour ---------------------
-function speckle(g, n, lo, hi, a, size = 3) { for (let i = 0; i < n; i++) { const v = Math.floor(rnd(lo, hi)); g.fillStyle = `rgba(${v},${v},${v},${a})`; g.fillRect(rnd(512), rnd(512), rnd(1, size), rnd(1, size)); } }
+// gambar permukaan memakai pengacaknya sendiri, supaya mengubah gambar tidak menggeser letak rumah dan pohon
+let benih = 7;
+export const acak = (a = 1, b) => { benih = (benih * 16807) % 2147483647; const v = benih / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
+/** Noda lembut yang menyambung di tepi gambar. */
+function noda(g, n, r0, r1, warna, a0, a1) {
+  for (let i = 0; i < n; i++) {
+    const x = acak(512), y = acak(512), r = acak(r0, r1), a = acak(a0, a1);
+    for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) {
+      if (x + dx + r < 0 || x + dx - r > 512 || y + dy + r < 0 || y + dy - r > 512) continue;
+      const q = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); q.addColorStop(0, `rgba(${warna},${a})`); q.addColorStop(1, `rgba(${warna},0)`); g.fillStyle = q; g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
+    }
+  }
+}
+/** Retak rambut yang berbelok pelan. */
+function retak(g, x, y, arah, n, warna) {
+  g.strokeStyle = warna; for (let k = 0; k < n; k++) { g.lineWidth = .8 * (1 - k / n) + .25; g.beginPath(); g.moveTo(x, y); arah += acak(-.55, .55); g.lineTo(x += Math.cos(arah) * acak(4, 11), y += Math.sin(arah) * acak(4, 11)); g.stroke(); }
+}
+/** Celah antar ubin: gelap di tengah, kotor di sekitarnya. */
+function sambungan(g, n, kuat = 1) {
+  for (const [w, warna] of [[4, `rgba(60,53,43,${.18 * kuat})`], [1.5, `rgba(45,40,33,${.75 * kuat})`]]) { g.strokeStyle = warna; g.lineWidth = w; for (let i = 0; i <= n; i++) { const p = i * 512 / n; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.moveTo(0, p); g.lineTo(512, p); g.stroke(); } }
+}
+function speckle(g, n, lo, hi, a, size = 3) { for (let i = 0; i < n; i++) { const v = Math.floor(acak(lo, hi)); g.fillStyle = `rgba(${v},${v},${v},${a})`; g.fillRect(acak(512), acak(512), acak(1, size), acak(1, size)); } }
 const DRAW = {
   plaster(g) {
-    g.fillStyle = '#efefef'; g.fillRect(0, 0, 512, 512); speckle(g, 5000, 190, 255, .25);
-    for (let i = 0; i < 26; i++) { const x = rnd(512), y = rnd(512), r = rnd(20, 90), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(120,112,100,${rnd(.05, .2)})`); q.addColorStop(1, 'rgba(120,112,100,0)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); }
-    g.strokeStyle = 'rgba(90,85,78,.35)'; for (let i = 0; i < 5; i++) { let x = rnd(512), y = rnd(512); g.lineWidth = rnd(.6, 1.6); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) g.lineTo(x += rnd(-22, 22), y += rnd(5, 26)); g.stroke(); }
+    g.fillStyle = '#ececec'; g.fillRect(0, 0, 512, 512); speckle(g, 6000, 200, 255, .22); noda(g, 40, 30, 110, '120,112,100', .01, .06);
+    for (let i = 0; i < 3; i++) retak(g, acak(512), acak(512), 1.3, 14, 'rgba(84,78,70,.3)');
   },
   brick(g) {
     g.fillStyle = '#b9b3aa'; g.fillRect(0, 0, 512, 512);
-    for (let r = 0; r < 16; r++) for (let c = -1; c < 8; c++) { const v = rnd(175, 250); g.fillStyle = `rgb(${v},${v * .97},${v * .94})`; g.fillRect(c * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28); }
+    for (let r = 0; r < 16; r++) for (let c = -1; c < 8; c++) { const v = acak(175, 250); g.fillStyle = `rgb(${v},${v * .97},${v * .94})`; g.fillRect(c * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28); }
     speckle(g, 4000, 90, 255, .15);
   },
   ground(g) {
-    g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, 512, 512); speckle(g, 14000, 120, 255, .3);
-    for (let i = 0; i < 20; i++) { const x = rnd(512), y = rnd(512), r = rnd(15, 70), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(70,66,60,${rnd(.08, .3)})`); q.addColorStop(1, 'rgba(70,66,60,0)'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); }
-    g.strokeStyle = 'rgba(80,76,70,.7)'; g.lineWidth = 3; for (const p of [0, 256]) { g.beginPath(); g.moveTo(0, p + 1); g.lineTo(512, p + 1); g.stroke(); }
-    g.lineWidth = 1.2; for (let i = 0; i < 6; i++) { let x = rnd(512), y = rnd(512); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) g.lineTo(x += rnd(-30, 30), y += rnd(-30, 30)); g.stroke(); }
+    g.fillStyle = '#d9d9d9'; g.fillRect(0, 0, 512, 512); speckle(g, 16000, 130, 255, .26); noda(g, 46, 14, 80, '70,64,55', .02, .1);
+    sambungan(g, 2, .55);
+    for (let i = 0; i < 3; i++) retak(g, acak(512), acak(512), acak(6.3), 16, 'rgba(70,65,58,.45)');
+  },
+  /** Trotoar: ubin beton 50 cm seperti di demo character-3d. */
+  paving(g) {
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = `hsl(${32 + acak(8)} ${5 + acak(5)}% ${79 + acak(13)}%)`; g.fillRect(i * 64, j * 64, 64, 64); }
+    noda(g, 90, 15, 80, '60,52,42', .02, .08); speckle(g, 5000, 120, 255, .16); sambungan(g, 8);
   },
   zinc(g) {
     for (let x = 0; x < 512; x++) { const v = 175 + 70 * Math.sin(x / 512 * Math.PI * 2 * 12); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, 512); }
-    for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(150,82,40,${rnd(.08, .35)})`; g.fillRect(rnd(512), rnd(512), rnd(6, 50), rnd(30, 200)); }
+    for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(150,82,40,${acak(.08, .35)})`; g.fillRect(acak(512), acak(512), acak(6, 50), acak(30, 200)); }
   },
   wood(g) {
     g.fillStyle = '#e2e2e2'; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 500; i++) { const v = rnd(130, 245); g.fillStyle = `rgba(${v},${v},${v},.35)`; g.fillRect(rnd(512), 0, rnd(1, 4), 512); }
+    for (let i = 0; i < 500; i++) { const v = acak(130, 245); g.fillStyle = `rgba(${v},${v},${v},.35)`; g.fillRect(acak(512), 0, acak(1, 4), 512); }
     g.fillStyle = 'rgba(50,40,30,.6)'; for (let i = 0; i < 4; i++) g.fillRect(i * 128, 0, 3, 512);
   },
   genteng(g) {
     g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, 512, 512);
-    for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) { const v = rnd(180, 245), q = g.createLinearGradient(c * 32, 0, c * 32 + 32, 0); q.addColorStop(0, `rgb(${v * .6},${v * .6},${v * .6})`); q.addColorStop(.5, `rgb(${v},${v},${v})`); q.addColorStop(1, `rgb(${v * .7},${v * .7},${v * .7})`); g.fillStyle = q; g.fillRect(c * 32, r * 32, 32, 28); }
+    for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) { const v = acak(180, 245), q = g.createLinearGradient(c * 32, 0, c * 32 + 32, 0); q.addColorStop(0, `rgb(${v * .6},${v * .6},${v * .6})`); q.addColorStop(.5, `rgb(${v},${v},${v})`); q.addColorStop(1, `rgb(${v * .7},${v * .7},${v * .7})`); g.fillStyle = q; g.fillRect(c * 32, r * 32, 32, 28); }
+  },
+  rumput(g) {
+    g.fillStyle = '#a8a89a'; g.fillRect(0, 0, 512, 512); noda(g, 40, 15, 70, '96,80,52', .05, .22);
+    for (let i = 0; i < 9000; i++) { const v = acak(90, 255), x = acak(512), y = acak(512); g.strokeStyle = `rgba(${v * .96},${v},${v * .8},.55)`; g.lineWidth = acak(.7, 1.8); g.beginPath(); g.moveTo(x, y); g.lineTo(x + acak(-5, 5), y - acak(3, 11)); g.stroke(); }
   },
   aspal(g) {
-    g.fillStyle = '#d6d6d6'; g.fillRect(0, 0, 512, 512); speckle(g, 16000, 110, 255, .28);
-    for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(95,95,98,${rnd(.08, .22)})`; g.fillRect(rnd(512), rnd(512), rnd(30, 150), rnd(30, 110)); }
+    g.fillStyle = '#c4c4c4'; g.fillRect(0, 0, 512, 512); speckle(g, 26000, 120, 235, .4, 2); noda(g, 30, 20, 90, '60,58,55', .02, .09);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,252,244,${acak(.2, .6)})`; g.fillRect(acak(512), acak(512), 1, 1); }
+    for (let i = 0; i < 2; i++) retak(g, acak(512), acak(512), acak(6.3), 22, 'rgba(40,40,42,.5)');
   },
   tile(g) {
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = rnd(222, 250); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * 64, j * 64, 64, 64); }
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = acak(222, 250); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * 64, j * 64, 64, 64); }
     g.strokeStyle = 'rgba(100,95,90,.8)'; g.lineWidth = 3; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 512); g.moveTo(0, i * 64); g.lineTo(512, i * 64); g.stroke(); }
   },
 };
-const GRAIN = { ground: .17, plaster: .1, tile: .03, zinc: .06 }, BUMP = { ground: 1.4, plaster: 1.2, brick: 3, zinc: 4, wood: 1.5, tile: 1 };
+const GRAIN = { ground: .17, paving: .16, aspal: .2, plaster: .1, tile: .03, zinc: .06 }, BUMP = { ground: 1.4, paving: 1.6, aspal: 1.6, rumput: 2.5, plaster: 1.2, brick: 3, zinc: 4, wood: 1.5, tile: 1 };
 /** Fine sand in the surface, so it holds up when the camera is close. */
 function grain(g, amount) {
   const im = g.getImageData(0, 0, 1024, 1024), d = im.data;
-  for (let i = 0; i < d.length; i += 4) { const k = 1 + (rnd() + rnd() - 1) * amount - (rnd() < .01 ? amount : 0); d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+  for (let i = 0; i < d.length; i += 4) { const k = 1 + (acak() + acak() - 1) * amount - (acak() < .01 ? amount : 0); d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
   g.putImageData(im, 0, 0);
 }
-const SCALE = { genteng: 2.4, aspal: 7, rumput: 3, plaster: 2.6, brick: 1.7, ground: 3, zinc: 2, wood: 1.6, tile: 1.6 };
+const SCALE = { genteng: 2.4, aspal: 5, rumput: 3, plaster: 2.6, brick: 1.7, ground: 3, paving: 4, zinc: 2, wood: 1.6, tile: 1.6 };
+
+// ---- cuaca: bekas hujan, debu, dan cat terkelupas, dihitung dari letak di dunia supaya tidak ada dinding yang kembar ----
+let bintik;
+function gambarBintik() {
+  if (bintik) return bintik; const n = 256, v = new Float32Array(n * n);
+  for (const [k, a] of [[4, .5], [8, .3], [16, .2], [32, .12], [64, .08]]) {
+    const kisi = Float32Array.from({ length: k * k }, () => acak()), h = (t) => t * t * (3 - 2 * t);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * k, w = y / n * k, i = Math.floor(u), j = Math.floor(w), p = h(u - i), q = h(w - j), at = (c, d) => kisi[(d % k) * k + c % k]; v[y * n + x] += a * ((at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q); }
+  }
+  let lo = 9, hi = 0; for (const x of v) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const d = new Uint8Array(n * n * 4); v.forEach((x, i) => d.fill(255 * (x - lo) / (hi - lo), i * 4, i * 4 + 4));
+  bintik = new THREE.DataTexture(d, n, n); bintik.wrapS = bintik.wrapT = THREE.RepeatWrapping; bintik.magFilter = THREE.LinearFilter; bintik.minFilter = THREE.LinearMipmapLinearFilter; bintik.generateMipmaps = true; bintik.needsUpdate = true; return bintik;
+}
+const TANAH = `float m = texture2D(bintik, vP.xz * .037).r, n = texture2D(bintik, vP.zx * .23).r; diffuseColor.rgb *= mix(.74, 1.16, m) * mix(.86, 1.08, n);`;
+const DINDING = `if (vQ.y < .5) {
+  float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h * .06 + vP.x * .013, vP.y * .07)).r, s = texture2D(bintik, vec2(h * .34 + vP.y * .02, vP.y * .035 + .3)).r, k = texture2D(bintik, vec2(h * .42, vP.y * .42 + h * .05)).r;
+  diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, .8) * mix(.8, 1.1, m);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.56, .52, .45), smoothstep(.56, .95, s) * smoothstep(.3, .75, m) * .5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.5, .45, .38), smoothstep(1.2, -.1, vP.y + (k - .5) * 1.5) * .62);
+  KELUPAS
+}`;
+const CUACA = { ground: TANAH, paving: TANAH, aspal: TANAH, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
+  plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);') };
+const bercuaca = new Set(); let cuacaNyala = true;
+function cuaca(m, key) {
+  bercuaca.add(m); if (cuacaNyala) m.defines = { ...m.defines, CUACA: 1 };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.bintik = { value: gambarBintik() }; const v = 'varying vec3 vP;varying vec3 vQ;\n';
+    s.vertexShader = v + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vQ = abs(normal);');
+    s.fragmentShader = 'uniform sampler2D bintik;' + v + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif`);
+  };
+  m.customProgramCacheKey = () => 'cuaca-' + key;
+}
+/** Kualitas ringan mematikan hitungan cuaca di setiap titik gambar. Mengembalikan apakah ada yang berubah. */
+export function aturCuaca(ya) { if (ya === cuacaNyala) return false; cuacaNyala = ya; for (const m of bercuaca) { if (ya) m.defines.CUACA = 1; else delete m.defines.CUACA; m.needsUpdate = true; } return true; }
+
+/** Bayangan lembut di tanah sepanjang kaki dinding: satu lembar untuk semua kotak [x0, x1, z0, z1, lebar, gelap, isi]. `isi` untuk benda berkaki yang bawahnya kelihatan. */
+export function kakiDinding(kotak, y = .006) {
+  const p = [], c = [], titik = (x, z, a) => { p.push(x, y, z); c.push(.05, .045, .04, a); }, segi = (a, b, d, e) => { for (const t of [a, d, b, a, e, d]) titik(...t); };
+  for (const [x0, x1, z0, z1, l, k = .5, isi = false] of kotak) {
+    const A = x0 - l, B = x1 + l, C = z0 - l, D = z1 + l, dalam = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    // dua cincin supaya memudarnya melengkung, gelap hanya tepat di kaki
+    const cincin = (t, a) => [[x0 + (A - x0) * t, z0 + (C - z0) * t, a], [x1 + (B - x1) * t, z0 + (C - z0) * t, a], [x1 + (B - x1) * t, z1 + (D - z1) * t, a], [x0 + (A - x0) * t, z1 + (D - z1) * t, a]];
+    if (isi) segi(...dalam.map((q) => [...q, k]));
+    const r = [dalam.map((q) => [...q, k]), cincin(.35, k * .42), cincin(1, 0)];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) segi(r[i][j], r[i][(j + 1) % 4], r[i + 1][(j + 1) % 4], r[i + 1][j]);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.renderOrder = 1; m.name = 'kaki-dinding'; return m;
+}
 
 /** Collects static boxes and shapes, then merges them into one mesh per surface. */
 export class Builder {
@@ -71,11 +151,12 @@ export class Builder {
       const [c, g] = makeCanvas(1024); g.scale(2, 2); DRAW[key](g); grain(g, GRAIN[key] ?? .1);
       o.map = texture(c, true); if (!this.ringan) { o.bumpMap = o.map; o.bumpScale = BUMP[key] ?? 1; }
     }
-    if (key === 'zinc' || key === 'tile') o.roughness = .55; if (key === 'kaca') o.roughness = .25;
+    if (key === 'zinc' || key === 'tile') o.roughness = .55; if (key === 'kaca' || key === 'window') Object.assign(o, { roughness: .14, metalness: .5 });
     if (key === 'shiny') o.roughness = .3;
     if (key === 'cloth' || key === 'leaf') o.side = THREE.DoubleSide;
     const m = this.mats[key] = new THREE.MeshStandardMaterial(o);
-    if (key === 'window') { m.roughness = .25; m.emissive = new THREE.Color('#ffc36b'); m.emissiveIntensity = 0; }
+    if (key === 'window') { m.emissive = new THREE.Color('#ffc36b'); m.emissiveIntensity = 0; }
+    if (CUACA[key]) cuaca(m, key);
     if (key === 'lamp') { m.emissive = new THREE.Color('#fff0c8'); m.emissiveIntensity = 0; }
     return m;
   }
@@ -98,7 +179,7 @@ export class Builder {
     const g = new THREE.Group();
     for (const [k, list] of Object.entries(this.parts)) {
       const m = new THREE.Mesh(mergeGeometries(list), shared ? shared.material(k) : this.material(k));
-      m.castShadow = !['window', 'kaca', 'ground', 'aspal', 'rumput', 'lamp'].includes(k); m.receiveShadow = true;
+      m.castShadow = !['window', 'kaca', 'ground', 'paving', 'aspal', 'rumput', 'lamp'].includes(k); m.receiveShadow = true;
       g.add(m);
     }
     parent.add(g);
