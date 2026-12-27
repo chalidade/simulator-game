@@ -71,14 +71,14 @@ export const LUBANG = [
 const simpul = TEGAK.flatMap((t) => DATAR.map((d) => [t.p, d.p]));
 const jarak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** Titik di garis tengah jalan terdekat, dan jalan mana. */
-function keJalan([x, z]) {
+export function keJalan([x, z]) {
   const jx = Math.min(TEGAK.at(-1).p, Math.max(TEGAK[0].p, x)), jz = Math.min(DATAR.at(-1).p, Math.max(DATAR[0].p, z));
   let best;
   TEGAK.forEach((t, i) => { const p = [t.p, jz], d = jarak([x, z], p); if (!best || d < best.d) best = { p, d, tegak: true, i }; });
   DATAR.forEach((t, i) => { const p = [jx, t.p], d = jarak([x, z], p); if (d < best.d) best = { p, d, tegak: false, i }; });
   return best;
 }
-const diGang = ([x, z]) => x > INTI[1][0] && x < INTI[1][1] && z > INTI[1][2] && z < INTI[1][3];
+export const diGang = ([x, z]) => x > INTI[1][0] && x < INTI[1][1] && z > INTI[1][2] && z < INTI[1][3];
 /** Rute terpendek lewat jalan dari a ke b: { titik: [[x, z]...], panjang }. */
 export function rute(a, b) {
   // Gang Sempit buntu di utara: dari dan ke dalamnya selalu lewat mulut gang.

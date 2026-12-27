@@ -19,7 +19,7 @@ export const awal = () => ({
   jahat: { pukul: 0, palak: 0, rampas: 0, hasil: 0, kantor: 0, korban: [] }, musuh: {}, ditangkap: 0,   // korban: { siapa, terlihat, uang, diganti }; ditangkap: semua kasus dihitung bersama
     // musuh: warga bernama yang pernah dipukul
   preman: { selesai: {}, menang: 0, kalah: 0, dendam: null },   // selesai: tempat ke lawan | kalah | bayar | lewat | lari; dendam: menit teman-temannya datang
-  shift: { toko: false, stand: false, jualan: 0, laku: 0 }, jualan: null,   // jualan: { sisa, laku, mahal, razia }
+  shift: { toko: false, stand: false, jualan: 0, laku: 0 }, jualan: null, dibantu: {},   // dibantu: id ke nomor pilihan; jualan: { sisa, laku, mahal, razia }
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
   jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang
   kejadian: 0, hantu: true, tamat: false,
@@ -91,7 +91,7 @@ export class Hari extends EventTarget {
   makan(tenaga, porsi = 0) { this.s.makan += porsi; this.istirahat(tenaga); }
   istirahat(n) { this.s.tenaga = jepit(this.s.tenaga + n, 0, 100); }
   lelah(n) { this.istirahat(-n); }
-  dekat(id, n) { this.s.dekat[id] = jepit(this.s.dekat[id] + n, 0, 5); }
+  dekat(id, n) { this.s.dekat[id] = jepit((this.s.dekat[id] ?? 0) + n, 0, 5); }
   dekatHariIni(id) { if (this.s.disapa[id]) return false; this.s.disapa[id] = true; this.dekat(id, 1); return true; }
   namaBaik(n) { this.s.nama = Math.max(0, this.s.nama + n); this.kabar(n > 0 ? 'Nama baikmu naik' : 'Nama baikmu turun', n > 0 ? 'baik' : 'buruk'); }
 
@@ -182,6 +182,11 @@ export class Hari extends EventTarget {
   /** Tidak bayar. Mengembalikan true kalau kernetnya tahu. */
   bisGelap() { this.s.jejakKotor++; return this.acak() < ATUR.bis.gelapPeluang; }
 
+  /** Membantu warga berjadwal, sekali sehari. a: akibat di jadwal-data.js */
+  bantu(id, n, a) {
+    this.s.dibantu[id] = n; if (a.menit) this.lewat(a.menit); if (a.lelah) this.lelah(a.lelah); if (a.uang > 0) this.dapat(a.uang, `Bantu ${ORANG[id].nama}`); else if (a.uang) this.bayar(-a.uang, `Bantu ${ORANG[id].nama}`);
+    if (a.jejak) this.s.jejakKotor += a.jejak; if (a.nama) this.namaBaik(a.nama); if (a.dekat) this.dekat(id, a.dekat);
+  }
   // ---- jualan keliling ----
   ambilDagangan(mahal) { this.bayar(ATUR.jualan.modal, 'Modal jualan'); this.s.shift.jualan++; this.s.jualan = { sisa: ATUR.jualan.isi, laku: 0, mahal, razia: false }; }
   laku(n) { const j = this.s.jualan; n = Math.min(n, j.sisa); j.sisa -= n; j.laku += n; this.s.shift.laku += n; this.dapat(n * ATUR.jualan.harga[j.mahal ? 1 : 0], 'Jualan'); if (!j.sisa) { this.s.jualan = null; this.kabar('Daganganmu habis', 'baik'); } }
