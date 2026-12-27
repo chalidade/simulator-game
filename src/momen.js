@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FONT, makeCanvas, texture } from './bahan.js';
+import { MOMEN_LANJUTAN } from './momen-2.js';
 
 /**
  * Momen viral: kejadian yang lucu dalam satu gambar. Bentuknya sama dengan kejadian acak di kejadian.js, ditambah
@@ -32,9 +33,10 @@ export const MOMEN = [
     orang: [[3, -1.15, 1.57, -.95], [1, -1.95, 1.57, -1]], buka: 'Paling depan di antrean berdiri sesuatu yang dibungkus putih. Map cokelatnya digigit.', bangun: pocongAntre, pilih: [
       { t: 'Beri giliranmu', akibat: { nama: 1 }, jawab: '(melompat senang, tiga kali)', sebut: 'Ada yang melompat-lompat gembira di depan loket.' },
       { t: 'Tanya sudah berapa lama', akibat: { menit: 2 }, jawab: 'Sejak saya masih hidup.' }] },
+  ...MOMEN_LANJUTAN,
 ];
 export const TINGKAT = { biasa: ['Biasa', '#1762a8', 6], langka: ['Langka', '#a81d30', 3], gaib: ['Gaib', '#1b1b2a', 2] };
-export const JUMLAH_MOMEN = 16;       // sepuluh sisanya menyusul; nomor album sudah dihitung dari enam belas
+export const JUMLAH_MOMEN = MOMEN.length;
 export const cariMomen = (id) => MOMEN.find((m) => m.id === id);
 
 // ---- alat bentuk ---------------------------------------------------------------------------------------
@@ -48,7 +50,7 @@ export function alatBentuk(grup, { props, cetakan }) {
     /** Papan bertulisan. lukis(g, w, h); menyala: tetap terang waktu malam. */
     papan(l, t, x, y, z, ry, lukis, menyala = 0) { const [c, g] = makeCanvas(Math.round(l * 300), Math.round(t * 300)); g.textAlign = 'center'; g.textBaseline = 'middle'; lukis(g, c.width, c.height); const map = texture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(l, t), new THREE.MeshStandardMaterial({ map, roughness: .85, side: THREE.DoubleSide, ...(menyala ? { emissive: '#ffffff', emissiveMap: map, emissiveIntensity: menyala } : {}) })); m.position.set(x, y, z); m.rotation.y = ry; grup.add(m); return m; },
     model(nama, x, y, z, ry) { for (const { geometry, material } of props[nama]) { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; grup.add(m); } },
-    orang(bentuk, x, y, z, ry) { const m = new THREE.Mesh(bentuk, cetakan.kulit ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; grup.add(m); return m; }, cetakan,
+    orang(bentuk, x, y, z, ry) { const m = new THREE.Mesh(bentuk, cetakan.kulit ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; grup.add(m); return m; }, cetakan, props,
   };
 }
 /** Tulisan beberapa baris yang mengisi papan. baris: [teks, bagian tinggi, warna] */

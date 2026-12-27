@@ -215,8 +215,9 @@ async function start(panas) {
       const p = await muatKarakter(nama, hero); await siapGambar(p.object);
       if (id === 'kucing') { p.object.position.copy(world.cat.position); p.heading = world.cat.rotation.y; scene.add(p.object); world.cat.visible = false; kucing = p; const duduk = await muatKarakter(nama, hero); duduk.sit(); for (let i = 0; i < 60; i++) duduk.update(.05); cetakan.kucing = () => patung(duduk); continue; }
       if (id === 'pocong') { for (let i = 0; i < 10; i++) p.update(.05); cetakan.pocong = () => patung(p); continue; }
-      if (id === 'kuntilanak') { p.float(); p.object.position.set(12.25, 0, -19.4); world.ghost.material.visible = false;      // kain kedelapan itu ternyata dia
-        p.object.visible = false; scene.add(p.object); hantu = p; continue; }
+      if (id === 'kuntilanak') { p.float(); world.ghost.material.visible = false;      // kain kedelapan itu ternyata dia
+        scene.add(p.object); p.ride(diam, 'RidePillion'); for (let i = 0; i < 6; i++) p.update(.05); const penumpang = patung(p); cetakan.kunti = () => patung({ object: penumpang }); p.leave(); p.float();
+        p.object.position.set(12.25, 0, -19.4); p.heading = 0; p.object.visible = false; hantu = p; continue; }
       cetakJalan(id, p); await tunggu(60); if (IKUT_LEWAT.includes(id)) { ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); p.state = 'free'; await tunggu(60); }
       if (id === 'yanto' || id === 'ojolLain') { const i = +(id !== 'yanto'); diam.add(p.object); ramai.gantiPengendara('ojol', i, berkendara(p, ['RideScooter', 'RideTrail'][i])[0]); p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) continue;

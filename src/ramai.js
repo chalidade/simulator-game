@@ -28,18 +28,18 @@ function lapisan(g) {
 }
 /** Cetak satu orang menjadi bentuk diam, satu per gaya. gaya: fungsi yang menyiapkan posenya. */
 export function cetak(orang, gaya) {
-  const o = orang.object, bagian = []; let jumlah = 0;
+  const o = orang.object, tinggiBadan = orang.look?.height ?? 1, bagian = []; let jumlah = 0;
   const pulang = o.position.clone(), arah = o.rotation.y; o.position.set(0, 0, 0); o.rotation.y = 0; gaya[0](); o.updateMatrixWorld(true);
   const warna = [], indeks = [];
   o.traverse((m) => {
     if (!m.isMesh || m.material.isMeshBasicMaterial || !m.geometry.index || /Lashes|Eyes/.test(m.name)) return;
     m.skeleton?.update();
     const g = m.geometry, p = g.attributes.position, uv = g.attributes.uv, mats = [m.material].flat(), kelompok = g.groups.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: 0 }];
-    const lapis = m.material.name?.startsWith('Light') ? lapisan(g) : () => 0, kepala = lapis.length ? .014 : .027;      // karakter ringan: semuanya satu benda, dan mukanya dicetak lebih halus
+    const lapis = m.material.name?.startsWith('Light') ? lapisan(g) : () => 0, kepala = lapis.length ? .014 : .019;      // karakter ringan: semuanya satu benda, dan mukanya dicetak lebih halus
     for (const k of kelompok) {
       const mat = mats[k.materialIndex]; if (!mat || (mat.transparent && mat.opacity < .5)) continue;
       const baca = pembaca(mat.map), wakil = new Map(), ke = new Map();
-      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.36 ? kepala : .05, kunci = `${lapis(i)},${Math.round(V.x / s)},${Math.round(V.y / s)},${Math.round(V.z / s)}`; if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
+      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.36 * tinggiBadan ? kepala : .05, kunci = `${lapis(i)},${Math.round(V.x / s)},${Math.round(V.y / s)},${Math.round(V.z / s)}`; if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
       const pernah = new Set();
       for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const [a, b, c] = [0, 1, 2].map((q) => cari(g.index.getX(t + q))); if (a === b || b === c || a === c) continue; const id = [a, b, c].sort((x, y) => x - y).join(); if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
     }
