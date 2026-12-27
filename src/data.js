@@ -1,6 +1,7 @@
 // Semua isi hari pertama ada di sini: nama, harga, jam, dan dialog.
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
+import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
 import { judulHari, malam } from './cerita.js';
 import { BANTU, JADWAL, KATA } from './jadwal-data.js';
 
@@ -8,6 +9,7 @@ export const ATUR = {
   detikPerJam: 75,            // satu jam di game = 75 detik sungguhan, jadi sehari sekitar 22 menit
   mulaiJam: 6,
   uang: 65,                   // hanya untuk hari contoh ini; di rancangan 31 hari modalnya lebih besar
+  cuci: 10, bajuKotor: 3,     // hari dipakai sampai kotor
   kasbon: 300,                // kebutuhan pokok boleh dicatat dulu, semua pemberi kasbon dijumlahkan
   pinjol: { mulai: 2, tempo: 7, bunga: .1, pilihan: [[200, 450], [350, 900], [500, 1100]] },   // [cair, kembali]
   sehat: 7, namaBaik: 3, tenaga: 70,
@@ -104,7 +106,7 @@ export const ORANG = {
 export const BARANG = {
   ktp: { nama: 'KTP', isi: 'Fotonya kamu. Alamatnya kampung.', jenis: 'Surat' },
   ijazah: { nama: 'Ijazah', isi: 'Berat, untuk ukuran selembar kertas.', jenis: 'Surat' },
-  kemeja: { nama: 'Kemeja putih', isi: 'Dipakai sekali, waktu wawancara.', jenis: 'Barang' },
+  kemeja: { nama: 'Kemeja putih', isi: 'Dipakai sekali, waktu wawancara.', jenis: 'Baju' },
   kuitansi: { nama: 'Kuitansi seragam', isi: 'Rp300 ribu, bercap bibir tersenyum. Rani berpesan: simpan baik-baik.', jenis: 'Bukti' },
   kipas: { nama: 'Kipas angin', isi: 'Punya Sari. Kamar tanpa jendela jadi lumayan.', jenis: 'Barang' },
   jashujan: { nama: 'Jas hujan', isi: 'Kata Ibu, Jakarta banjir terus di tivi.', jenis: 'Barang' },
@@ -112,6 +114,9 @@ export const BARANG = {
   nasi: { nama: 'Nasi bungkus', isi: 'Karetnya dua. Berarti pedas.', jenis: 'Makanan', tenaga: 38, makan: 1 },
   roti: { nama: 'Roti cokelat', isi: 'Cokelatnya menyusul di gigitan ketiga.', jenis: 'Makanan', tenaga: 12 },
   domisili: { nama: 'Surat domisili', isi: 'Bukti bahwa kamu tinggal di tempat kamu tinggal.', jenis: 'Surat' },
+  hitam: { nama: 'Kemeja hitam', isi: 'Dari kampung. Tidak kelihatan kotor, jadi kamu yang harus ingat.', jenis: 'Baju' },
+  kausbekas: { nama: 'Kaus bekas', isi: 'Pemilik lamanya pernah ikut sesuatu.', jenis: 'Baju' }, bola: { nama: 'Kaus bola palsu', isi: 'Klubnya ada, liganya entah.', jenis: 'Baju' },
+  batik: { nama: 'Batik kondangan', isi: 'Dipakai ke pesta siapa saja.', jenis: 'Baju' }, jaketojek: { nama: 'Jaket ojek', isi: 'Kantongnya enam. Isinya satu karcis parkir.', jenis: 'Baju' }, jas: { nama: 'Jas pinjaman', isi: 'Punya orang. Kembali malam ini.', jenis: 'Baju' },
   galon: { nama: 'Galon', isi: 'Untuk Kakek Darmo. 19 liter, terasa 20.', jenis: 'Titipan', berat: true },
   paket: { nama: 'Paket', isi: 'Titipan Mas Yanto.', jenis: 'Titipan', berat: true },
   sukuan: { nama: 'Kuitansi sewa', isi: 'Lunas sampai minggu depan.', jenis: 'Surat' },
@@ -541,6 +546,7 @@ export const DIALOG = {
     const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
     return { baris: [[id, n && sudah !== undefined && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
       b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => ({ baris: [[id, b.minta]], pilihan: [...b.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }) },
+      id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
       id === 'rt' && !s.buron && s.lirik.n >= 3 && { t: 'Titip maaf ke korban lewat Pak RT', harga: ATUR.dicari.maaf, aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf dua kali. Yang kedua baru terdengar seperti kamu.']] }; } },
       { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
       { t: 'Pamit' }] };
@@ -620,10 +626,10 @@ export const DIALOG = {
   // ---- kamar dan malam -------------------------------------------------------
   kasur: (g) => {
     const s = g.s, j = g.jam();
-    const ganti = g.tingkat(true) > 1 && !s.tanda.gantiBaju && { t: 'Ganti baju, biar susah dikenali', aksi: () => { g.gantiBaju(); return { baris: [['layar', 'Bajumu yang lain juga hitam. Tapi hitamnya beda. Tiga jam ke depan, orang butuh lebih lama untuk yakin.']] }; } };
-    if (j < 19) return { baris: [['layar', 'Kasurnya masih hangat. Hari masih panjang.']], pilihan: [ganti, { t: 'Rebahan satu jam', aksi: () => { g.lewat(60); g.istirahat(10); return { baris: [['layar', 'Tetangga mulai memaku sesuatu. Dia berhenti tepat saat kamu bangun.']] }; } }, { t: 'Bangun lagi' }] };
+    const ganti = { t: g.tingkat(true) > 1 && !s.tanda.gantiBaju ? 'Ganti baju, biar susah dikenali' : 'Ganti baju', aksi: () => gantiBaju(g) }, cuci = s.baju.kotor.length > 0 && cuciBaju(g);
+    if (j < 19) return { baris: [['layar', 'Kasurnya masih hangat. Hari masih panjang.']], pilihan: [ganti, cuci, { t: 'Rebahan satu jam', aksi: () => { g.lewat(60); g.istirahat(10); return { baris: [['layar', 'Tetangga mulai memaku sesuatu. Dia berhenti tepat saat kamu bangun.']] }; } }, { t: 'Bangun lagi' }] };
     if (s.sewa.status === 'jalan') return { baris: [['layar', j < ATUR.jamTagih ? 'Bu Ida datang jam delapan. Pura-pura tidur tidak akan berhasil.' : 'Bu Ida berdiri di depan pintu. Bayangannya masuk lewat celah bawah.']], pilihan: [j < ATUR.jamTagih && { t: 'Tunggu sampai jam delapan', aksi: () => { g.lewat(ATUR.jamTagih * 60 - s.menit); return null; } }, { t: 'Bangun lagi' }] };
-    return { baris: [['layar', g.s.hari === 1 ? 'Tidur sekarang? Hari pertama selesai.' : `Tidur sekarang? Hari ke-${g.s.hari} selesai.`]], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, { t: 'Nanti dulu' }] };
+    return { baris: [['layar', g.s.hari === 1 ? 'Tidur sekarang? Hari pertama selesai.' : `Tidur sekarang? Hari ke-${g.s.hari} selesai.`]], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, ganti, cuci, { t: 'Nanti dulu' }] };
   },
   /** Ditangkap polisi, di jalan atau di kamar. */
   ditangkap: (g, diKamar = false) => ({ baris: [...(diKamar ? [['layar', 'Kamu baru memejamkan mata waktu pintunya diketuk. Bu Ida mengetuk tiga kali. Ini lima.']] : []), ['polisi', 'Sudah. Tangannya di belakang.'], ['layar', g.hasilKotor() ? `Uang ${rp(Math.min(g.s.uang, g.hasilKotor()))} dihitung di depanmu, lalu dimasukkan ke kantong plastik bening.` : 'Tidak ada yang perlu dihitung.']], selesai: () => g.dipenjara() }),

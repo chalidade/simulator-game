@@ -6,6 +6,7 @@ import { TEMPAT } from './peta.js';
 const kocok = (g, a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(g.acak() * (i + 1)) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** Alasan tidak bisa mulai kerja di tempat sampai jam sekian, atau false. */
 function tidakBisa(g, selesai, apa) {
+  if (apa === 'toko' && g.bajuKotor()) return 'Bajumu kotor. Bosnya menunjuk pengharum ruangan';
   const s = g.s;
   return s.buron ? 'Wajahmu ada di grup warga' : s.nama < 2 ? 'Namamu belum cukup baik untuk pegang uang orang' : s.antar || s.ojek ? 'Selesaikan dulu pesananmu' : s.motor.ada || s.sewaan ? 'Kembalikan dulu kendaraannya' : s.curian ? 'Kamu masih pegang milik orang' : s.jualan ? 'Daganganmu mau ditaruh di mana'
     : s.tenaga < 20 ? 'Kamu sudah terlalu capek' : s.shift[apa] ? 'Hari ini sudah' : g.jam() < 6.5 ? 'Belum buka' : selesai > 19.5 && 'Sudah kesorean';

@@ -20,6 +20,7 @@ import { buatRamai, cetak } from './ramai.js';
 import { loadProps } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
+import { buatLemari } from './baju.js';
 import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, gelap, hud, kabar, koper, tawaran, tombolDialog, uangBerubah } from './ui.js';
 import { aturVolume, diamkan, volumeSuara } from './suara.js';
@@ -64,7 +65,7 @@ async function start(panas) {
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP }, BERJADWAL = Object.keys(LOOKS_JADWAL);
   for (const id of Object.keys(RUPA)) { const p = warga[id] = makePerson(gltf, RUPA[id]); p.object.visible = false; p.object.add(softSpot(.62, .5, .75)); scene.add(p.object); await nextFrame(); }
   const hero = new Character(gltf); hero.object.add(softSpot(.62, .5, .75)); scene.add(hero.object); hero.object.visible = false;
-  const seragam = atributOjol(hero, isiSlot('jaket-ojol')); seragam(false);
+  const seragam = atributOjol(hero, isiSlot('jaket-ojol')), lemari = buatLemari(hero); seragam(false);
   // orang lewat dan pengendara lain dicetak dari warga yang sama, dengan segitiga jauh lebih sedikit
   // motor pinjaman, kendaraan curian, dan kendaraan sewaan; `motor` adalah yang sedang atau terakhir dipakai
   const SEWAAN = { mobil: ['mobil-hatchback', '#e8e8e6'], becak: ['becak', '#ffffff'] };
@@ -90,7 +91,7 @@ async function start(panas) {
     h.addEventListener('antar', () => h.s.antar && play.bunyi());
     h.addEventListener('tagih', () => { kabar('Bu Ida sudah berdiri di depan kamarmu', 'buruk'); play.ketuk(); });
     h.addEventListener('larut', () => { larut = true; });
-    h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
+    lemari(h.s.baju); h.addEventListener('baju', () => lemari(h.s.baju)); h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
     h.addEventListener('pesan', (e) => { play.bunyi(); kabar(`Pesan dari ${ORANG[e.pesan.dari].nama}`); ponsel.lencana(); });
     h.addEventListener('sewa', () => { aturSewa(); if (!h.s.sewaan && naik && motor === motorSewa) turun(); });
     h.addEventListener('curian', (e) => { if (!h.s.curian && naik && motor === motorCuri) turun(); aturParkir(); if (h.s.curian) motorCuri.taruh(h.s.curian.x, h.s.curian.z, h.s.curian.h); else kejar = null; if (e.baru) { jejak.length = 0; if (!h.mobilCurian()) motorCuri.taruh(motorCuri.x, motorCuri.z, motorCuri.h + Math.PI);      // motor parkir menghadap tembok, jadi diputar dulu ke jalan

@@ -1,3 +1,4 @@
+import { BAJU, TULISAN } from './baju.js';
 import { ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, parkiran, rp } from './data.js';
 import { PESAN, cariPesan } from './ponsel-data.js';
 import { CERITA, HARI_TERAKHIR, TEMPO, kenalUtang, tujuanCerita } from './cerita.js';
@@ -24,6 +25,7 @@ export const awal = () => ({
   preman: { selesai: {}, menang: 0, kalah: 0, dendam: null },   // selesai: tempat ke lawan | kalah | bayar | lewat | lari; dendam: menit teman-temannya datang
   shift: { toko: false, stand: false, jualan: 0, laku: 0 }, jualan: null, acak: { muncul: 0, hasil: {}, baik: 0, buka: 420 },   // acak: kejadian di jalan; hasil: id ke nomor pilihan, -1 kalau dilewati
   lirik: { n: 0, pada: 0, curiga: 0 }, ganti: 0,   // lirik.n: 1 dilirik, 2 dikejar warga, 3 dicari hansip; tingkat 4 dan 5 ada di buron. ganti: baju lain dipakai sampai menit ini
+  baju: { pakai: 'hitam', lama: {}, kotor: [], teks: 0, klub: 0 },   // lama: id ke jumlah hari dipakai sejak dicuci; yang tidak dipakai ada di koper
   pinjol: null,   // { hari, untuk: usaha | hidup, kali }; sisa utangnya ada di daftar utang
   pesan: [], tuju: null, momen: { hari: 0, temu: {} },   // pesan: { id, hari, menit, balas, baca }; tuju: tempat yang dipilih di peta; momen: hari terakhir muncul, dan id ke nomor pilihan
   radio: 1,   // nomor stasiun, 0 mati
@@ -39,7 +41,7 @@ export const PINJOL = 'SenyumCash';
 
 /** Aturan hari: jam, uang, koper, tagihan. Tidak tahu apa-apa soal tampilan. */
 export class Hari extends EventTarget {
-  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat }, preman: { ...a.preman, ...simpanan?.preman }, tabrak: { ...a.tabrak, ...simpanan?.tabrak }, shift: { ...a.shift, ...simpanan?.shift }, acak: { ...a.acak, ...simpanan?.acak }, momen: { ...a.momen, ...simpanan?.momen }, lirik: { ...a.lirik, ...simpanan?.lirik } }; const s = this.s; if (s.uang < 0) { s.utang.push(['Kasbon warung', -s.uang]); s.uang = 0; } }      // simpanan dari versi yang uangnya boleh minus
+  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat }, preman: { ...a.preman, ...simpanan?.preman }, tabrak: { ...a.tabrak, ...simpanan?.tabrak }, shift: { ...a.shift, ...simpanan?.shift }, acak: { ...a.acak, ...simpanan?.acak }, momen: { ...a.momen, ...simpanan?.momen }, lirik: { ...a.lirik, ...simpanan?.lirik }, baju: { ...a.baju, ...simpanan?.baju } }; const s = this.s; if (s.uang < 0) { s.utang.push(['Kasbon warung', -s.uang]); s.uang = 0; } }      // simpanan dari versi yang uangnya boleh minus
 
   #umum(jenis, isi) { this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
   kabar(teks, nada = 'biasa') { this.#umum('kabar', { teks, nada }); }
@@ -138,7 +140,7 @@ export class Hari extends EventTarget {
 
   // ---- ngojek ----
   sisaJatah() { return ATUR.jatahPesanan - this.s.antarKe - this.s.narik; }
-  pinjamMotor() { const s = this.s; s.motorKe++; Object.assign(s.motor, { ada: true, x: -6.3, z: 4.6, h: Math.PI / 2 }); s.bensin = ATUR.bensinAwal; s.ojekBuka = s.menit + ATUR.jedaOjek; this.#umum('motor'); }
+  pinjamMotor() { const s = this.s; s.motorKe++; Object.assign(s.motor, { ada: true, x: -6.3, z: 4.6, h: Math.PI / 2 }); s.bensin = ATUR.bensinAwal; s.ojekBuka = s.menit + this.jedaOjek(); this.#umum('motor'); }
   /** Motor cicilan sudah milik sendiri, jadi tanpa setoran. */
   setoran() { return this.s.cerita.kerja === 'ojol' ? 0 : ATUR.setoran; }
   /** Bayar setoran; yang kurang jadi utang. Mengembalikan kekurangannya. */
@@ -173,20 +175,22 @@ export class Hari extends EventTarget {
   jarakOjek(p = this.pesananOjek()) { return rute(lokasi(p.dari).di, lokasi(p.ke).di).panjang; }
   tarifOjek(p = this.pesananOjek(), kerja = this.s.ojek?.jenis ?? 'ojek') { const K = ATUR.kerja[kerja]; return (K.dasar ?? ATUR.tarif[p.jenis]) + (K.per100m ?? ATUR.per100m) * Math.round(this.jarakOjek(p) / 100); }
   terimaOjek() { this.s.ojek.tahap = 'jemput'; this.s.narik++; this.#umum('ojek'); }
-  lewatiOjek() { const s = this.s; if (s.dilewati >= ATUR.lewati) return false; s.dilewati++; s.ojek = null; s.ojekBuka = s.menit + ATUR.jedaOjek; this.#umum('ojek'); return true; }
+  lewatiOjek() { const s = this.s; if (s.dilewati >= ATUR.lewati) return false; s.dilewati++; s.ojek = null; s.ojekBuka = s.menit + this.jedaOjek(); this.#umum('ojek'); return true; }
   /** Batalkan pesanan yang sudah diterima. Barang yang sudah dibawa harus diganti. */
   batalOjek() {
     const s = this.s, o = s.ojek, ganti = o.tahap === 'antar' && !this.pesananOjek().siapa ? ATUR.gantiBarang : 0;
-    s.bintang.push(o.tahap === 'antar' ? 1 : 2); s.ojek = null; s.ojekBuka = s.menit + ATUR.jedaOjek;
+    s.bintang.push(o.tahap === 'antar' ? 1 : 2); s.ojek = null; s.ojekBuka = s.menit + this.jedaOjek();
     if (ganti) this.bayar(ganti, 'Ganti barang pesanan', 'wajib'); this.#umum('ojek');
   }
   jemput() { const o = this.s.ojek; o.tahap = 'antar'; o.mulai = this.s.menit; o.batas = (this.jarakOjek() / (ATUR.kerja[o.jenis ?? 'ojek'].laju ?? ATUR.laju) + ATUR.longgar) * 60 / ATUR.detikPerJam; this.#umum('ojek'); }
   sisaOjek() { const o = this.s.ojek; return o?.tahap === 'antar' ? o.batas - (this.s.menit - o.mulai) : 0; }
+  /** Orang lebih percaya memanggil yang berjaket. */
+  jedaOjek() { return this.s.baju.pakai === 'jaketojek' ? ATUR.jedaOjek / 2 : ATUR.jedaOjek; }
   goyang() { const o = this.s.ojek; if (o?.tahap !== 'antar') return false; o.goyang++; return true; }
   selesaiOjek() {
     const s = this.s, o = s.ojek, p = this.pesananOjek(), telat = this.sisaOjek() < 0, tarif = this.tarifOjek(), goyang = p.jenis === 'paket' ? 0 : o.goyang, K = ATUR.kerja[o.jenis ?? 'ojek'], tip = !telat && !goyang ? K.tip ?? ATUR.tipOjek : 0;
-    const uang = telat ? Math.round(tarif * ATUR.telatOjek) : tarif + tip, bintang = Math.max(1, 5 - (telat ? 1 : 0) - Math.min(2, goyang));
-    s.bintang.push(bintang); s.ojek = null; s.ojekBuka = s.menit + ATUR.jedaOjek; this.dapat(uang, K.catat); this.#umum('ojek');
+    const uang = telat ? Math.round(tarif * ATUR.telatOjek) : tarif + tip, bintang = Math.max(1, 5 - (telat ? 1 : 0) - Math.min(2, goyang) - (this.bajuKotor() ? 1 : 0));
+    s.bintang.push(bintang); s.ojek = null; s.ojekBuka = s.menit + this.jedaOjek(); this.dapat(uang, K.catat); this.#umum('ojek');
     return { uang, tip, telat, goyang: o.goyang, bintang };
   }
   bintang() { const b = this.s.bintang; return b.length ? b.reduce((a, c) => a + c, 0) / b.length : 5; }
@@ -196,7 +200,7 @@ export class Hari extends EventTarget {
   /** KTP ditahan sampai kendaraannya kembali, jadi tidak perlu uang muka. */
   sewa(jenis, narik = false) {
     const s = this.s, t = lokasi(jenis === 'mobil' ? 'rental' : 'becak').di; s.sewaan = { jenis, x: t[0] + (jenis === 'mobil' ? -3 : 3), z: jenis === 'mobil' ? -2.6 : t[1] + .4, h: jenis === 'mobil' ? 0 : -Math.PI / 2, bensin: jenis === 'mobil' ? ATUR.mobil.awal : 100, narik, penyok: 0 };
-    s.ojekBuka = s.menit + ATUR.jedaOjek; this.#umum('sewa');
+    s.ojekBuka = s.menit + this.jedaOjek(); this.#umum('sewa');
   }
   biayaSewa() { const k = this.s.sewaan; return k.jenis === 'becak' ? ATUR.becak.sewa : ATUR.mobil.sewa + Math.min(ATUR.mobil.maksPenyok, k.penyok * ATUR.mobil.penyok); }
   penyok() { const k = this.s.sewaan; k.penyok++; this.kabar(`Penyok. Nanti ditagih ${rp(ATUR.mobil.penyok)}.`, 'buruk'); }
@@ -228,7 +232,18 @@ export class Hari extends EventTarget {
     this.kabar({ 1: 'Orang mulai melirikmu', 2: 'Warga mengejarmu', 3: 'Hansip di mulut gang mencarimu' }[n], 'buruk');
   }
   lupakan() { Object.assign(this.s.lirik, { n: 0, curiga: 0 }); }
-  gantiBaju() { const s = this.s; s.tanda.gantiBaju = true; s.ganti = s.menit + ATUR.dicari.baju; this.lewat(10); }
+  punyaBaju(id) { return this.s.baju.pakai === id || this.punya(id); }
+  bajuKotor() { const b = this.s.baju; return b.kotor.includes(b.pakai); }
+  beliBaju(id) { const b = this.s.baju; this.bayar(BAJU[id].harga, BAJU[id].nama); this.ambil(id); if (id === 'kausbekas') b.teks = Math.floor(this.acak() * TULISAN.length); if (id === 'bola') b.klub = this.acak() < .5 ? 1 : 2; }
+  /** Yang tadi dipakai masuk koper. Mengembalikan true kalau membuat orang yang mencarimu ragu; itu sekali sehari. */
+  gantiBaju(id) {
+    const s = this.s, b = s.baju, samar = this.tingkat(true) > 1 && !s.tanda.gantiBaju; if (id) { this.buang(id); this.ambil(b.pakai); b.pakai = id; } if (samar) { s.tanda.gantiBaju = true; s.ganti = s.menit + ATUR.dicari.baju; }
+    this.lewat(10); this.#umum('baju'); return samar;
+  }
+  kotori() { const b = this.s.baju; if (!this.bajuKotor()) b.kotor.push(b.pakai); this.#umum('baju'); }
+  cuciBaju(titip = false) { const b = this.s.baju; if (titip) this.bayar(ATUR.cuci, 'Cuci baju'); this.lewat(titip ? 5 : 40); if (!titip) this.lelah(5); b.kotor = []; b.lama = {}; this.#umum('baju'); }
+  /** Malam: jas kembali ke pemiliknya, dan baju yang dipakai tiga hari jadi kotor. */
+  #bajuMalam() { const b = this.s.baju; b.lama[b.pakai] = (b.lama[b.pakai] ?? 0) + 1; if (b.lama[b.pakai] >= ATUR.bajuKotor) this.kotori(); if (b.pakai === 'jas') { b.pakai = this.s.koper.find((id) => BAJU[id] && id !== 'jas') ?? 'hitam'; this.buang(b.pakai); } else this.buang('jas'); b.kotor = b.kotor.filter((id) => id !== 'jas'); this.#umum('baju'); }
   hargaDamai() { return ATUR.dicari.damai * Math.max(1, this.s.lirik.n); }
   /** Uang damai ke hansip. Mengembalikan true kalau diterima; kalau tidak, uangnya tetap hilang. */
   damaiHansip() { this.bayar(this.hargaDamai(), 'Uang damai hansip'); this.s.jejakKotor++; const mau = this.acak() < ATUR.dicari.damaiMau; if (mau) this.lupakan(); return mau; }
@@ -260,7 +275,7 @@ export class Hari extends EventTarget {
     if (a.baik < 0) { s.acak.baik += a.baik; this.kabar('Ceritanya sampai ke ujung gang lebih dulu daripada kamu', 'buruk'); } if (a.utang) this.utang(a.utang[1], a.utang[0]);
     if (a.untung) { const kena = this.acak() < a.untung[0], [ya, tidak] = a.kata ?? ['Kamu menang. Skakmatnya baru dia sadari dua langkah kemudian.', 'Kamu kalah. Rajamu ternyata sudah tidak di papan dari tadi.']; if (kena) this.dapat(a.untung[1], untuk); baris.push(['layar', kena ? ya : tidak]); }
     if (a.hansip && s.lirik.n) this.lupakan();
-    if (a.ketahuan && this.acak() < a.ketahuan[0]) { baris.push(['warga', 'Yang amplopnya kosong siapa, ya? Nomor tujuh belas?']); this.namaBaik(a.ketahuan[1]); }
+    if (a.basah) this.kotori(); if (a.ketahuan && s.baju.pakai !== 'batik' && this.acak() < a.ketahuan[0]) { baris.push(['warga', 'Yang amplopnya kosong siapa, ya? Nomor tujuh belas?']); this.namaBaik(a.ketahuan[1]); }
     if (a.nama) this.namaBaik(a.nama); if (a.lamar) s.lamar = true;
     if (a.level) { this.naikDicari(a.level); kejar = true; }
     return { baris, kejar };
@@ -371,7 +386,7 @@ export class Hari extends EventTarget {
     const s = this.s, a = awal(), T = s.tanda, tetap = ['kenalIda', 'kenalTini', 'kenalYanto', 'rompal', 'tertipu']; if (!this.bisaLanjut()) return false;
     s.kemarin = { sel: !!(T.sel || T.serah), dicuri: s.maling.dicuri > 0, preman: s.preman.menang > 0, nebeng: !!T.nebeng, harian: !!T.harian, dijual: s.maling.dijual > 0 }; if (T.ibu) s.ibu = T.ibu;
     s.sudah = [...new Set([...s.sudah, ...Object.keys(s.acak.hasil), ...Object.keys(s.momen.temu)])];
-    s.hari++; const lemah = s.sehat < 3, siang = s.sehat <= 1 && !s.kemarin.sel; s.sehat = Math.max(2, s.sehat);
+    this.#bajuMalam(); s.hari++; const lemah = s.sehat < 3, siang = s.sehat <= 1 && !s.kemarin.sel; s.sehat = Math.max(2, s.sehat);
     const p = this.pinjaman(); if (p && s.hari > p[2] && (s.hari - p[2]) % 7 === 1) p[1] = Math.round(p[1] * (1 + ATUR.pinjol.bunga));      // tumbuh tiap minggu sesudah jatuh tempo
     s.menit = (siang ? 9 : ATUR.mulaiJam) * 60; s.tenaga = lemah ? 45 : s.cerita.begadang === s.hari - 1 ? 40 : 80; s.uangPagi = s.uang;
     for (const k of ['makan', 'catatan', 'disapa', 'antar', 'antarKe', 'antarBuka', 'motor', 'motorKe', 'bensin', 'ojek', 'ojekKe', 'ojekBuka', 'narik', 'dilewati', 'bintang', 'sewaan', 'pakaiSewa', 'pesananKe', 'tabrak', 'curian', 'pakaiCuri', 'hilang', 'jahat', 'shift', 'jualan', 'ganti', 'tuju', 'kejadian', 'tamat', 'alasan', 'buron']) s[k] = a[k];
