@@ -42,7 +42,7 @@ export function gantiTubuh(p, baru) {
   o.position.copy(lama.position); o.rotation.y = lama.rotation.y; o.visible = lama.visible; lama.parent.add(o); lama.removeFromParent();
   // bentuk dan bahan makePerson milik warga ini sendiri; gambarnya dibagi dengan pemain, jadi tidak dibuang
   lama.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); for (const q of [m.material].flat()) q.dispose(); } });
-  Object.assign(p, baru, { bayang: undefined });
+  Object.assign(p, baru, { bayang: undefined, halusnya: undefined });
 }
 
 /** Salinan diam dengan pose saat ini, untuk pajangan di kejadian acak. */

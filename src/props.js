@@ -77,14 +77,21 @@ export function standar(motor, turun) {
 
 /** Put copies of a prop in the scene. at: [x, y, z, turn, scale] */
 export function place(parent, prop, at, shadow = true, warna = null) {
+  const hasil = [];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   for (const { geometry, material } of prop) {
     const mesh = new THREE.InstancedMesh(geometry, material, at.length);
     at.forEach(([x, y, z, turn = 0, s = 1], i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, turn), new THREE.Vector3(s, s, s))));
     if (warna && material === POLOS.cat) at.forEach((_, i) => mesh.setColorAt(i, WARNA.set(warna[i % warna.length])));
     mesh.castShadow = shadow && !material.transparent; mesh.receiveShadow = true;
-    parent.add(mesh);
+    parent.add(mesh); hasil.push(mesh);
   }
+  return hasil;
+}
+
+/** Pajangan yang diam: rinci dari dekat, ringan dari jauh. Pergantiannya diatur Hemat di pandangan.js. */
+export function placeDua(parent, dekat, jauh, at, warna = null) {
+  for (const m of place(parent, dekat, [at], true, warna)) m.userData.jarak = [0, 15]; for (const m of place(parent, jauh, [at], true, warna)) m.userData.jarak = [15, 1e9];
 }
 
 const WARNA = new THREE.Color();
