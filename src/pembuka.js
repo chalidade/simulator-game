@@ -2,14 +2,16 @@ import * as THREE from 'three';
 import { ASAL_BIASA, BAWAAN, JUMLAH_BAWAAN, ONGKOS, periksaAsal } from './asal.js';
 import { bahanKarung, bentukKarung, smile } from './bahan.js';
 import { ORANG } from './data.js';
-import { buatPanggung } from './panggung.js';
+import { buatPanggung, gantiKoper } from './panggung.js';
 import { ADEGAN, JEDA, LAMARAN, PESAN_RANI } from './pembuka-data.js';
 import { LOOKS_KOTA, LOOKS_PEMBUKA, genggam, makePerson, pegangPipih, pose, rompiJuru, toga } from './people.js';
 import { cetak } from './ramai.js';
 import { softSpot } from './sky.js';
 import { air, dengungBis, petik, play, tepukTangan } from './sound.js';
 import { diamkan, siapkan, ucapkan } from './suara.js';
-import { gantiTubuh, muatKarakter } from './karakter-baru.js';
+import { gantiTubuh, muatKarakter, pinjamToga } from './karakter-baru.js';
+import { glbLoader } from './loader.js';
+import { muatBis } from './props.js';
 
 // Video pembuka dari kampung sampai terminal, dimainkan di dalam game dengan karakter pemain. Naskahnya di pembuka-data.js.
 const $ = (q) => document.querySelector(q), V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, INGAT = 'gang-sempit-asal';
@@ -42,20 +44,28 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const tampil = (...l) => { for (const p of Object.values(orang)) p.object.visible = l.includes(p); hero.object.visible = l.includes(hero); };
   function berdiri(p, x, z, h) { p.talk(0); p.express(null); p.move(0, 0); if (p.state !== 'free') p.state = 'free'; p.speed = 0; letak(p, x, z, h); maju(p, 14); letak(p, x, z, h); }
   function duduk(p, x, z, h) { berdiri(p, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 160 && p.state !== 'sitting'; i++) p.update(.05); maju(p, 6); }
-  const muatAdik = async () => { try { return location.protocol.startsWith('http') ? await muatKarakter('adik', hero) : null; } catch (e) { console.warn('rupa lama dipakai: sari', e); return null; } };
-  let adikBaru = muatAdik(), sariBaru = null;
+  /** Karakter dan benda dari character-3d. Diunduh sebelum videonya diputar; yang gagal diganti buatan sendiri. */
+  const PEMERAN = { a: 'wisudawan', b: 'wisudawati', rektor: 'wisudawan', ibu: 'mbak-bergo', sari: 'adik', bapak: 'bapak-rompi', kernet: 'pria-topi', jek: 'bang-jek' }, BENDA = ['koper', 'rice-cooker', 'kipas-angin'];
+  const muatBenda = async (n) => { const r = await fetch(`./perabot/${n}.glb`); if (!r.ok) throw new Error(`${n}: ${r.status}`); return (await glbLoader().parseAsync(await r.arrayBuffer(), '')).scene; };
+  async function muatAset() {
+    const out = { orang: {} }; if (!location.protocol.startsWith('http')) return out; const coba = (nama, janji, simpan) => janji.then(simpan).catch((e) => console.warn('rupa lama dipakai:', nama, e));
+    await Promise.all([...Object.entries(PEMERAN).map(([id, n]) => coba(n, muatKarakter(n, hero), (p) => { out.orang[id] = p; })), ...BENDA.map((n) => coba(n, muatBenda(n), (o) => { out[n] = o; })), coba('bus-kuning', muatBis('bus-kuning'), (b) => { out.bis = b; })]); return out;
+  }
+  let janjiAset = muatAset(), aset = { orang: {} };
   let toge = null;      // toga yang disewa: dipasang sekali, lalu disembunyikan
 
   function siap() {
-    const buat = (id, l) => { const p = makePerson(gltf, l); p.object.add(softSpot(.62, .5, .7)); p.object.visible = false; scene.add(p.object); return p; };
+    const buat = (id, l) => { const p = aset.orang[id] ?? makePerson(gltf, l); p.object.add(softSpot(.62, .5, .7)); p.object.visible = false; scene.add(p.object); return p; };
     orang = Object.fromEntries(['ibu', 'sari', 'bapak'].map((id) => [id, buat(id, LOOKS_PEMBUKA[id])]));
-    orang.kernet = buat('kernet', { ...LOOKS_KOTA.raka, shirt: '#1762a8', cuff: '#1762a8' }); const jas = [buat('a', { ...LOOKS_KOTA.sinta, pants: '#1d1d24', shirt: '#1d1d24', sleeve: '#1d1d24', cuff: '#1d1d24' }), buat('b', { ...LOOKS_KOTA.raka, pants: '#1d1d24', shirt: '#1d1d24', cuff: '#1d1d24' })]; for (const p of jas) toga(p);
-    const cetakan = jas.map((p) => { const [d, b] = cetak(p, [() => { duduk(p, 0, 0, 0); letak(p, p.position.x, p.position.z, 0); }, () => berdiri(p, 0, 0, 0)]); return [d, b]; }); [orang.a, orang.b] = jas;
-    orang.rektor = buat('rektor', { ...LOOKS_PEMBUKA.bapak, shirtMap: null, shirt: '#1d1d24', cuff: '#1d1d24' }); toga(orang.rektor, '#b3262c'); toge ??= toga(hero); toge(false);
-    foto = new THREE.WebGLRenderTarget(960, 640, { type: THREE.HalfFloatType, samples: 4 }); T = buatPanggung({ props, orangToga: cetakan, foto: foto.texture }); for (const k in T) scene.add(T[k].grup);
+    orang.kernet = buat('kernet', { ...LOOKS_KOTA.raka, shirt: '#1762a8', cuff: '#1762a8' }); const jas = [buat('a', { ...LOOKS_KOTA.sinta, pants: '#1d1d24', shirt: '#1d1d24', sleeve: '#1d1d24', cuff: '#1d1d24' }), buat('b', { ...LOOKS_KOTA.raka, pants: '#1d1d24', shirt: '#1d1d24', cuff: '#1d1d24' })]; for (const [i, p] of jas.entries()) if (p !== aset.orang[i ? 'b' : 'a']) toga(p);
+    const cetakan = jas.map((p) => { const [b, d] = cetak(p, [() => berdiri(p, 0, 0, 0), () => { duduk(p, 0, 0, 0); letak(p, p.position.x, p.position.z, 0); }], .009); return [d, b]; }); [orang.a, orang.b] = jas;
+    orang.rektor = buat('rektor', { ...LOOKS_PEMBUKA.bapak, shirtMap: null, shirt: '#1d1d24', cuff: '#1d1d24' }); if (!aset.orang.rektor) toga(orang.rektor, '#b3262c'); toge ??= aset.orang.a ? pinjamToga(aset.orang.a, hero) : toga(hero); toge(false);
+    orang.sari.object.traverse((m) => { if (m.isSkinnedMesh) m.receiveShadow = false; });      // bayangan hidungnya sendiri membuat wajahnya kotor
+    if (aset.orang.jek) { gantiTubuh(kota.jek, aset.orang.jek); delete aset.orang.jek; } gantiKoper(kota.koper, aset.koper);
+    foto = new THREE.WebGLRenderTarget(960, 640, { type: THREE.HalfFloatType, samples: 4 }); T = buatPanggung({ props, orangToga: cetakan, foto: foto.texture, aset }); for (const k in T) scene.add(T[k].grup);
     telepon = new THREE.Group(); const badan = new THREE.Mesh(new THREE.BoxGeometry(.068, .145, .009), new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 })), layar = new THREE.Mesh(new THREE.PlaneGeometry(.06, .13), new THREE.MeshBasicMaterial({ color: '#cfe4ff' })); layar.position.z = .0052; telepon.add(badan, layar); telepon.visible = false; hero.object.add(telepon);
     karung = new THREE.Mesh(bentukKarung(.24), bahanKarung()); karung.castShadow = karung.receiveShadow = true; karung.visible = false; hero.object.add(karung);
-    siapkan(BATUK.map((b) => ['ibu', b])); potret(); const o = orang; (adikBaru ?? muatAdik()).then((p) => { if (p && orang === o) sariBaru = p; }); adikBaru = null;
+    siapkan(BATUK.map((b) => ['ibu', b])); potret();
   }
 
   /** Foto keluarga diambil sekali di awal, supaya bingkainya sudah terisi walau videonya dilewati. */
@@ -63,12 +73,6 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     pasang(ADEGAN.find((a) => a.id === 'foto')); hero.express('happy'); orang.ibu.express('happy'); orang.sari.express('happy'); for (const p of [hero, orang.ibu, orang.sari]) maju(p, 20); const c = new THREE.PerspectiveCamera(30, 1.5, .1, 60); c.position.set(-.05, 1.4, 4.4); c.lookAt(-.05, 1.05, 0); c.updateMatrixWorld();
     const n = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(foto); renderer.shadowMap.needsUpdate = true; renderer.render(scene, c); renderer.setRenderTarget(null); renderer.toneMapping = n;
   }
-  /** Sari memakai anak dari character-3d. Diganti di antara dua adegan; kalau unduhannya gagal, rupa lama tetap dipakai. */
-  function gantiSari() {
-    if (!sariBaru) return; gantiTubuh(orang.sari, sariBaru); sariBaru = null; orang.sari.object.traverse((m) => { if (m.isSkinnedMesh) m.receiveShadow = false; });      // bayangan hidungnya sendiri membuat wajahnya kotor
-    potret();
-  }
-
   // ---- adegan: siapa di mana, dan apa yang bergerak ----------------------------------------------------
   const ibu = () => orang.ibu, sari = () => orang.sari, bapak = () => orang.bapak, kernet = () => orang.kernet, rektor = () => orang.rektor;
   const MASUK = {
@@ -90,7 +94,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const PANGGUNG = { aula: 'aula', bangga: 'aula', foto: 'foto', teras: 'rumah', batuk: 'rumah', kabar: 'rumah', karung: 'rumah', meja: 'meja', kaleng: 'meja', kalender: 'meja', koper: 'kamar', halte: 'halte', lambai: 'halte', bis: 'bis' };
   const sekali = (d) => t >= d && t - dt0 < d;      // tepat di gambar pertama sesudah detik itu
   const BATUK = ['(batuk)', '(batuk) (batuk)'], batukkan = () => { ucapkan('ibu', BATUK[batukKe++ % 2]); batukSisa = 1.5; };
-  const pegang = () => { pose(hero, 'ponsel'); genggam(hero, 'Right', [.12, .86, .5], [.18, .42, -.88], [.32, .4, .25, .3]); telepon.visible = true; };
+  const pegang = () => { pose(hero, 'ponsel'); genggam(hero, 'Right', [.74, .6, .3], [.1, .42, -.9], [.05, .35, .5, .45], .9); telepon.visible = true; };
   const GERAK = {
     aula(dt) { if (sekali(.35) || sekali(.75) || sekali(3.6)) kilat = 1; if (t > 4.3 && Math.random() < dt * 34) tepukTangan(); if (t > 4.4) rektor().express('happy'); },
     bangga() { if (sekali(2.6)) hero.express('neutral'); if (sekali(3.7)) hero.express('sad'); if (sekali(.5)) kilat = .6; },
@@ -126,14 +130,14 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     while (ADEGAN[i]?.cabang && ADEGAN[i].cabang !== asal.ongkos) i++; if (kini >= 0 && ADEGAN[kini].cahaya) air(0);
     const a = ADEGAN[i]; if (ulangan && (!a || a.di === 'kota')) return tamat(); if (!a) return kejar();
     kini = i; t = 0; ucapanKe = selesaiBicara = 0; batukSisa = 0; diamkan(); teks(null); $('#f-pesan').hidden = $('#f-angka').hidden = true; $('#f-pesan').className = a.id; siapkan([a, ADEGAN[i + 1], ADEGAN[i + 2]].flatMap((x) => x?.teks?.map(([, s, k]) => [s, k]) ?? []));
-    if (a.di === 'kota') { if (ADEGAN[i - 1]?.di !== 'kota') { keluarPanggung(); kota.masuk(); } } else { gantiSari(); pasang(a); GERAK[a.id]?.(0); }
+    if (a.di === 'kota') { if (ADEGAN[i - 1]?.di !== 'kota') { keluarPanggung(); kota.masuk(); } } else { pasang(a); GERAK[a.id]?.(0); }
   }
   /** Lepaskan dari kartu grafis. Properti jalan dipakai bersama dengan gangnya, jadi tidak ikut. */
   const buang = (grup, milik) => { grup.traverse((o) => { if (!o.geometry) return; if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); if (milik.has(o.geometry)) return; o.geometry.dispose(); if (o.isSkinnedMesh || o.material.map?.isCanvasTexture) for (const m of [o.material].flat()) { if (m.map?.isCanvasTexture) m.map.dispose(); m.dispose(); } }); grup.removeFromParent(); };
   const keluarPanggung = () => { toge(false); telepon.visible = karung.visible = false; hero.express(null); hero.talk(0); hero.state = 'free'; hero.speed = 0; hero.position.y = 0; pulang.add(hero.object); dengungBis(0); air(0); };
   function kejar() { const a = ADEGAN[kini]; if (a?.di !== 'kota') { keluarPanggung(); kota.masuk(); } bersih(); kota.kejar(); }
   function tamat() { keluarPanggung(); bersih(); selesai(); }
-  function bersih() { kini = -1; sariBaru = null; menunggu = null; diamkan(); teks(null); $('#film').hidden = true; if (T) { const milik = new Set(Object.values(props).flat().map((b) => b.geometry)); camera.remove(T.halte.jendela); for (const k in T) buang(T[k].grup, milik); buang(T.halte.jendela, milik); for (const p of Object.values(orang)) buang(p.object, milik); foto.dispose(); telepon.removeFromParent(); karung.removeFromParent(); T = orang = null; } }
+  function bersih() { kini = -1; menunggu = null; aset = { orang: {} }; diamkan(); teks(null); $('#film').hidden = true; if (T) { const milik = new Set(Object.values(props).flat().map((b) => b.geometry)); camera.remove(T.halte.jendela); for (const k in T) buang(T[k].grup, milik); buang(T.halte.jendela, milik); for (const p of Object.values(orang)) buang(p.object, milik); foto.dispose(); telepon.removeFromParent(); karung.removeFromParent(); T = orang = null; } }
 
   // ---- tulisan, layar hitam, dan pilihan ---------------------------------------------------------------
   function teks(b) { const e = $('#f-teks'); e.hidden = !b; if (!b) return; const [siapa, kata] = b, o = ORANG[siapa]; e.className = siapa === 'layar' ? 'layar-teks' : ''; e.replaceChildren(...(siapa === 'layar' ? [] : [el('b', o.nama)]), ...kata.split(/(\([^)]*\))/).filter(Boolean).map((k) => (k[0] === '(' ? el('i', k) : document.createTextNode(k)))); }
@@ -161,6 +165,8 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   }
   return {
     get di() { return kini < 0 ? null : ADEGAN[kini].di ?? 'panggung'; }, get adegan() { return ADEGAN[kini]?.id; }, get menunggu() { return menunggu; }, get t() { return t; }, scene, camera, lewati, ingat, get asal() { return asal; },
+    /** Tunggu pemeran dan bendanya datang, paling lama `batas` milidetik. */
+    async siapkan(batas = 15000) { janjiAset ??= muatAset(); aset = await Promise.race([janjiAset, new Promise((r) => setTimeout(r, batas, { orang: {} }))]); janjiAset = null; },
     putar(lagi = null) { ulangan = !!lagi; asal = lagi ? periksaAsal(lagi) : { ...ASAL_BIASA, bawa: [...ASAL_BIASA.bawa] }; pulang = hero.object.parent; jatuhTempo = 0; scene.add(hero.object); siap(); $('#film').hidden = false; $('#f-pilih').hidden = true; $('#f-pesan b').textContent = PESAN_RANI[0]; $('#f-pesan p').textContent = PESAN_RANI[1]; $('#f-lewati').firstChild.textContent = ulangan ? 'Kembali ' : 'Lewati '; adegan(0); $('#f-hitam').style.opacity = 1; },
     tombol(e) {
       if (kini < 0) return false; if (e.code === 'Escape' || e.code === 'KeyX') lewati(); else if (menunggu && /^Digit[1-6]$/.test(e.code)) $('#f-opsi').children[e.code[5] - 1]?.click(); else if (e.code === 'Enter' && menunggu && pilih.size === JUMLAH_BAWAAN) lanjut(); else return ['Tab', 'Enter', 'Space'].includes(e.code) ? 'biarkan' : true; return true;
@@ -184,7 +190,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
       return kini >= 0 && !ADEGAN[kini].di;
     },
   };
-  function pegangPonsel() { pegangPipih(hero, 'Right', telepon, .022, .105); }
+  function pegangPonsel() { pegangPipih(hero, 'Right', telepon, .03, .075, -.8); telepon.translateY(.025); }
   function rintik(dt) { RINTIK.forEach((r, i) => { r[1] -= dt * 12; if (r[1] < 0) r[1] += 8; garis.set([r[0], r[1], r[2], r[0] + .03, r[1] + .36, r[2]], i * 6); }); hujan.geometry.attributes.position.needsUpdate = true; }
 }
 

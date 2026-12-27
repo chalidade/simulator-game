@@ -1,4 +1,4 @@
-import { Skeleton, SkinnedMesh } from 'three';
+import { BufferGeometry, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { glbLoader } from './loader.js';
@@ -9,10 +9,10 @@ import { glbLoader } from './loader.js';
 export const RUPA_BARU = {
   tini: 'bu-tini', yanto: 'pengantar-makanan', sinta: 'karyawati', slamet: 'bapak-koko', wati: 'ibu-mukena', kantoran: 'karyawan', rt: 'bapak-rompi', lastri: 'mbak-hijab', heru: 'pegawai-negeri',
   ucup: 'anak-sd-cepak', sum: 'mbak-bergo', wulan: 'mbak-kemeja', rini: 'mbak-pink', rani: 'mbak-rambut-panjang', cepat: 'pria-batik', codet: 'pria-bertato', gondrong: 'pria-topi',
-  ida: 'ibu-kos',
+  ida: 'ibu-kos', kakek: 'kakek-darmo', rompal: 'bang-rompal', pelamar: 'karyawan', raka: 'karyawan', udin: 'bang-udin', gino: 'mandor-gino', hansip: 'pak-hansip', dodi: 'dodi', pengawas: 'karyawan', satpam: 'penjaga-safari',
 };
 /** Warga berjadwal yang rupanya juga dipakai orang lewat, supaya jalanan tidak berisi orang kembar. */
-export const IKUT_LEWAT = ['kantoran', 'lastri', 'rani', 'cepat'];
+export const IKUT_LEWAT = ['lastri', 'rani', 'cepat'];
 /** Yang juga terlihat naik motor di jalan: [kelompok di ramai.js, warna helm; null kalau sudah memakai helm]. */
 export const PENUNGGANG = { yanto: ['ojol', null], ojolLain: ['ojol', null], kantoran: ['warga', '#e9ecef'], heru: ['warga', '#23262d'], lastri: ['warga', '#b3264a'], cepat: ['warga', '#1f5f8b'] };
 /** Teman main bola Ucup. Anak-anak tidak punya gerak berkelahi, dan tidak boleh dilibatkan. */
@@ -33,7 +33,20 @@ export async function muatKarakter(nama, pemain) {
   const gltf = await glbLoader().parseAsync(await r.arrayBuffer(), '');
   const anak = gltf.animations.some((c) => c.userData?.peaceful);
   if (!PUNYA_TULANG_SENDIRI.includes(nama)) gltf.animations.push(...pemain.lend(gltf.scene).filter((c) => !gltf.animations.some((q) => q.name === c.name) && !(anak && KASAR.test(c.name))));
+  if (LENGAN_RENGGANG[nama]) gltf.animations = gltf.animations.map((c) => renggang(c, gltf.scene, LENGAN_RENGGANG[nama]));
   const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
+}
+
+/** Yang bajunya lebar: lengannya direnggangkan sekian radian, supaya tangannya tidak tenggelam di dalam rok. */
+const LENGAN_RENGGANG = { 'ibu-kos': .2, 'mbak-bergo': .18, 'bu-tini': .18, 'ibu-mukena': .15 };
+function renggang(klip, rangka, sudut) {
+  if (/^(Ride|Drive|Sit|Pedal|Stand)/.test(klip.name)) return klip; const c = klip.clone(), q = new Quaternion(), putar = new Quaternion(); rangka.updateMatrixWorld(true);
+  for (const [tulang, s] of [['LeftArm', 1], ['RightArm', -1]]) {
+    const t = c.tracks.find((x) => x.name === `${tulang}.quaternion`), b = rangka.getObjectByName(tulang); if (!t || !b) continue;
+    putar.setFromAxisAngle(new Vector3(0, 0, 1).applyQuaternion(b.parent.getWorldQuaternion(q).invert()).normalize(), sudut * s);
+    for (let i = 0; i < t.values.length; i += 4) q.fromArray(t.values, i).premultiply(putar).toArray(t.values, i);
+  }
+  return c;
 }
 
 /** Ganti tubuh warga di tempat: objek warganya tetap sama, jadi semua yang memegangnya tidak perlu tahu. */
@@ -57,6 +70,20 @@ export async function muatSeragam(nama, pemain) {
   m.bind(kerangka, baru.bindMatrix); m.name = 'Seragam'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; (badan ?? asli[0]).parent.add(m); if (baru.morphTargetDictionary) { m.morphTargetDictionary = baru.morphTargetDictionary; m.morphTargetInfluences = baru.morphTargetInfluences.map(() => 0); for (const n in m.morphTargetDictionary) pemain.face[n] ??= 0; pemain.faces.push(m); }
   return { mesh: m, pakai(ya) { if (m.visible === ya) return; m.visible = ya; for (const o of asli) { if (ya) { o.userData.tampak = o.visible; o.visible = false; } else o.visible = o.userData.tampak ?? true; } } };
 }
+
+/**
+ * Toga utuh dari wisudawan, dipasang di tulang pemain: jubah, selempang, dan topinya, dengan wajah dan tangan pemain sendiri.
+ * Mengembalikan pakai(ya).
+ */
+export function pinjamToga(wisudawan, pemain) {
+  const tulang = {}, baju = []; let badan, baru; pemain.object.traverse((o) => { if (o.isBone) tulang[o.name] = o; if (o.isSkinnedMesh) { if (o.name === 'Body') badan = o; else if (!/^(Eyes|Teeth|Tongue|Lashes|Hair|HairCap)$/.test(o.name)) baju.push(o); } }); wisudawan.object.traverse((o) => { if (o.isSkinnedMesh) baru ??= o; });
+  const g = baru.geometry, nama = baru.skeleton.bones.map((b) => b.name), { skinIndex: S, skinWeight: W, position: P } = g.attributes, kulit = (i) => { let b = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, b)) b = k; const n = nama[S.getComponent(i, b)]; return /Hand/.test(n) || /Head|Neck/.test(n) && P.getY(i) < TOPI; };
+  const indeks = []; for (let t = 0; t < g.index.count; t += 3) { const s = [0, 1, 2].map((k) => g.index.getX(t + k)); if (!s.every(kulit)) indeks.push(...s); }
+  const bentuk = new BufferGeometry(); for (const k in g.attributes) bentuk.setAttribute(k, g.attributes[k]); bentuk.setIndex(indeks);
+  const m = new SkinnedMesh(bentuk, baru.material); m.bind(new Skeleton(baru.skeleton.bones.map((b) => tulang[b.name]), baru.skeleton.boneInverses), baru.bindMatrix); m.name = 'Toga'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; badan.parent.add(m);
+  return (ya) => { if (m.visible === ya) return; m.visible = ya; for (const o of baju) { if (ya) { o.userData.tampak = o.visible; o.visible = false; } else o.visible = o.userData.tampak ?? true; } };
+}
+const TOPI = 1.69;      // di bawah ini kepala wisudawan, di atasnya topi
 
 /** Salinan diam dengan pose saat ini, untuk pajangan di kejadian acak. */
 export const patung = (karakter) => SkeletonUtils.clone(karakter.object);

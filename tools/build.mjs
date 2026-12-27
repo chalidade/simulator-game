@@ -22,6 +22,7 @@ await writeFile(at('dist/index.html'), html);
 await cp(at('suara/'), at('dist/suara/'), { recursive: true });      // suara tokoh diambil saat dibutuhkan, tidak ditanam
 await cp(at('karakter/'), at('dist/karakter/'), { recursive: true });      // begitu juga karakter ringannya
 await cp(at('bis/'), at('dist/bis/'), { recursive: true });
+await cp(at('perabot/'), at('dist/perabot/'), { recursive: true });      // koper dan isi kamar di video pembuka
 await cp(at('gedung/'), at('dist/gedung/'), { recursive: true });      // bangunan, diambil saat pemain mendekat
 await cp(at('musik/'), at('dist/musik/'), { recursive: true });      // lagu radio, mengalir saat diputar
 console.log('dist/index.html', (html.length / 1e6).toFixed(1), 'MB');
