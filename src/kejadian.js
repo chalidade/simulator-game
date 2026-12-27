@@ -119,12 +119,12 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
   /** Sekali sehari paling banyak, dan tiap momen sekali saja. Yang gaib ikut pengaturan hantu. */
   function cariMomenBaru() {
     const g = hari(), s = g.s, jam = g.jam(); if (s.momen.hari === s.hari || !boleh() || acak() > .4) return;
-    let daftar = MOMEN.filter((k) => !(k.id in s.momen.temu) && jam >= k.jam[0] && jam < k.jam[1] && (k.langka !== 'gaib' || s.hantu));
+    let daftar = MOMEN.filter((k) => !(k.id in s.momen.temu) && !s.sudah.includes(k.id) && jam >= k.jam[0] && jam < k.jam[1] && (k.langka !== 'gaib' || s.hantu));
     while (daftar.length) { let r = acak() * daftar.reduce((a, k) => a + TINGKAT[k.langka][2], 0); const k = daftar.find((q) => (r -= TINGKAT[q.langka][2]) <= 0) ?? daftar[0]; daftar = daftar.filter((q) => q !== k); const p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 80 && d > 22) { mulai(k, p); return true; } }
   }
   function cari() {
     if (cariMomenBaru()) return; const g = hari(), s = g.s, jam = g.jam(), naik = menyetir(); if (s.acak.muncul >= ATUR.acak.maks || s.menit < s.acak.buka || !boleh() || acak() > .3) return;
-    const daftar = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1]);
+    const daftar = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !s.sudah.includes(k.id) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1]);
     while (daftar.length) { const [k] = daftar.splice(Math.floor(acak() * daftar.length), 1), p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 75 && d > (k.tempat === 'gang' ? 9 : 24)) return mulai(k, p); }
   }
   function update(dt) {

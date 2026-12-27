@@ -33,7 +33,7 @@ export function buatPonsel({ hari, peta, foto, simpan }) {
     },
     foto(m) { const g = el('img', 'hp-foto'); g.src = album.isi[m.id]; g.alt = m.takarir; return [el('h3', '', m.nama), g]; },
     catatan() {
-      const g = hari(), s = g.s, ul = el('ul'), u = el('ul'); u.append(...(s.sewa.status === 'jalan' ? [baris('Sewa kamar, malam ini', rp(g.sisaSewa()))] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))); if (!u.children.length) u.append(baris('Tidak ada tagihan.', ''));
+      const g = hari(), s = g.s, ul = el('ul'), u = el('ul'); u.append(...(s.sewa.status === 'jalan' ? [baris('Sewa kamar, malam ini', rp(g.sisaSewa()))] : []), ...s.utang.map(([k, n], i) => { const li = baris(k, rp(n)), b = el('button', 'hp-bayar', s.uang >= n ? 'Bayar' : `Cicil ${rp(20)}`); b.disabled = s.uang < Math.min(n, 20) || !!s.buron; b.onclick = () => { g.lunasi(i, s.uang >= n ? n : 20); play.kata(); simpan(); gambar(); }; li.append(b); return li; })); if (!u.children.length) u.append(baris('Tidak ada tagihan.', ''));
       for (const [m, untuk, n] of s.catatan.slice(-6).reverse()) ul.append(baris(`${g.jamTeks(m)} ${untuk}`, `${n > 0 ? '+' : '−'}${rp(Math.abs(n))}`)); if (!ul.children.length) ul.append(baris('Belum ada uang yang lewat.', ''));
       return [el('h3', '', 'Sekarang'), el('p', '', g.tujuan()), el('h3', '', 'Tagihan dan utang'), u, el('h3', '', 'Uang masuk dan keluar'), ul];
     },
