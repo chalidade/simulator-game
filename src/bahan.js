@@ -113,6 +113,22 @@ export function board(w, h, draw, res = 256) {
   draw(g, c.width, c.height);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: texture(c), roughness: .9, side: THREE.DoubleSide, transparent: true, alphaTest: .4 }));
 }
+/** Karung goni lunak, rebah memanjang ke z, lehernya terikat di ujung +z. Panjang 1. */
+export function bentukKarung(gemuk = .42) {
+  const g = new THREE.SphereGeometry(1, 36, 28).rotateX(Math.PI / 2), p = g.attributes.position, tumpul = (v, e) => Math.sign(v) * Math.abs(v) ** e;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(y, x), r = Math.hypot(x, y), t = tumpul(z, .8) * .5, leher = Math.min(1, Math.max(0, (t - .36) / .1)), l = r ** .55 * gemuk * (1 - .72 * Math.sin(leher * Math.PI / 2) * (t < .47 ? 1 : .8)) * (1 + .035 * Math.sin(a * 5 + z * 4) + .02 * Math.sin(a * 9 - z * 7) + leher * .12 * Math.sin(a * 11));
+    p.setXYZ(i, Math.cos(a) * l, Math.sin(a) * l * .84 - .05 * (1 - (t * 2) ** 2), t);
+  }
+  g.computeVertexNormals(); return g;
+}
+let goni;
+export function bahanKarung() {
+  if (goni) return goni; const [c, g] = makeCanvas(256, 256); g.fillStyle = '#c3a26c'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 256; i += 4) { g.fillStyle = `rgba(92, 66, 32, ${.1 + rnd(0, .16)})`; g.fillRect(i, 0, 1.6, 256); g.fillStyle = `rgba(245, 224, 176, ${.08 + rnd(0, .14)})`; g.fillRect(0, i, 256, 1.6); }
+  for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(88, 62, 30, ${rnd(.03, .1)})`; g.beginPath(); g.ellipse(rnd(0, 256), rnd(0, 256), rnd(8, 34), rnd(5, 18), rnd(0, 3), 0, 7); g.fill(); }
+  const t = texture(c, true); t.repeat.set(5, 4); return goni = new THREE.MeshStandardMaterial({ map: t, roughness: 1 });
+}
 export const FONT = '"Lilita One", "Arial Rounded MT Bold", "Arial Black", sans-serif';
 export function smile(g, x, y, s) {
   g.fillStyle = '#d7263d'; g.beginPath(); g.moveTo(x - s, y - s * .25); g.quadraticCurveTo(x, y + s * .1, x + s, y - s * .25); g.quadraticCurveTo(x, y + s * 1.25, x - s, y - s * .25); g.fill();
