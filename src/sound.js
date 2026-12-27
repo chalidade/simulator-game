@@ -61,7 +61,6 @@ export function ambience(dt, nearRoad, night) {
 /** Petikan pelan untuk musik kampung; langkah menghitung naik terus. */
 const LAGU = [0, 4, 7, 4, 9, 7, 4, 2, 0, 4, 7, 12, 11, 7, 4, 7, 5, 9, 12, 9, 4, 7, 11, 7, 2, 5, 9, 5, 7, 5, 4, 2];
 export const petik = (langkah, keras = 1) => { const n = LAGU[langkah % LAGU.length], f = 261.6 * 2 ** (n / 12); tone(f, 0, 1.7, .075 * keras, 'triangle'); if (langkah % 4 === 0) tone(f / 2, 0, 2.6, .06 * keras, 'sine'); };
-export const batuk = () => { for (const [t, f] of [[0, 520], [230, 430], [620, 480]]) setTimeout(() => { hit(f, 1.5, .16); hit(f * 2.4, .5, .09); }, t); };
 export const tepukTangan = () => hit(1300 + Math.random() * 1500, .35, .05);
 let keran;
 /** Suara air keran, atau hujan: 0 sampai 1. */

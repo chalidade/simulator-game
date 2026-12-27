@@ -2,7 +2,9 @@ import { konteks } from './sound.js';
 
 // Suara tokoh: rekaman per kalimat di folder suara/, diambil saat dibutuhkan. Kalimat tanpa rekaman tetap tampil sebagai teks saja.
 const SIMPAN = 'gang-sempit-volume', isi = new Map(), DARI = new URL('suara/', document.baseURI).href;
-let daftar = {}, kini = null, giliran = 0, volume = 1;
+let daftar = {}, kini = null, giliran = 0, volume = 1, pintu = true;
+/** Dodi biasanya bicara dari balik pintu kamarnya; di misi dia di depanmu. */
+export const dodiDiLuar = (ya) => { pintu = !ya; };
 try { volume = Number(localStorage.getItem(SIMPAN) ?? 1); } catch { /* private window */ }
 fetch(`${DARI}daftar.json`).then((r) => (r.ok ? r.json() : {})).then((d) => { daftar = d; }).catch(() => { /* dibuka dari berkas: tanpa suara tokoh */ });
 
@@ -18,7 +20,7 @@ export function ucapkan(siapa, teks) {
   diamkan(); const d = cari(siapa, teks), k = konteks(); if (!d || !k || !volume) return 0;
   const nomor = giliran; ambil(d.berkas, k.ctx).then((b) => {
     if (!b || nomor !== giliran) return; const s = k.ctx.createBufferSource(), v = k.ctx.createGain(); s.buffer = b; v.gain.value = volume * 1.9;
-    if (siapa === 'dodi') { const f = k.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; s.connect(f).connect(v); v.gain.value *= 1.3; } else s.connect(v);      // Dodi bicara dari balik pintu
+    if (siapa === 'dodi' && pintu) { const f = k.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; s.connect(f).connect(v); v.gain.value *= 1.3; } else s.connect(v);
     v.connect(k.out); s.start(); kini = s;
   });
   return d.durasi;

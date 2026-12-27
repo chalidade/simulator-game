@@ -590,5 +590,13 @@
  "jek|(tertawa) Boleh. Mukamu saya ingat, ya.": {
   "berkas": "jek-41a5ec0b.mp3",
   "durasi": 2.38
+ },
+ "ibu|(batuk)": {
+  "berkas": "ibu-batuk-1.mp3",
+  "durasi": 0.98
+ },
+ "ibu|(batuk) (batuk)": {
+  "berkas": "ibu-batuk-2.mp3",
+  "durasi": 1.66
  }
 }

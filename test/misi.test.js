@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MISI, copetKena, dituduh, dodiDibawa, dodiKalah, dodiPulang, ingatMisi, kamarKosong, lepaskanDodi, lolos, misiTerbuka, questMisi, tertangkap } from '../src/misi-data.js';
 import { lorong } from '../src/misi.js';
+import { bekas, kejutan, sikapWarga, tiniMau } from '../src/misi-suasana.js';
+import { SIARAN, bolehSiar } from '../src/radio-data.js';
 import { ORANG } from '../src/data.js';
 import { daftarQuest } from '../src/quest.js';
 import { Hari } from '../src/state.js';
@@ -52,4 +54,17 @@ test('simpanan lama tanpa misi tetap bisa dibuka, dan hasil misi ikut ke hari be
 test('jalan penjaga selalu lewat lorong, tidak menembus lapak', () => {
   const lapak = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) lapak.push([-52.5 + k * 5.8, 20 + r * 7]);
   for (const a of [[-43.8, 23.5], [-26.4, 44.4], [-55, 16.2]]) for (const b of MISI.panci) { const l = [a, ...lorong(a, b).slice(0, 3)]; for (let i = 1; i < l.length; i++) for (let t = 0; t <= 1; t += .02) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * t, z = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * t; assert.ok(!lapak.some(([p, q]) => Math.abs(p - x) < 1.4 && Math.abs(q - z) < 1.2), `${x} ${z}`); } }
+});
+
+test('warga menolong yang namanya baik, dan hanya menunjuk yang namanya buruk', () => {
+  const g = hari(1, 9), sikap = (n) => { g.s.nama = n; return sikapWarga(g); }; assert.deepEqual([6, 4, 2, 0, -1].map(sikap), ['tolong', 'tolong', 'rekam', 'rekam', 'tunjuk']);
+  g.s.nama = 0; assert.ok(!tiniMau(g)); g.s.dekat.tini = 2; assert.ok(tiniMau(g)); g.s.misi.gagal = 0; const a = kejutan(g); g.s.misi.gagal = 1; assert.notEqual(kejutan(g), a);
+});
+test('motor titipan Mas Yanto hilang bersama misinya, juga kalau gamenya ditutup di tengah jalan', () => {
+  const g = hari(2, 20); g.titipMotor(-38, 10, 0); assert.ok(g.s.motor.ada && g.s.motor.misi && g.s.bensin >= 40);
+  assert.equal(new Hari(JSON.parse(JSON.stringify(g.s))).s.motor.ada, false); g.ambilTitipan(); assert.equal(g.s.motor.ada, false);
+});
+test('kota mengingat misi: selebaran, tembok, dan radio mengikuti pilihannya', () => {
+  const g = hari(3, 9), siaran = () => SIARAN.filter((r) => r.id.startsWith('kb-misi') && bolehSiar(r, g)).map((r) => r.id); assert.deepEqual([bekas(g).selebaran, bekas(g).tembok, siaran()], [null, null, []]);
+  g.s.misi.bukan = 'serah'; assert.equal(bekas(g).selebaran[0], 'RALAT'); assert.ok(siaran().includes('kb-misi-serah')); g.s.misi.dodi = 'bebas'; assert.ok(bekas(g).tembok.join(' ').includes('ORANG')); assert.ok(siaran().includes('kb-misi-dodi'));
 });

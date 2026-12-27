@@ -355,6 +355,8 @@ const POSES = {
   bawa: [['Arm', 'ForeArm', [.34, -1, .16]], ['ForeArm', 'Hand', [-.32, .16, 1]]],
   // look at a phone in the right hand
   ponsel: [['Arm', 'ForeArm', [.16, -1, .22], 'Right'], ['ForeArm', 'Hand', [-.42, .62, 1], 'Right']],
+  // mengangkat ponsel setinggi mata untuk merekam
+  rekam: [['Arm', 'ForeArm', [.3, -.45, .85], 'Right'], ['ForeArm', 'Hand', [-.45, 1, .35], 'Right']],
   // satu tangan di depan mulut waktu batuk; karung di pundak kanan; lengan terulur ke meja
   batuk: [['Arm', 'ForeArm', [.1, -.75, .7], 'Right'], ['ForeArm', 'Hand', [-.42, 1, .22], 'Right']],
   panggul: [['Arm', 'ForeArm', [.75, .12, .75], 'Right'], ['ForeArm', 'Hand', [-.05, 1, -.25], 'Right']],

@@ -1,4 +1,4 @@
-import { MAHIR, majuMahir, tingkatMahir } from './mahir.js';
+import { MAHIR, tingkatMahir } from './mahir.js';
 import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BUKTI, ENDING, buktiku } from './babak.js';
@@ -6,6 +6,7 @@ import { ingatCerita } from './cerita.js';
 import { BANTU } from './jadwal-data.js';
 import { cariKejadian } from './kejadian.js';
 import { besok } from './quest.js';
+import { ikonBarang } from './ikon-barang.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
@@ -21,27 +22,29 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 // ---- HUD ------------------------------------------------------------------------
 const last = {};
 const put = (key, value, set) => { if (last[key] !== value) { last[key] = value; set(value); } };
-const bar = (id, frac, label, low) => put(id, `${Math.round(frac * 100)}|${label}|${low}`, () => { const b = $(id); b.querySelector('u').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; b.querySelector('em').textContent = label; b.classList.toggle('rendah', !!low); });
+const bar = (id, frac, low, nama) => put(id, `${Math.round(frac * 100)}|${low}`, () => { const b = $(id); b.querySelector('u').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; b.classList.toggle('rendah', !!low); if (nama) b.setAttribute('aria-label', `${nama} ${Math.round(frac * 100)} persen`); });
 
+/** Tujuan muncul beberapa detik waktu berubah, lalu menghilang. Tab atau tombol jam memunculkannya lagi. */
+const LAMA_TUJUAN = 8; let sisaTujuan = 0, petunjukTujuan = 3, dulu = 0;
+export function ingatkanTujuan() { sisaTujuan = LAMA_TUJUAN; }
+function tujuan(teks) {
+  put('tujuan', teks, (v) => { const e = $('#tujuan'); e.textContent = v; if (petunjukTujuan-- > 0 && !document.body.classList.contains('touch')) { const k = el('small', '', 'Tekan '); k.append(el('kbd', '', 'Tab'), ' untuk melihat ini lagi'); e.append(k); } sisaTujuan = LAMA_TUJUAN; });
+  const kini = performance.now(); if (!bicara.aktif) sisaTujuan -= Math.min(.1, (kini - dulu) / 1000); dulu = kini;      // tidak habis selagi orang bicara
+  put('tujuanTampil', sisaTujuan > 0 && !!teks, (v) => $('#tujuan').classList.toggle('on', v));
+}
+
+/** Layar utama. Sewa, utang, dan hari ada di menu jeda; yang di sini hanya yang dibutuhkan sambil jalan. */
 export function hud(g, laju = null, darah = 100, misi = null) {
-  const s = g.s;
-  put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; });
-  put('hari', s.hari, (v) => { $('#hari').textContent = `Hari ${v}`; }); put('tujuan', misi?.tugas ?? g.tujuan(), (v) => { $('#tujuan').textContent = v; });
-  put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); put('utang', g.totalUtang(), (v) => { $('#utang').hidden = !v; $('#utang b').textContent = rp(v); });
-  const w = s.sewa, k = w.status === 'jalan';
-  put('sewa', k, (v) => { $('#b-sewa').hidden = !v; });
-  if (k) bar('#b-sewa', Math.min(g.hargaSewa(), w.bayar + s.uang) / g.hargaSewa(), `${g.hargaSewa()}`);
-  bar('#b-tenaga', s.tenaga / 100, `${Math.round(s.tenaga)}`, s.tenaga < 20);
-  const isi = g.tangki().bensin, bermotor = s.motor.ada || s.sewaan?.jenis === 'mobil' || !!(s.curian && s.pakaiCuri);
-  put('motor', bermotor, (v) => { $('#b-bensin').hidden = !v; });
-  if (bermotor) bar('#b-bensin', isi / 100, `${Math.round(isi)}`, isi < 12);
+  const s = g.s, ada = (id, nilai, low, nama) => { put(`${id}?`, nilai !== null, (v) => { $(id).hidden = !v; }); if (nilai !== null) bar(id, nilai, low, nama); };
+  put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
+  bar('#b-tenaga', s.tenaga / 100, s.tenaga < 20, 'Tenaga'); bar('#b-sehat', s.sehat / 10, s.sehat < 4, 'Sehat');
+  const isi = g.tangki().bensin; ada('#b-bensin', s.motor.ada || s.sewaan?.jenis === 'mobil' || s.curian && s.pakaiCuri ? isi / 100 : null, isi < 12, 'Bensin');
   const n = g.tingkat(); put('dicari', n, () => { const e = $('#dicari'); e.hidden = !n; e.setAttribute('aria-label', `Tingkat dicari ${n} dari 5`); [...e.children].forEach((x, i) => x.classList.toggle('on', i < n)); });
-  const c = s.buron ? s.buron.curiga : s.lirik.n > 2 ? s.lirik.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
+  const c = s.buron ? s.buron.curiga : s.lirik.n > 2 ? s.lirik.curiga : s.curian?.dicari ? s.curian.curiga : null; ada('#b-curiga', c, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
-  put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { $('#laju').hidden = v === null; $('#laju').textContent = `${v} km/jam`; });
-  put('misi', misi?.bar?.[0] ?? null, (v) => { $('#b-misi').hidden = !v; if (v) $('#b-misi span').textContent = v; }); if (misi?.bar) bar('#b-misi', misi.bar[1], `${Math.round(misi.bar[1] * 100)}`, misi.bar[2]);
-  put('darah', darah < 99, (v) => { $('#b-darah').hidden = !v; }); if (darah < 99) bar('#b-darah', darah / 100, `${Math.max(0, Math.round(darah))}`, darah < 35);
-  bar('#b-sehat', s.sehat / 10, `${s.sehat}`, s.sehat < 4);
+  put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { const e = $('#laju'); e.hidden = v === null; e.replaceChildren(`${v}`, el('small', '', 'km/jam')); });
+  put('misi', misi?.bar?.[0] ?? null, (v) => { if (v) $('#b-misi span').textContent = v; }); ada('#b-misi', misi?.bar?.[1] ?? null, misi?.bar?.[2]);
+  ada('#b-darah', darah < 99 ? darah / 100 : null, darah < 35);
 }
 export function uangBerubah(n) {
   const e = $('#selisih'); e.className = ''; void e.offsetWidth; e.textContent = `${n > 0 ? '+' : '−'}${Math.abs(n)}`; e.className = n > 0 ? 'naik' : 'turun';
@@ -49,7 +52,7 @@ export function uangBerubah(n) {
 }
 export function kabar(teks, nada) {
   const p = el('p', nada === 'biasa' ? '' : nada, teks), box = $('#kabar'); box.append(p);
-  while (box.children.length > 3) box.firstChild.remove();
+  while (box.children.length > 2) box.firstChild.remove();
   setTimeout(() => p.remove(), 2600 + teks.length * 45); play.kabar();
 }
 
@@ -126,24 +129,25 @@ export async function gelap(teks = '', lama = 500, tengah) {
 let spandukT = 0;
 export function spanduk(judul, isi, baik) { const e = $('#spanduk'); e.replaceChildren(el('b', '', judul), el('span', '', isi)); e.className = baik ? 'baik' : 'buruk'; void e.offsetWidth; e.classList.add('on'); clearTimeout(spandukT); spandukT = setTimeout(() => e.classList.remove('on'), 3600); }
 
-// ---- suitcase ----------------------------------------------------------------------
-export function koper(g, pilihan = null) {
-  const s = g.s, kotak = $('#kotak'), rinci = $('#rinci');
-  kotak.replaceChildren(...Array.from({ length: 12 }, (_, i) => {
+// ---- menu jeda: tas dan diriku ------------------------------------------------------
+const baris = (a, c = '', ket = '') => { const li = el('li'), n = el('span', '', a); if (ket) n.append(el('small', '', ket)); li.append(n, typeof c === 'string' ? el('b', '', c) : c); return li; };
+const titik = (n) => { const t = el('span', 'titik'); t.setAttribute('role', 'img'); t.setAttribute('aria-label', `${n} dari 5`); t.append(...Array.from({ length: 5 }, (_, i) => el('i', i < n ? 'isi' : ''))); return t; };
+export function koper(g, pilihan = 0) {
+  const s = g.s, rinci = $('#rinci'), id = s.koper[pilihan], b = BARANG[id];
+  $('#kotak').replaceChildren(...Array.from({ length: 12 }, (_, i) => {
     const id = s.koper[i]; if (!id) return el('div');
-    const b = el('button', BARANG[id].jenis, BARANG[id].nama); b.setAttribute('aria-pressed', i === pilihan); b.onclick = () => koper(g, i); return b;
+    const b = el('button'); b.append(ikonBarang(id, BARANG[id].jenis), el('span', '', BARANG[id].nama)); b.setAttribute('aria-pressed', i === pilihan); b.onclick = () => { koper(g, i); $('#kotak').children[i].focus(); }; return b;
   }));
-  const id = s.koper[pilihan], b = BARANG[id]; rinci.replaceChildren(el('p', '', b ? `${b.nama}. ${b.isi}` : 'Pilih barang untuk melihatnya.'));
-  if (b?.tenaga) { const m = el('button', '', 'Makan'); m.onclick = () => { g.pakai(id); koper(g); }; rinci.append(m); }
-  const baris = (a, c) => { const li = el('li'); li.append(el('span', '', a), el('b', '', c)); return li; };
-  const w = s.sewa, t = [...(w.status === 'jalan' ? [baris(`Sewa kamar, hari ini jam ${ATUR.jamTagih}.00`, rp(g.sisaSewa()))] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))];
-  $('#tagihan').replaceChildren(...(t.length ? t : [baris('Tidak ada. Nikmati selagi bisa.', '')]));
-  $('#mahir').replaceChildren(...Object.entries(MAHIR).map(([id, m]) => {
-    const n = tingkatMahir(s, id), li = el('li'), a = el('span', '', m.nama), k = el('i'), u = el('u'); a.append(el('small', '', n ? m.jadi[n - 1] : `Naik dengan: ${m.dari.toLowerCase()}`)); u.style.width = `${majuMahir(s, id) * 100}%`; k.append(u); li.append(a, el('b', '', `${n} dari 5`), k); return li;
-  }));
-  const kenal = Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, `${n} dari 5`));
-  $('#bukti').replaceChildren(...(buktiku(g).length ? buktiku(g).map((id) => baris(BUKTI[id], '')) : [baris('Belum ada.', '')]));
-  $('#kenal').replaceChildren(...(kenal.length ? kenal : [baris('Belum ada.', '')]), baris('Nama baik di gang', `${s.nama}`));
+  if (!b) return rinci.replaceChildren(el('p', '', 'Tasmu kosong.'));
+  rinci.replaceChildren(ikonBarang(id, b.jenis), el('b', '', b.nama), el('p', '', b.isi)); if (b.tenaga) { const m = el('button', '', 'Makan'); m.onclick = () => { g.pakai(id); koper(g); }; rinci.append(m); }
+}
+export function diriku(g) {
+  const s = g.s, isi = (q, daftar, kosong) => $(q).replaceChildren(...(daftar.length ? daftar : [baris(kosong)]));
+  isi('#mahir', Object.entries(MAHIR).map(([id, m]) => { const n = tingkatMahir(s, id); return baris(m.nama, titik(n), n ? m.jadi[n - 1] : `Naik dengan ${m.dari.toLowerCase()}`); }));
+  const sewa = s.sewa.status === 'jalan' ? g.sisaSewa() : 0, utang = g.totalUtang(), t = $('#total-utang'); t.textContent = sewa + utang ? rp(sewa + utang) : 'Lunas'; t.classList.toggle('utang', sewa + utang > 0);
+  isi('#tagihan', [...(sewa ? [baris('Sewa kamar', rp(sewa), `Hari ini, jam ${ATUR.jamTagih}.00`)] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))], 'Tidak ada. Nikmati selagi bisa.');
+  isi('#kenal', [...Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, titik(n))), baris('Nama baik di gang', `${s.nama}`)]);
+  isi('#bukti', buktiku(g).map((id) => baris(BUKTI[id])), 'Belum ada.');
 }
 
 // ---- end of the day ---------------------------------------------------------------------
