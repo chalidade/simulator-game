@@ -13,8 +13,9 @@
 <div id="marks" aria-hidden="true"></div>
 
 <div id="hud" hidden>
-  <section id="waktu"><p id="jam">06.00</p><p id="tujuan" aria-live="polite"></p><button id="batal" hidden>Batalkan pesanan <kbd>X</kbd></button></section>
-  <section id="status">
+  <div id="kiri"><section id="waktu"><p id="jam">06.00</p><p id="tujuan" aria-live="polite"></p><button id="batal" hidden>Batalkan pesanan <kbd>X</kbd></button></section>
+  <div id="kabar" role="status"></div></div>
+  <div id="kanan"><section id="status">
     <p id="uang"><b></b><span id="selisih" aria-hidden="true"></span></p>
     <div class="bar" id="b-sewa"><span>Sewa</span><i><u></u></i><em></em></div>
     <div class="bar" id="b-tenaga"><span>Tenaga</span><i><u></u></i><em></em></div>
@@ -23,13 +24,14 @@
     <div class="bar" id="b-darah" hidden><span>Nyawa</span><i><u></u></i><em></em></div>
     <div class="bar" id="b-sehat"><span>Sehat</span><i><u></u></i><em></em></div>
   </section>
-  <div id="kabar" role="status"></div>
+  <canvas id="mini" width="320" height="320" role="button" aria-label="Buka peta"></canvas></div>
+  <div id="bawah">
   <p id="celetuk" hidden></p>
   <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
   <p id="laju" hidden></p>
-  <canvas id="mini" width="320" height="320" role="button" aria-label="Buka peta"></canvas>
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
   <div id="laga" hidden><button id="pukul">Pukul <kbd>F</kbd></button><button id="tendang">Tendang <kbd>G</kbd></button></div>
+  </div>
   <div id="tombol"><button id="lari" aria-pressed="false">Lari</button><button id="buka-koper">Koper <kbd>I</kbd></button><button id="buka-menu">Menu <kbd>Esc</kbd></button></div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 </div>
@@ -42,10 +44,11 @@
 
 <div class="layar" id="menu" hidden><div class="isi kecil"><header><h2>Menu</h2><button data-tutup>Lanjut main</button></header>
   <label><input type="checkbox" id="suara" checked> Suara</label>
+  <label>Suara tokoh <input type="range" id="volume" min="0" max="100" step="5"></label>
   <label><input type="checkbox" id="hantu" checked> Hantu boleh muncul</label>
   <p>Jalan: W A S D atau panah. Lari: Shift. Bicara, ambil, naik dan turun kendaraan: E. Batalkan pesanan ojol: X. Jaga toko, jaga stand es teh, dan jualan: cari tanda $, E, dan P di peta. Kalau diserang preman, pukul: F, tendang: G. Koper: I. Peta: M. Di motor, mobil, dan becak: W gas, S rem, A dan D belok, Spasi klakson. Seret layar untuk memutar kamera, gulir untuk mendekat.</p>
   <p id="dukung-menu" hidden></p>
-  <p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0).<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p>
+  <p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0). Suara dibuat dengan AI (VoxCPM2).<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p>
   <button id="ulang">Ulangi hari dari pagi</button></div></div>
 
 <div id="judul"><div>

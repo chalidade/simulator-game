@@ -18,6 +18,7 @@ import { loadProps } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
 import { $, akhir, bicara, celetuk, dialog, gelap, hud, kabar, koper, tawaran, tombolDialog, uangBerubah } from './ui.js';
+import { aturVolume, diamkan, volumeSuara } from './suara.js';
 import { ambience, mesin, play, setSound, startSound } from './sound.js';
 
 const SIMPAN = 'gang-sempit-hari-1';
@@ -288,7 +289,7 @@ async function start(panas) {
   $('#terima').onclick = () => jawab(true); $('#lewati').onclick = () => jawab(false);
   for (const b of document.querySelectorAll('[data-tutup]')) b.onclick = tutup;
   let lariKunci = false; $('#lari').onclick = (e) => { lariKunci = !lariKunci; e.currentTarget.setAttribute('aria-pressed', lariKunci); };
-  $('#suara').onchange = (e) => setSound(e.target.checked); $('#hantu').onchange = (e) => { g.s.hantu = e.target.checked; };
+  $('#suara').onchange = (e) => { setSound(e.target.checked); if (!e.target.checked) diamkan(); }; $('#volume').value = volumeSuara() * 100; $('#volume').oninput = (e) => aturVolume(e.target.value / 100); $('#hantu').onchange = (e) => { g.s.hantu = e.target.checked; };
   $('#ulang').onclick = () => { tutup(); mulai(); }; $('#lagi').onclick = () => { startSound(); mulai(); };
   document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
   const pad = $('#stick'), setStick = (e) => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const l = Math.max(Math.hypot(x, y), 1); stick.x = x / l; stick.y = y / l; $('#knob').style.transform = `translate(${stick.x * 38}px, ${stick.y * 38}px)`; };
@@ -409,13 +410,17 @@ async function start(panas) {
   }
   const P = V(0, 0, 0);
   const keadaanPeta = () => { const t = sasaran()[0]; return { x: hero.position.x, z: hero.position.z, h: naik ? motor.h : hero.heading, tujuan: t ? [t[1].x, t[1].z] : null, motor: motorKerja() && !(naik && motor === motorKerja()) ? [motorKerja().x, motorKerja().z] : g.s.curian && !naik ? [motorCuri.x, motorCuri.z] : null }; };
+  // tanda tujuan tidak boleh menutupi tulisan di layar, juga tidak saling menutupi
+  let kotakLayar = [], tikKotak = 0;
+  const hindari = () => ['#waktu', '#kabar', '#status', '#mini', '#bawah', '#ajak', '#tombol', '#stick'].map((q) => $(q).getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => [r.left - 5, r.top - 5, r.right + 5, r.bottom + 5]);
   function gambarTanda(tampil) {
-    const d = tampil ? sasaran() : [];
+    const d = tampil ? sasaran() : [], isi = []; if (d.length && tikKotak++ % 12 === 0) kotakLayar = hindari();
     tandaEl.forEach((e, i) => {
       const t = d[i]; if (!t) { e.hidden = true; return; }
       P.copy(t[1]); P.y = t[2]; const m = hero.position.distanceTo(t[1]); P.project(camera);
       const w = innerWidth, h = innerHeight, belakang = P.z > 1; let x = (P.x * .5 + .5) * w, y = (-P.y * .5 + .5) * h; if (belakang) { x = w - x; y = h * .8; }
-      e.hidden = m < 2; e.textContent = `${t[0]} ${Math.round(m)} m`; const tepi = Math.min(w / 2, e.offsetWidth / 2 + 14); x = Math.min(w - tepi, Math.max(tepi, x)); y = Math.min(h - 150, Math.max(130, y));
+      e.hidden = m < 2; e.textContent = `${t[0]} ${Math.round(m)} m`; const tepi = Math.min(w / 2, e.offsetWidth / 2 + 14); x = Math.min(w - tepi, Math.max(tepi, x)); y = Math.min(h - 150, Math.max(50, y));
+      if (!e.hidden) { const l = e.offsetWidth / 2, t = e.offsetHeight + 7; for (let k = 0; k < 4; k++) { const b = [...kotakLayar, ...isi].find((b) => x + l > b[0] && x - l < b[2] && y > b[1] && y - t < b[3]); if (!b) break; y = (b[1] + b[3]) / 2 < h * .55 ? b[3] + t + 1 : b[1] - 1; } isi.push([x - l - 4, y - t - 4, x + l + 4, y + 4]); }
       e.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     });
   }
