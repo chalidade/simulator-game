@@ -100,7 +100,7 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
   const [gx, , gz] = GEROBAK.di; ramai.orang.push({ diam: true, tetap: true, jam: [GEROBAK.jam], x: gx, z: gz + .75, h: Math.PI, rupa: 2, gaya: 8, skala: 1, fase: 0 }, { diam: true, tetap: true, jam: [[19, 22.5]], x: gx + 1.3, z: gz - .6, h: 1.9, rupa: 3, gaya: 9, skala: 1, fase: 0 });
   // ---- main bola di lapangan masjid
   const bola = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), new THREE.MeshStandardMaterial({ color: '#f4f4f1', roughness: .6 })); bola.castShadow = true; scene.add(bola); const B = { x: -4, z: -82, tx: -4, tz: -74, v: 0 };
-  const pemain = Array.from({ length: 6 }, (_, i) => ({ diam: true, jam: [BOLA], x: -8 + (i % 3) * 4, z: -88 + Math.floor(i / 3) * 12, h: 0, v: 0, rupa: ramai.ucup ?? 3, gaya: 8, skala: 1 - (i % 3) * .06, fase: i, i })); ramai.orang.push(...pemain);
+  const pemain = Array.from({ length: 6 }, (_, i) => ({ diam: true, jam: [BOLA], x: -8 + (i % 3) * 4, z: -88 + Math.floor(i / 3) * 12, h: 0, v: 0, rupa: ramai.ucup ?? 3, aman: true, bola: true, gaya: 8, skala: 1 - (i % 3) * .06, fase: i, i })); ramai.orang.push(...pemain);
   function mainBola(dt) {
     B.v = Math.max(0, B.v - dt * 2.6); const dx = B.tx - B.x, dz = B.tz - B.z, d = Math.hypot(dx, dz); if (d > .1 && B.v) { const m = Math.min(d, B.v * dt); B.x += dx / d * m; B.z += dz / d * m; bola.rotation.x += m * 6; } bola.position.set(B.x, .13, B.z);
     for (const o of pemain) {
