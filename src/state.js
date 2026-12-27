@@ -21,6 +21,7 @@ export const awal = () => ({
   preman: { selesai: {}, menang: 0, kalah: 0, dendam: null },   // selesai: tempat ke lawan | kalah | bayar | lewat | lari; dendam: menit teman-temannya datang
   shift: { toko: false, stand: false, jualan: 0, laku: 0 }, jualan: null, acak: { muncul: 0, hasil: {}, baik: 0, buka: 420 },   // acak: kejadian di jalan; hasil: id ke nomor pilihan, -1 kalau dilewati
   lirik: { n: 0, pada: 0, curiga: 0 }, ganti: 0,   // lirik.n: 1 dilirik, 2 dikejar warga, 3 dicari hansip; tingkat 4 dan 5 ada di buron. ganti: baju lain dipakai sampai menit ini
+  radio: 1,   // nomor stasiun, 0 mati
   dibantu: {},   // dibantu: id ke nomor pilihan; jualan: { sisa, laku, mahal, razia }
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
   jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang

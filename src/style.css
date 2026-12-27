@@ -123,3 +123,7 @@ h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -we
 @media (orientation: landscape) { .touch #tujuan, .touch #kabar p { max-width: 236px; } .touch #kabar p:nth-last-child(n+2) { display: none; } .touch #bawah { left: 258px; right: 176px; } .touch #waktu { display: flex; flex-direction: column; align-items: flex-start; } }
 
 .touch #dicari { padding: 5px 7px; } .touch #dicari svg { height: 19px; }
+#siaran { background: var(--tinta); color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; line-height: 1.35; max-width: 420px; } #siaran[hidden] { display: none; } #siaran b { color: var(--kuning); display: block; font-size: 12.5px; }
+body:not(.touch) #siaran { position: absolute; left: 196px; bottom: calc(62px + env(safe-area-inset-bottom)); max-width: min(300px, 26vw); }
+.touch #siaran { font-size: 12.5px; max-width: 100%; }
+.touch #bawah:has(#pesanan:not([hidden]), #celetuk:not([hidden])) #siaran { display: none; }
