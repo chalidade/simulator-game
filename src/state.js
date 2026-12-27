@@ -4,6 +4,7 @@ import { PESAN, cariPesan } from './ponsel-data.js';
 import { RUMAH } from './rumah.js';
 import { gajian, kantorAwal, suratSampai, tujuanKantor, tutupHari } from './kantor.js';
 import { tentukan, tutupBabak } from './babak.js';
+import { hargaCuci, hargaUdin, naikSewaIda, nasibPagi, setoranYanto } from './nasib-warga.js';
 import { CERITA, HARI_TERAKHIR, TEMPO, kenalUtang, tujuanCerita } from './cerita.js';
 import { lokasi, rute } from './peta.js';
 
@@ -118,7 +119,7 @@ export class Hari extends EventTarget {
 
   tagihanBaru() { this.s.sewa.status = 'jalan'; this.#umum('tagihan'); }
   sisaSewa() { const w = this.s.sewa; return w.status === 'jalan' ? this.hargaSewa() - w.bayar : 0; }
-  hargaSewa() { return RUMAH[this.s.rumah.id].sewa; }
+  hargaSewa() { const id = this.s.rumah.id; return RUMAH[id].sewa + (id === 1 ? naikSewaIda(this) : 0); }
   bayarSewa(n) {
     this.bayar(n, 'Sewa kamar');
     this.s.sewa.bayar += n;
@@ -173,7 +174,7 @@ export class Hari extends EventTarget {
   sisaJatah() { return ATUR.jatahPesanan - this.s.antarKe - this.s.narik; }
   pinjamMotor() { const s = this.s; s.motorKe++; Object.assign(s.motor, { ada: true, x: -6.3, z: 4.6, h: Math.PI / 2 }); s.bensin = ATUR.bensinAwal; s.ojekBuka = s.menit + this.jedaOjek(); this.#umum('motor'); }
   /** Motor cicilan sudah milik sendiri, jadi tanpa setoran. */
-  setoran() { return this.s.cerita.kerja === 'ojol' ? 0 : ATUR.setoran; }
+  setoran() { return this.s.cerita.kerja === 'ojol' ? 0 : setoranYanto(this, ATUR.setoran); }
   /** Bayar setoran; yang kurang jadi utang. Mengembalikan kekurangannya. */
   kembaliMotor(denda = 0) {
     const s = this.s, harga = this.setoran() + denda, bayar = Math.min(harga, this.s.uang);
@@ -277,8 +278,8 @@ export class Hari extends EventTarget {
     if (u.buka === 'titip') {
       const upah = A.upah[u.upah], kotor = Math.round((A.titip[0] + this.acak() * (A.titip[1] - A.titip[0])) * A.titip[2]);
       if (!u.upah && this.acak() < A.kabur) { u.kabar = 'Mas Wawan pulang membawa hasil jualannya. Di laci ada kertas: “Merintis, Mas.”'; this.hasilUsaha(0); }
-      else if (this.acak() < A.sial) { this.bayar(A.rugi, 'Rugi gerobak', 'wajib'); u.buku[s.hari] = -A.rugi; u.kabar = `Kemarin hujan seharian dan bahannya basi. Rugi ${rp(A.rugi)}. Mas Wawan minta maaf, padahal bukan dia yang hujan.`; }
-      else { this.hasilUsaha(kotor - upah); u.kabar = `Mas Wawan setor ${rp(kotor)}, upahnya ${rp(upah)}.${u.upah ? ' Laci dan lantainya disapu.' : ''}`; }
+      else if (this.acak() < A.sial) { this.bayar(A.rugi, 'Rugi gerobak', 'wajib'); u.buku[s.hari] = -A.rugi; u.kabar = `Kemarin hujan seharian dan bahannya basi. Rugi ${rp(A.rugi)}. ${u.upah === 2 ? 'Dodi' : 'Mas Wawan'} minta maaf, padahal bukan dia yang hujan.`; }
+      else { this.hasilUsaha(kotor - upah); u.kabar = u.upah === 2 ? `Dodi setor ${rp(kotor)}, upahnya ${rp(upah)}. Dia menghitungnya di depanmu, dua kali, tanpa diminta.` : `Mas Wawan setor ${rp(kotor)}, upahnya ${rp(upah)}.${u.upah ? ' Laci dan lantainya disapu.' : ''}`; }
     }
     if (u.tempat !== 'gang' && s.rumah.id !== 3 && this.acak() < A.hilang[0]) { this.bayar(A.hilang[1], 'Tabung gas gerobak', 'wajib'); u.kabar = `Gerobakmu bermalam di jalan. Tabung gasnya memilih ikut orang lain. Gantinya ${rp(A.hilang[1])}.`; }
   }
@@ -286,14 +287,14 @@ export class Hari extends EventTarget {
   #bonPagi() { const s = this.s, u = s.usaha; u.buka = false; let n = 0; u.bon = u.bon.filter(([hari, k]) => { if (this.acak() < ATUR.usaha.bonBayar) { n += k; return false; } return s.hari - hari < 3; }); if (n) { this.dapat(n, 'Bon pelanggan dibayar'); s.uangPagi = s.uang; } this.#umum('gerobak'); }
   punyaBaju(id) { return this.s.baju.pakai === id || this.punya(id); }
   bajuKotor() { const b = this.s.baju; return b.kotor.includes(b.pakai); }
-  beliBaju(id) { const b = this.s.baju; this.bayar(BAJU[id].harga, BAJU[id].nama); this.ambil(id); if (id === 'kausbekas') b.teks = Math.floor(this.acak() * TULISAN.length); if (id === 'bola') b.klub = this.acak() < .5 ? 1 : 2; }
+  beliBaju(id) { const b = this.s.baju; this.bayar(hargaUdin(this, BAJU[id].harga), BAJU[id].nama); this.ambil(id); if (id === 'kausbekas') b.teks = Math.floor(this.acak() * TULISAN.length); if (id === 'bola') b.klub = this.acak() < .5 ? 1 : 2; }
   /** Yang tadi dipakai masuk koper. Mengembalikan true kalau membuat orang yang mencarimu ragu; itu sekali sehari. */
   gantiBaju(id) {
     const s = this.s, b = s.baju, samar = this.tingkat(true) > 1 && !s.tanda.gantiBaju; if (id) { this.buang(id); this.ambil(b.pakai); b.pakai = id; } if (samar) { s.tanda.gantiBaju = true; s.ganti = s.menit + ATUR.dicari.baju; }
     this.lewat(10); this.#umum('baju'); return samar;
   }
   kotori() { const b = this.s.baju; if (!this.bajuKotor()) b.kotor.push(b.pakai); this.#umum('baju'); }
-  cuciBaju(titip = false) { const b = this.s.baju; if (titip) this.bayar(ATUR.cuci, 'Cuci baju'); this.lewat(titip ? 5 : 40); if (!titip) this.lelah(5); b.kotor = []; b.lama = {}; this.#umum('baju'); }
+  cuciBaju(titip = false) { const b = this.s.baju; if (titip) this.bayar(hargaCuci(this, ATUR.cuci), 'Cuci baju'); this.lewat(titip ? 5 : 40); if (!titip) this.lelah(5); b.kotor = []; b.lama = {}; this.#umum('baju'); }
   /** Malam: jas kembali ke pemiliknya, dan baju yang dipakai tiga hari jadi kotor. */
   #bajuMalam() { const b = this.s.baju; b.lama[b.pakai] = (b.lama[b.pakai] ?? 0) + 1; if (b.lama[b.pakai] >= ATUR.bajuKotor) this.kotori(); if (b.pakai === 'jas') { b.pakai = this.s.koper.find((id) => BAJU[id] && id !== 'jas') ?? 'hitam'; this.buang(b.pakai); } else this.buang('jas'); b.kotor = b.kotor.filter((id) => id !== 'jas'); this.#umum('baju'); }
   hargaDamai() { return ATUR.dicari.damai * Math.max(1, this.s.lirik.n); }
@@ -440,7 +441,7 @@ export class Hari extends EventTarget {
     s.kemarin = { sel: !!(T.sel || T.serah), dicuri: s.maling.dicuri > 0, preman: s.preman.menang > 0, nebeng: !!T.nebeng, harian: !!T.harian, dijual: s.maling.dijual > 0 }; if (T.ibu) s.ibu = T.ibu;
     s.sudah = [...new Set([...s.sudah, ...Object.keys(s.acak.hasil), ...Object.keys(s.momen.temu)])];
     this.#bajuMalam(); s.hari++; const lemah = s.sehat < 3, siang = s.sehat <= 1 && !s.kemarin.sel; s.sehat = Math.max(2, s.sehat);
-    this.#usir(); this.#dicariOrang(); this.#penagih(); const p = this.pinjaman(); if (p && s.hari > p[2] && (s.hari - p[2]) % 7 === 1) p[1] = Math.round(p[1] * (1 + ATUR.pinjol.bunga));      // tumbuh tiap minggu sesudah jatuh tempo
+    this.#usir(); this.#dicariOrang(); this.#penagih(); nasibPagi(this); const p = this.pinjaman(); if (p && s.hari > p[2] && (s.hari - p[2]) % 7 === 1) p[1] = Math.round(p[1] * (1 + ATUR.pinjol.bunga));      // tumbuh tiap minggu sesudah jatuh tempo
     s.menit = (siang ? 9 : ATUR.mulaiJam) * 60; s.tenaga = lemah ? 45 : s.cerita.begadang === s.hari - 1 ? 40 : RUMAH[s.rumah.id].pagi; s.uangPagi = s.uang;
     for (const k of ['makan', 'catatan', 'disapa', 'antar', 'antarKe', 'antarBuka', 'motor', 'motorKe', 'bensin', 'ojek', 'ojekKe', 'ojekBuka', 'narik', 'dilewati', 'bintang', 'sewaan', 'pakaiSewa', 'pesananKe', 'tabrak', 'curian', 'pakaiCuri', 'hilang', 'jahat', 'shift', 'jualan', 'ganti', 'tuju', 'kejadian', 'tamat', 'alasan', 'buron']) s[k] = a[k];
     s.maling = { ...a.maling, dikenali: s.maling.dikenali, hasil: s.maling.hasil }; s.acak = { ...a.acak, baik: s.acak.baik }; s.momen.temu = {}; s.lirik = { n: s.lirik.n > 2 ? 3 : 0, pada: 0, curiga: 0 }; if (s.buronPada !== null) s.buronPada = 8 * 60;
