@@ -1,4 +1,5 @@
 import { MALAM, ingatBabak, judulBabak, malamBabak, menungguBabak, pagiBabak, sambung, titikBabak } from './babak.js';
+import { ingatNasib } from './nasib-warga.js';
 import { ATUR, ORANG, rp } from './data.js';
 import { ingatRumah, rumahku } from './rumah.js';
 import { titikKantor, ingatKantor } from './kantor.js';
@@ -150,7 +151,7 @@ export function malam(g) {
 export function ingatCerita(g) {
   const s = g.s, c = s.cerita, h = s.hari; if (h < 2) return [];
   return [
-    ...ingatKantor(g), ...ingatRumah(g), ...ingatBabak(g),
+    ...ingatKantor(g), ...ingatRumah(g), ...ingatBabak(g), ...ingatNasib(g),
     h === 2 && (c.surat === 'antre' ? 'Suratmu sah. Pak RT masih berharap tidak ada yang membaca namanya.' : c.surat === 'calo' ? 'Menurut negara, kamu dua tahun lebih tua.' : 'Kamu belum punya surat domisili. Secara resmi kamu tidak tinggal di sini.'),
     h === 3 && !c.surat && c.kerja === 'ojol' && 'Kamu membayar “biaya kepercayaan”. Kepercayaannya belum datang.',
     h === 3 && !c.kerja && 'Tiga tawaran kerja masih menunggu jawabanmu di warung.',

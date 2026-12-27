@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ATUR, rp } from './data.js';
 import { alatBentuk, lukisBaris } from './momen.js';
+import { dodiJaga } from './nasib-warga.js';
 import { kocok, rangkai, tidakBisa } from './shift.js';
 
 // Gerobak milik pemain: dibeli bekas, dijaga sendiri atau dititipkan, dan setiap harinya punya pilihan. Angkanya di ATUR.usaha.
@@ -70,12 +71,13 @@ function jaga(g) {
 }
 
 // ---- percakapan ----
-const sibuk = (g) => { const s = g.s; return s.usaha.buka === 'sendiri' ? 'Hari ini sudah' : s.usaha.buka ? 'Mas Wawan sedang menjaganya' : s.antar || s.ojek ? 'Selesaikan dulu pesananmu' : s.motor.ada || s.sewaan ? 'Kembalikan dulu kendaraannya' : ''; };
+const sibuk = (g) => { const s = g.s; return s.usaha.buka === 'sendiri' ? 'Hari ini sudah' : s.usaha.buka ? `${s.usaha.upah === 2 ? 'Dodi' : 'Mas Wawan'} sedang menjaganya` : s.antar || s.ojek ? 'Selesaikan dulu pesananmu' : s.motor.ada || s.sewaan ? 'Kembalikan dulu kendaraannya' : ''; };
 export function gerobakku(g) {
   const s = g.s, u = s.usaha, D = DAGANGAN[u.jenis], L = LAPAK[u.tempat], tutup = sibuk(g), jam = g.jam(), kabar = u.kabar; u.kabar = null;
   const pindah = Object.entries(LAPAK).filter(([id]) => id !== u.tempat).map(([id, l]) => ({ t: `Dorong ke ${l.nama}`, kunci: u.buka ? 'Hari ini sudah buka di sini' : s.tenaga < 15 && 'Kamu terlalu capek', aksi: () => ({ baris: [layar(l.tertib ? `Dua puluh lima menit mendorong. Di sini ramai${u.izin === 'ada' ? '.' : ', dan petugas juga suka yang ramai. Kamu belum punya izin.'}` : 'Dua puluh lima menit mendorong. Di sini aman, dan pembelinya kamu kenal semua.')], selesai: () => g.pindahGerobak(id) }) }));
   return { baris: [layar(kabar ?? `${D.nama}, di ${L.nama}. ${jam < D.ramai[0] ? 'Belum jamnya, tapi rezeki kadang datang kepagian.' : jam < D.ramai[1] ? 'Ini jam ramainya.' : 'Jam ramainya sudah lewat.'}`)], pilihan: [
     { t: `Jualan sendiri, ${U().jam} jam`, kunci: tutup || tidakBisa(g, 0, 'gerobak') || jam + U().jam > 23 && 'Sudah kemalaman', aksi: () => jaga(g) },
+    dodiJaga(g) && { t: `Titipkan ke Dodi, upah ${rp(U().upah[2])}`, kunci: tutup || jam > 13 && 'Terlalu siang untuk mulai', aksi: () => { g.titipGerobak(2); return { baris: [['dodi', 'Kembaliannya nanti gue tulis. Yang salah gue garis bawah.']] }; } },
     { t: 'Titipkan ke Mas Wawan hari ini', kunci: tutup || jam > 13 && 'Terlalu siang untuk mulai', aksi: () => ({ baris: [['wawan', 'Saya bisa. Upahnya berapa? Tanya saja, bukan berharap.']], pilihan: [
       { t: `${rp(U().upah[1])}, seperti seharusnya`, aksi: () => { g.titipGerobak(1); return { baris: [['wawan', '(menghitung jarinya) Kebanyakan enggak, Mas? Ya sudah, jangan dihitung ulang.']] }; } },
       { t: `${rp(U().upah[0])}, namanya juga merintis`, aksi: () => { g.titipGerobak(0); return { baris: [['wawan', 'Merintis. Dulu bos saya juga merintis. Sekarang rumahnya tiga, saya masih merintis.']] }; } }, { t: 'Tidak jadi' }] }) },

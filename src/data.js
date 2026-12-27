@@ -5,6 +5,7 @@ import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
 import { ENDING, dodiPergi } from './babak.js';
+import { motorYantoDitarik } from './nasib-warga.js';
 import { judulHari, malam } from './cerita.js';
 import { BANTU, JADWAL, KATA } from './jadwal-data.js';
 
@@ -51,7 +52,7 @@ export const ATUR = {
   bis: { ongkos: 4, buka: 5, tutup: 22, gelapPeluang: .5 },
   // kerja tanpa kendaraan, lihat shift.js
   // gerobak sendiri, lihat usaha.js. sial: peluang hari buruk waktu dititipkan; kabur: peluang penjaga berupah murah membawa hasilnya; hilang: peluang ada yang hilang kalau bermalam di luar gang
-  usaha: { modal: 350, jam: 5, dasar: 45, pas: 30, lelah: 20, bon: 15, bonBayar: .6, upah: [45, 70], titip: [90, 210, .8], sial: .1, rugi: 60, kabur: .3, hilang: [.15, 40], denda: 80, suap: 40, lolos: .5, calo: 100 },
+  usaha: { modal: 350, jam: 5, dasar: 45, pas: 30, lelah: 20, bon: 15, bonBayar: .6, upah: [45, 70, 50], titip: [90, 210, .8], sial: .1, rugi: 60, kabur: .3, hilang: [.15, 40], denda: 80, suap: 40, lolos: .5, calo: 100 },
   toko: { upah: 110, potong: 20, lelah: 22 }, stand: { jam: 5, pokok: 50, perGelas: 2, lelah: 18 },
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
@@ -392,7 +393,7 @@ export const DIALOG = {
     const s = g.s, a = s.antar;
     if (a) return { baris: [['yanto', `${PESANAN[a.i].petunjuk}. Jangan ditunggu, aplikasinya sudah nangis.`]] };
     if (s.motor.ada) return {
-      baris: [['yanto', s.ojek ? 'Loh, pesanannya masih jalan. Antar dulu, baru cerita.' : g.setoran() ? `Motor saya masih utuh? Setorannya ${rp(ATUR.setoran)}, paling malam jam sembilan.` : 'Motormu masih utuh? Parkir di sini paling malam jam sembilan, biar ada yang jaga.']],
+      baris: [['yanto', s.ojek ? 'Loh, pesanannya masih jalan. Antar dulu, baru cerita.' : g.setoran() ? `Motor saya masih utuh? Setorannya ${rp(g.setoran())}, paling malam jam sembilan.` : 'Motormu masih utuh? Parkir di sini paling malam jam sembilan, biar ada yang jaga.']],
       pilihan: [
         { t: 'Kembalikan motor', kunci: s.ojek ? 'Selesaikan atau batalkan dulu pesanannya' : !g.motorDekat && 'Bawa motornya ke pangkalan', aksi: () => {
           const kurang = g.kembaliMotor(); return { baris: [['yanto', kurang ? `Kurang ${rp(kurang)}. Saya catat. Aplikasi juga suka mencatat saya.` : 'Pas. (mengelus jok) Dia kangen, kelihatannya.'], ...(s.bintang.length ? [['yanto', `Bintangmu ${g.bintang().toFixed(1).replace('.', ',')}. ${g.bintang() >= 4 ? 'Saya saja belum pernah segitu.' : 'Di bawah empat, besok pesanannya sedikit.'}`]] : [])] };
@@ -408,8 +409,8 @@ export const DIALOG = {
         : [['yanto', jatah <= 0 ? 'Aplikasinya bilang: “Anda sudah hebat hari ini. Pesanan diberikan kepada mitra yang lebih hebat.”' : tunggu > 0 ? 'Belum bunyi. Tunggu sebentar.' : 'Pas. Ada yang masuk.']],
       selesai: () => { s.tanda.kenalYanto = true; },
       pilihan: [
-        !s.motorKe && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : !g.mampu(ATUR.bensin, 'pokok') && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
-          baris: g.setoran() === 0 ? [['yanto', 'Sudah saya lap. Yang belum lunas jangan sampai kotor.'], ['yanto', 'Jam sembilan malam parkir lagi di sini.']] : [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(ATUR.setoran)}.`]], selesai: () => g.pinjamMotor() }) },
+        !s.motorKe && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: g.setoran() && motorYantoDitarik(g) ? 'Motornya sudah ditarik' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : !g.mampu(ATUR.bensin, 'pokok') && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
+          baris: g.setoran() === 0 ? [['yanto', 'Sudah saya lap. Yang belum lunas jangan sampai kotor.'], ['yanto', 'Jam sembilan malam parkir lagi di sini.']] : [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(g.setoran())}.`]], selesai: () => g.pinjamMotor() }) },
         bisa && { t: tunggu > 0 ? `Tunggu pesanan jalan kaki (${tunggu} menit)` : 'Ambil pesanan jalan kaki', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
           if (tunggu > 0) g.lewat(tunggu);
           const p = PESANAN[s.antarKe];
