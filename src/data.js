@@ -2,6 +2,7 @@
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
 import { jualBeliGerobak, urusIzin } from './usaha.js';
+import { motorKredit } from './usaha-besar.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
 import { ENDING, dodiPergi } from './babak.js';
@@ -51,6 +52,9 @@ export const ATUR = {
   curiMobil: { alarm: .8, bobol: 35, lapor: 20, jebakan: [.55, .75], bocor: .8, ganti: 1000, laju: 11.5 },
   bis: { ongkos: 4, buka: 5, tutup: 22, gelapPeluang: .5 },
   // kerja tanpa kendaraan, lihat shift.js
+  // lapak pasar dan motor kredit, lihat usaha-besar.js. subuh: tambahan kalau buka sebelum jam delapan; sial: untuk upah [saja, dengan makan siang]; tarik: tunggakan yang membuat motornya ditarik
+  lapak: { modal: 900, tanpaSurat: 50, jam: 5, dasar: 145, subuh: 30, lelah: 24, bon: 25, upah: [80, 95], titip: [140, 300, .8], sial: [.14, .06], rugi: 100, ketahuan: .4 },
+  kredit: { mulai: 8, muka: 500, setoran: 65, cicil: 25, sial: .08, rusak: 120, diam: 3, tarik: 100 },
   // gerobak sendiri, lihat usaha.js. sial: peluang hari buruk waktu dititipkan; kabur: peluang penjaga berupah murah membawa hasilnya; hilang: peluang ada yang hilang kalau bermalam di luar gang
   usaha: { modal: 350, jam: 5, dasar: 45, pas: 30, lelah: 20, bon: 15, bonBayar: .6, upah: [45, 70, 50], titip: [90, 210, .8], sial: .1, rugi: 60, kabur: .3, hilang: [.15, 40], denda: 80, suap: 40, lolos: .5, calo: 100 },
   toko: { upah: 110, potong: 20, lelah: 22 }, stand: { jam: 5, pokok: 50, perGelas: 2, lelah: 18 },
@@ -87,7 +91,7 @@ export const ORANG = {
   bocah: { nama: 'Anak kecil', warna: '#a8690c' },
   agen: { nama: 'Agen grosir', warna: '#6b5aa8' },
   ratna: { nama: 'Bu Ratna', warna: '#6b5aa8' }, mamat: { nama: 'Haji Mamat', warna: '#2f7d5b' },
-  wawan: { nama: 'Mas Wawan', warna: '#2c7a5b' },
+  wawan: { nama: 'Mas Wawan', warna: '#2c7a5b' }, yem: { nama: 'Mbok Yem', warna: '#7a4a6b' }, jaka: { nama: 'Jaka', warna: '#a8571a' },
   satpol: { nama: 'Petugas ketertiban', warna: '#5a6b34' },
   rt: { nama: 'Pak RT', warna: '#7a5a1c' },
   sum: { nama: 'Mbak Sum', warna: '#a85f1c' },
@@ -416,7 +420,7 @@ export const DIALOG = {
           const p = PESANAN[s.antarKe];
           return { baris: [['yanto', `${p.barang[0].toUpperCase()}${p.barang.slice(1)}. ${p.petunjuk}.`], ...(p.cod ? [['yanto', `Yang ini bayar di tempat. Tagih ${rp(p.cod)}, setor ke saya.`]] : [])], selesai: () => g.mulaiAntar() };
         } },
-        { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') },
+        motorKredit(g), { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') },
         { t: 'Pamit' },
       ],
     };
@@ -610,7 +614,7 @@ export const DIALOG = {
   kantoran: () => ({ baris: [['layar', 'Dia memotong jalan lewat gang, menatap ponsel, dan tidak menjawab.']] }),
   kucing: (g) => {
     if (!g.s.tanda.kucing) { g.s.tanda.kucing = true; g.makan(3); }
-    return { baris: [['layar', 'Kucing oranye menguasai tepat tengah jalan. Kalungnya bertuliskan “Pak Lurah”.'], ['kucing', 'Mrrh.'], ['layar', 'Rapat ditunda.']] };
+    return { baris: [['layar', 'Kucing oranye tidur tepat di tengah jalan. Kalungnya bertuliskan “Pak Lurah”.'], ['kucing', 'Mrrh.'], ['layar', 'Rapat ditunda.']] };
   },
   bakso: () => ({ baris: [['layar', 'Di gerobak ada kertas: “Salat dulu, 10 menit.” Kertasnya sudah menguning.']] }),
   spanduk: () => ({ baris: [['layar', '“SENYUM RAKYAT PEDULI WARGA.” Logonya bibir tersenyum, sama persis dengan yang di kuitansi seragammu.']] }),
