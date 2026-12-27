@@ -23,10 +23,10 @@ export function hud(g, laju = null, darah = 100) {
   const s = g.s;
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; });
   put('tujuan', g.tujuan(), (v) => { $('#tujuan').textContent = v; });
-  put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); });
+  put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); $('#uang').classList.toggle('minus', v < 0); });
   const w = s.sewa, k = w.status === 'jalan';
   put('sewa', k, (v) => { $('#b-sewa').hidden = !v; });
-  if (k) bar('#b-sewa', Math.min(ATUR.sewa, w.bayar + s.uang) / ATUR.sewa, `${ATUR.sewa}`);
+  if (k) bar('#b-sewa', Math.min(ATUR.sewa, w.bayar + g.tunai()) / ATUR.sewa, `${ATUR.sewa}`);
   bar('#b-tenaga', s.tenaga / 100, `${Math.round(s.tenaga)}`, s.tenaga < 20);
   const isi = g.tangki().bensin, bermotor = s.motor.ada || s.sewaan?.jenis === 'mobil' || !!(s.curian && s.pakaiCuri);
   put('motor', bermotor, (v) => { $('#b-bensin').hidden = !v; });
@@ -86,8 +86,8 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
     if (!opsi.length) break;
     const o = await new Promise((r) => {
       const daftar = opsi.map((x, i) => {
-        const kurang = x.harga > g.s.uang, b = el('button'); b.disabled = !!x.kunci || kurang;
-        b.append(el('kbd', '', String(i + 1)), el('span', '', x.t)); const ket = x.kunci || (x.harga ? `${rp(x.harga)}${kurang ? ', uangmu kurang' : ''}` : ''); if (ket) b.append(el('em', '', ket));
+        const kurang = !!x.harga && !g.mampu(x.harga, x.pokok ? 'pokok' : 'biasa'), minus = !kurang && x.harga > g.s.uang, b = el('button'); b.disabled = !!x.kunci || kurang;
+        b.append(el('kbd', '', String(i + 1)), el('span', '', x.t)); const ket = x.kunci || (x.harga ? `${rp(x.harga)}${kurang ? x.pokok ? ', tidak ada yang mau memberi kasbon lagi' : ', uangmu kurang' : minus ? `, uangmu jadi ${rp(g.s.uang - x.harga)}` : ''}` : ''); if (ket) b.append(el('em', '', ket));
         b.onclick = () => r(x); return b;
       });
       pilih.replaceChildren(...daftar); langkah = { nomor: (n) => daftar[n] && !daftar[n].disabled && daftar[n].click(), geser: (d) => { const bisa = daftar.filter((b) => !b.disabled), i = bisa.indexOf(document.activeElement); bisa[(i + d + bisa.length) % bisa.length]?.focus(); } };
@@ -137,7 +137,7 @@ export function koper(g, pilihan = null) {
 export function akhir(g) {
   const s = g.s, [judul, teks] = penutup(g); $('#a-judul').textContent = judul; $('#a-teks').textContent = teks;
   const kotak = (l, v, buruk) => { const d = el('div', buruk ? 'buruk' : ''); d.append(el('b', '', v), document.createTextNode(l)); return d; };
-  $('#a-hari').textContent = `Hari ke-${s.hari} selesai`; $('#a-angka').replaceChildren(kotak('Uang', rp(s.uang)), kotak('Utang', rp(g.totalUtang()), g.totalUtang() > 0), kotak(s.alasan.length ? `Sehat, ${s.alasan.join(' dan ')}` : 'Sehat', `${s.sehat}`, s.alasan.length), kotak('Nama baik', `${s.nama}`));
+  $('#a-hari').textContent = `Hari ke-${s.hari} selesai`; $('#a-angka').replaceChildren(kotak('Uang', rp(s.uang), s.uang < 0), kotak('Utang', rp(g.totalUtang()), g.totalUtang() > 0), kotak(s.alasan.length ? `Sehat, ${s.alasan.join(' dan ')}` : 'Sehat', `${s.sehat}`, s.alasan.length), kotak('Nama baik', `${s.nama}`));
   const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n);
   $('#a-uang').replaceChildren(...[['Uang pagi tadi', s.uangPagi], ...sum].map(([k, n], i) => { const r = el('tr'); r.append(el('td', '', k), el('td', '', i ? `${n > 0 ? '+' : ''}${rp(n)}` : rp(n))); return r; }));
   const T = s.tanda, ingat = [

@@ -8,6 +8,7 @@ export const ATUR = {
   detikPerJam: 75,            // satu jam di game = 75 detik sungguhan, jadi sehari sekitar 22 menit
   mulaiJam: 6,
   uang: 65,                   // hanya untuk hari contoh ini; di rancangan 31 hari modalnya lebih besar
+  minus: 300,                 // kebutuhan pokok boleh membuat uang minus sampai segini
   sehat: 7, namaBaik: 3, tenaga: 70,
   sewa: 125, jamTagih: 20, jamBatas: 22,
   lapar: 2.4,                 // tenaga yang hilang tiap jam
@@ -89,7 +90,7 @@ export const ORANG = {
   wulan: { nama: 'Mbak Wulan', warna: '#8f1d3a' },
   rani: { nama: 'Rani', warna: '#3f6f96' },
   hansip: { nama: 'Hansip', warna: '#4a6b2f' }, pejabat: { nama: 'Pejabat', warna: '#8a6a1f' }, pocong: { nama: 'Pocong', warna: '#5d6a78' },
-  petugas: { nama: 'Petugas loket', warna: '#1762a8' }, operator: { nama: 'Operator', warna: '#b3264a' }, grup_rt: { nama: 'Grup RT 03', warna: '#2f7d5b' }, penipu: { nama: 'Nomor tidak dikenal', warna: '#5c5c6b' }, hrd: { nama: 'HRD', warna: '#1762a8' }, tanpa_nama: { nama: 'Tanpa nama', warna: '#1b1b2a' },
+  petugas: { nama: 'Petugas loket', warna: '#1762a8' }, operator: { nama: 'Operator', warna: '#b3264a' }, grup_rt: { nama: 'Grup RT 03', warna: '#2f7d5b' }, penipu: { nama: 'Nomor tidak dikenal', warna: '#5c5c6b' }, penagih: { nama: 'Penagih', warna: '#7a1016' }, hrd: { nama: 'HRD', warna: '#1762a8' }, tanpa_nama: { nama: 'Tanpa nama', warna: '#1b1b2a' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },
@@ -276,8 +277,8 @@ function ngobrol(g, id) {
 }
 
 const beli = (g, id, harga, tawar) => ({
-  t: tawar, harga, aksi: () => {
-    g.bayar(harga, id === 'kopi' ? 'Kopi' : BARANG[id]?.nama ?? 'Makan');
+  t: tawar, harga, pokok: id !== 'kopi', aksi: () => {
+    g.bayar(harga, id === 'kopi' ? 'Kopi' : BARANG[id]?.nama ?? 'Makan', id === 'kopi' ? 'biasa' : 'pokok');
     if (id === 'makan') { g.makan(42, 1); g.lewat(25); return { baris: [['layar', 'Nasi, telur, sambal. Tempenya ditambah tanpa bilang apa-apa.']] }; }
     if (id === 'kopi') { g.makan(14); g.lewat(8); return { baris: [['tini', 'Gelasnya balikin.']] }; }
     g.ambil(id); return { baris: [['tini', 'Dimakan, jangan dilihatin.']] };
@@ -311,7 +312,7 @@ export const DIALOG = {
     return {
       baris: [['ida', malam ? `Jam delapan. ${rp(sisa)}.` : `Sewanya kurang ${rp(sisa)}. Saya enggak buru-buru. Jam delapan yang buru-buru.`]],
       pilihan: [
-        { t: 'Bayar lunas', harga: sisa, aksi: () => { g.bayarSewa(sisa); return { baris: [['ida', 'Pas. (menghitung lagi) Pas.'], ['ida', 'Ini kuitansinya. Jarang ada yang minta, jarang ada yang bisa.']] }; } },
+        { t: s.uang < sisa && malam ? 'Bayar lunas, biar minus' : 'Bayar lunas', harga: sisa, pokok: malam, aksi: () => { g.bayarSewa(sisa); return { baris: [['ida', s.uang < 0 ? 'Lunas ke saya. Ke yang lain urusanmu.' : 'Pas. (menghitung lagi) Pas.'], ['ida', 'Ini kuitansinya. Jarang ada yang minta, jarang ada yang bisa.']] }; } },
         s.uang > 5 && s.uang < sisa && { t: `Cicil dulu ${rp(s.uang - 5)}`, aksi: () => { g.bayarSewa(s.uang - 5); return { baris: [['ida', `Saya catat. Kurang ${rp(g.sisaSewa())}.`], ['ida', 'Lima ribunya buat apa?'], ['kamu', 'Buat besok, Bu.']] }; } },
         malam && { t: 'Minta tempo tiga hari', kunci: s.musuh.ida ? 'Bu Ida tidak lupa' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Bu Ida sudah dengar soal kamu' : s.dekat.ida < 2 && 'Bu Ida belum cukup kenal', aksi: () => { g.tempo(); return { baris: [['ida', 'Tiga hari. Saya bukan baik, saya malas cari penghuni baru.']] }; } },
         malam && { t: 'Bilang belum ada', aksi: () => { g.gagalSewa(); return { baris: [['ida', 'Ya sudah. Saya tulis sebagai utang.'], ['ida', 'Tulisannya saya tempel di pintu, biar sama-sama ingat.']] }; } },
@@ -348,7 +349,7 @@ export const DIALOG = {
         beli(g, 'makan', 15, 'Makan di sini'),
         beli(g, 'kopi', 5, 'Kopi hitam'),
         beli(g, 'nasi', 15, 'Bungkus nasi, dibawa'),
-        s.uang < 15 && { t: 'Makan dulu, bayar besok', aksi: () => {
+        !g.mampu(15, 'pokok') && { t: 'Makan dulu, bayar besok', aksi: () => {
           if (s.dekat.tini < 3) return { baris: [['tini', 'Besok itu hari apa? Di kalender saya enggak ada.']] };
           g.utang(15, 'Makan, dicatat Bu Tini'); g.makan(42, 1); g.lewat(25);
           return { baris: [['tini', 'Saya catat. Pakai pensil, biar bisa dihapus.']] };
@@ -391,7 +392,7 @@ export const DIALOG = {
         : [['yanto', jatah <= 0 ? 'Aplikasinya bilang: “Anda sudah hebat hari ini. Pesanan diberikan kepada mitra yang lebih hebat.”' : tunggu > 0 ? 'Belum bunyi. Tunggu sebentar.' : 'Pas. Ada yang masuk.']],
       selesai: () => { s.tanda.kenalYanto = true; },
       pilihan: [
-        !s.motorKe && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : s.uang < ATUR.bensin && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
+        !s.motorKe && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : !g.mampu(ATUR.bensin, 'pokok') && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
           baris: g.setoran() === 0 ? [['yanto', 'Sudah saya lap. Yang belum lunas jangan sampai kotor.'], ['yanto', 'Jam sembilan malam parkir lagi di sini.']] : [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(ATUR.setoran)}.`]], selesai: () => g.pinjamMotor() }) },
         bisa && { t: tunggu > 0 ? `Tunggu pesanan jalan kaki (${tunggu} menit)` : 'Ambil pesanan jalan kaki', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
           if (tunggu > 0) g.lewat(tunggu);
@@ -416,9 +417,9 @@ export const DIALOG = {
   spbu: (g) => ({
     baris: [['layar', g.tangki().bensin > 95 ? 'Tangkinya sudah penuh.' : 'Antreannya pendek. Petugasnya menunjuk angka nol. Kamu melihat angka nol.']],
     pilihan: g.tangki().bensin > 95 ? null : [
-      { t: 'Isi penuh', harga: g.hargaPenuh(), aksi: () => { g.isiBensin(); return { baris: [['layar', 'Angkanya berlari lebih kencang daripada bensinnya.']] }; } },
-      { t: `Isi ${rp(10)} saja`, harga: 10, aksi: () => { g.isiBensin(10); return { baris: [['layar', 'Petugasnya mengangguk. Di sini sepuluh ribu juga pelanggan.']] }; } },
-      g.s.uang < 10 && { t: 'Minta seliter dulu, bayar nanti', aksi: () => { g.ngutangBensin(); return { baris: [['layar', 'Petugasnya melihat motormu, lalu sepatumu, lalu menuang seliter.']] }; } },
+      { t: 'Isi penuh', harga: g.hargaPenuh(), pokok: true, aksi: () => { g.isiBensin(); return { baris: [['layar', 'Angkanya berlari lebih kencang daripada bensinnya.']] }; } },
+      { t: `Isi ${rp(10)} saja`, harga: 10, pokok: true, aksi: () => { g.isiBensin(10); return { baris: [['layar', 'Petugasnya mengangguk. Di sini sepuluh ribu juga pelanggan.']] }; } },
+      !g.mampu(10, 'pokok') && { t: 'Minta seliter dulu, bayar nanti', aksi: () => { g.ngutangBensin(); return { baris: [['layar', 'Petugasnya melihat motormu, lalu sepatumu, lalu menuang seliter.']] }; } },
       { t: 'Nanti dulu' }],
   }),
   batal: (g) => {
@@ -519,7 +520,7 @@ export const DIALOG = {
   // ---- bis ----------------------------------------------------------------------------
   /** naik(gelap) dipanggil kalau pemain jadi naik. */
   bis: (g, r, tujuan, naik) => ({ baris: [['kernet', `Rute ${r.nama}! ${r.lewat}! Yang berdiri geser, yang duduk pura-pura tidur!`], ['layar', `Berikutnya berhenti di ${tujuan}.`]], pilihan: [
-    { t: 'Naik', harga: ATUR.bis.ongkos, aksi: () => { g.naikBis(); return { baris: [['kernet', 'Kosong, kosong! (tidak kosong)']], selesai: () => naik(false) }; } },
+    { t: 'Naik', harga: ATUR.bis.ongkos, pokok: true, aksi: () => { g.naikBis(); return { baris: [['kernet', 'Kosong, kosong! (tidak kosong)']], selesai: () => naik(false) }; } },
     { t: 'Naik lewat pintu belakang, tidak bayar', aksi: () => ({ baris: [['layar', 'Kamu berdiri di belakang orang yang badannya besar.']], selesai: () => naik(true) }) },
     { t: 'Tidak jadi' }] }),
   // ---- dicari hansip ------------------------------------------------------------------
@@ -542,6 +543,7 @@ export const DIALOG = {
       { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
       { t: 'Pamit' }] };
   },
+  masjid: (g) => ({ baris: [['layar', 'Di teras masjid ada tumpukan nasi kotak. Seorang bapak melihatmu, lalu melihat kotaknya, lalu menggeser duduknya.'], ['warga', 'Sudah makan belum? Kalau sudah, makan lagi. Ini harus habis.']], pilihan: [{ t: 'Duduk dan makan', aksi: () => { g.makanMasjid(); return { baris: [['layar', 'Tidak ada yang bertanya kamu siapa. Kamu diberi kerupuk dua.']] }; } }, { t: 'Terima kasih, Pak' }] }),
   tempat: (g, t) => ({ baris: [['layar', t]] }),
 
   // ---- pintu rumah ------------------------------------------------------------
@@ -672,10 +674,11 @@ export function penutup(g) {
   if (s.jahat.rampas || s.jahat.hasil) return ['Tanganmu masih sakit', 'Uangnya cukup untuk makan. Kamu makan pelan-pelan, karena buku jarimu lecet.'];
   if (s.maling.dijual) return ['Uang siapa ini', 'Tumpukannya tidak muat di telapak tangan. Di suatu rumah, seseorang masih berdiri di tempat kendaraannya tadi.'];
   if (s.preman.menang > 1) return ['Namamu disebut orang', 'Ada yang menaruh gorengan di depan pintumu, tanpa nama. Buku jarimu perih waktu memegang yang masih panas.'];
-  if (s.hari > 1) return judulHari(g);
   if (s.shift.laku >= 15) return ['Suaramu habis', 'Seharian kamu menyebut dua kata, tisu dan air. Waktu mau berdoa, yang keluar juga itu.'];
   if (s.shift.toko && s.sewa.status === 'lunas') return ['Kembaliannya pas', 'Kamu tidur sambil menghitung kembalian orang. Punyamu sendiri belum ketemu.'];
   if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewanya lunas dengan uang orang lain. Di luar, sebuah buku kecil punya satu nama baru.'];
+  if (s.hari > 1 && (s.uang > -100 || s.hari === 7)) return judulHari(g);
+  if (s.uang < 0 && (s.hari === 1 || s.uang <= -100)) return ['Minus, dan masih bangun besok', `Dompetmu kosong, dan di bawah kosong itu masih ada ${rp(-s.uang)}. Hidup tidak bertanya dulu.`];
   if (s.sewa.status === 'utang') return ['Masih berutang', 'Kertas kecil di pintumu bergerak kena angin. Angkanya jelas dibaca dari gang.'];
   if (s.sewa.status === 'tempo') return ['Dikasih tiga hari', 'Belum lunas, tapi ada yang mau menunggu. Itu juga semacam uang.'];
   if (s.uang >= 40) return ['Ada sisanya', 'Kamu menyusun uang di lantai. Tumpukan terakhir akhirnya punya nama: besok.'];

@@ -78,3 +78,9 @@ test('simpanan bisa dibuka lagi', () => {
   const h = new Hari(JSON.parse(JSON.stringify(g.s)));
   assert.deepEqual(h.s, g.s); assert.equal(PESANAN.length, ATUR.maksAntar);
 });
+
+test('uang boleh minus: pokok sampai batas, denda tanpa batas, yang lain tetap tunai', () => {
+  const g = mulai(); g.s.uang = 10; assert.throws(() => g.bayar(20, 'baju')); g.bayar(15, 'makan', 'pokok'); assert.equal(g.s.uang, -5); assert.ok(!g.mampu(1)); assert.ok(!g.mampu(ATUR.minus, 'pokok'));
+  g.bayar(2000, 'denda', 'wajib'); assert.equal(g.s.uang, -2005); assert.equal(g.tunai(), 0); assert.ok(g.tujuan()); g.makanMasjid(); assert.equal(g.s.makan, 1);
+  g.s.sewa.status = 'lunas'; g.s.hari = 2; g.tamat(); assert.ok(g.besok()); assert.equal(g.s.uang, -2005);
+});

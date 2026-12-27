@@ -75,7 +75,7 @@ export function titikKejadian(k, hero, bebas, acak) {
 export function dialogKejadian(g, k, selesai) {
   const siapa = k.siapa ?? 'warga';
   return { baris: [['layar', k.buka]], pilihan: [
-    ...k.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
+    ...k.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
     !k.berkendara && { t: 'Lewat saja', aksi: () => { g.lewatiKejadian(k); selesai(false); return k.lewat ? { baris: [['layar', k.lewat]] } : null; } }] };
 }
 

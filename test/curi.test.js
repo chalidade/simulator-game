@@ -38,7 +38,7 @@ test('buronan bisa kabur membawa uang atau menyerahkan diri', () => {
 
 test('tertangkap: ganti rugi, Mas Yanto dan Bu Ida tahu; yang kedua mengakhiri hari', () => {
   const g = mulai(), jam = g.jam(); g.curi(0, di, 1); opsi(DIALOG.tertangkap(g), 'Mengaku').aksi().selesai();
-  assert.equal(g.s.curian, null); assert.ok(g.jam() >= jam + 2); assert.equal(g.s.uang + g.totalUtang(), 0 + ATUR.gantiMotor - ATUR.uang); assert.ok(opsi(DIALOG.yanto(g), 'Pinjam motor').kunci);
+  assert.equal(g.s.curian, null); assert.ok(g.jam() >= jam + 2); assert.equal(g.s.uang, ATUR.uang - ATUR.gantiMotor); assert.ok(opsi(DIALOG.yanto(g), 'Pinjam motor').kunci);
   g.curi(1, di, 1); opsi(DIALOG.tertangkap(g), '“Saya').aksi().selesai(); assert.ok(g.s.tamat); assert.equal(penutup(g)[0], 'Kamar gratis'); assert.ok(g.s.sehat >= 0);
 });
 

@@ -31,13 +31,13 @@ test('mobil yang telat dijemput rentalnya dengan denda; nama buruk tidak diperca
 test('menjual mobil rental langsung jadi buronan', () => { const g = mulai(); g.sewa('mobil'); opsi(DIALOG.jualSewaan(g), 'Jual').aksi().selesai(); assert.ok(g.s.buron); assert.equal(g.s.sewaan, null); assert.equal(g.hasilKotor(), ATUR.mobil.jual); });
 
 test('menabrak: menolong mahal tapi bersih, kabur murah tapi dicari', () => {
-  const a = mulai(0), n = a.s.nama; a.menabrak(2, 'raka'); opsi(DIALOG.tabrak(a, 'raka', 2, () => {}), 'puskesmas').aksi().selesai(); assert.equal(a.s.nama, n); assert.equal(a.totalUtang(), ATUR.tabrak.obat - ATUR.uang); assert.equal(a.s.buronPada, null);
+  const a = mulai(0), n = a.s.nama; a.menabrak(2, 'raka'); opsi(DIALOG.tabrak(a, 'raka', 2, () => {}), 'puskesmas').aksi().selesai(); assert.equal(a.s.nama, n); assert.equal(a.s.uang, ATUR.uang - ATUR.tabrak.obat); assert.equal(a.s.buronPada, null);
   const b = mulai(0); b.menabrak(2, 'raka'); opsi(DIALOG.tabrak(b, 'raka', 2, () => {}), 'Kabur').aksi().selesai(); assert.equal(b.s.nama, 0); assert.equal(b.s.jejakKotor, ATUR.tabrak.jejak); b.lewat(ATUR.jedaBuron[0] + 1); assert.ok(b.s.buron); assert.equal(penutup(b)[0], 'Suara benturannya');
   const c = mulai(0); c.menabrak(0, 'raka'); c.tamat(); assert.equal(c.s.tabrak.lari, 1);
 });
 
 test('mobil curian: mahal, sering ketahuan, ganti ruginya besar', () => {
-  assert.equal(parkiran(100), MOBIL_PARKIR[0]); const g = mulai(.6); g.curi(100, { x: 0, z: 0, h: 0 }, 0); assert.ok(g.s.curian.dicari); assert.equal(g.kataCurian(), 'mobil'); assert.ok(g.jebakan()); assert.equal(g.hargaCurian(), 4200); g.tertangkap(false); assert.equal(g.totalUtang(), ATUR.curiMobil.ganti - ATUR.uang); assert.ok(penutup(g));
+  assert.equal(parkiran(100), MOBIL_PARKIR[0]); const g = mulai(.6); g.curi(100, { x: 0, z: 0, h: 0 }, 0); assert.ok(g.s.curian.dicari); assert.equal(g.kataCurian(), 'mobil'); assert.ok(g.jebakan()); assert.equal(g.hargaCurian(), 4200); g.tertangkap(false); assert.equal(g.s.uang, ATUR.uang - ATUR.curiMobil.ganti); assert.ok(penutup(g));
 });
 test('bis: ongkos dibayar, menyelinap meninggalkan jejak dan bisa ketahuan', () => {
   const g = new Hari(); const u = g.s.uang; g.naikBis(); assert.equal(g.s.uang, u - 4);
