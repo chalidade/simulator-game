@@ -14,7 +14,8 @@ export const awal = () => ({
   ojek: null, ojekKe: 0, ojekBuka: 0, narik: 0, dilewati: 0, bintang: [],   // ojek: { i, tahap: tawar | jemput | antar, mulai, batas, goyang }
   curian: null, pakaiCuri: false, hilang: [],   // curian: { i, x, z, h, asal, bensin, lapor, dicari, curiga }; hilang: nomor motor parkir yang tidak di tempatnya
   maling: { dicuri: 0, tertangkap: 0, dijual: 0, dikembalikan: 0, dikenali: false, hasil: 0, korban: [], motor: [] },   // motor: { i, akhir: dijual | kembali | tertangkap | ditinggal, ganti }, dipakai hari-hari berikutnya
-  jahat: { pukul: 0, palak: 0, rampas: 0, hasil: 0, kantor: 0 }, musuh: {},   // musuh: warga bernama yang pernah dipukul
+  jahat: { pukul: 0, palak: 0, rampas: 0, hasil: 0, kantor: 0, korban: [] }, musuh: {}, ditangkap: 0,   // korban: { siapa, terlihat, uang, diganti }; ditangkap: semua kasus dihitung bersama
+    // musuh: warga bernama yang pernah dipukul
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
   jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang
   kejadian: 0, hantu: true, tamat: false,
@@ -22,7 +23,7 @@ export const awal = () => ({
 
 /** Aturan hari: jam, uang, koper, tagihan. Tidak tahu apa-apa soal tampilan. */
 export class Hari extends EventTarget {
-  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling } }; }
+  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat } }; }
 
   #umum(jenis, isi) { this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
   kabar(teks, nada = 'biasa') { this.#umum('kabar', { teks, nada }); }
@@ -164,10 +165,10 @@ export class Hari extends EventTarget {
   pulangkanCurian() { const s = this.s, tahu = s.curian.dicari; this.#lepasCurian('kembali'); s.maling.dikembalikan++; if (tahu) this.namaBaik(-1); return tahu; }
   /** Tertangkap warga. Yang kedua berakhir di kantor polisi. */
   tertangkap(bohong) {
-    const s = this.s; this.#lepasCurian('tertangkap'); s.maling.tertangkap++; if (bohong) s.jejakKotor++; s.maling.dikenali = true;
+    const s = this.s; this.#lepasCurian('tertangkap'); s.maling.tertangkap++; s.ditangkap++; if (bohong) s.jejakKotor++; s.maling.dikenali = true;
     s.sehat = Math.max(1, s.sehat - (bohong ? 3 : 1)); this.namaBaik(-2); this.dekat('yanto', -1); this.dekat('ida', -1);
     const n = Math.min(ATUR.gantiMotor, s.uang); if (n) this.bayar(n, 'Ganti rugi motor'); s.maling.motor.at(-1).ganti = n === ATUR.gantiMotor; if (n < ATUR.gantiMotor) this.utang(ATUR.gantiMotor - n, 'Ganti rugi motor');
-    if (s.maling.tertangkap > 1) this.dipenjara(); else this.lewat(120);
+    if (s.ditangkap > 1) this.dipenjara(false, true); else this.lewat(120);
   }
   // ---- memukul dan memalak ----
   /** Uang hasil kejahatan yang belum disita. */
@@ -178,14 +179,16 @@ export class Hari extends EventTarget {
     const s = this.s; if (saksi) this.namaBaik(-nama); else s.jejakKotor++;
     if (!s.buron && s.buronPada === null && this.acak() < (saksi ? ATUR.laporTerlihat : ATUR.laporSepi)) { s.buronPada = s.menit + ATUR.jedaBuron[saksi ? 0 : 1]; s.buronKarena = 'Korbanmu melapor, dan ingat wajahmu. Kamu buronan.'; }
   }
-  memukul(saksi) { this.s.jahat.pukul++; this.#akibat(saksi, 1); }
-  palak(uang, saksi) { const s = this.s; s.jahat.palak++; if (uang) { s.jahat.hasil += uang; this.dapat(uang, 'Hasil malak'); } this.#akibat(saksi, 1); }
-  rampas(uang, saksi) { const s = this.s; s.jahat.rampas++; s.jahat.hasil += uang; this.dapat(uang, 'Ambil dari dompet orang'); this.#akibat(saksi, 2); }
+  /** Satu catatan per korban; dipukul lalu diambil uangnya tetap satu orang. */
+  #korban(siapa, saksi, uang = 0, lanjut = false) { const l = this.s.jahat.korban, k = lanjut && l.at(-1)?.siapa === siapa ? l.at(-1) : null; if (k) { k.terlihat ||= saksi > 0; k.uang += uang; } else l.push({ siapa, terlihat: saksi > 0, uang, diganti: false }); }
+  memukul(saksi, siapa) { this.s.jahat.pukul++; this.#korban(siapa, saksi); this.#akibat(saksi, 1); }
+  palak(uang, saksi, siapa) { const s = this.s; this.#korban(siapa, saksi, uang); s.jahat.palak++; if (uang) { s.jahat.hasil += uang; this.dapat(uang, 'Hasil malak'); } this.#akibat(saksi, 1); }
+  rampas(uang, saksi, siapa) { const s = this.s; this.#korban(siapa, saksi, uang, true); s.jahat.rampas++; s.jahat.hasil += uang; this.dapat(uang, 'Ambil dari dompet orang'); this.#akibat(saksi, 2); }
   /** Memukul warga yang namanya kamu tahu. */
-  pukulKenal(id) { const s = this.s; if (s.musuh[id]) return false; s.musuh[id] = true; s.jahat.pukul++; if (s.dekat[id]) this.dekat(id, -5); this.namaBaik(-2); return true; }
+  pukulKenal(id) { const s = this.s; if (s.musuh[id]) return false; s.musuh[id] = true; s.jahat.pukul++; this.#korban(id, 1); if (s.dekat[id]) this.dekat(id, -5); this.namaBaik(-2); return true; }
   /** Kalah dari warga: kantor polisi. Yang kedua, atau kalau sudah buronan, langsung ditahan. */
   dikeroyok() {
-    const s = this.s; s.jahat.kantor++; s.sehat = Math.max(1, s.sehat - 3); if (s.jahat.kantor > 1 || s.buron) return void this.dipenjara(); this.#sita(); this.namaBaik(-2); s.buronPada = null;
+    const s = this.s; s.jahat.kantor++; s.ditangkap++; s.sehat = Math.max(1, s.sehat - 3); if (s.ditangkap > 1 || s.buron) return void this.dipenjara(false, true); this.#sita(); this.namaBaik(-2); s.buronPada = null;
     const n = Math.min(ATUR.dendaPukul, s.uang); if (n) this.bayar(n, 'Denda dan ganti rugi'); if (n < ATUR.dendaPukul) this.utang(ATUR.dendaPukul - n, 'Denda dan ganti rugi'); this.lewat(240);
   }
   pingsan() { this.s.sehat = Math.max(1, this.s.sehat - 1); this.lelah(15); this.lewat(30); }
@@ -193,8 +196,8 @@ export class Hari extends EventTarget {
   keributan() { this.#jadiBuron('Polisi datang. Lari!'); this.#umum('dikejar'); }
 
   /** Akhir untuk buronan: uangnya disita, harinya selesai. */
-  dipenjara(serah = false) {
-    const s = this.s; this.#sita(); s.tanda[serah ? 'serah' : 'sel'] = true; this.namaBaik(serah ? -1 : -2); if (s.curian) this.#lepasCurian('tertangkap'); this.tamat();
+  dipenjara(serah = false, terhitung = false) {
+    const s = this.s; if (!terhitung) s.ditangkap++; this.#sita(); s.tanda[serah ? 'serah' : 'sel'] = true; this.namaBaik(serah ? -1 : -2); if (s.curian) this.#lepasCurian('tertangkap'); this.tamat();
   }
   kabur() { const s = this.s; this.bayar(ATUR.ongkosKabur, 'Tiket bus'); s.tanda.kabur = true; s.nama = 0; if (s.curian) this.#lepasCurian('ditinggal'); this.tamat(); }
 

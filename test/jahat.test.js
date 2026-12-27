@@ -29,3 +29,8 @@ test('dikeroyok: kantor polisi, uang hasil disita, denda; yang kedua ditahan', (
 test('memukul kenalan: hubungannya habis dan dia tidak mau melayani lagi', () => {
   const g = mulai(); g.dekat('tini', 3); assert.ok(g.pukulKenal('tini')); assert.equal(g.s.dekat.tini, 0); assert.ok(!DIALOG.tini(g).pilihan); assert.equal(g.pukulKenal('tini'), false);
 });
+
+test('korban dicatat satu per orang, dan semua penangkapan dihitung bersama', () => {
+  const g = mulai(); g.memukul(0, 'raka'); g.rampas(60, 2, 'raka'); g.palak(0, 0, 'wati'); assert.deepEqual(g.s.jahat.korban, [{ siapa: 'raka', terlihat: true, uang: 60, diganti: false }, { siapa: 'wati', terlihat: false, uang: 0, diganti: false }]);
+  g.curi(1, { x: 0, z: 0, h: 0 }, 1); g.tertangkap(false); assert.equal(g.s.ditangkap, 1); g.dikeroyok(); assert.equal(g.s.ditangkap, 2); assert.ok(g.s.tamat);
+});

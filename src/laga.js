@@ -46,7 +46,7 @@ export function buatLaga({ hero, warga, kolam, sibuk, ramai, tembok, pandang, or
     if (t.id && !t.f) { const p = warga[t.id]; if (t.id !== 'kakek') { p.kenaPukul = .4; kabari.bunyi(); } kabari.kenal(t.id, saksi(x, z, t.id)); if (t.id === 'rompal') { p.laga = { id: 'rompal', p, hp: 9, mode: 'lawan', t: 0, cd: .6, aksi: null, kena: .3, jatuh: 0 }; semua.push(p.laga); } return; }
     const f = t.f ?? ambil(t.o, 'diam'); if (!f) return; const lihat = saksi(f.p.position.x, f.p.position.z);
     f.hp -= kuat; f.kena = .35; kabari.bunyi();
-    if (!f.dipukul && !f.massa) { f.dipukul = true; kabari.memukul(lihat.length); if (f.id !== 'rompal') mode(f, peluang() < KORBAN[f.id].berani ? 'lawan' : 'lari'); }
+    if (!f.dipukul && !f.massa) { f.dipukul = true; kabari.memukul(lihat.length, f.id); if (f.id !== 'rompal') mode(f, peluang() < KORBAN[f.id].berani ? 'lawan' : 'lari'); }
     if (f.hp <= 0) { mode(f, 'jatuh'); f.dompet ??= f.massa || !f.o ? null : KORBAN[f.id]; }
     if (lihat.length && kerubung(lihat) && !ribut) { ribut = .01; kabari.keroyok(); }
   }
