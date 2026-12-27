@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { FONT, smile } from './bahan.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { FONT, bahanKarung, bentukKarung, makeCanvas, smile, texture } from './bahan.js';
 import { alatBentuk, lukisBaris } from './momen.js';
 import { TULISAN } from './pembuka-data.js';
 
@@ -7,6 +8,12 @@ import { TULISAN } from './pembuka-data.js';
 const kisi = (w, h, f) => { const l = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) l.push(f(i, j)); return l; };
 const rangkaian = (geo, warna, letak, opsi) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .9, ...opsi }), letak.length), O = new THREE.Object3D(), C = new THREE.Color(); letak.forEach(([x, y, z, a = 1, b = a, c = a, ry = 0, w = warna], i) => { O.position.set(x, y, z); O.scale.set(a, b, c); O.rotation.set(0, ry, 0); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C.set(w)); }); m.castShadow = m.receiveShadow = true; return m; };
 const KOTAK = new THREE.BoxGeometry(1, 1, 1);
+/** Kain kursi bis: merah tua bermotif belah ketupat. */
+function motifKursi() { const [c, g] = makeCanvas(128, 128); g.fillStyle = '#7d2632'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.save(); g.translate(i * 32 + 16, j * 32 + 16); g.rotate(Math.PI / 4); g.fillStyle = (i + j) % 2 ? '#973744' : '#5f1b27'; g.fillRect(-8, -8, 16, 16); g.fillStyle = '#c9a35a'; g.fillRect(-2, -2, 4, 4); g.restore(); } const t = texture(c, true); t.repeat.set(2, 3); return t; }
+/** Barisan padi di petak sawah. */
+function barisPadi() { const [c, g] = makeCanvas(256, 256); g.fillStyle = '#c9d3a8'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 13) for (let x = 0; x < 256; x += 5) { g.fillStyle = ['#ffffff', '#eef6d8', '#dfe9bd'][(x * 7 + y) % 3]; g.beginPath(); g.ellipse(x + (x * y) % 4, y + 5 + (x * 3) % 3, 3.4, 4.6, 0, 0, 7); g.fill(); } g.fillStyle = '#8d8458'; for (const [x, y, w, h] of [[0, 0, 256, 6], [0, 250, 256, 6], [0, 0, 6, 256], [250, 0, 6, 256]]) g.fillRect(x, y, w, h); return texture(c); }
+/** Rumah kampung di kejauhan: beratap pelana, berteras, berpintu. */
+function rumahDesa(b, x, z, cat) { b.kotak(cat, x, .55, z, 3, 1.9, 2.4); for (const s of [-1, 1]) b.kotak('#a5522f', x, 1.98, z + s * .78, 3.7, .1, 1.9, [s * .52, 0, 0]); for (const s of [-1.45, 1.45]) b.kotak(cat, x + s, 1.75, z, .1, .7, .9); b.kotak('#5a3a24', x, .3, z + 1.22, .6, 1.35, .05); for (const s of [-.95, .95]) b.kotak('#33454d', x + s, .7, z + 1.22, .6, .6, .05); b.kotak('#a5522f', x, 1.36, z + 1.85, 3.3, .07, 1.2, [.2, 0, 0]); for (const s of [-1.45, 1.45]) b.kotak('#e9e4da', x + s, .4, z + 2.3, .1, 1.7, .1); }
 
 /** Koper Bapak berdiri, dengan roda yang tinggal tiga. */
 export function koperBerdiri(props) {
@@ -51,7 +58,7 @@ export function buatPanggung({ props, orangToga, foto }) {
     a.kotak('#8a6240', 1.35, .43, .5, 1.5, .05, .42); for (const x of [.7, 2]) a.kotak('#6b4a2e', x, .21, .5, .06, .42, .36); a.tabung('#a5643c', -2.5, .16, .5, .17, .32); a.bola('#4f8a3f', -2.5, .5, .5, .26, .28, .26);
     a.model('mango_tree', -9.5, 0, -1.5, 0); a.model('coconut_palm', 8.5, 0, -3.5, 1); a.model('coconut_palm', -9, 0, -6, 2.2); a.model('banana_plant', 7, 0, -4.5, .7); a.model('banana_plant', -6, 0, -4, 2); a.model('mango_tree', 13, 0, -9, 2);
     for (const [x, z, r, h, w] of [[-26, -40, 20, 9, '#6d8f63'], [6, -46, 26, 13, '#7a9a78'], [34, -40, 19, 8, '#6d8f63']]) a.bola(w, x, -1, z, r, h, 12);
-    t.karung = new THREE.Group(); const k = alatBentuk(t.karung, { props, cetakan: {} }); for (const [x, y, z, r] of [[1.6, 0, 2.6, 0], [2.2, 0, 2.75, .3], [1.9, .26, 2.7, 1.4], [2.75, 0, 2.6, .1]]) k.model('goods_sack', x, y, z, r); t.karung.visible = false; g.add(t.karung);
+    t.karung = new THREE.Group(); for (const [x, y, z, r, tegak] of [[1.85, .17, 2.6, .1], [2.3, .17, 2.75, .25], [2.75, .17, 2.6, .05], [2.05, .46, 2.65, .2], [2.52, .46, 2.7, .1], [2.28, .74, 2.68, .3], [1.45, .4, 2.35, .4, 1]]) { const m = new THREE.Mesh(bentukKarung(.24), bahanKarung()); m.scale.setScalar(.82); m.position.set(x, y, z); m.rotation.set(tegak ? -1.35 : 0, r, 0); m.castShadow = m.receiveShadow = true; t.karung.add(m); } t.karung.visible = false; g.add(t.karung);
   }
   { // meja makan, malam
     const [a, t, g] = baru('meja'), W = '#d9c9a4'; a.kotak('#8f4632', 0, -.03, 0, 6, .06, 5); dinding(a, W, 0, 1.5, -1.56, 6, 3); a.kotak(W, 2.5, 1.5, 0, .12, 3, 5); a.kotak(W, -2.9, 1.5, 0, .12, 3, 5); a.kotak('#c9bda0', 0, 3, 0, 6, .05, 5);
@@ -90,9 +97,19 @@ export function buatPanggung({ props, orangToga, foto }) {
   }
   { // di dalam bis: jendela, dan negeri yang lewat di belakangnya
     const [a, t, g] = baru('bis'), H = '#3a3f46', Z = -.62; a.kotak('#c9cdc8', 0, .45, Z, 5, .95, .08); a.kotak('#c9cdc8', 0, 2.08, Z, 5, .5, .08); for (const x of [-1.32, 1.02]) a.kotak(H, x, 1.38, Z, .1, .95, .1); a.kotak(H, 0, .93, Z, 5, .05, .11); a.kotak(H, 0, 1.83, Z, 5, .05, .11); a.kotak('#e2e4de', 0, 2.35, .4, 5, .05, 2.2); a.kotak('#4a4e55', 0, -.02, .4, 5, .05, 2.2);
-    for (const x of [.3, 1.35, -1.5]) { a.kotak('#8a2f3a', x + .02, .4, -.1, .46, .12, .9); a.kotak('#8a2f3a', x + .24, .82, -.1, .1, .8, .9, [0, 0, -.12]); a.kotak('#e9e2cf', x + .27, 1.17, -.1, .09, .18, .84, [0, 0, -.12]); }
+    // kursi berdua yang empuk, dengan kain putih di sandarannya
+    const kain = new THREE.MeshStandardMaterial({ map: motifKursi(), roughness: .95 }), putih = a.cat('#efe9da', { roughness: 1 }), empuk = (l, t2, d, r) => new RoundedBoxGeometry(l, t2, d, 5, r), alas = empuk(.5, .15, .43, .06), sandar = empuk(.15, .74, .43, .065), tutup = empuk(.168, .23, .4, .07), tangan = empuk(.42, .05, .055, .024);
+    const taruh = (geo, bahan, x, y, z, miring = 0) => { const m = new THREE.Mesh(geo, bahan); m.position.set(x, y, z); m.rotation.z = miring; m.castShadow = m.receiveShadow = true; g.add(m); };
+    for (const x of [.3, 1.35, -1.5]) for (const z of [-.33, .13]) { taruh(alas, kain, x + .02, .4, z); taruh(sandar, kain, x + .27, .82, z, -.12); taruh(tutup, putih, x + .3, 1.1, z, -.12); if (z > 0) taruh(tangan, a.cat('#2b2d33', { roughness: .5 }), x + .04, .64, z + .245); a.tabung('#5b6068', x + .02, .17, z, .022, .34); }
+    for (const x of [-1.24, .94]) for (let i = 0; i < 4; i++) a.tabung('#7a2430', x + (i - 1.5) * .034 * (x < 0 ? 1 : -1), 1.4, Z + .09, .024, .84);      // gorden yang diikat
+    a.tabung('#c9ccd0', 0, 1.9, Z + .1, .009, 5, [0, 0, Math.PI / 2]); a.kotak('#aeb3b6', 0, 2.0, -.36, 5, .03, .4); a.kotak('#d7dad8', 0, 2.05, -.17, 5, .1, .02);
     const gulir = t.gulir = []; const lapis = (nama, jarak, laju, f) => { const l = new THREE.Group(); f(alatBentuk(l, { props, cetakan: {} }), l); l.visible = false; g.add(l); gulir.push({ nama, l, jarak, laju }); };
-    lapis('sawah', 64, 15, (b, l) => { l.add(rangkaian(KOTAK, '#7fae3e', kisi(32, 9, (i, j) => [(i - 16) * 4 + (j % 2), -.6 + (j % 3) * .04, -4 - j * 7, 3.7, .3, 6.4, 0, ['#8fb944', '#75a53b', '#a3bf57', '#6d9c44'][(i * 3 + j * 5) % 4]]))); for (let i = 0; i < 4; i++) for (const o of [0, 64]) { const x = (i * 16 + o) - 64; b.model('coconut_palm', x, -.5, -13 - (i % 3) * 7, i); b.model('banana_plant', x + 7, -.5, -9 - (i % 2) * 5, i); b.kotak('#b98a52', x + 10, .4, -24, 2.2, 1.6, 2); b.kotak('#7a5530', x + 10, 1.5, -24, 3, .5, 2.8); } });
+    lapis('sawah', 64, 15, (b, l) => {
+      const petak = kisi(32, 9, (i, j) => [(i - 16) * 4 + (j % 2), -.6 + (j % 3) * .03, -4 - j * 7, 3.72, .3, 6.5, 0, ['#8fb944', '#75a53b', '#a3bf57', '#6d9c44'][(i * 3 + j * 5) % 4]]); l.add(rangkaian(KOTAK, '#fff', petak, { map: barisPadi() })); l.add(rangkaian(KOTAK, '#8b7a4c', [[0, -.62, -32, 260, .24, 66]]));
+      for (const o of [-64, 0, 64]) for (const [x, z, w, d] of [[2, -22, 14, 5], [26, -30, 18, 7], [46, -24, 12, 5]]) l.add(rangkaian(new THREE.SphereGeometry(1, 12, 9), '#4f7f3a', kisi(7, 1, (i) => [x + o - 32 + (i / 6 - .5) * w, .6 + (i % 2) * .5, z - 5 - (i % 3) * d * .3, 1.9 + (i % 3) * .5, 1.7 + (i % 2) * .8, 1.6, 0, ['#4f7f3a', '#5d8d42', '#456f35'][i % 3]])));
+      for (const o of [-64, 0, 64, 128]) for (const [x, z, r, t2] of [[-20, -92, 26, 13], [8, -104, 34, 19], [34, -90, 24, 11]]) b.bola('#8fae9f', x + o - 32, -1, z, r, t2, 12);
+      for (let i = 0; i < 4; i++) for (const o of [0, 64]) { const x = i * 16 + o - 64; b.model('coconut_palm', x, -.5, -13 - (i % 3) * 7, i); b.model('banana_plant', x + 7, -.5, -9 - (i % 2) * 5, i); rumahDesa(b, x + 10, -24, ['#e9dfc4', '#cfe0d8', '#ead0c0', '#e4e4da'][i]); }
+    });
     lapis('tol', 60, 27, (b, l) => { b.kotak('#777b7f', 0, -.75, -8, 260, .1, 12); b.kotak('#8fae62', 0, -.8, -60, 260, .1, 92); b.kotak('#c4c9cc', 0, .1, -3.2, 260, .28, .06); const tiang = kisi(30, 1, (i) => [(i - 15) * 6, -.3, -3.2, .12, .9, .12]); l.add(rangkaian(KOTAK, '#9aa0a4', tiang)); for (const o of [-60, 0]) for (const x of [0, 30]) { b.kotak('#aeb4b8', x + o, 3, -14, .16, 8, .16); b.kotak('#aeb4b8', x + o, 7, -13, .1, .1, 2.4); } b.papan(9, 3.4, -50, 4.4, -16, 0, lukisBaris('#1d7d4c', [['JAKARTA', .5, '#fff'], ['macet 12 km lagi', .3, '#ffc914']])); b.papan(9, 3.4, 10, 4.4, -16, 0, lukisBaris('#1d7d4c', [['JAKARTA', .5, '#fff'], ['macet 12 km lagi', .3, '#ffc914']])); l.add(rangkaian(new THREE.SphereGeometry(1, 10, 8), '#5f8a4a', kisi(30, 1, (i) => [(i - 15) * 8, 0, -26 - (i * 5) % 9, 4, 3 + (i * 7) % 3, 4]))); });
     lapis('gedung', 72, 13, (b, l) => { b.kotak('#6a6d72', 0, -.75, -50, 260, .1, 98); const gd = kisi(24, 3, (i, j) => { const h = 9 + ((i * 17 + j * 29) % 24) * (1 + j * .4), x = ((i % 12) * 6 - 36) + (i >= 12 ? 72 : 0) + j * 2 - 36; return [x, h / 2 - .8, -14 - j * 13, 4.4, h, 5, 0, ['#8d9aa8', '#a7a49c', '#6f8394', '#b7b2a6', '#7d7f8a'][((i % 12) * 3 + j) % 5]]; }); l.add(rangkaian(KOTAK, '#fff', gd)); const jd = []; for (const [x, , z, , h] of gd) for (let y = 1; y < h - 2; y += 2.2) jd.push([x, y, z + 2.53, 3.7, .9, .05]); l.add(rangkaian(KOTAK, '#ffe0a0', jd.filter((_, i) => i % 3), { emissive: '#ffcf80', emissiveIntensity: .35, roughness: .3 })); });
     t.kaca = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .9), new THREE.MeshStandardMaterial({ color: '#dfe9ef', transparent: true, opacity: .1, roughness: .08 })); t.kaca.position.set(-.15, 1.38, Z + .02); g.add(t.kaca);

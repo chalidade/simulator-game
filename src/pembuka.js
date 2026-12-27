@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { ASAL_BIASA, BAWAAN, JUMLAH_BAWAAN, ONGKOS, periksaAsal } from './asal.js';
-import { smile } from './bahan.js';
+import { bahanKarung, bentukKarung, smile } from './bahan.js';
 import { ORANG } from './data.js';
 import { buatPanggung } from './panggung.js';
 import { ADEGAN, JEDA, LAMARAN, PESAN_RANI } from './pembuka-data.js';
-import { LOOKS_KOTA, LOOKS_PEMBUKA, makePerson, pose, rompiJuru, toga } from './people.js';
+import { LOOKS_KOTA, LOOKS_PEMBUKA, genggam, makePerson, pegangPipih, pose, rompiJuru, toga } from './people.js';
 import { cetak } from './ramai.js';
 import { softSpot } from './sky.js';
 import { air, batuk, dengungBis, petik, play, tepukTangan } from './sound.js';
@@ -41,7 +41,6 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const tampil = (...l) => { for (const p of Object.values(orang)) p.object.visible = l.includes(p); hero.object.visible = l.includes(hero); };
   function berdiri(p, x, z, h) { p.talk(0); p.express(null); p.move(0, 0); if (p.state !== 'free') p.state = 'free'; p.speed = 0; letak(p, x, z, h); maju(p, 14); letak(p, x, z, h); }
   function duduk(p, x, z, h) { berdiri(p, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 160 && p.state !== 'sitting'; i++) p.update(.05); maju(p, 6); }
-  const tulang = (p, nama) => { let b; p.object.traverse((o) => { if (o.isBone && o.name === nama) b = o; }); return b; };
   let toge = null;      // toga yang disewa: dipasang sekali, lalu disembunyikan
 
   function siap() {
@@ -52,7 +51,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     orang.rektor = buat('rektor', { ...LOOKS_PEMBUKA.bapak, shirtMap: null, shirt: '#1d1d24', cuff: '#1d1d24' }); toga(orang.rektor, '#b3262c'); toge ??= toga(hero); toge(false);
     foto = new THREE.WebGLRenderTarget(960, 640, { type: THREE.HalfFloatType, samples: 4 }); T = buatPanggung({ props, orangToga: cetakan, foto: foto.texture }); for (const k in T) scene.add(T[k].grup);
     telepon = new THREE.Group(); const badan = new THREE.Mesh(new THREE.BoxGeometry(.068, .145, .009), new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 })), layar = new THREE.Mesh(new THREE.PlaneGeometry(.06, .13), new THREE.MeshBasicMaterial({ color: '#cfe4ff' })); layar.position.z = .0052; telepon.add(badan, layar); telepon.visible = false; hero.object.add(telepon);
-    karung = new THREE.Group(); for (const { geometry, material } of props.goods_sack) karung.add(new THREE.Mesh(geometry, material)); karung.visible = false; hero.object.add(karung);
+    karung = new THREE.Mesh(bentukKarung(.24), bahanKarung()); karung.castShadow = karung.receiveShadow = true; karung.visible = false; hero.object.add(karung);
     // foto keluarga diambil sekali, supaya bingkainya sudah terisi walau videonya dilewati
     pasang(ADEGAN.find((a) => a.id === 'foto')); hero.express('happy'); orang.ibu.express('happy'); orang.sari.express('happy'); for (const p of [hero, orang.ibu, orang.sari]) maju(p, 20); const c = new THREE.PerspectiveCamera(30, 1.5, .1, 60); c.position.set(-.05, 1.4, 4.4); c.lookAt(-.05, 1.05, 0); c.updateMatrixWorld();
     const n = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(foto); renderer.shadowMap.needsUpdate = true; renderer.render(scene, c); renderer.setRenderTarget(null); renderer.toneMapping = n;
@@ -79,7 +78,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const PANGGUNG = { aula: 'aula', bangga: 'aula', foto: 'foto', teras: 'rumah', batuk: 'rumah', kabar: 'rumah', karung: 'rumah', meja: 'meja', kaleng: 'meja', kalender: 'meja', koper: 'kamar', halte: 'halte', lambai: 'halte', bis: 'bis' };
   const sekali = (d) => t >= d && t - dt0 < d;      // tepat di gambar pertama sesudah detik itu
   const batukkan = () => { batuk(); batukSisa = 1.4; };
-  const pegang = () => { pose(hero, 'ponsel'); telepon.visible = true; };
+  const pegang = () => { pose(hero, 'ponsel'); genggam(hero, 'Right', [.12, .86, .5], [.18, .42, -.88], [.32, .4, .25, .3]); telepon.visible = true; };
   const GERAK = {
     aula(dt) { if (sekali(.35) || sekali(.75) || sekali(3.6)) kilat = 1; if (t > 4.3 && Math.random() < dt * 34) tepukTangan(); if (t > 4.4) rektor().express('happy'); },
     bangga() { if (sekali(2.6)) hero.express('neutral'); if (sekali(3.7)) hero.express('sad'); if (sekali(.5)) kilat = .6; },
@@ -90,7 +89,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     meja() { const k = halus(t, 2.2, 4.2); T.meja.kaleng.position.set(0, .748, -.18 + .3 * k); if (t > 2 && t < 4.6) pose(ibu(), 'ulur'); if (sekali(4.4)) hero.express('sad'); },
     kaleng() { const k = halus(t, 1, 2.2); T.meja.kaleng.position.set(.9, .95 + .43 * k, -1.2 - .16 * k); if (t < 2.8) pose(ibu(), 'ulur'); if (sekali(3.2)) ibu().express('sad'); },
     kalender() { T.meja.kaleng.position.set(0, .748, .12); pose(bapak(), 'batuk'); T.meja.nama.scale.x = Math.max(.02, halus(t, .8, 2.6)); T.meja.nama.position.x = -1.05 - .29 * (1 - T.meja.nama.scale.x); bapak().express('happy'); },
-    karung() { hero.move(-.1, .62); pose(hero, 'panggul'); karung.visible = true; karung.position.set(-.27, 1.47, -.06); karung.rotation.set(0, .15, .1); karung.scale.setScalar(.52); if (sekali(2.6)) play.bunyi(); $('#f-pesan').hidden = t < 2.6; },
+    karung() { hero.move(-.1, .62); pose(hero, 'panggul'); karung.visible = true; genggam(hero, 'Right', [.35, .9, -.25], [.9, -.35, .1], [.25, .3, .2, .1]); karung.position.set(-.285, 1.6 + Math.abs(Math.sin(hero.phase * PI * 2)) * .012, -.04); karung.rotation.set(-.1, .1, .12); karung.scale.setScalar(.78); if (sekali(2.6)) play.bunyi(); $('#f-pesan').hidden = t < 2.6; },
     koper(dt) {
       const K = T.kamar; if (ulangan) asal.bawa.forEach((id, i) => { if (t > 6 + i * .8) pilih.add(id); }); K.tutup.rotation.x = -1.92 * halus(t, 2.4, 4.2); if (t < 2) pose(ibu(), 'ulur');
       for (const b of Object.values(K.barang)) { const u = b.userData, mau = pilih.has(u.id) ? 1 : 0; u.masuk += jepit(mau - u.masuk, -dt * 2.4, dt * 2.4); const i = [...pilih].indexOf(u.id), k = halus(u.masuk), x = K.koper.position.x + ((i < 0 ? u.slot ?? 1 : u.slot = i) - 1) * .24; b.position.lerpVectors(u.asal, sini.set(x, .61, K.koper.position.z), k); b.position.y += Math.sin(k * PI) * .3; b.scale.setScalar(1 - .32 * k); }
@@ -114,7 +113,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   function adegan(i) {
     while (ADEGAN[i]?.cabang && ADEGAN[i].cabang !== asal.ongkos) i++; if (kini >= 0 && ADEGAN[kini].cahaya) air(0);
     const a = ADEGAN[i]; if (ulangan && (!a || a.di === 'kota')) return tamat(); if (!a) return kejar();
-    kini = i; t = 0; ucapanKe = selesaiBicara = 0; batukSisa = 0; diamkan(); teks(null); $('#f-pesan').hidden = $('#f-angka').hidden = true; siapkan([a, ADEGAN[i + 1], ADEGAN[i + 2]].flatMap((x) => x?.teks?.map(([, s, k]) => [s, k]) ?? []));
+    kini = i; t = 0; ucapanKe = selesaiBicara = 0; batukSisa = 0; diamkan(); teks(null); $('#f-pesan').hidden = $('#f-angka').hidden = true; $('#f-pesan').className = a.id; siapkan([a, ADEGAN[i + 1], ADEGAN[i + 2]].flatMap((x) => x?.teks?.map(([, s, k]) => [s, k]) ?? []));
     if (a.di === 'kota') { if (ADEGAN[i - 1]?.di !== 'kota') { keluarPanggung(); kota.masuk(); } } else { pasang(a); GERAK[a.id]?.(0); }
   }
   /** Lepaskan dari kartu grafis. Properti jalan dipakai bersama dengan gangnya, jadi tidak ikut. */
@@ -173,7 +172,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
       return kini >= 0 && !ADEGAN[kini].di;
     },
   };
-  function pegangPonsel() { const h = tulang(hero, 'RightHandMiddle1'); hero.object.updateMatrixWorld(true); h.getWorldPosition(q); hero.object.worldToLocal(q); telepon.position.copy(q).add(sini.set(.01, .035, .03)); telepon.rotation.set(-.55, PI, 0); }
+  function pegangPonsel() { pegangPipih(hero, 'Right', telepon, .022, .105); }
   function rintik(dt) { RINTIK.forEach((r, i) => { r[1] -= dt * 12; if (r[1] < 0) r[1] += 8; garis.set([r[0], r[1], r[2], r[0] + .03, r[1] + .36, r[2]], i * 6); }); hujan.geometry.attributes.position.needsUpdate = true; }
 }
 
