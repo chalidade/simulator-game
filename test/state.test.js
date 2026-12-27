@@ -21,19 +21,18 @@ function bicara(g, node, ...mau) {
 const mulai = () => { const g = new Hari(); bicara(g, DIALOG.ida(g)); return g; };
 const antar = (g, menit, cod) => { bicara(g, DIALOG.yanto(g), g.s.antarBuka > g.s.menit ? 'Tunggu' : 'Ambil'); g.lewat(menit); const p = g.pesanan(); bicara(g, DIALOG.pintu(g, p.rumah), ...(p.cod ? [cod] : [])); };
 
-test('hari yang rajin: sewa lunas dan masih ada sisa', () => {
+test('jalan kaki saja: sewa lunas, tapi cuma cukup untuk makan sekali', () => {
   const g = mulai();
   bicara(g, DIALOG.tini(g), 'Tanya kerjaan', 'Angkat');
   g.lewat(40); bicara(g, DIALOG.kakek(g), 'Angkat sampai');
   bicara(g, DIALOG.tini(g), 'Makan di sini');
   for (let i = 0; i < 5; i++) antar(g, 40, 'Talangi');
-  bicara(g, DIALOG.tini(g), 'Makan di sini');
   assert.ok(g.jam() < 18, `selesai sebelum Yanto pulang, jam ${g.jamTeks()}`);
   bicara(g, DIALOG.ida(g), 'Bayar lunas');
   assert.equal(g.s.sewa.status, 'lunas');
   assert.ok(g.s.uang > 0 && g.s.uang < 60, `sisa tipis: ${g.s.uang}`);
   bicara(g, DIALOG.telepon(g), '“Baik');
-  assert.ok(g.s.tamat); assert.equal(g.s.sehat, ATUR.sehat);
+  assert.ok(g.s.tamat); assert.equal(g.s.sehat, ATUR.sehat - 1);
   assert.equal(g.s.uang, ATUR.uang + g.s.catatan.reduce((a, c) => a + c[2], 0));
 });
 
@@ -63,7 +62,7 @@ test('cicilan mengurangi sisa sewa, dan tempo minta kedekatan', () => {
 test('antar: tip kalau cepat, dipotong kalau telat, pintu salah memakan waktu', () => {
   const g = mulai(), u = g.s.uang;
   antar(g, 10); assert.equal(g.s.uang, u + ATUR.ongkir + ATUR.tip);
-  bicara(g, DIALOG.yanto(g), 'Tunggu'); const m = g.s.menit;
+  bicara(g, DIALOG.yanto(g), 'Tunggu pesanan'); const m = g.s.menit;
   bicara(g, DIALOG.pintu(g, '12B')); assert.ok(g.s.menit > m); assert.ok(g.s.antar);
   g.lewat(100); bicara(g, DIALOG.pintu(g, '12A')); assert.equal(g.s.uang, u + ATUR.ongkir + ATUR.tip + ATUR.ongkirTelat);
 });

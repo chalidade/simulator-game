@@ -19,6 +19,11 @@ PROPS = {
     "delivery_bag": ("gear", 1, 256), "goods_sack": ("market", 2, 256), "market_umbrella": ("market", 2, 256),
     "gas_cylinder": ("products", 1, 256), "water_gallon": ("products", 1, 256), "coffee_sachets": ("products", 1, 256),
     "instant_noodle_pack": ("products", 2, 256), "instant_noodle_cup": ("products", 2, 256), "tea_bottle": ("products", 2, 256),
+    "fuel_station": ("buildings", 1, 512), "market_stall": ("buildings", 2, 256), "traffic_light": ("street", 1, 256),
+    "banana_plant": ("nature", 2, 256), "coconut_palm": ("nature", 2, 256), "mango_tree": ("nature", 2, 256),
+    "city_bus": ("vehicles", 2, 512), "becak": ("vehicles", 2, 256),
+    # simpler copies for traffic further away; they borrow the pictures of the detailed ones
+    "angkot_jauh": ("vehicles", 2, 8), "underbone_motorcycle_jauh": ("vehicles", 2, 8),
     "chili_sauce": ("products", 2, 256), "energy_drink": ("products", 2, 256), "condensed_milk": ("products", 2, 256),
 }
 
@@ -53,7 +58,8 @@ src, dst = Path(sys.argv[1]), Path(__file__).parent.parent / "vendor/asia-3d-ass
 dst.mkdir(parents=True, exist_ok=True)
 total = 0
 for name, (cat, lod, side) in PROPS.items():
-    data, g = shrink((src / f"assets/{cat}/{name}/{name}_lod{lod}.glb").read_bytes(), side)
+    base = name.removesuffix("_jauh")
+    data, g = shrink((src / f"assets/{cat}/{base}/{base}_lod{lod}.glb").read_bytes(), side)
     (dst / f"{name}.glb").write_bytes(data)
     total += len(data)
     print(f"{name:22s}{len(data) // 1024:5d} KB", g.get("extensionsUsed", ""), len(g["materials"]), "materials")

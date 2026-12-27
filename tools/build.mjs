@@ -1,16 +1,22 @@
 // Bundle the game into one self-contained page: dist/index.html
 import { build } from 'esbuild';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 
+// dimampatkan supaya halamannya tetap di bawah 16 MB; src/loader.js membukanya lagi
+const pak = async (p) => gzipSync(await readFile(at(p)), { level: 9 }).toString('base64');
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const js = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, minify: true, format: 'esm', write: false });
-const glb = (await readFile(at('vendor/character-3d/character.glb'))).toString('base64');
-const props = await Promise.all((await readdir(at('vendor/asia-3d-assets/'))).filter((f) => f.endsWith('.glb')).map(async (f) => `<script type="application/octet-stream" id="glb-${f.slice(0, -4)}">${(await readFile(at(`vendor/asia-3d-assets/${f}`))).toString('base64')}</script>`));
-const sky = (await readFile(at('vendor/character-3d/park.hdr.jpg'))).toString('base64');
+const glb = await pak('vendor/character-3d/character.glb');
+const props = await Promise.all((await readdir(at('vendor/asia-3d-assets/'))).filter((f) => f.endsWith('.glb')).map(async (f) => `<script type="application/octet-stream" id="glb-${f.slice(0, -4)}">${await pak(`vendor/asia-3d-assets/${f}`)}</script>`));
+const sky = await pak('vendor/character-3d/park.hdr.jpg');
+// gambar sponsor dari folder iklan/
+const jenis = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }, iklan = {};
+for (const f of await readdir(at('iklan/'))) { const j = jenis[f.split('.').at(-1)]; if (j) iklan[f] = `data:${j};base64,${(await readFile(at(`iklan/${f}`))).toString('base64')}`; }
 const css = await readFile(at('src/style.css'), 'utf8');
 const html = (await readFile(at('index.html'), 'utf8'))
   .replace('<link rel="stylesheet" href="./src/style.css">', () => `<style>\n${css}</style>`)
-  .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="application/octet-stream" id="glb">${glb}</script>\n<script type="application/octet-stream" id="sky">${sky}</script>\n${props.join('\n')}\n<script type="module">${js.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
+  .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="application/octet-stream" id="glb">${glb}</script>\n<script type="application/octet-stream" id="sky">${sky}</script>\n${props.join('\n')}\n<script>window.IKLAN = ${JSON.stringify(iklan)}</script>\n<script type="module">${js.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
 await mkdir(at('dist/'), { recursive: true });
 await writeFile(at('dist/index.html'), html);
 console.log('dist/index.html', (html.length / 1e6).toFixed(1), 'MB');

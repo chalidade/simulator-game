@@ -2,16 +2,23 @@
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
 export const ATUR = {
-  detikPerJam: 30,            // satu jam di game = 30 detik sungguhan
+  detikPerJam: 75,            // satu jam di game = 75 detik sungguhan, jadi sehari sekitar 22 menit
   mulaiJam: 6,
   uang: 65,                   // hanya untuk hari contoh ini; di rancangan 31 hari modalnya lebih besar
   sehat: 7, namaBaik: 3, tenaga: 70,
   sewa: 125, jamTagih: 20, jamBatas: 22,
   lapar: 2.4,                 // tenaga yang hilang tiap jam
-  lari: 0.55,                 // tenaga yang hilang tiap detik berlari
-  ongkir: 18, tip: 5, ongkirTelat: 10, batasAntar: 80, jedaAntar: 20, maksAntar: 5,
+  lari: 0.35,                 // tenaga yang hilang tiap detik berlari
+  ongkir: 14, tip: 3, ongkirTelat: 8, batasAntar: 80, jedaAntar: 20, maksAntar: 5,   // antar jalan kaki di dalam gang
   galon: 10,
   rompalPinjam: 100, rompalKembali: 150,
+  // ngojek. Angkanya mengikuti rancangan "Peta dan ngojek"
+  jatahPesanan: 6,            // jalan kaki dan motor dihitung bersama
+  setoran: 30, bensin: 25, denda: 10, jamMotor: 7, jamPinjam: 17, jamKembali: 21,
+  tarif: { penumpang: 18, makanan: 16, paket: 14 }, per100m: 3, tipOjek: 5, telatOjek: .6, lewati: 2, jedaOjek: 8,
+  laju: 4.6, longgar: 15,     // batas waktu = jarak / laju + longgar, dalam detik sungguhan
+  tilang: 50, bensinAwal: 14, bensinPerMeter: .045,
+  motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 1.5, duduk: { naik: .3, maju: .16 } },
 };
 
 export const ORANG = {
@@ -25,6 +32,10 @@ export const ORANG = {
   pelamar: { nama: 'Pelamar', warna: '#3d7690' },
   kantoran: { nama: 'Orang kantoran', warna: '#42627e' },
   pintu: { nama: 'Penghuni', warna: '#5b5b66' },
+  sinta: { nama: 'Mbak Sinta', warna: '#b3568a' },
+  wati: { nama: 'Bu Wati', warna: '#1f6b62' },
+  slamet: { nama: 'Pak Slamet', warna: '#3f6b48' },
+  raka: { nama: 'Raka', warna: '#a8690c' },
   putih: { nama: 'Mbak Putih', warna: '#6f7f8f' },
   kucing: { nama: 'Pak Lurah', warna: '#c4702a' },
   kamu: { nama: 'Kamu', warna: '#1b1b2a' },
@@ -61,6 +72,35 @@ export const PESANAN = [
   { barang: 'mi goreng, telurnya dua', rumah: '9', petunjuk: 'Kos No. 9, kamar bawah', cod: 12 },
   { barang: 'obat batuk', rumah: '8', petunjuk: 'Rumah No. 8',
     terima: [['pintu', 'Makasih. Di puskesmas kosong, di aplikasi ada. Aneh, ya.'], ['kamu', 'Cepat sembuh, Pak.']] },
+];
+
+// Pesanan ojol, muncul berurutan. `dari` dan `ke` adalah kunci TEMPAT atau ALAMAT di peta.js.
+// Penumpang memakai `siapa`; barang memakai `barang`. `cerita` diucapkan di jalan, satu per satu.
+export const OJEK = [
+  { jenis: 'penumpang', siapa: 'sinta', dari: 'halte', ke: 'layanan',
+    naik: [['sinta', 'Mas Yanto kok jadi muda?'], ['kamu', 'Akunnya dipinjam, Mbak. Motornya juga.']],
+    cerita: ['Saya antre nomor 214. Kemarin sampai nomor sembilan.', 'Busnya? Jangan dibahas, Mas. Saya masih sayang sama busnya.', 'Pelan-pelan aja. Kantornya juga gitu.'],
+    turun: [['sinta', 'Makasih. Doakan hari ini nomor sepuluh.']] },
+  { jenis: 'makanan', barang: 'nasi rames, tiga bungkus', dari: 'warteg', ke: 'puskesmas', masak: true,
+    turun: [['pintu', 'Alhamdulillah. Pasiennya sembuh sendiri nunggu kami makan.']] },
+  { jenis: 'paket', barang: 'kardus bertuliskan “seragam”', dari: 'ruko', ke: 'kenanga', cari: 'Nomor 7, bukan 7A. Yang 7A sudah sering minta maaf.',
+    turun: [['pintu', 'Ini seragamnya? Saya keterima, Mas! Mulai Senin!'], ['kamu', 'Bayar berapa, Mbak?'], ['pintu', 'Tiga ratus. Murah, katanya.'], ['layar', 'Kamu ingat kuitansi di kopermu.']] },
+  { jenis: 'penumpang', siapa: 'wati', dari: 'pasar', ke: 'rt',
+    naik: [['wati', 'Belanjaan saya di tengah, ya. Hati-hati, ada telurnya.'], ['kamu', 'Telurnya berapa, Bu?'], ['wati', 'Tergantung nyetirnya.']],
+    cerita: ['Cabainya lebih mahal dari ongkosnya, Mas. Makanya saya pegang erat.', 'Awas lubang! Itu lubang dari zaman anak saya TK. Sekarang dia yang bikin jalannya.', 'Kalau lewat Jalan Raya jam segini, telurnya keburu netas.'],
+    turun: [['wati', 'Telurnya selamat. Kamu juga, kelihatannya.']] },
+  { jenis: 'paket', barang: 'obat batuk, satu kresek', dari: 'puskesmas', ke: 'kali', cari: 'Rumah panggung yang tangganya tinggal tiga.',
+    turun: [['pintu', 'Kata puskesmas habis?'], ['kamu', 'Baru datang, Bu.'], ['pintu', 'Oh. Batuknya yang keburu habis.']] },
+  { jenis: 'penumpang', siapa: 'slamet', dari: 'layanan', ke: 'masjid',
+    naik: [['slamet', 'Nomor sembilan itu saya, Mas. Dari kemarin saya nomor sembilan.']],
+    cerita: ['Kurang satu fotokopi. Fotokopinya kurang satu lagi.', 'Loketnya ada empat. Yang buka satu. Yang satu itu lagi istirahat.', 'Enggak apa-apa. Antre itu juga olahraga, kalau berdirinya lama.'],
+    turun: [['slamet', 'Turun sini saja. Di sini antrenya cuma lima kali sehari.']] },
+  { jenis: 'makanan', barang: 'martabak, cokelat kejunya dobel', dari: 'pasar', ke: 'kos',
+    turun: [['pintu', '(delapan tangan muncul dari balik gerbang) Patungan, Mas. Sebentar, kurang dua ribu.']] },
+  { jenis: 'penumpang', siapa: 'raka', dari: 'terminal', ke: 'ruko',
+    naik: [['raka', 'Mas, ke Senyum Rakyat ya. Saya ada wawancara.'], ['kamu', 'Koper itu baru, ya?'], ['raka', 'Punya Bapak.']],
+    cerita: ['Katanya gajinya enam juta, Mas. Enam juta!', 'Mas dulu ke Jakarta juga buat kerja? Terus jadi apa?', 'Gedungnya yang mana, Mas? Yang tinggi?'],
+    turun: [['raka', 'Doain ya, Mas!'], ['layar', 'Dia berlari ke dalam ruko. Kopernya mirip kopermu.']] },
 ];
 
 const NGOBROL = {
@@ -187,14 +227,25 @@ export const DIALOG = {
   yanto: (g) => {
     const s = g.s, a = s.antar;
     if (a) return { baris: [['yanto', `${PESANAN[a.i].petunjuk}. Jangan ditunggu, aplikasinya sudah nangis.`]] };
-    const bisa = s.antarKe < ATUR.maksAntar, tunggu = Math.ceil(s.antarBuka - s.menit);
+    if (s.motor.ada) return {
+      baris: [['yanto', s.ojek ? 'Loh, pesanannya masih jalan. Antar dulu, baru cerita.' : `Motor saya masih utuh? Setorannya ${rp(ATUR.setoran)}, paling malam jam sembilan.`]],
+      pilihan: [
+        { t: 'Kembalikan motor', kunci: s.ojek ? 'Selesaikan dulu pesanannya' : !g.motorDekat && 'Bawa motornya ke pangkalan', aksi: () => {
+          const kurang = g.kembaliMotor(); return { baris: [['yanto', kurang ? `Kurang ${rp(kurang)}. Saya catat. Aplikasi juga suka mencatat saya.` : 'Pas. (mengelus jok) Dia kangen, kelihatannya.'], ...(s.bintang.length ? [['yanto', `Bintangmu ${g.bintang().toFixed(1).replace('.', ',')}. ${g.bintang() >= 4 ? 'Saya saja belum pernah segitu.' : 'Di bawah empat, besok pesanannya sedikit.'}`]] : [])] };
+        } },
+        { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') }, { t: 'Pamit' },
+      ],
+    };
+    const jatah = g.sisaJatah(), bisa = s.antarKe < ATUR.maksAntar && jatah > 0 && g.jam() < 18, tunggu = Math.ceil(s.antarBuka - s.menit);
     return {
       baris: !s.tanda.kenalYanto
-        ? [['yanto', 'Orang baru? Yanto. Pinggang saya lagi enggak bisa diajak masuk gang.'], ['yanto', `Pesanan yang masuk gang, kamu yang antar. ${rp(ATUR.ongkir)} sekali jalan, kalau cepat ada tip.`], ['yanto', 'Nomor rumahnya jangan dipercaya. Yang kasih nomor sudah pindah.']]
-        : [['yanto', !bisa ? 'Pesanan habis. Aplikasinya bilang saya kurang semangat.' : tunggu > 0 ? 'Belum bunyi. Tunggu sebentar.' : 'Pas. Ada yang masuk.']],
+        ? [['yanto', 'Orang baru? Yanto. Pinggang saya lagi enggak bisa diajak kerja.'], ['yanto', `Pesanan yang masuk gang, kamu antar jalan kaki, ${rp(ATUR.ongkir)}. Kalau bisa bawa motor, pakai motor saya. Setoran ${rp(ATUR.setoran)}, bensin sendiri.`], ['yanto', 'Nomor rumahnya jangan dipercaya. Yang kasih nomor sudah pindah.']]
+        : [['yanto', jatah <= 0 ? 'Aplikasinya bilang: “Anda sudah hebat hari ini. Pesanan diberikan kepada mitra yang lebih hebat.”' : tunggu > 0 ? 'Belum bunyi. Tunggu sebentar.' : 'Pas. Ada yang masuk.']],
       selesai: () => { s.tanda.kenalYanto = true; },
       pilihan: [
-        bisa && { t: tunggu > 0 ? `Tunggu pesanan (${tunggu} menit)` : 'Ambil pesanan', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
+        !s.motorKe && { t: 'Pinjam motor buat narik', kunci: g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : s.uang < ATUR.bensin && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
+          baris: [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(ATUR.setoran)}.`]], selesai: () => g.pinjamMotor() }) },
+        bisa && { t: tunggu > 0 ? `Tunggu pesanan jalan kaki (${tunggu} menit)` : 'Ambil pesanan jalan kaki', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
           if (tunggu > 0) g.lewat(tunggu);
           const p = PESANAN[s.antarKe];
           return { baris: [['yanto', `${p.barang[0].toUpperCase()}${p.barang.slice(1)}. ${p.petunjuk}.`], ...(p.cod ? [['yanto', `Yang ini bayar di tempat. Tagih ${rp(p.cod)}, setor ke saya.`]] : [])], selesai: () => g.mulaiAntar() };
@@ -204,6 +255,21 @@ export const DIALOG = {
       ],
     };
   },
+
+  // ---- ngojek pakai motor ------------------------------------------------------
+  jemput: (g) => {
+    const p = OJEK[g.s.ojek.i], baris = p.naik ?? [['layar', `Kamu mengambil ${p.barang}.`], ...(p.cari ? [['layar', `Catatan pemesan: “${p.cari}”`]] : [])];
+    return { baris: p.masak ? [['pintu', 'Nasinya baru dimasak, Mas. Duduk dulu.'], ['layar', 'Sepuluh menit. Aplikasinya mulai mengirim emoji.'], ...baris] : baris, selesai: () => { if (p.masak) g.lewat(10); g.jemput(); } };
+  },
+  sampai: (g) => {
+    const p = OJEK[g.s.ojek.i], h = g.selesaiOjek();
+    return { baris: [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, 'Nyawa saya masih ketinggalan di lubang tadi, Mas.']] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]] };
+  },
+  spbu: (g) => ({
+    baris: [['layar', g.s.bensin > 95 ? 'Tangkinya sudah penuh.' : 'Antreannya pendek. Petugasnya menunjuk angka nol. Kamu melihat angka nol.']],
+    pilihan: g.s.bensin > 95 ? null : [{ t: 'Isi penuh', harga: ATUR.bensin, aksi: () => { g.isiBensin(); return { baris: [['layar', 'Angkanya berlari lebih kencang daripada bensinnya.']] }; } }, { t: 'Nanti dulu' }],
+  }),
+  tempat: (g, t) => ({ baris: [['layar', t]] }),
 
   // ---- pintu rumah ------------------------------------------------------------
   pintu: (g, nomor) => {
@@ -307,9 +373,10 @@ function hasil(h) {
 export const KEJADIAN = [
   { jam: 7, teks: 'Jam tujuh. Jalan depan mulai macet. Mas Yanto sudah di pangkalan.' },
   { jam: 12, teks: 'Azan zuhur. Perutmu ikut mengingatkan.' },
-  { jam: 17, teks: 'Mas Yanto pulang jam enam. Pesanan terakhir sebentar lagi.' },
+  { jam: 17, teks: 'Mas Yanto pulang jam enam. Pesanan jalan kaki tinggal sebentar lagi.' },
   { jam: 18.5, teks: 'Lampu gang menyala. Seseorang mulai mencentang pintu satu per satu.' },
   { jam: 19.5, teks: 'Setengah jam lagi Bu Ida datang.' },
+  { jam: 20.4, teks: 'Setengah jam lagi motor Mas Yanto harus pulang.', motor: true },
   { jam: 23, teks: 'Sudah malam. Kasurmu menunggu.' },
 ];
 

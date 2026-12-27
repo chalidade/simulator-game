@@ -82,3 +82,17 @@ h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -we
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition: none !important; } #selisih.naik, #selisih.turun { animation-duration: 1.8s !important; } }
 .kredit { font-size: 14px; color: var(--redup); } .kredit a { color: var(--biru); }
+
+#mini { position: absolute; inset: auto auto calc(14px + env(safe-area-inset-bottom)) 14px; width: 168px; height: 168px; border-radius: 12px; border: 4px solid var(--kain); cursor: pointer; pointer-events: auto; touch-action: manipulation; background: #ddd6c6; }
+.touch #mini { inset: calc(190px + env(safe-area-inset-top)) 14px auto auto; width: 104px; height: 104px; }
+#laju { position: absolute; left: 196px; bottom: calc(14px + env(safe-area-inset-bottom)); background: var(--tinta); color: #fff; font: 22px/1 var(--spanduk); padding: 9px 12px 7px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.touch #laju { left: auto; right: 14px; bottom: calc(190px + env(safe-area-inset-bottom)); }
+#celetuk { position: absolute; left: 50%; translate: -50% 0; bottom: calc(160px + env(safe-area-inset-bottom)); width: max-content; max-width: min(480px, 76vw); background: var(--kain); padding: 10px 16px; border-radius: 12px; display: grid; animation: masuk .25s; }
+#celetuk b { font: 16px/1.1 var(--spanduk); font-weight: 400; }
+#pesanan { position: absolute; left: 14px; bottom: calc(196px + env(safe-area-inset-bottom)); width: 300px; background: var(--kain); border-radius: 12px; padding: 12px 14px 14px; border-left: 8px solid #1d7d4c; pointer-events: auto; animation: masuk .25s; }
+#pesanan p:first-child { display: flex; justify-content: space-between; font: 21px/1.2 var(--spanduk); } #pesanan p:first-child b { font-weight: 400; } #p-ongkos { color: #1d7d4c; } #p-rute { font-weight: 700; } #p-isi { color: var(--redup); font-size: 15px; }
+#pesanan div { display: flex; gap: 8px; margin-top: 10px; } #pesanan button { flex: 1; padding: 10px 8px; font-size: 15px; background: #eef0f6; } #terima { background: #1d7d4c !important; color: #fff; } #lewati:disabled { opacity: .55; }
+.touch #pesanan { bottom: calc(170px + env(safe-area-inset-bottom)); width: 250px; }
+#peta canvas { position: static; width: 100%; height: auto; max-height: 72vh; object-fit: contain; margin-top: 12px; border-radius: 8px; cursor: default; } #peta .isi { width: min(1000px, 100%); }
+#b-bensin u { background: #f07a13; } #b-bensin.rendah u { background: var(--merah); }
+@media (max-height: 520px) { #pesanan, .touch #pesanan { left: 50%; translate: -50% 0; bottom: auto; top: calc(58px + env(safe-area-inset-top)); } .touch #mini { inset: auto 14px calc(72px + env(safe-area-inset-bottom)) auto; width: 92px; height: 92px; } .touch #laju { right: auto; left: 160px; bottom: calc(14px + env(safe-area-inset-bottom)); } #ajak { bottom: calc(24px + env(safe-area-inset-bottom)); } }
