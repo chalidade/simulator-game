@@ -2,7 +2,7 @@
 
 Game cerita di browser tentang perantau yang baru tiba di Jakarta. Isi repo ini baru potongan pertama Season 1: **satu hari penuh di gang dan kampung sekitarnya**, dari jam 06.00 sampai tidur, sekitar 22 menit.
 
-Yang sudah jalan: kamar kos, warung Bu Tini, pangkalan ojol, warga yang bisa diajak bicara, jam, uang, tenaga, sewa kamar, quest galon, antar pesanan jalan kaki, ngojek naik motor (penumpang, makanan, paket), mencuri motor parkir beserta akibatnya, sepuluh tempat di kampung sekitar 290 × 205 meter, peta, koper, simpan otomatis, dan ringkasan akhir hari.
+Yang sudah jalan: kamar kos, warung Bu Tini, pangkalan ojol, warga yang bisa diajak bicara, jam, uang, tenaga, sewa kamar, quest galon, antar pesanan jalan kaki, ngojek naik motor (penumpang, makanan, paket), mencuri motor parkir, berkelahi, dan memalak beserta akibatnya, sepuluh tempat di kampung sekitar 290 × 205 meter, peta, koper, simpan otomatis, dan ringkasan akhir hari.
 
 ## Menjalankan
 
@@ -13,7 +13,7 @@ npm test         # aturan hari: uang, sewa, antar, utang
 npm run build    # satu file siap main: dist/index.html
 ```
 
-Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M` peta, `Esc` menu, `T` dan `X` untuk menerima atau melewati pesanan ojol, `X` juga membatalkan pesanan yang sudah diterima. Di motor: `W` gas, `S` rem, `A` `D` belok, `Spasi` klakson, `E` turun. Juga: seret layar untuk memutar kamera. Di layar sentuh muncul stik dan tombol.
+Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M` peta, `Esc` menu, `T` dan `X` untuk menerima atau melewati pesanan ojol, `X` juga membatalkan pesanan yang sudah diterima, `F` pukul, `G` tendang. Di motor: `W` gas, `S` rem, `A` `D` belok, `Spasi` klakson, `E` turun. Juga: seret layar untuk memutar kamera. Di layar sentuh muncul stik dan tombol.
 
 Setiap perubahan di `main` otomatis diuji dan diterbitkan ke GitHub Pages.
 
@@ -30,6 +30,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/kota.js` | bangunan di sekitar gang |
 | `src/ramai.js` | orang lewat dan lalu lintas |
 | `src/motor.js` | cara motor bergerak |
+| `src/laga.js` | berkelahi, saksi, dan keroyokan |
 | `src/world.js` | bentuk gang dan cahaya |
 | `src/people.js` | penampilan warga |
 | `src/main.js` | kamera, kontrol, jadwal warga |

@@ -25,6 +25,9 @@ export const ATUR = {
   jebakan: .15, jebakanDicari: .35,   // peluang polisi menunggu di bengkel
   dibocorkan: [.75, .5], jedaBuron: [30, 120], ongkosKabur: 150,   // peluang jadi buronan setelah menjual, dan berapa menit kemudian (dikenali, tidak dikenali)
   kejar: { laju: 8.3, lajuLari: 3.1, gas: 3.4, jarak: 20, lolos: 50, lama: 50, tunda: 6, tangkap: 2.6 },   // meter dan detik sungguhan
+  // berkelahi. Waktu dalam detik, jarak dalam meter
+  laga: { pukul: { kuat: 1, lama: .5, sampai: .2, tenaga: 1 }, tendang: { kuat: 2, lama: .85, sampai: .36, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
+  dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4, duduk: { naik: .3, maju: .16 } },
 };
 
@@ -124,6 +127,14 @@ export const PARKIRAN = [
   { lihat: 'Ada stiker: “Hasil keringat sendiri.”', kunci: 'stang', bensin: 35, harga: 1900, besok: 'Seseorang mencopot stiker “Hasil keringat sendiri” dari pintu rumahnya.' },
 ];
 
+/** Orang lewat yang bisa dipalak. kuat: berapa pukulan sampai jatuh. berani: peluang melawan. */
+export const KORBAN = {
+  sinta: { kuat: 2, berani: .15, uang: [40, 90], lihat: 'Tasnya didekap ke depan. Dia sudah melihatmu sebelum kamu melihat dia.', dompet: 'Kartu karyawan, dua karcis bus, foto kucing.' },
+  wati: { kuat: 2, berani: .3, uang: [30, 80], lihat: 'Belanjaannya dua kantong. Uang kembaliannya masih digenggam.', dompet: 'Uang belanja, dilipat menurut hari. Hari Kamis dan Jumat masih ada.' },
+  slamet: { kuat: 4, berani: .5, uang: [20, 60], lihat: 'Jalannya pelan. Mapnya berisi nomor antrean kemarin.', dompet: 'Kartu berobat, nomor antrean, foto cucu.' },
+  raka: { kuat: 4, berani: .6, uang: [50, 150], lihat: 'Seumuranmu. Sepatunya baru disemir, seperti orang mau wawancara.', dompet: 'Ongkos pulang kampung, dibungkus kertas bertuliskan “jangan dipakai”.' },
+};
+
 const NGOBROL = {
   tini: [
     (g) => [['tini', 'Kamar bawah, ya? Kemarin ada yang tinggal di situ juga. Pindah.'], ['kamu', 'Pindah ke mana, Bu?'], ['tini', 'Lantai dua. Habis hujan besar.']],
@@ -189,7 +200,7 @@ export const DIALOG = {
       pilihan: [
         { t: 'Bayar lunas', harga: sisa, aksi: () => { g.bayarSewa(sisa); return { baris: [['ida', 'Pas. (menghitung lagi) Pas.'], ['ida', 'Ini kuitansinya. Jarang ada yang minta, jarang ada yang bisa.']] }; } },
         s.uang > 5 && s.uang < sisa && { t: `Cicil dulu ${rp(s.uang - 5)}`, aksi: () => { g.bayarSewa(s.uang - 5); return { baris: [['ida', `Saya catat. Kurang ${rp(g.sisaSewa())}.`], ['ida', 'Lima ribunya buat apa?'], ['kamu', 'Buat besok, Bu.']] }; } },
-        malam && { t: 'Minta tempo tiga hari', kunci: s.maling.tertangkap || s.buron ? 'Bu Ida sudah dengar soal motor itu' : s.dekat.ida < 2 && 'Bu Ida belum cukup kenal', aksi: () => { g.tempo(); return { baris: [['ida', 'Tiga hari. Saya bukan baik, saya malas cari penghuni baru.']] }; } },
+        malam && { t: 'Minta tempo tiga hari', kunci: s.musuh.ida ? 'Bu Ida tidak lupa' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Bu Ida sudah dengar soal kamu' : s.dekat.ida < 2 && 'Bu Ida belum cukup kenal', aksi: () => { g.tempo(); return { baris: [['ida', 'Tiga hari. Saya bukan baik, saya malas cari penghuni baru.']] }; } },
         malam && { t: 'Bilang belum ada', aksi: () => { g.gagalSewa(); return { baris: [['ida', 'Ya sudah. Saya tulis sebagai utang.'], ['ida', 'Tulisannya saya tempel di pintu, biar sama-sama ingat.']] }; } },
         !malam && { t: 'Ngobrol', aksi: () => ngobrol(g, 'ida') },
         !malam && !s.tanda.keran && g.jam() < 18 && { t: 'Ada yang bisa saya bantu?', kunci: !!g.s.antar && 'Tanganmu penuh', aksi: () => {
@@ -203,6 +214,7 @@ export const DIALOG = {
 
   // ---- warung ---------------------------------------------------------------
   tini: (g) => {
+    if (g.s.musuh.tini) return DIALOG.musuh(g, 'tini');
     const s = g.s;
     const salam = !s.tanda.kenalTini
       ? [['tini', 'Heh, jangan berdiri di situ, menghalangi rezeki.'], ['kamu', 'Maaf, Bu.'], ['tini', 'Sudah makan belum? (menyodorkan teh tanpa menunggu jawaban) Tehnya gratis. Hari ini saja.']]
@@ -246,6 +258,7 @@ export const DIALOG = {
 
   // ---- pangkalan ojol ---------------------------------------------------------
   yanto: (g) => {
+    if (g.s.musuh.yanto) return DIALOG.musuh(g, 'yanto');
     const s = g.s, a = s.antar;
     if (a) return { baris: [['yanto', `${PESANAN[a.i].petunjuk}. Jangan ditunggu, aplikasinya sudah nangis.`]] };
     if (s.motor.ada) return {
@@ -264,7 +277,7 @@ export const DIALOG = {
         : [['yanto', jatah <= 0 ? 'Aplikasinya bilang: “Anda sudah hebat hari ini. Pesanan diberikan kepada mitra yang lebih hebat.”' : tunggu > 0 ? 'Belum bunyi. Tunggu sebentar.' : 'Pas. Ada yang masuk.']],
       selesai: () => { s.tanda.kenalYanto = true; },
       pilihan: [
-        !s.motorKe && { t: 'Pinjam motor buat narik', kunci: s.maling.tertangkap || s.buron ? 'Mas Yanto sudah dengar soal motor itu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : s.uang < ATUR.bensin && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
+        !s.motorKe && { t: 'Pinjam motor buat narik', kunci: s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : s.uang < ATUR.bensin && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
           baris: [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(ATUR.setoran)}.`]], selesai: () => g.pinjamMotor() }) },
         bisa && { t: tunggu > 0 ? `Tunggu pesanan jalan kaki (${tunggu} menit)` : 'Ambil pesanan jalan kaki', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
           if (tunggu > 0) g.lewat(tunggu);
@@ -315,6 +328,26 @@ export const DIALOG = {
         { t: 'Tinggalkan' }],
     };
   },
+  // ---- memalak -------------------------------------------------------------------
+  /** hasil(jenis) dipanggil setelah percakapan: beri | teriak | lawan | lari | lepas */
+  palak: (g, id, lihat, hasil) => ({ baris: [['layar', KORBAN[id].lihat], ['layar', lihat ? `Ada ${lihat} orang yang bisa melihat kalian.` : 'Tidak ada orang lain di sini.']], pilihan: [
+    { t: 'Palak', aksi: () => {
+      const r = g.acak(), [a, b] = KORBAN[id].uang, n = Math.round((a + (b - a) * g.acak()) / 5) * 5;
+      if (r < .5) return { baris: [['kamu', 'Uangnya.'], ['warga', 'Ini, Mas. Ini. Jangan apa-apakan saya.'], ['layar', `${rp(n)}. Tangannya gemetar. Tanganmu juga.`]], selesai: () => { g.palak(n, lihat); hasil('beri'); } };
+      if (r < .5 + KORBAN[id].berani * .5) return { baris: [['kamu', 'Uangnya.'], ['warga', 'Ambil sendiri kalau bisa.']], selesai: () => { g.palak(0, lihat); hasil('lawan'); } };
+      return { baris: [['kamu', 'Uangnya.'], ['warga', lihat ? 'TOLONG! Ada orang malak!' : 'Tolong! (suaranya hilang di tikungan)']], selesai: () => { g.palak(0, lihat); hasil('teriak'); } };
+    } },
+    { t: 'Biarkan lewat', aksi: () => { hasil('lepas'); return { baris: [['kamu', 'Permisi.'], ['warga', '... Iya, Mas.']] }; } }] }),
+  dompet: (g, id, lihat, hasil) => {
+    const [a, b] = KORBAN[id].uang, n = Math.round((a + (b - a) * g.acak()) / 5) * 5;
+    return { baris: [['layar', `Dompetnya terbuka di aspal. ${KORBAN[id].dompet}`]], pilihan: [
+      { t: `Ambil uangnya, ${rp(n)}`, aksi: () => { g.rampas(n, lihat()); hasil('ambil'); return { baris: [['layar', 'Uangnya kamu ambil. Fotonya kamu masukkan lagi. Seolah itu membantu.']] }; } },
+      { t: 'Bantu dia berdiri', aksi: () => { hasil('bantu'); return { baris: [['warga', '(menepis tanganmu) Jangan. Jangan dibantu.']] }; } }] };
+  },
+  dikeroyok: (g) => ({ baris: [['layar', 'Kamu tidak sempat menghitung ada berapa orang.'], ['warga', 'Sudah, sudah! Jangan sampai mati! Bawa ke kantor!'], ['polisi', g.s.jahat.kantor || g.s.buron ? 'Kamu lagi. Kali ini menginap.' : `Tanda tangan di sini. Denda dan ganti rugi ${rp(ATUR.dendaPukul)}.`]], selesai: () => g.dikeroyok() }),
+  kalah: (g) => ({ baris: [['layar', 'Aspalnya hangat. Langitnya bagus.'], ['layar', 'Setengah jam kemudian ada yang menaruh air mineral di sebelah kepalamu, lalu pergi.']], selesai: () => g.pingsan() }),
+  musuh: (g, id) => ({ baris: [[id, 'Pergi. Saya masih ingat tanganmu.']] }),
+
   pulangkan: (g) => ({ baris: [['layar', 'Ini tempat motor itu tadi.']], pilihan: [
     { t: 'Kembalikan motornya', aksi: () => (g.pulangkanCurian() ? { baris: [['warga', 'Itu motor saya! Dari mana saja?'], ['kamu', 'Saya... pinjam sebentar.'], ['warga', 'Pinjam itu bilang dulu. (memeriksa bensinnya) Pergi, sebelum saya panggil yang lain.']] } : { baris: [['layar', 'Motornya kembali di tempatnya. Tidak ada yang tahu, kecuali kamu.']] }) },
     { t: 'Belum' }] }),
@@ -408,12 +441,12 @@ export const DIALOG = {
     return { baris: [['layar', 'Tidur sekarang? Hari pertama selesai.']], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, { t: 'Nanti dulu' }] };
   },
   /** Ditangkap polisi, di jalan atau di kamar. */
-  ditangkap: (g, diKamar = false) => ({ baris: [...(diKamar ? [['layar', 'Kamu baru memejamkan mata waktu pintunya diketuk. Bu Ida mengetuk tiga kali. Ini lima.']] : []), ['polisi', 'Sudah. Tangannya di belakang.'], ['layar', g.s.maling.hasil ? `Uang ${rp(Math.min(g.s.uang, g.s.maling.hasil))} dihitung di depanmu, lalu dimasukkan ke kantong plastik bening.` : 'Tidak ada yang perlu dihitung.']], selesai: () => g.dipenjara() }),
+  ditangkap: (g, diKamar = false) => ({ baris: [...(diKamar ? [['layar', 'Kamu baru memejamkan mata waktu pintunya diketuk. Bu Ida mengetuk tiga kali. Ini lima.']] : []), ['polisi', 'Sudah. Tangannya di belakang.'], ['layar', g.hasilKotor() ? `Uang ${rp(Math.min(g.s.uang, g.hasilKotor()))} dihitung di depanmu, lalu dimasukkan ke kantong plastik bening.` : 'Tidak ada yang perlu dihitung.']], selesai: () => g.dipenjara() }),
   kabur: (g) => ({ baris: [['layar', 'Bus malam ke timur, berangkat sebentar lagi. Petugasnya tidak menanyakan nama.']], pilihan: [
     { t: 'Beli tiket dan pergi', harga: ATUR.ongkosKabur, aksi: () => ({ baris: [['layar', 'Kopermu ketinggalan di kamar. Foto keluarganya ikut di dalam.'], ['layar', 'Ponselmu bergetar. Ibu. Kamu mematikannya, karena nomor bisa dilacak.']], selesai: () => g.kabur() }) },
     { t: 'Belum' }] }),
   serah: (g) => ({ baris: [['layar', 'Pos polisinya di sebelah loket. Tidak ada antrean. Baru kali ini tidak ada antrean.']], pilihan: [
-    { t: 'Menyerahkan diri', aksi: () => ({ baris: [['kamu', 'Motor yang hilang itu. Saya yang ambil.'], ['polisi', '(menutup koran) Duduk dulu. Sudah makan?']], selesai: () => g.dipenjara(true) }) },
+    { t: 'Menyerahkan diri', aksi: () => ({ baris: [['kamu', g.s.maling.dijual ? 'Motor yang hilang itu. Saya yang ambil.' : 'Orang yang dipukul itu. Saya yang pukul.'], ['polisi', '(menutup koran) Duduk dulu. Sudah makan?']], selesai: () => g.dipenjara(true) }) },
     { t: 'Pergi' }] }),
   telepon: (g) => (g.s.buron ? DIALOG.ditangkap(g, true) : {
     baris: [['layar', 'Kamu baru merebahkan badan waktu ponsel bergetar.'], ['ibu', 'Bagaimana kerjanya, Nak?']],
@@ -454,6 +487,7 @@ export function penutup(g) {
   if (s.tanda.kabur) return ['Kaya, dan tidak bisa pulang', `${rp(s.uang)} di dalam jaket. Di setiap kota nanti, kamu duduk menghadap pintu.`];
   if (s.tanda.serah) return ['Tidur nyenyak', 'Lantainya ubin dan lampunya tidak pernah mati. Anehnya, malam ini kamu tidur.'];
   if (s.tanda.sel) return ['Kamar gratis', 'Lantainya ubin, lampunya tidak pernah mati. Bu Ida sudah menurunkan kopermu ke depan pintu.'];
+  if (s.jahat.rampas || s.jahat.hasil) return ['Tanganmu masih sakit', 'Uangnya cukup untuk makan. Kamu makan pelan-pelan, karena buku jarimu lecet.'];
   if (s.maling.dijual) return ['Uang siapa ini', 'Tumpukannya pas di telapak tangan. Di suatu rumah, seseorang masih berdiri di tempat motornya tadi.'];
   if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewanya lunas dengan uang orang lain. Di luar, sebuah buku kecil punya satu nama baru.'];
   if (s.sewa.status === 'utang') return ['Masih berutang', 'Kertas kecil di pintumu bergerak kena angin. Angkanya jelas dibaca dari gang.'];

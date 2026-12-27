@@ -15,7 +15,7 @@ const last = {};
 const put = (key, value, set) => { if (last[key] !== value) { last[key] = value; set(value); } };
 const bar = (id, frac, label, low) => put(id, `${Math.round(frac * 100)}|${label}|${low}`, () => { const b = $(id); b.querySelector('u').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; b.querySelector('em').textContent = label; b.classList.toggle('rendah', !!low); });
 
-export function hud(g, laju = null) {
+export function hud(g, laju = null, darah = 100) {
   const s = g.s;
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; });
   put('tujuan', g.tujuan(), (v) => { $('#tujuan').textContent = v; });
@@ -30,6 +30,7 @@ export function hud(g, laju = null) {
   const c = s.buron ? s.buron.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
   put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { $('#laju').hidden = v === null; $('#laju').textContent = `${v} km/jam`; });
+  put('darah', darah < 99, (v) => { $('#b-darah').hidden = !v; }); if (darah < 99) bar('#b-darah', darah / 100, `${Math.max(0, Math.round(darah))}`, darah < 35);
   bar('#b-sehat', s.sehat / 10, `${s.sehat}`, s.sehat < 4);
 }
 export function uangBerubah(n) {
@@ -138,7 +139,7 @@ export function akhir(g) {
     s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',
     T.dodi === 'talang' && 'Dodi berutang mi padamu. Dia bilang besok.', T.dodi === 'balik' && 'Dodi tidur lapar, dan tidak marah.', T.pelamar === 'ingat' && 'Satu pelamar pulang dengan uangnya.', T.pelamar === 'biar' && 'Satu pelamar baru saja membayar seragam.',
-    ...s.maling.korban.map((i) => PARKIRAN[i].besok), s.curian && 'Motor orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.sel && 'Kopermu dititipkan di gudang barang bukti.', T.serah && 'Kamu yang datang sendiri. Itu ditulis juga.', T.kabur && 'Ibu menelepon sebelas kali.', T.kabur && 'Fotomu ditempel di terminal, di sebelah lowongan kerja.', s.maling.dijual && !s.buron && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
+    ...s.maling.korban.map((i) => PARKIRAN[i].besok), s.curian && 'Motor orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.sel && 'Kopermu dititipkan di gudang barang bukti.', T.serah && 'Kamu yang datang sendiri. Itu ditulis juga.', s.jahat.kantor && 'Namamu tertulis di buku kantor polisi.', s.jahat.rampas && 'Seseorang pulang tanpa ongkos.', s.jahat.palak && !s.jahat.rampas && 'Seseorang memilih jalan lain besok, lebih jauh, lebih terang.', Object.keys(s.musuh).length && `${Object.keys(s.musuh).map((i) => ORANG[i].nama).join(' dan ')} menyeberang kalau melihatmu.`, T.kabur && 'Ibu menelepon sebelas kali.', T.kabur && 'Fotomu ditempel di terminal, di sebelah lowongan kerja.', s.maling.dijual && !s.buron && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
     T.rompal === 'pinjam' && 'Bang Rompal sekarang hafal pintumu.', T.rompal === 'tolak' && 'Bang Rompal mencentang sesuatu di sebelah namamu.', T.ibu === 'jujur' && 'Ibu tahu kantornya bohong.', T.ibu === 'baik' && 'Ibu percaya kamu baik-baik saja. Hampir.', T.putih && 'Ada yang menitip salam dari jemuran.',
   ].filter(Boolean);
   $('#a-ingat').replaceChildren(...ingat.map((t) => el('li', '', t))); $('#akhir').hidden = false; $('#lagi').focus({ preventScroll: true });

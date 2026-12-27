@@ -34,6 +34,7 @@ export const play = {
   kabar: () => tone(660, 0, .18, .08, 'sine'),
   klakson: () => { tone(440, 0, .22, .12, 'square'); tone(554, 0, .22, .1, 'square'); },
   bentur: () => { hit(180, 1.6, .16); hit(900, .5, .08); },
+  pukul: () => { hit(150, 1.4, .09); hit(700, .6, .04); },
   peluit: () => { tone(2300, 0, .3, .1, 'square', 2500); tone(2300, .36, .5, .1, 'square', 2500); },
   bunyi: () => { tone(988, 0, .1, .12, 'square'); tone(1319, .12, .22, .1, 'square'); },
 };
