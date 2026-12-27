@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { refineMaterials } from './materials.js';
 
 const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -45,6 +46,7 @@ export class Character extends THREE.EventDispatcher {
       o.castShadow = o.receiveShadow = true;
       o.frustumCulled = false; // bounds are those of the rest pose
     });
+    refineMaterials(gltf.scene);
     this.faces = []; // meshes that carry face shapes
     gltf.scene.traverse((o) => o.morphTargetDictionary && this.faces.push(o));
     this.face = {}; // current weight of every face shape

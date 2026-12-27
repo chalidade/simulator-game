@@ -44,6 +44,13 @@ const DRAW = {
     g.strokeStyle = 'rgba(100,95,90,.8)'; g.lineWidth = 3; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 512); g.moveTo(0, i * 64); g.lineTo(512, i * 64); g.stroke(); }
   },
 };
+const GRAIN = { ground: .17, plaster: .1, tile: .03, zinc: .06 }, BUMP = { ground: 1.4, plaster: 1.2, brick: 3, zinc: 4, wood: 1.5, tile: 1 };
+/** Fine sand in the surface, so it holds up when the camera is close. */
+function grain(g, amount) {
+  const im = g.getImageData(0, 0, 1024, 1024), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const k = 1 + (rnd() + rnd() - 1) * amount - (rnd() < .01 ? amount : 0); d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+  g.putImageData(im, 0, 0);
+}
 const SCALE = { plaster: 2.6, brick: 1.7, ground: 3, zinc: 2, wood: 1.6, tile: 1.6 };
 
 /** Collects static boxes and shapes, then merges them into one mesh per surface. */
@@ -52,7 +59,10 @@ class Builder {
   material(key) {
     if (this.mats[key]) return this.mats[key];
     const o = { vertexColors: true, roughness: .92, side: THREE.FrontSide };
-    if (DRAW[key]) { const [c, g] = makeCanvas(512); DRAW[key](g); o.map = texture(c, true); }
+    if (DRAW[key]) {
+      const [c, g] = makeCanvas(1024); g.scale(2, 2); DRAW[key](g); grain(g, GRAIN[key] ?? .1);
+      o.map = o.bumpMap = texture(c, true); o.bumpScale = BUMP[key] ?? 1;
+    }
     if (key === 'zinc' || key === 'tile') o.roughness = .55;
     if (key === 'shiny') o.roughness = .3;
     if (key === 'cloth' || key === 'leaf') o.side = THREE.DoubleSide;
@@ -101,7 +111,7 @@ function smile(g, x, y, s) {
   g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - s * .72, y - s * .03); g.quadraticCurveTo(x, y + s * .22, x + s * .72, y - s * .03); g.quadraticCurveTo(x, y + s * .62, x - s * .72, y - s * .03); g.fill();
 }
 
-export function buildWorld(scene, props) {
+export function buildWorld(scene, props, photo) {
   const b = new Builder(), solid = [], doors = [], spots = {};
   const block = (x0, x1, z0, z1, h = 4) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h });
   const sign = (w, h, x, y, z, ry, draw, parent = scene) => { const m = board(w, h, draw); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; parent.add(m); return m; };
@@ -350,17 +360,17 @@ export function buildWorld(scene, props) {
 
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.bias = -.0004;
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 });
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 3;
+  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 60 });
   scene.add(hemi, sun, sun.target);
   const lamps = [[2.9, 2.3, -3.2, 9, '#ffd9a0'], [-.2, 3.0, -12.5, 7, '#ffcf8a'], [-.9, 2.4, -25.0, 7, '#ffcf8a'], [11, 2.5, -17.4, 7, '#ffd9a0'], [-5, 2.1, 1.6, 8, '#fff0d0'], [-3.2, 2.1, -25.6, 5, '#ffe2b0']].map(([x, y, z, r, c]) => { const l = new THREE.PointLight(c, 0, r, 1.6); l.position.set(x, y, z); scene.add(l); const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), new THREE.MeshBasicMaterial({ color: c })); m.position.copy(l.position); scene.add(m); l.bulb = m; return l; });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 a;uniform vec3 b;varying float h;void main(){gl_FragColor=vec4(mix(b,a,smoothstep(0.,.55,h)),1.);\n#include <colorspace_fragment>\n}' }));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { photo: { value: photo }, siang: { value: 1 }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D photo;uniform float siang;uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){vec3 d=normalize(p);vec3 dusk=mix(b,a,smoothstep(0.,.55,d.y));vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(mix(.42,1.,clamp(d.y,0.,1.)))*.31830989+.5);vec3 c=min(texture2D(photo,uv).rgb,vec3(3.))*.88;float g=dot(c,vec3(.3,.6,.1));c=mix(c,vec3(1.,.97,.9)*g,smoothstep(.8,2.5,g));gl_FragColor=vec4(mix(dusk,c,siang*smoothstep(-.02,.12,d.y)),1.);\n#include <colorspace_fragment>\n}' }));
   scene.add(dome);
   scene.fog = new THREE.Fog('#cfe3ee', 25, 130);
 
   //          jam   atas       cakrawala  matahari   kuat hemi env  lampu
-  const SKY = [[5, '#2b3a63', '#e89a70', '#ffb27a', .5, .7, .35, 1], [6.3, '#6f9fcb', '#f7cfa0', '#ffc58a', 1.7, 1.0, .5, .25], [8, '#5f9fd6', '#dfeaf0', '#ffe9c8', 2.6, 1.15, .6, 0], [12, '#4c94d4', '#d5e6ee', '#fffaf0', 3.0, 1.25, .65, 0], [15.5, '#5b98cc', '#ecdcc0', '#ffe3b0', 2.6, 1.15, .6, 0],
-    [17.4, '#5a6fa8', '#f5a45f', '#ff9a4d', 1.7, .95, .45, .3], [18.3, '#2a2f5c', '#c4604f', '#ff7a4a', .5, .7, .3, .9], [19.2, '#0e1432', '#2b3157', '#8fa8e0', .4, .5, .2, 1], [24, '#080c20', '#1a2040', '#8fa8e0', .35, .42, .17, 1]];
+  const SKY = [[5, '#2b3a63', '#e89a70', '#ffb27a', .5, .35, .45, 1], [6.3, '#6f9fcb', '#f7cfa0', '#ffd0a0', 1.9, .65, 1.35, .25], [8, '#5f9fd6', '#dfeaf0', '#fff0e0', 2.6, .55, 1.75, 0], [12, '#4c94d4', '#d5e6ee', '#fff4e8', 3.0, .7, 1.95, 0], [15.5, '#5b98cc', '#ecdcc0', '#ffeacc', 2.6, .6, 1.75, 0],
+    [17.4, '#5a6fa8', '#f5a45f', '#ff9a4d', 2.0, .8, 1.1, .35], [18.3, '#2a2f5c', '#c4604f', '#ff7a4a', .5, .75, .6, .9], [19.2, '#0e1432', '#2b3157', '#8fa8e0', .45, .75, .55, 1], [24, '#080c20', '#1a2040', '#8fa8e0', .4, .6, .4, 1]];
   const C = (i, k) => (SKY[i].c ??= {})[k] ??= new THREE.Color(SKY[i][k]);
   function light(hour, focus) {
     let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < hour) i++;
@@ -369,6 +379,7 @@ export function buildWorld(scene, props) {
     sun.color.lerpColors(C(i, 3), C(i + 1, 3), t); sun.intensity = mix(4); hemi.intensity = mix(5); hemi.color.lerpColors(C(i, 1), C(i + 1, 2), .6); scene.environmentIntensity = mix(6);
     const day = THREE.MathUtils.clamp((hour - 6) / 12, 0, 1), a = hour > 18.7 ? 1.1 : (day - .5) * 2.5;      // east is +x, where the sun rises
     sun.position.set(-Math.sin(a) * 26, 6 + Math.cos(a) * 24, 9).add(focus); sun.target.position.copy(focus);
+    dome.material.uniforms.siang.value = THREE.MathUtils.smoothstep(hour, 5.8, 7.5) * (1 - THREE.MathUtils.smoothstep(hour, 16, 17.8));
     const n = mix(7); lamps.forEach((l, k) => { const on = k === 5 ? Math.max(n, .55) : n; l.intensity = on * 14 * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); l.bulb.material.color.set(on > .2 ? '#fff3d6' : '#b9b4a6'); });
     b.material('window').emissiveIntensity = n * .75; b.material('lamp').emissiveIntensity = n; glass.emissiveIntensity = n * .9;
     return n;

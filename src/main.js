@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { glbLoader } from './loader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { refineMaterials } from '../vendor/character-3d/materials.js';
+import { loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { ATUR, DIALOG, ORANG } from './data.js';
 import { Hari } from './state.js';
@@ -18,12 +19,11 @@ $('#modal').textContent = ATUR.uang;
 
 const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .08, 260);
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .08, 260);
 let detail = Math.min(devicePixelRatio, 2);
-function resize() { renderer.setPixelRatio(detail); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 62 : 50; camera.updateProjectionMatrix(); }
+function resize() { renderer.setPixelRatio(detail); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 60 : 45; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
@@ -36,11 +36,14 @@ async function start(panas) {
     : await loader.loadAsync(new URL('../vendor/character-3d/character.glb', import.meta.url).href);
   gltf.scene.traverse((o) => { if (o.name === 'Body') gltf.skinImage = o.material.map.image; });
   await Promise.race([Promise.all(['40px "Lilita One"', '16px Figtree'].map((f) => document.fonts?.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
-  const world = buildWorld(scene, await loadProps());
+  refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
+  const [props, sky] = await Promise.all([loadProps(), loadSky()]);
+  scene.environment = sky.light;
+  const world = buildWorld(scene, props, sky.photo);
   await nextFrame();
   const warga = {};
-  for (const id of Object.keys(LOOKS)) { const p = warga[id] = makePerson(gltf, LOOKS[id]); p.object.visible = false; scene.add(p.object); await nextFrame(); }
-  const hero = new Character(gltf); scene.add(hero.object); hero.object.visible = false;
+  for (const id of Object.keys(LOOKS)) { const p = warga[id] = makePerson(gltf, LOOKS[id]); p.object.visible = false; p.object.add(softSpot(.62, .5, .75)); scene.add(p.object); await nextFrame(); }
+  const hero = new Character(gltf); hero.object.add(softSpot(.62, .5, .75)); scene.add(hero.object); hero.object.visible = false;
 
   // ---- day state ---------------------------------------------------------------------------
   let g, main = false, jeda = false, sibuk = false;

@@ -15,6 +15,8 @@ npm run build    # satu file siap main: dist/index.html
 
 Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `Esc` menu, seret layar untuk memutar kamera. Di layar sentuh muncul stik dan tombol.
 
+Setiap perubahan di `main` otomatis diuji dan diterbitkan ke GitHub Pages.
+
 ## Mengubah isi
 
 Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih usulan. Uang awal Rp65 ribu sengaja kecil untuk contoh satu hari ini, lebih kecil daripada modal di rancangan 31 hari.
@@ -30,8 +32,12 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 
 ## Memperbarui karakter dan properti
 
-- `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah.
+- `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Cahaya dan langitnya juga diambil dari demo karakter (`src/sky.js`). Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah.
 - `python3 tools/ambil-properti.py <folder asia-3d-assets>` mengambil ulang properti jalan.
+
+## Lisensi
+
+Bukan open source. Kode boleh dilihat, tapi pemakaian apa pun butuh izin tertulis, dan pemakaian komersial wajib memberi kredit serta royalti. Lengkapnya di [LICENSE](LICENSE). Bagian pihak ketiga di bawah ini tetap memakai lisensinya sendiri.
 
 ## Kredit
 

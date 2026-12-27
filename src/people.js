@@ -158,10 +158,12 @@ export function makePerson(gltf, look) {
   for (const n of ['Body', 'Eyes', 'Lashes', 'HairCap', 'Hair', 'Clothes', 'Cuffs', 'Cuff0', 'Cuff1', 'Belt']) if (M[n]) reshape(M[n], /Body|Clothes|Cuff|Belt/.test(n));
 
   // skin
-  const skin = M.Body.material = M.Body.material.clone();
+  // Clones that keep the player's shader detail and share its textures. The new name tells the character code to leave them alone.
+  const copy = (m) => Object.assign(m.clone(), { name: `${m.name} warga`, onBeforeCompile: m.onBeforeCompile, customProgramCacheKey: m.customProgramCacheKey });
+  const skin = M.Body.material = copy(M.Body.material);
   skin.map = skinTexture(gltf.skinImage, face);
   skin.color.set(look.skin ?? '#ffffff');
-  if (M.HairCap) { M.HairCap.material = M.HairCap.material.clone(); if (look.hairColor) M.HairCap.material.color.setRGB(...look.hairColor); }
+  if (M.HairCap) { M.HairCap.material = copy(M.HairCap.material); if (look.hairColor) M.HairCap.material.color.setRGB(...look.hairColor); }
 
   // shirt and trousers share one mesh: split it so each gets its own colour
   const c = M.Clothes, g = c.geometry, p = g.attributes.position, ix = g.index.array, up = [], low = [];
@@ -171,10 +173,10 @@ export function makePerson(gltf, look) {
   }
   g.setIndex(look.skirt ? up : [...up, ...low]);
   g.clearGroups(); g.addGroup(0, up.length, 0); if (!look.skirt) g.addGroup(up.length, low.length, 1);
-  const shirt = c.material.clone();
+  const shirt = c.material.clone(); shirt.name = 'Baju warga';
   shirt.map = look.shirtMap ?? null; shirt.color.set(look.shirt ?? '#ffffff');
   if (shirt.map) { shirt.map = shirt.map.clone(); shirt.map.repeat.set(5, 5); }
-  const pants = c.material.clone();
+  const pants = c.material.clone(); pants.name = 'Celana warga';
   pants.map = null; pants.color.set(look.pants ?? '#2b2d33');
   c.material = [shirt, pants];
   const cuff = new THREE.MeshStandardMaterial({ color: look.cuff ?? look.shirt ?? '#888', roughness: .9, side: THREE.DoubleSide });
