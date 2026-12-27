@@ -58,6 +58,10 @@ export const OBROLAN = [
   [(g) => g.tingkat() >= 2, 'Kamu lihat orang yang dicari itu?', 'Jangan menoleh.'],
   [(g) => g.s.nama >= 6, 'Itu yang suka menolong orang?', 'Iya. Jangan bilang, nanti dimintai jadi ketua panitia.'],
   [(g) => g.s.nama <= -2, 'Itu orangnya?', 'Itu. Dompetmu mana?'],
+  [(g) => g.s.baju.pakai === 'jas', 'Itu siapa? Pakai jas.', 'Kalau bukan orang bank, ya orang yang dikejar bank.'],
+  [(g) => g.s.baju.pakai === 'batik', 'Ada hajatan, ya?', 'Belum tahu. Tapi dia sudah siap.'],
+  [(g) => g.s.baju.pakai === 'kausbekas', 'Kausnya kok seperti punya saya dulu.', 'Memang punyamu. Kamu jual ke Udin.'],
+  [(g) => g.bajuKotor(), 'Bau apa ini?', 'Bau orang kerja keras. Tiga hari.'],
   [HASIL('mogok', 0), 'Yang dorong motor sampai SPBU itu dia?', 'Iya. Motornya sampai, orangnya yang mogok.'],
   [HASIL('kucing', 0), 'Pak Lurah sudah ketemu?', 'Sudah. Yang kucing.'],
   [HASIL('matel', 0), 'Ada yang berani minta surat ke penagih.', 'Suratnya ternyata daftar belanja.'],
@@ -67,6 +71,7 @@ export const OBROLAN = [
 /** Sapaan untuk pemain dari satu orang yang lewat. */
 export const SAPAAN = [
   [(g) => g.s.nama >= 5, 'Mas! Sudah makan? Kalau belum, nanti juga lapar sendiri. Semangat!'], [(g) => g.s.nama >= 3, 'Permisi, Mas. Titip salam buat Ibu di kampung.'],
+  [(g) => g.s.baju.pakai === 'jas', 'Bapak! Sudah punya asuransi? Rumah? Kavling? Jabatan?'], [(g) => g.s.baju.pakai === 'jas', 'Pak, saya titip proposal, ya. Bapak kelihatan bisa menandatangani sesuatu.'],
   [(g) => g.s.nama <= -3, '(memindahkan tasnya ke sisi yang jauh darimu)'], [(g) => g.tingkat() >= 3, 'Saya tidak lihat apa-apa. Saya tidak lihat siapa-siapa.'],
   [(g) => g.totalUtang() >= 300, 'Mas, dicari orang bawa buku. Bukan buku bacaan.'], [HASIL('rob', 0), 'Bang! PR-nya ucup dapat enam puluh. Kering, kok.'],
 ];

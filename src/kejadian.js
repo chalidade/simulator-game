@@ -43,7 +43,7 @@ export const KEJADIAN_ACAK = [
     { t: 'Menonton', akibat: { menit: 20 }, jawab: 'Bang Rompal itu lewat jam segini terus. Bukunya disetor sebelum jam dua belas. Eh, kudanya mana?', sebut: 'Kamu tahu jam berapa buku Bang Rompal disetor.' }] },
   { id: 'hujan', nama: 'Hujan, neduh dulu', tempat: 'Jalan Raya', jam: [12, 20], orang: [[0, -1, 0], [2, .1, .2], [3, 1.1, -.2]], benda: 'terpal', buka: 'Hujan. Semua orang berteduh di satu terpal, termasuk yang punya payung.', pilih: [
     { t: 'Ikut neduh', akibat: { menit: 20 }, jawab: 'Katanya loket nomor sembilan itu orangnya ada, Mas. Cuma kursinya yang buka.' },
-    { t: 'Terobos', akibat: { sehat: -1 }, jawab: 'Yang sakit nanti jangan nyalahin hujannya, ya!' }] },
+    { t: 'Terobos', akibat: { sehat: -1, basah: true }, jawab: 'Yang sakit nanti jangan nyalahin hujannya, ya!' }] },
   { id: 'syuting', nama: 'Bikin konten', tempat: 'pasar', jam: [10, 17], orang: [[3, -.8, .5], [0, .8, -.7]], benda: 'kamera', buka: 'Seorang pemuda memberi uang seratus ribu ke pemulung, lalu memintanya kembali karena kameranya belum menyala.', pilih: [
     { t: 'Suruh ulang, uangnya jangan diambil lagi', akibat: { menit: 15, baik: 1 }, jawab: 'Oke, oke. Tapi Masnya minggir, ya. Mukanya kurang haru.', sebut: 'Videonya viral. Wajahmu diburamkan.' },
     { t: 'Ikut jadi pemulung', akibat: { menit: 30, uang: 30, jejak: 1 }, jawab: 'Nah, pas. Nunduk dikit. Jangan senyum, ini konten sedih.', sebut: 'Ibu menonton video itu dua kali, lalu tidak jadi menelepon.' }] },
