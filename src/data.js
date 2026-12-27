@@ -689,7 +689,7 @@ export function penutup(g) {
   if (s.shift.laku >= 15) return ['Suaramu habis', 'Seharian kamu menyebut dua kata, tisu dan air. Waktu mau berdoa, yang keluar juga itu.'];
   if (s.shift.toko && s.sewa.status === 'lunas') return ['Kembaliannya pas', 'Kamu tidur sambil menghitung kembalian orang. Punyamu sendiri belum ketemu.'];
   if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewanya lunas dengan uang orang lain. Di luar, sebuah buku kecil punya satu nama baru.'];
-  if (s.hari > 1 && (g.totalUtang() < 400 || s.hari === 7)) return judulHari(g);
+  if (s.hari > 1 && (g.totalUtang() < 400 || s.hari >= 7)) return judulHari(g);
   if (g.totalUtang() >= 400) return ['Berutang, dan masih bangun besok', `Yang mencatat namamu lebih banyak daripada yang mengingatnya. Jumlahnya ${rp(g.totalUtang())}. Hidup tidak bertanya dulu.`];
   if (s.sewa.status === 'utang') return ['Masih berutang', 'Kertas kecil di pintumu bergerak kena angin. Angkanya jelas dibaca dari gang.'];
   if (s.sewa.status === 'tempo') return ['Dikasih tiga hari', 'Belum lunas, tapi ada yang mau menunggu. Itu juga semacam uang.'];
