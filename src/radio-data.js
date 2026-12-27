@@ -1,4 +1,10 @@
 // Naskah radio, dari rancangan "Kota yang hidup". id dipakai juga sebagai nama rekamannya; kapan: syarat siarnya, lihat bolehSiar di bawah.
+/** Rekaman musik tiap stasiun, di folder musik/. Hanya yang lisensinya membolehkan dipakai di game bersponsor; asalnya dicatat di musik/SUMBER.md. */
+export const LAGU = {
+  senggol: [{ berkas: 'naraina.mp3', judul: 'Naraina' }, { berkas: 'jalandhar.mp3', judul: 'Jalandhar' }, { berkas: 'montego.mp3', judul: 'Montego' }],
+  kabar: [{ berkas: 'bossa-antigua.mp3', judul: 'Bossa Antigua' }, { berkas: 'airport-lounge.mp3', judul: 'Airport Lounge' }],
+  senyum: [{ berkas: 'motivator.mp3', judul: 'Motivator' }, { berkas: 'carefree.mp3', judul: 'Carefree' }],
+};
 export const STASIUN = [null, { id: 'senggol', nama: 'Senggol FM' }, { id: 'kabar', nama: 'Kabar Kapuk' }, { id: 'senyum', nama: 'Radio Senyum' }];
 export const SIARAN = [
   { id: 'sg-buka-1', stasiun: 'senggol', jenis: 'pembuka', penyiar: 'jali', teks: 'Senggol FM! Radio yang kalau dipencet, goyang. Sama Bang Jali di sini, menemani yang lagi macet, yang lagi nunggu, dan yang lagi pura-pura kerja.' },

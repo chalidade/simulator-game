@@ -1,8 +1,9 @@
 import { konteks } from './sound.js';
 import { siarkan } from './suara.js';
-import { STASIUN, pilihSiaran } from './radio-data.js';
+import { LAGU, STASIUN, pilihSiaran } from './radio-data.js';
 
-// Radio di kendaraan, bis, dan warung. Musiknya dibuat langsung oleh program, jadi tidak ada lagu milik orang lain.
+// Radio di kendaraan, bis, dan warung. Stasiun yang punya rekaman di LAGU memutarnya; yang lain, atau kalau
+// berkasnya gagal diunduh, memakai musik yang dibuat langsung oleh program.
 
 /** Pola tiap stasiun. nada: jarak setengah nada dari dasar; akor: langkah tangga nada tiap ketukan panjang. */
 const POLA = {
@@ -18,9 +19,16 @@ function pemusik() {
   const nada = (n, t, lama, keras, bentuk) => { const o = ctx.createOscillator(), v = ctx.createGain(); o.type = bentuk; o.frequency.value = 440 * 2 ** ((n - 69) / 12); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(keras, t + .02); v.gain.exponentialRampToValueAtTime(.0008, t + lama); o.connect(v).connect(musik); o.start(t); o.stop(t + lama + .02); };
   const pukul = (t, f, keras, lama) => { const s = ctx.createBufferSource(), p = ctx.createBiquadFilter(), v = ctx.createGain(); s.buffer = desis; p.type = 'bandpass'; p.frequency.value = f; v.gain.setValueAtTime(keras, t); v.gain.exponentialRampToValueAtTime(.0008, t + lama); s.connect(p).connect(v).connect(musik); s.start(t); s.stop(t + lama); };
   const gendang = (t, tinggi) => { const o = ctx.createOscillator(), v = ctx.createGain(); o.frequency.setValueAtTime(tinggi ? 420 : 170, t); o.frequency.exponentialRampToValueAtTime(tinggi ? 300 : 260, t + .12); v.gain.setValueAtTime(.5, t); v.gain.exponentialRampToValueAtTime(.0008, t + .17); o.connect(v).connect(musik); o.start(t); o.stop(t + .18); };
+  // rekaman: mengalir dari berkas, jadi tidak perlu diunduh utuh dulu
+  let piring = null, dari = null, nomor = Math.floor(Math.random() * 6); const gagal = new Set();
+  function rekaman(id) {
+    const daftar = (LAGU[id] ?? []).filter((l) => !gagal.has(l.berkas)); if (!daftar.length) { piring?.pause(); return false; }
+    if (!piring) { piring = new Audio(); ctx.createMediaElementSource(piring).connect(musik); piring.onended = () => { nomor++; dari = null; }; piring.onerror = () => { if (dari) gagal.add(dari.berkas); dari = null; }; }
+    const l = daftar[nomor % daftar.length]; if (dari !== l) { dari = l; piring.src = `./musik/${l.berkas}`; } if (piring.paused && !piring.error) piring.play().catch(() => {}); return true;
+  }
   /** Jadwalkan nada sampai sepertiga detik ke depan. */
   function main(id) {
-    if (!siap()) return; const P = POLA[id], q = 60 / P.bpm / 2, n = (i) => P.dasar + P.nada[((i % 7) + 7) % 7] + 12 * Math.floor(i / 7); if (lagi < ctx.currentTime) lagi = ctx.currentTime + .05;
+    if (!siap() || rekaman(id)) return; const P = POLA[id], q = 60 / P.bpm / 2, n = (i) => P.dasar + P.nada[((i % 7) + 7) % 7] + 12 * Math.floor(i / 7); if (lagi < ctx.currentTime) lagi = ctx.currentTime + .05;
     while (lagi < ctx.currentTime + .35) {
       const b = langkah % 8, akor = P.akor[Math.floor(langkah / 8) % 4];
       if (b % 4 === 0) { nada(n(akor) - 12, lagi, q * 3, .28, 'triangle'); for (const i of [0, 2, 4]) nada(n(akor + i), lagi, q * (id === 'kabar' ? 5 : 1.6), .06, P.bentuk); }
@@ -29,7 +37,7 @@ function pemusik() {
       langkah++; lagi += q;
     }
   }
-  return { siap, main, atur(keras, latar) { if (!siap()) return; const t = ctx.currentTime; bus.gain.setTargetAtTime(keras, t, .12); musik.gain.setTargetAtTime(latar, t, .25); } };
+  return { siap, main, atur(keras, latar) { if (!siap()) return; const t = ctx.currentTime; bus.gain.setTargetAtTime(keras, t, .12); musik.gain.setTargetAtTime(latar, t, .25); if (!keras) piring?.pause(); }, get lagu() { return piring && !piring.paused ? dari : null; } };
 }
 
 /** @param alat { hari(), ada(): apakah ada radio di dekat pemain, pelan(): apakah harus dikecilkan } */
