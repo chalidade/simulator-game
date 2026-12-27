@@ -62,17 +62,17 @@ function tulis(simpul, extras, gambar) {
   const pasang = (s) => {
     const n = { name: s.nama, ...(s.t && { translation: s.t }), ...(s.r && { rotation: s.r }), ...(s.extras && { extras: s.extras }) }, i = j.nodes.push(n) - 1, anak = [];
     if (s.isi?.size) {
-      const prim = [];
+      const prim = [], skala = Math.min(8192, Math.floor(32767 / Math.max(...[...s.isi.values()].map((b) => b.pos.reduce((a, x) => Math.max(a, Math.abs(x)), 0)))));      // angka 16 bit: bagian yang lebih dari 4 meter dari titik asalnya butuh skala lebih kecil
       for (const [nama, b] of s.isi) {
         const N = b.pos.length / 3; if (!b.idx.length) continue; segitiga += b.idx.length / 3;
         const p = new Int16Array(N * 4), no = new Int8Array(N * 4), w = new Uint16Array(N * 4).fill(65535), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-        for (let k = 0; k < N; k++) for (let q = 0; q < 3; q++) { const v = p[k * 4 + q] = Math.round(b.pos[k * 3 + q] * 8192); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); no[k * 4 + q] = Math.round(b.nor[k * 3 + q] * 127); w[k * 4 + q] = Math.round(Math.min(1, Math.max(0, b.war[k * 3 + q])) * 1023) * 64; }
+        for (let k = 0; k < N; k++) for (let q = 0; q < 3; q++) { const v = p[k * 4 + q] = Math.round(b.pos[k * 3 + q] * skala); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); no[k * 4 + q] = Math.round(b.nor[k * 3 + q] * 127); w[k * 4 + q] = Math.round(Math.min(1, Math.max(0, b.war[k * 3 + q])) * 1023) * 64; }
         const at = { POSITION: acc(p, 'VEC3', 5122, N, { langkah: 8, isi: { min: lo, max: hi } }), NORMAL: acc(no, 'VEC3', 5120, N, { langkah: 4, isi: { normalized: true } }) };
         at.COLOR_0 = acc(w, 'VEC4', 5123, N, { isi: { normalized: true } });
         if (b.uv) at.TEXCOORD_0 = acc(new Float32Array(b.uv), 'VEC2', 5126, N);
         const besar = N > 65535; prim.push({ attributes: at, indices: acc(besar ? new Uint32Array(b.idx) : new Uint16Array(b.idx), 'SCALAR', besar ? 5125 : 5123, b.idx.length), material: untuk(nama) });
       }
-      if (prim.length) { j.meshes.push({ primitives: prim }); anak.push(j.nodes.push({ mesh: j.meshes.length - 1, scale: [1 / 8192, 1 / 8192, 1 / 8192] }) - 1); }
+      if (prim.length) { j.meshes.push({ primitives: prim }); anak.push(j.nodes.push({ mesh: j.meshes.length - 1, scale: [1 / skala, 1 / skala, 1 / skala] }) - 1); }
     }
     for (const a of s.anak ?? []) anak.push(pasang(a)); if (anak.length) n.children = anak; return i;
   };

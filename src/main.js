@@ -231,6 +231,7 @@ async function start(panas) {
     const tunggu = (ms) => new Promise((r) => setTimeout(r, ms)), siapGambar = async (o) => { o.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (q.map) renderer.initTexture(q.map); }); await tunggu(60); };
     const bebasGanti = (id) => { const p = warga[id]; return !p.laga && !preman.pakai(id) && p.state !== 'riding' && !(bicara.aktif && bicara.siapa === id) && (!main || !p.object.visible || p.position.distanceToSquared(camera.position) > 625); };
     const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; ramai.gantiRupa(n, cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel'))); if (p.state === 'sitting') p.state = 'free'; };
+    const utuhkan = async (n, p) => { while (ramai.dekat.tambah(n, p)) await tunggu(60); };
     for (const [id, nama] of [...Object.entries(RUPA_BARU), ...Object.entries(RUPA_LAIN)]) try {
       const p = await muatKarakter(nama, hero); await siapGambar(p.object);
       if (id === 'kucing') { p.object.position.copy(world.cat.position); p.heading = world.cat.rotation.y; scene.add(p.object); world.cat.visible = false; kucing = p; const duduk = await muatKarakter(nama, hero); duduk.sit(); for (let i = 0; i < 60; i++) duduk.update(.05); cetakan.kucing = () => patung(duduk); continue; }
@@ -238,12 +239,13 @@ async function start(panas) {
       if (id === 'kuntilanak') { p.float(); world.ghost.material.visible = false;      // kain kedelapan itu ternyata dia
         scene.add(p.object); p.ride(diam, 'RidePillion'); for (let i = 0; i < 6; i++) p.update(.05); const penumpang = patung(p); cetakan.kunti = () => patung({ object: penumpang }); p.leave(); p.float();
         p.object.position.set(12.25, 0, -19.4); p.heading = 0; p.object.visible = false; hantu = p; continue; }
-      cetakJalan(id, p); await tunggu(60); if (IKUT_LEWAT.includes(id)) { ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); p.state = 'free'; await tunggu(60); }
+      cetakJalan(id, p); await tunggu(60); if (PENUMPANG.includes(id)) await utuhkan(PENUMPANG.indexOf(id), p); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); p.state = 'free'; await tunggu(60); await utuhkan(n, p); }
       if (id === 'yanto' || id === 'ojolLain') { const i = +(id !== 'yanto'); diam.add(p.object); ramai.gantiPengendara('ojol', i, berkendara(p, ['RideScooter', 'RideTrail'][i])[0]); p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) continue;
       while (!bebasGanti(id)) await tunggu(700);
       const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk('yanto', ...BANGKU_YANTO);
     } catch (e) { console.warn('rupa lama dipakai:', id, e); }
+    await utuhkan(PENUMPANG.indexOf('raka'), warga.raka); if (ramai.ucup !== undefined) await utuhkan(ramai.ucup, warga.ucup);
     window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu };
   }
 
@@ -376,7 +378,7 @@ async function start(panas) {
   for (const m of [galon, paket]) { m.visible = false; m.position.set(0, .98, .37); hero.object.add(m); } galon.position.set(0, .93, .36);
 
   // ---- input -------------------------------------------------------------------------------------------
-  const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: Math.PI, pitch: .2, dist: 3.1, now: 3.1, look: V(0, 1.4, 0), pos: V(0, 2, 0), bebas: 0, kamar: 0 };
+  const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: Math.PI, pitch: .2, dist: 3.1, now: 3.1, look: V(0, 1.4, 0), pos: V(0, 2, 0), dari: V(0, 0, 0), bebas: 0, kamar: 0 };
   const buka = (id) => { if (!main || bicara.aktif || tiba) return; jeda = true; keys.clear(); if (id === 'koper') koper(g); if (id === 'peta') { petaBesar($('#peta canvas'), keadaanPeta()); daftarTempat(); } if (id === 'ponsel') ponsel.buka(); $('#' + id).hidden = false; $(`#${id} [data-tutup]`).focus(); };
   const tutup = () => { $('#koper').hidden = $('#menu').hidden = $('#peta').hidden = $('#ponsel').hidden = true; jeda = false; document.activeElement?.blur?.(); };
   addEventListener('keydown', (e) => {
@@ -645,6 +647,7 @@ async function start(panas) {
       cam.bebas -= dt; if (cam.bebas < 0 && !jari) { const a = bis.c.h + Math.PI - .3 - cam.yaw; cam.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 1.2); }
       const naikan = cam.pitch + .16; look.set(p.x, 2.6, p.z); dir.set(Math.sin(cam.yaw) * Math.cos(naikan), Math.sin(naikan), Math.cos(cam.yaw) * Math.cos(naikan)); let r = 4; while (r < 11 + cam.dist && !world.dekat(p.x + dir.x * r, p.z + dir.z * r).some((b) => b.h > 1.5 && 2.6 + dir.y * r < b.h + 1.8 && p.x + dir.x * r > b.x0 - .4 && p.x + dir.x * r < b.x1 + .4 && p.z + dir.z * r > b.z0 - .4 && p.z + dir.z * r < b.z1 + .4)) r += .4; cam.now = r < cam.now ? r : damp(cam.now, r, 2, dt); want.copy(look).addScaledVector(dir, Math.max(4, cam.now)); cepat = 8;
     } else if (naik) { // di belakang motor, lebih jauh saat ngebut
+      const gx = p.x - cam.dari.x, gz = p.z - cam.dari.z; if (gx * gx + gz * gz < 4) for (const v of [cam.pos, cam.look]) { v.x += gx; v.z += gz; }      // dibawa serta dulu, supaya jaraknya tidak maju mundur saat gambarnya tersendat
       cam.bebas -= dt; if (cam.bebas < 0 && !jari) { const a = motor.h + Math.PI - cam.yaw; cam.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 3.6); }
       kejut = Math.max(0, kejut - dt); look.set(p.x, motor.y + 1.5 + Math.sin(kejut * 40) * kejut * .16, p.z); const naikan = cam.pitch + .06; dir.set(Math.sin(cam.yaw) * Math.cos(naikan), Math.sin(naikan), Math.cos(cam.yaw) * Math.cos(naikan));
       const bebas = pandang(look, dir, cam.dist + { motor: 1.2, becak: 1.8, mobil: 3 }[motor.model.jenis] + Math.abs(motor.v) * .11) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.6, cam.now)); cepat = 20;
@@ -654,7 +657,7 @@ async function start(panas) {
       look.set(p.x, hero.state === 'sitting' ? 1.0 : 1.42, p.z); dir.set(Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch));
       const bebas = pandang(look, dir, cam.dist) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.5, cam.now)); cepat = 14;
     }
-    cam.pos.lerp(want, 1 - Math.exp(-cepat * dt)); cam.look.lerp(look, 1 - Math.exp(-cepat * dt));
+    cam.dari.copy(p); cam.pos.lerp(want, 1 - Math.exp(-cepat * dt)); cam.look.lerp(look, 1 - Math.exp(-cepat * dt));
     camera.position.copy(cam.pos); camera.lookAt(cam.look);
     hero.object.visible = !bis && cam.pos.distanceTo(P.set(p.x, 1.4, p.z)) > .45;
   }
