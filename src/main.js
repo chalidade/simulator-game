@@ -7,6 +7,7 @@ import { ATUR, DIALOG, MOTOR_YANTO, ORANG, DI_BIS, daftarPesanan, parkiran } fro
 import { Hari, VERSI } from './state.js';
 import { DATAR, LUBANG, TEGAK, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
 import { petaBesar, petaKecil } from './peta-layar.js';
+import { agen, razia, stand, tawarkan, toko } from './shift.js';
 import { buatLaga } from './laga.js';
 import { buatPreman } from './preman.js';
 import { Motor } from './motor.js';
@@ -171,6 +172,12 @@ async function start(panas) {
     ...world.seats.map((s) => ({ r: 1.0, berat: .5, kursi: s, di: () => (warga.yanto.object.visible && s.position.x === -4.75 ? null : s.position.x > 12 ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) })),
   ];
   benda.push({ r: 2.6, berat: -.5, di: () => V(50, 0, -5.4), aksi: 'Bicara dengan orang rental', siapa: 'rental', node: () => DIALOG.rental(g) }, { r: 2.4, berat: -.5, di: () => V(-56.2, 0, 23.9), aksi: 'Bicara dengan juragan becak', siapa: 'juragan', node: () => DIALOG.juragan(g) });
+  benda.push({ r: 3.4, berat: -.5, di: () => V(TEMPAT.toko.di[0], 0, 2.6), aksi: 'Masuk minimarket', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
+  // ---- jualan keliling: menawarkan ke orang yang lewat ----
+  function pembeli() {
+    if (!g.s.jualan || kejar || laga.panas || g.penuh() || hero.state !== 'free') return null; let o = null, d = 2.1; for (const p of ramai.orang) { if (p.jauh || p.ambil || g.s.menit - (p.ditawari ?? -999) < 90) continue; const j = jarakKe(p.x, p.z); if (j < d) { d = j; o = p; } } if (!o) return null;
+    return { aksi: `Tawarkan dagangan, ${g.s.jualan.sisa} lagi`, langsung: () => { const j = g.s.jualan; o.ditawari = g.s.menit; hero.heading = Math.atan2(o.x - hero.position.x, o.z - hero.position.z); celetuk('pembeli', tawarkan(g, o.x, o.z)); if (g.s.jualan && !j.razia && j.laku > 2 && g.acak() < ATUR.jualan.tertib) { j.razia = true; play.peluit(); ajak(razia(g), 'satpol'); } } };
+  }
   // ---- naik motor ---------------------------------------------------------------------------------
   const kiri = () => [Math.cos(motor.h), -Math.sin(motor.h)];
   function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; naik = true; seragam(m === motorYanto); naikkan(hero, motor.model.klip); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
@@ -238,7 +245,7 @@ async function start(panas) {
     const pk = parkirDekat(); let best = null, skor = 1e9; if (pk && hero.state === 'free') { best = { aksi: pk.i >= 100 ? 'Lihat mobil ini' : 'Lihat motor ini', node: () => DIALOG.parkir(g, pk, () => saksiDi(pk.x, pk.z)) }; skor = jarakKe(pk.x, pk.z) + .1; }
     for (const b of benda) { const p = b.di(); if (!p) continue; const d = Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (d > b.r) continue;
       const a = Math.atan2(p.x - hero.position.x, p.z - hero.position.z) - hero.heading, n = d + (1 - Math.cos(a)) * .35 + (typeof b.berat === 'function' ? b.berat() : b.berat ?? 0); if (n < skor) { skor = n; best = b; } }
-    return best ?? pilihanLaga();
+    return best && skor < 1.6 ? best : pembeli() ?? best ?? pilihanLaga();
   }
   let pilihan = null;
   async function pakai() {
@@ -427,7 +434,7 @@ async function start(panas) {
       if (laga.jatuh || laga.sedang || bis) hero.move(0, 0); else if (!naik && (waktu || hero.state === 'free')) hero.move((x * c + y * s) * k, (y * c - x * s) * k, lari);
       if (!jeda) {
         hero.update(dt); for (const m of semuaMotor) m.pakai(naik && motor === m); if (naik) dudukkan(); else hero.position.y += (tinggi(hero.position.x, hero.position.z) - hero.position.y) * Math.min(1, dt * 14); if (!bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
-        galon.visible = berat; paket.visible = g.punya('paket'); if (berat || paket.visible) pose(hero, 'bawa');
+        galon.visible = berat; paket.visible = g.punya('paket') || !!g.s.jualan; if (berat || paket.visible) pose(hero, 'bawa');
         if (waktu) { laga.update(dt); preman.update(dt); jagaKorban(dt); } else laga.diam(dt); laga.poseHero(); gerakWarga(dt); $('#laga').hidden = naik || !!bis || !bolehLaga();
       }
       if (waktu) { g.motorDekat = Math.hypot(motorYanto.x + 5, motorYanto.z - 3) < 9; g.sewaDekat = g.s.sewaan?.jenis === 'becak' ? Math.hypot(motorSewa.x + 56, motorSewa.z - 26) < 9 : Math.hypot(motorSewa.x - 50, motorSewa.z + 1) < 10; g.jalan(dt, !naik && lari && hero.speed > 2); aturWarga(); gerakKejar(dt); simpanLagi -= dt; if (simpanLagi < 0) { simpanLagi = 4; simpan(); } }
