@@ -4,6 +4,7 @@ import { BLOK_GEDUNG, LANTAI_GEDUNG } from './gedung-blok.js';
 const U = Math.PI, T = Math.PI / 2;      // muka ke utara (U) atau timur (T); tanpa putaran mukanya ke selatan
 /** nama berkas di gedung/, x dan z titik tengah mukanya, putar, s ukuran. ganti: kapling rumah kotak yang digantikan [x0, x1, z0, z1]. */
 export const GEDUNG = [
+  { nama: 'warung-bu-tini', x: 2.85, z: -3.4, putar: -T, s: .9 },
   { nama: 'toko-lama', x: -9.9, z: 16.1, putar: U, s: .955, ganti: [-12.6, -7.2, 14, 24.7] },
   { nama: 'ruko-4-lantai', x: 11.45, z: 16.9, putar: U, s: .94, ganti: [3.8, 17.7, 14, 34.8] },
   { nama: 'ruko-hook', x: 46.9, z: 16.6, putar: U, s: .8, ganti: [38.8, 55.6, 14, 34.8] },

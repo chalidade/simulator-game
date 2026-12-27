@@ -10,6 +10,7 @@ import { buka, ringkas } from './glb-ringan.mjs';
 
 // dekat, jauh: penyimpangan bentuk yang boleh, dalam meter. gambarJauh: bahan yang gambarnya tetap dibawa di versi jauh.
 export const DAFTAR = {
+  'warung-bu-tini': { dekat: .004, jauh: .06 },
   'toko-lama': { dekat: .005, jauh: .08 },
   'ruko-4-lantai': { dekat: .005, jauh: .12 },
   'ruko-hook': { dekat: .008, jauh: .12 },
@@ -26,6 +27,10 @@ export const DAFTAR = {
 };
 // pintu lipat berlipit tipis: kalau disederhanakan hilang. Yang dekat dibiarkan utuh, yang jauh jadi satu lembar rata
 const LIPIT = ['Gate'];
+// seng yang dibuat berkulit dua (atas dan bawah, tebal sekitar satu milimeter): kalau disederhanakan kedua kulitnya
+// saling menghapus dan atapnya hilang. Jadi hanya kulit atasnya yang dibawa, terlihat dari dua sisi.
+const SENG = 'Zinc';
+const kulitAtas = (idx, pos) => { const sisa = []; for (let k = 0; k < idx.length; k += 3) { const [a, b, c] = [0, 1, 2].map((q) => idx[k + q] * 3); if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) > 1e-9) sisa.push(idx[k], idx[k + 1], idx[k + 2]); } return sisa; };
 const KACA_JAUH = [.05, .06, .07];
 
 /** Warna rata-rata satu gambar JPEG, dalam ruang linear seperti warna titik. */
@@ -75,16 +80,17 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
     const telusur = (i, M) => {
       const n = j.nodes[i], m = new Matrix4().multiplyMatrices(M, new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))));
       if (n.mesh !== undefined) for (const p of j.meshes[n.mesh].primitives) {
-        const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, tembus = b.alphaMode === 'BLEND', malam = b.extras?.night, R = pbr.roughnessFactor ?? 1, M_ = pbr.metallicFactor ?? 1; let f = pbr.baseColorFactor ?? [1, 1, 1, 1];
+        const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, tembus = b.alphaMode === 'BLEND', malam = b.extras?.night, seng = b.name === SENG && !b.doubleSided, dua = b.doubleSided || seng, R = pbr.roughnessFactor ?? 1, M_ = pbr.metallicFactor ?? 1; let f = pbr.baseColorFactor ?? [1, 1, 1, 1];
         const sumber = pbr.baseColorTexture && j.textures[pbr.baseColorTexture.index].source, bawa = sumber !== undefined && (!jauh || aturan.gambarJauh?.includes(b.name)); let pic = null; const bawaGambar = (g) => { const data = gambar(g); return { data, mime: mime(g), sidik: createHash('md5').update(data).digest('hex') }; };
         if (jauh && tembus) { if (f[3] < .3 && sumber === undefined) continue; f = KACA_JAUH; }
         if (bawa) pic = bawaGambar(sumber); else if (sumber !== undefined) { if (!rataan.has(sumber)) rataan.set(sumber, mime(sumber) === 'image/jpeg' ? rata(gambar(sumber)) : [.5, .5, .5]); f = f.map((v, q) => (q < 3 ? v * rataan.get(sumber)[q] : v)); }
-        const kasar = Math.round(R * 5) / 5, logam = M_ > .5 ? .8 : 0, sendiri = !jauh && (malam || tembus) || jauh && bawa, k = sendiri ? `${b.name}` : jauh ? 'jauh' : `${pic?.sidik ?? ''}|${kasar}|${logam}|${b.doubleSided ?? ''}`;
+        const kasar = Math.round(R * 5) / 5, logam = M_ > .5 ? .8 : 0, sendiri = !jauh && (malam || tembus) || jauh && bawa, k = sendiri ? `${b.name}` : jauh ? 'jauh' : `${pic?.sidik ?? ''}|${kasar}|${logam}|${dua || ''}`;
         const P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = p.attributes.COLOR_0 === undefined ? null : baca(p.attributes.COLOR_0), v = new Vector3(), pos = [], nor = [], war = [];
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push((C ? C.d[q * C.u + w] : 1) * f[w]); }
-        const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas({ pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx: p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d] }, lipit ? 0 : salah);
+        const titik = p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d], idx = seng ? kulitAtas(titik, pos) : titik;
+        const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas({ pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx }, lipit ? 0 : salah);
         const lama = isi.get(k); if (lama) { const g = lama.b.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv']) for (const x of r[a] ?? []) lama.b[a].push(x); for (const x of r.idx) lama.b.idx.push(x + g); continue; }
-        const mat = { name: sendiri ? b.name : k === 'jauh' ? 'Jauh' : pic ? 'Gambar' : 'Polos', pbrMetallicRoughness: { roughnessFactor: jauh ? .85 : kasar, metallicFactor: jauh ? 0 : logam } }; if (b.doubleSided || jauh) mat.doubleSided = true;
+        const mat = { name: sendiri ? b.name : k === 'jauh' ? 'Jauh' : pic ? 'Gambar' : 'Polos', pbrMetallicRoughness: { roughnessFactor: jauh ? .85 : kasar, metallicFactor: jauh ? 0 : logam } }; if (dua || jauh) mat.doubleSided = true;
         if (!jauh && tembus) { mat.alphaMode = 'BLEND'; mat.pbrMetallicRoughness.baseColorFactor = [1, 1, 1, f[3]]; }
         if (malam && (!jauh || bawa)) { mat.extras = { malam }; mat.emissiveFactor = b.emissiveFactor ?? [1, 1, 1]; }
         isi.set(k, { b: r, m: mat, pic, nyala: mat.extras && bawa && b.emissiveTexture && bawaGambar(j.textures[b.emissiveTexture.index].source) });

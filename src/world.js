@@ -120,37 +120,38 @@ export function buildWorld(scene, props, photo) {
   let kalender = null; const hariKe = (n) => { kalender?.removeFromParent(); kalender = sign(.42, .56, -4.68, 1.5, -25.4, Math.PI / 2, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#d7263d'; g.fillRect(0, 0, w, h * .3); g.fillStyle = '#fff'; g.font = `${h * .17}px ${FONT}`; g.fillText('HARI', w / 2, h * .16); g.fillStyle = '#1b1b2a'; g.font = `${h * .48}px ${FONT}`; g.fillText(String(n), w / 2, h * .65); }); }; hariKe(1);
 
   // ---- warung (east corner of the mouth), open to the alley ---------------------------
-  const wx = 2.75;
+  // Warungnya aset character-3d (src/gedung-data.js). Yang di sini tampil sampai aset itu terunduh; tabrakannya hanya dipakai saat kota disusun.
+  const wx = 2.75, w = new Builder(), warungLama = new THREE.Group(), nWarung = solid.length;
   b.box('ground', '#b1a694', 1.7, wx, -.1, .02, -6.6, -.2);
-  b.box('plaster', '#e8d9b0', 5.4, 5.55, 0, 2.7, -6.6, -.2); b.box('plaster', '#e3a13a', 1.75, 5.5, 0, 2.7, -6.6, -6.48); b.box('plaster', '#e3a13a', 1.75, 5.5, 0, 2.7, -.32, -.2);
-  b.box('zinc', '#8fa3a4', 1.0, 5.6, 2.7, 2.79, -6.7, -.1); b.box('plaster', '#d58c3a', 1.75, 5.55, 2.8, 5.0, -6.6, -.2); b.box('zinc', '#97867a', 1.4, 5.7, 5.0, 5.1, -6.7, -.1);
-  for (const z of [-5, -1.9]) windowAt(b, 1.75, 1, z, 3.9, 1.1, .9);
+  w.box('plaster', '#e8d9b0', 5.4, 5.55, 0, 2.7, -6.6, -.2); b.box('plaster', '#e3a13a', 1.75, 5.5, 0, 2.7, -6.6, -6.48); b.box('plaster', '#e3a13a', 1.75, 5.5, 0, 2.7, -.32, -.2);
+  w.box('zinc', '#8fa3a4', 1.0, 5.6, 2.7, 2.79, -6.7, -.1); w.box('plaster', '#d58c3a', 1.75, 5.55, 2.8, 5.0, -6.6, -.2); w.box('zinc', '#97867a', 1.4, 5.7, 5.0, 5.1, -6.7, -.1);
+  for (const z of [-5, -1.9]) windowAt(w, 1.75, 1, z, 3.9, 1.1, .9);
   b.box('tile', '#b8c8c4', wx, 5.4, -.08, .015, -6.5, -.3);
-  b.box('tile', '#2f7d76', wx, wx + .5, 0, .92, -5.2, -.9); b.box('wood', '#a8733f', wx - .08, wx + .55, .92, .97, -5.25, -.85);
+  w.box('tile', '#2f7d76', wx, wx + .5, 0, .92, -5.2, -.9); w.box('wood', '#a8733f', wx - .08, wx + .55, .92, .97, -5.25, -.85);
   block(wx, wx + .5, -6.5, -.9, 1); block(1.72, 5.6, -6.65, -6.45, 5); block(1.72, 5.6, -.35, -.15, 5);
   // glass case with food, jars, crackers, gas and gallons
-  b.box('window', '#dcebe8', wx + .02, wx + .4, .97, 1.42, -2.3, -1.1); b.box('plain', '#c9b28a', wx, wx + .42, 1.42, 1.45, -2.33, -1.07);
-  for (let i = 0; i < 5; i++) { const z = -2.7 - i * .24; b.add(new THREE.CylinderGeometry(.075, .075, .2, 14), 'shiny', pick(['#e8b04a', '#c9552f', '#f1e2b6', '#9b5d2f']), wx + .2, 1.07, z); b.add(new THREE.CylinderGeometry(.08, .08, .04, 14), 'shiny', '#d7263d', wx + .2, 1.19, z); }
-  for (let r = 0; r < 3; r++) { b.box('wood', '#a8733f', 5.0, 5.4, .6 + r * .5, .63 + r * .5, -5.6, -1.2); }
+  w.box('window', '#dcebe8', wx + .02, wx + .4, .97, 1.42, -2.3, -1.1); w.box('plain', '#c9b28a', wx, wx + .42, 1.42, 1.45, -2.33, -1.07);
+  for (let i = 0; i < 5; i++) { const z = -2.7 - i * .24; w.add(new THREE.CylinderGeometry(.075, .075, .2, 14), 'shiny', pick(['#e8b04a', '#c9552f', '#f1e2b6', '#9b5d2f']), wx + .2, 1.07, z); w.add(new THREE.CylinderGeometry(.08, .08, .04, 14), 'shiny', '#d7263d', wx + .2, 1.19, z); }
+  for (let r = 0; r < 3; r++) { w.box('wood', '#a8733f', 5.0, 5.4, .6 + r * .5, .63 + r * .5, -5.6, -1.2); }
   const wares = [['tea_bottle', .1, 1], ['energy_drink', .09, 1.1], ['condensed_milk', .1, 1.25], ['instant_noodle_cup', .13, 1.15], ['chili_sauce', .1, 1], ['instant_noodle_pack', .16, 1]];
-  for (const [k, [name, step, size]] of wares.entries()) { const at = [], r = k % 3, z0 = k < 3 ? -5.5 : -3.35; for (let z = z0; z < z0 + 2.05; z += step) for (const x of [5.08, 5.24]) at.push([x, .63 + r * .5, z, -Math.PI / 2 + rnd(-.15, .15), size]); place(scene, props[name], at, false); }
-  place(scene, props.coffee_sachets, [0, 1, 2, 3].map((i) => [wx - .04, 2.13, -5.1 + i * .22, -Math.PI / 2, 1]), false);
-  place(scene, props.water_gallon, [[2.42, .02, -5.6, 1], [2.42, .02, -5.95, 2], [2.1, .02, -5.8, 0]]);
+  for (const [k, [name, step, size]] of wares.entries()) { const at = [], r = k % 3, z0 = k < 3 ? -5.5 : -3.35; for (let z = z0; z < z0 + 2.05; z += step) for (const x of [5.08, 5.24]) at.push([x, .63 + r * .5, z, -Math.PI / 2 + rnd(-.15, .15), size]); place(warungLama, props[name], at, false); }
+  place(warungLama, props.coffee_sachets, [0, 1, 2, 3].map((i) => [wx - .04, 2.13, -5.1 + i * .22, -Math.PI / 2, 1]), false);
+  place(warungLama, props.water_gallon, [[2.42, .02, -5.6, 1], [2.42, .02, -5.95, 2], [2.1, .02, -5.8, 0]]);
   block(1.95, 2.6, -6.15, -5.4, .6);
-  place(scene, props.gas_cylinder, [[2.45, .02, -6.28, -1.4], [2.12, .02, -6.25, -1.8]]);
-  b.box('shiny', '#8a2f2a', wx + .1, wx + .36, .97, 1.17, -4.95, -4.55); b.box('plain', '#e8dcc0', wx + .09, wx + .1, 1.0, 1.14, -4.92, -4.74); b.box('plain', '#ddd', wx + .3, wx + .31, 1.17, 1.6, -4.6, -4.59);
-  spots.radio = { x: 2.35, z: -4.7 };
+  place(warungLama, props.gas_cylinder, [[2.45, .02, -6.28, -1.4], [2.12, .02, -6.25, -1.8]]);
+  b.box('shiny', '#8a2f2a', 1.88, 2.06, .5, .7, -3.04, -2.68); b.box('plain', '#e8dcc0', 1.87, 1.88, .53, .67, -3.01, -2.85); b.box('plain', '#ddd', 2, 2.01, .7, 1.12, -2.73, -2.72);      // radio di ujung bangku
+  for (const o of solid.slice(nWarung)) o.lama = true; block(1.72, 5.6, -6.65, -6.45, 2.7); block(1.72, 5.6, -.35, -.15, 2.7);
+  spots.radio = { x: 1.7, z: -2.5 };
   // bench
-  const bench = (x, z, len, along, c = '#8d5f38') => { const w = .3; if (along) { b.box('wood', c, x - w / 2, x + w / 2, .43, .47, z - len / 2, z + len / 2); for (const e of [-1, 1]) b.box('wood', c, x - .11, x + .11, 0, .43, z + e * (len / 2 - .15) - .03, z + e * (len / 2 - .15) + .03); block(x - w / 2, x + w / 2, z - len / 2, z + len / 2, .5); } else { b.box('wood', c, x - len / 2, x + len / 2, .43, .47, z - w / 2, z + w / 2); for (const e of [-1, 1]) b.box('wood', c, x + e * (len / 2 - .15) - .03, x + e * (len / 2 - .15) + .03, 0, .43, z - .11, z + .11); block(x - len / 2, x + len / 2, z - w / 2, z + w / 2, .5); } };
-  bench(2.2, -1.75, 1.5, true);
-  const seats = [{ position: new THREE.Vector3(2.2, 0, -1.75), heading: -Math.PI / 2 }];
+  const bench = (x, z, len, along, c = '#8d5f38') => { const t = .3; if (along) { b.box('wood', c, x - t / 2, x + t / 2, .43, .47, z - len / 2, z + len / 2); for (const e of [-1, 1]) b.box('wood', c, x - .11, x + .11, 0, .43, z + e * (len / 2 - .15) - .03, z + e * (len / 2 - .15) + .03); block(x - t / 2, x + t / 2, z - len / 2, z + len / 2, .5); } else { b.box('wood', c, x - len / 2, x + len / 2, .43, .47, z - t / 2, z + t / 2); for (const e of [-1, 1]) b.box('wood', c, x + e * (len / 2 - .15) - .03, x + e * (len / 2 - .15) + .03, 0, .43, z - .11, z + .11); block(x - len / 2, x + len / 2, z - t / 2, z + t / 2, .5); } };
+  const seats = [-4.35, -3.65].map((z) => ({ position: new THREE.Vector3(1.97, 0, z), heading: -Math.PI / 2 }));      // bangku panjang di depan warung
   const stripes = (g, w, h, cols) => { const n = 16; for (let i = 0; i < n; i++) { g.fillStyle = cols[i % 2]; g.fillRect(i * w / n, 0, w / n + 1, h); } };
   sign(5.9, .95, 1.2, 2.42, -3.4, -Math.PI / 2, (g, w, h) => {
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1762a8'; g.fillRect(0, h * .84, w, h * .16);
     g.lineJoin = 'round'; g.font = `${h * .52}px ${FONT}`; g.strokeStyle = '#ffc914'; g.lineWidth = 14; g.strokeText('WARUNG BU TINI', w / 2, h * .33); g.fillStyle = '#d7263d'; g.fillText('WARUNG BU TINI', w / 2, h * .33);
     g.fillStyle = '#1b1b2a'; g.font = `${h * .17}px ${FONT}`; g.fillText('NASI  •  KOPI  •  GALON  •  GAS  •  KABAR SATU GANG', w / 2, h * .71);
-  }, scene);
-  sign(.62, .5, wx - .06, .62, -1.6, -Math.PI / 2, (g, w, h) => { g.fillStyle = '#fff7cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1b2a'; g.font = `${h * .17}px ${FONT}`; ['Hari ini bayar,', 'besok boleh utang.', '(besok baca lagi)'].forEach((t, i) => g.fillText(t, w / 2, h * (.24 + i * .26), w * .92)); });
+  }, warungLama);
+  sign(.62, .5, wx - .06, .62, -1.6, -Math.PI / 2, (g, w, h) => { g.fillStyle = '#fff7cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1b2a'; g.font = `${h * .17}px ${FONT}`; ['Hari ini bayar,', 'besok boleh utang.', '(besok baca lagi)'].forEach((t, i) => g.fillText(t, w / 2, h * (.24 + i * .26), w * .92)); }, warungLama);
 
   // ---- ojol stand on the west pavement --------------------------------------------------
   b.box('zinc', '#d97a28', -7.4, -2.6, 2.35, 2.42, .3, 2.7);
@@ -169,8 +170,8 @@ export function buildWorld(scene, props, photo) {
   block(-6.8, -5.8, 1.2, 2.4, 1); block(-7.9, -6.9, 1.35, 2.5, 1); block(.85, 1.5, -28.5, -26.7, 1);
   // the bakso cart whose owner is always just away
   place(scene, props.bakso_cart_printed, [[5.2, 0, 1.15, 0]]); block(4.1, 6.3, .6, 1.7, 1); place(scene, props.market_umbrella, [[7.1, 0, 1.6, .3]]); block(7.0, 7.2, 1.5, 1.7, 3);
-  place(scene, props.plastic_stool, [[6.75, 0, 1.0, .3], [7.6, 0, 1.2, 1], [7.4, 0, 2.2, 2], [2.35, 0, -3.95, .4]]); place(scene, props.plastic_chair, [[-3.35, 0, .72, .35], [11.0, 0, -16.55, Math.PI], [1.35, 0, -23.0, -1.7]]);
-  place(scene, props.goods_sack, [[4.75, .02, -5.9, 0], [8.0, 0, -17.95, 2]]); block(7.6, 8.4, -18.3, -17.6, .9); block(1.15, 1.6, -23.3, -22.7, .9); block(-3.6, -3.1, .5, 1, .9); block(10.8, 11.25, -16.8, -16.2, .9);
+  place(scene, props.plastic_stool, [[6.75, 0, 1.0, .3], [7.6, 0, 1.2, 1], [7.4, 0, 2.2, 2]]); place(scene, props.plastic_chair, [[-3.35, 0, .72, .35], [11.0, 0, -16.55, Math.PI], [1.35, 0, -23.0, -1.7]]);
+  place(warungLama, props.goods_sack, [[4.75, .02, -5.9, 0]]); place(scene, props.goods_sack, [[8.0, 0, -17.95, 2]]); block(7.6, 8.4, -18.3, -17.6, .9); block(1.15, 1.6, -23.3, -22.7, .9); block(-3.6, -3.1, .5, 1, .9); block(10.8, 11.25, -16.8, -16.2, .9);
   spots.bakso = { x: 5.2, z: 2.1 };
   place(scene, props.utility_pole, [[-9.2, 0, 2.7, Math.PI / 2]]);
 
@@ -259,7 +260,7 @@ export function buildWorld(scene, props, photo) {
   const bola = new THREE.MeshBasicMaterial();
   for (const [x, y, z] of lampu) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), bola); m.position.set(x, y, z); scene.add(m); }
   benihkan(BENIH_KOTA);      // letak rumah, pohon, dan toko tetap sama walau gambar di atasnya berubah
-  const kota = buildTown(scene, props, { inti: b, solid, lamps: lampu });
+  const kota = buildTown(scene, props, { inti: b, solid, lamps: lampu }); w.finish(warungLama, b); kota.cadangan.add(warungLama);
   const iklanMalam = pasangIklan(scene, block);
   b.finish(scene);
   // bekas kotor dan teduh di kaki bangunan; kendaraan parkir bisa pindah, jadi tidak ikut
