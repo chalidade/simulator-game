@@ -60,6 +60,8 @@ export const OBROLAN = [
   [(g) => g.s.misi.dodi === 'bebas', 'Katanya anak kamar sembilan dijemput temannya.', 'Dijemput dari mana? Oh. Dari situ.'],
   [(g) => g.s.misi.markas === 'salin', 'Lantai tiga ruko lampunya mati.', 'Katanya pindah. Yang ditinggal cuma spanduk senyumnya.'],
   [(g) => g.s.misi.markas === 'hapus', 'Penagih saya kok hilang?', 'Punya saya juga. Kangen, sih, enggak.'],
+  [(g) => g.s.misi.balap === 'bebas', 'Pangkalan depan gang katanya tidak setor lagi.', 'Pantesan Yanto senyum. Biasanya itu tanda bensin habis.'],
+  [(g) => ['stnk', 'uang'].includes(g.s.misi.balap), 'Semalam ada yang balapan, ya?', 'Ada. Yang menang yang motornya pinjaman.'],
   [(g) => g.s.misi.markas === 'jual', 'Ada yang menawari saya pinjaman. Tahu nama anak saya.', 'Saya juga. Dari mana mereka dapat, ya?'],
   [(g) => g.s.misi.dodi === 'biar', 'Dodi kok diam saja sekarang?', 'Ada yang tahu kenapa. Orangnya lewat barusan.'],
   [(g) => g.totalUtang() >= 200, 'Anak kamar tiga itu utangnya sudah berapa?', 'Sudah sampai orang bisik-bisik begini.'],

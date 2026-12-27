@@ -33,7 +33,7 @@ function lapisan(g) {
   return akar;
 }
 /** Cetak satu orang menjadi bentuk diam, satu per gaya. gaya: fungsi yang menyiapkan posenya. */
-export function cetak(orang, gaya) {
+export function cetak(orang, gaya, halus) {
   const o = orang.object, tinggiBadan = orang.look?.height ?? 1, bagian = []; let jumlah = 0;
   const pulang = o.position.clone(), arah = o.rotation.y; o.position.set(0, 0, 0); o.rotation.y = 0; gaya[0](); o.updateMatrixWorld(true);
   const warna = [], indeks = [];
@@ -41,7 +41,7 @@ export function cetak(orang, gaya) {
     if (!m.isMesh || m.material.isMeshBasicMaterial || !m.geometry.index || /Lashes|Eyes/.test(m.name)) return;
     m.skeleton?.update();
     const g = m.geometry, p = g.attributes.position, uv = g.attributes.uv, mats = [m.material].flat(), kelompok = g.groups.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: 0 }];
-    const lapis = m.material.name?.startsWith('Light') ? lapisan(g) : () => 0, kepala = lapis.length ? .014 : .019;      // karakter ringan: semuanya satu benda, dan mukanya dicetak lebih halus
+    const lapis = m.material.name?.startsWith('Light') ? lapisan(g) : () => 0, kepala = halus ?? (lapis.length ? .014 : .019);      // karakter ringan: semuanya satu benda, dan mukanya dicetak lebih halus
     for (const k of kelompok) {
       const mat = mats[k.materialIndex]; if (!mat || (mat.transparent && mat.opacity < .5)) continue;
       const baca = pembaca(mat.map), wakil = new Map(), ke = new Map();

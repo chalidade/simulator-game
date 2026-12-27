@@ -371,20 +371,20 @@ const GA = new THREE.Matrix4(), GB = new THREE.Matrix4(), U0 = new THREE.Vector3
  * Putar telapak tangan dan tekuk jarinya, sesudah lengannya ditempatkan oleh `pose`.
  * jari: arah jari; telapak: arah muka telapak, dua-duanya di ruang orangnya; lentur: tekukan tiap ruas dalam radian, ibu jari paling akhir.
  */
-export function genggam(person, sisi, jari, telapak, lentur) {
+export function genggam(person, sisi, jari, telapak, lentur, rapat = 0) {
   const B = person.bones, t = `${sisi}Hand`, b = B[t], s = sisi === 'Right' ? 1 : -1;
   U0.copy(B[`${t}Middle1`].position).normalize(); W0.copy(B[`${t}Index1`].position).sub(B[`${t}Pinky1`].position); N0.crossVectors(W0, U0).multiplyScalar(s).normalize(); GA.makeBasis(U0, N0, W0.crossVectors(U0, N0)); const sumbu = W0.clone();
   U0.set(...jari).normalize(); N0.set(...telapak); N0.addScaledVector(U0, -N0.dot(U0)).normalize(); GB.makeBasis(U0, N0, W0.crossVectors(U0, N0)); Q.setFromRotationMatrix(GB.multiply(GA.transpose()));
   P.identity(); for (let o = b.parent; o && o !== person.object; o = o.parent) P.premultiply(o.quaternion); b.quaternion.copy(P.invert().multiply(Q));
-  for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) lentur.slice(0, 3).forEach((a, i) => B[`${t}${n}${i + 1}`]?.quaternion.setFromAxisAngle(sumbu, a));
+  for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) { lentur.slice(0, 3).forEach((a, i) => B[`${t}${n}${i + 1}`]?.quaternion.setFromAxisAngle(sumbu, a)); if (rapat) { const arah = B[`${t}${n}2`].position.clone().normalize(), lurus = B[`${t}Middle2`].position.clone().normalize(); B[`${t}${n}1`].quaternion.multiply(Q.setFromUnitVectors(arah, lurus.lerp(arah, 1 - rapat).normalize())); } }
   if (lentur[3] !== undefined) for (let i = 1; i < 3; i++) B[`${t}Thumb${i}`]?.quaternion.setFromAxisAngle(sumbu, lentur[3]);
   b.updateMatrixWorld(true);
 }
-/** Letakkan benda pipih di telapak, tegak searah jari, mukanya menghadap pemegangnya. */
-export function pegangPipih(person, sisi, benda, tebal = .02, naik = .1) {
+/** Letakkan benda pipih di telapak, mukanya menghadap pemegangnya: tegak searah jari, atau diputar `miring` radian dari situ. */
+export function pegangPipih(person, sisi, benda, tebal = .02, naik = .1, miring = 0) {
   const b = person.bones[`${sisi}Hand`], m = person.bones[`${sisi}HandMiddle1`], i = person.bones[`${sisi}HandIndex1`], k = person.bones[`${sisi}HandPinky1`]; person.object.updateMatrixWorld(true);
   const di = (o, v) => person.object.worldToLocal(o.getWorldPosition(v)); di(b, U0); di(m, N0); const pusat = N0.clone(); N0.sub(U0).normalize(); di(i, W0); di(k, U0); W0.sub(U0); const muka = new THREE.Vector3().crossVectors(W0, N0).multiplyScalar(sisi === 'Right' ? 1 : -1).normalize();
-  di(b, U0); benda.position.copy(U0).addScaledVector(N0, naik).addScaledVector(muka, tebal); benda.quaternion.setFromRotationMatrix(GB.makeBasis(W0.crossVectors(N0, muka), N0, muka));
+  di(b, U0); benda.position.copy(U0).addScaledVector(N0, naik).addScaledVector(muka, tebal); benda.quaternion.setFromRotationMatrix(GB.makeBasis(W0.crossVectors(N0, muka), N0, muka)); if (miring) benda.rotateZ(miring);
 }
 
 // Gerak tambahan di atas klip: [tulang, anak, arah awal, arah di puncak, sisi].
