@@ -1,3 +1,4 @@
+import { Skeleton, SkinnedMesh } from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { glbLoader } from './loader.js';
@@ -43,6 +44,18 @@ export function gantiTubuh(p, baru) {
   // bentuk dan bahan makePerson milik warga ini sendiri; gambarnya dibagi dengan pemain, jadi tidak dibuang
   lama.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); for (const q of [m.material].flat()) q.dispose(); } });
   Object.assign(p, baru, { bayang: undefined, halusnya: undefined });
+}
+
+/**
+ * Pakaian utuh dari karakter lain, dipasang di tulang pemain sendiri: jaket, helm, dan masker ojol saat narik.
+ * Badan aslinya disembunyikan selama dipakai. Mengembalikan pakai(ya).
+ */
+export async function muatSeragam(nama, pemain) {
+  const r = await fetch(`./karakter/${nama}.glb`); if (!r.ok) throw new Error(`${nama}: ${r.status}`); const { scene } = await glbLoader().parseAsync(await r.arrayBuffer(), '');
+  const tulang = {}, asli = []; let badan, baru; pemain.object.traverse((o) => { if (o.isBone) tulang[o.name] = o; if (o.isSkinnedMesh) { asli.push(o); if (o.name === 'Body') badan = o; } }); scene.traverse((o) => { if (o.isSkinnedMesh) baru = o; });
+  const kerangka = new Skeleton(baru.skeleton.bones.map((b) => tulang[b.name]), baru.skeleton.boneInverses), m = new SkinnedMesh(baru.geometry, baru.material);
+  m.bind(kerangka, baru.bindMatrix); m.name = 'Seragam'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; (badan ?? asli[0]).parent.add(m); if (baru.morphTargetDictionary) { m.morphTargetDictionary = baru.morphTargetDictionary; m.morphTargetInfluences = baru.morphTargetInfluences.map(() => 0); for (const n in m.morphTargetDictionary) pemain.face[n] ??= 0; pemain.faces.push(m); }
+  return { mesh: m, pakai(ya) { if (m.visible === ya) return; m.visible = ya; for (const o of asli) { if (ya) { o.userData.tampak = o.visible; o.visible = false; } else o.visible = o.userData.tampak ?? true; } } };
 }
 
 /** Salinan diam dengan pose saat ini, untuk pajangan di kejadian acak. */

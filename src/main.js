@@ -23,7 +23,7 @@ import { buatLaga } from './laga.js';
 import { buatPreman } from './preman.js';
 import { Motor } from './motor.js';
 import { gambarIklan, gambarPoster } from './iklan.js';
-import { IKUT_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UCUP, RUPA_LAIN, gantiTubuh, muatKarakter, patung } from './karakter-baru.js';
+import { IKUT_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UCUP, RUPA_LAIN, gantiTubuh, muatKarakter, muatSeragam, patung } from './karakter-baru.js';
 import { isiSlot } from './sponsor.js';
 import { bekukan, buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -85,7 +85,8 @@ async function start(panas) {
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP, ...LOOKS_MISI }, BERJADWAL = Object.keys(LOOKS_JADWAL);
   for (const id of Object.keys(RUPA)) { const p = warga[id] = makePerson(gltf, RUPA[id]); p.object.visible = false; p.object.add(softSpot(.62, .5, .75)); scene.add(p.object); await nextFrame(); }
   const hero = new Character(gltf); hero.object.add(softSpot(.62, .5, .75)); scene.add(hero.object); hero.object.visible = false;
-  const seragam = atributOjol(hero, isiSlot('jaket-ojol')), lemari = buatLemari(hero); seragam(false);
+  const rompi = atributOjol(hero, isiSlot('jaket-ojol')), lemari = buatLemari(hero); let jaketOjol = null;      // rompi: sampai seragam lengkapnya datang
+  const seragam = (ya) => { if (jaketOjol) { rompi(false); jaketOjol.pakai(ya); } else rompi(ya); }; seragam(false);
   // orang lewat dan pengendara lain dicetak dari warga yang sama, dengan segitiga jauh lebih sedikit
   // motor pinjaman, kendaraan curian, dan kendaraan sewaan; `motor` adalah yang sedang atau terakhir dipakai
   const SEWAAN = { mobil: ['mobil-hatchback', '#e8e8e6'], becak: ['becak', '#ffffff'] };
@@ -257,6 +258,7 @@ async function start(panas) {
     if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return;
     const tunggu = (ms) => new Promise((r) => setTimeout(r, ms)), siapGambar = async (o) => { o.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (q.map) renderer.initTexture(q.map); }); await tunggu(60); };
     const bebasGanti = (id) => { const p = warga[id]; return !p.laga && !p.misi && !preman.pakai(id) && p.state !== 'riding' && !(bicara.aktif && bicara.siapa === id) && (!main || !p.object.visible || p.position.distanceToSquared(camera.position) > 625); };
+    try { const j = await muatSeragam('pemain-ojol', hero); await siapGambar(j.mesh); jaketOjol = j; } catch (e) { console.warn('rompi lama dipakai:', e); }
     const duduknya = []; let sopir = cetakan.sopir[1];      // untuk isi bis
     const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; const b = cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel')); if (b[10]) duduknya.push(b[10]); ramai.gantiRupa(n, b); if (p.state === 'sitting') p.state = 'free'; };
     const utuhkan = async (n, p) => { while (ramai.dekat.tambah(n, p)) await tunggu(60); };
@@ -321,13 +323,15 @@ async function start(panas) {
   }
   // ---- naik motor ---------------------------------------------------------------------------------
   const kiri = () => [Math.cos(motor.h), -Math.sin(motor.h)];
-  function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; naik = true; seragam(m === motorYanto); naikkan(hero, motor.model.klip); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
+  function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; naik = true; naikkan(hero, motor.model.klip); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
   /** Kendaraan yang dipakai bekerja: motor Mas Yanto atau yang disewa. */
+  /** Seragam ojol dipakai selama narik: di atas motornya, dan waktu turun sebentar menjemput atau mengantar. */
+  const sedangNgojek = () => g.s.motor.ada && !g.s.pakaiCuri && !g.s.pakaiSewa && (naik ? motor === motorYanto : ['jemput', 'antar'].includes(g.s.ojek?.tahap));
   const motorKerja = () => (g.s.motor.ada ? motorYanto : g.s.sewaan ? motorSewa : null);
   function bonceng() { const o = g.s.ojek, id = misi.membonceng ? 'dodi' : o?.tahap === 'antar' && g.pesananOjek().siapa; if (!id || id !== 'dodi' && motor !== motorKerja()) return null; if (naik) naikkan(warga[id], motor.model.tamu[0]); return id; }
   function aturSewa() { const k = g.s.sewaan; motorSewa.object.visible = !!k; if (!k) return; motorSewa.rupa(SEWAAN[k.jenis]); if (k.jenis === 'becak') motorSewa.setang[0].add(muatan); else muatan.removeFromParent(); motorSewa.taruh(k.x, k.z, k.h); }
   function turun() {
-    naik = false; g.s.pakaiCuri = g.s.pakaiSewa = false; seragam(false); motor.v = 0; hero.leave(); hero.object.rotation.set(0, motor.h, 0); const [a, b] = kiri();
+    naik = false; g.s.pakaiCuri = g.s.pakaiSewa = false; motor.v = 0; hero.leave(); hero.object.rotation.set(0, motor.h, 0); const [a, b] = kiri();
     for (const e of [motor.model.samping, -motor.model.samping]) { hero.position.set(motor.x + a * e, 0, motor.z + b * e); const x = hero.position.x, z = hero.position.z; tabrak(hero.position); if (Math.hypot(hero.position.x - x, hero.position.z - z) < .3) break; }
     hero.position.y = tinggi(hero.position.x, hero.position.z); mesin(null); simpan();
   }
@@ -684,7 +688,7 @@ async function start(panas) {
       const lari = (lariKunci || down('ShiftLeft', 'ShiftRight') === 1) && g.s.tenaga > 0 && !berat, k = berat ? .82 : g.s.tenaga <= 0 ? .75 : 1;
       if (laga.jatuh || laga.sedang || bis) hero.move(0, 0); else if (!naik && (waktu || hero.state === 'free')) hero.move((x * c + y * s) * k, (y * c - x * s) * k, lari);
       if (!jeda) {
-        hero.update(dt); for (const m of semuaMotor) m.pakai(naik && motor === m); if (naik) dudukkan(); const memanjat = !naik && !bis && panjat.update(hero.position, dt, world.dekat(hero.position.x, hero.position.z)); if (naik || bis) panjat.batal(); if (!memanjat && !bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
+        hero.update(dt); seragam(sedangNgojek()); for (const m of semuaMotor) m.pakai(naik && motor === m); if (naik) dudukkan(); const memanjat = !naik && !bis && panjat.update(hero.position, dt, world.dekat(hero.position.x, hero.position.z)); if (naik || bis) panjat.batal(); if (!memanjat && !bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
         galon.visible = berat; paket.visible = g.punya('paket') || !!g.s.jualan; if (berat || paket.visible) pose(hero, 'bawa');
         if (waktu && !tiba) { laga.update(dt); if (!misi.kini) preman.update(dt); jagaKorban(dt); kejadian.update(dt); } else laga.diam(dt); if (!waktu) misi.diam(dt); laga.poseHero(); gerakWarga(dt); gerakJadwal(dt); $('#laga').hidden = naik || !!bis || !bolehLaga();
       }
