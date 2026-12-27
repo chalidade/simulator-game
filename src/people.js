@@ -323,10 +323,25 @@ const POSES = {
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
 };
 
+// Gerak berkelahi: [tulang, anak, arah awal, arah di puncak, sisi]. Dipakai sampai karakter punya klipnya sendiri.
+const SIAGA = [['Arm', 'ForeArm', [.3, -1, .35]], ['ForeArm', 'Hand', [-.3, .75, .8]]];
+const LAGA = {
+  pukul: [...SIAGA.map(([a, b, d]) => [a, b, d, d, 'Left']), ['Arm', 'ForeArm', [.3, -1, .1], [-.12, .02, 1], 'Right'], ['ForeArm', 'Hand', [-.3, .75, .8], [-.18, .06, 1], 'Right']],
+  tendang: [...SIAGA.map(([a, b, d]) => [a, b, d, d]), ['UpLeg', 'Leg', [.06, -1, .05], [.02, -.18, 1], 'Right'], ['Leg', 'Foot', [0, -1, -.25], [0, -.05, 1], 'Right']],
+  kena: [['Arm', 'ForeArm', [.2, -1, .05], [.75, -.5, .6]], ['ForeArm', 'Hand', [.05, -1, .2], [.2, .5, 1]]],
+  takut: [['Arm', 'ForeArm', [.2, -1, .05], [.75, -.35, .35]], ['ForeArm', 'Hand', [.05, -1, .2], [.1, 1, .25]]],
+};
+/** k: 0 di awal gerak, 1 di puncaknya. */
+export function gerakLaga(person, name, k) {
+  siapkan(person);
+  for (const [bone, child, a, b, only] of LAGA[name]) for (const s of only ? [only] : ['Left', 'Right']) { const e = s === 'Left' ? 1 : -1; point(person, s + bone, s + child, [e * lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]); }
+}
+const siapkan = (person) => { if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] = o; }); } };
+
 /** Overlay an arm pose after the animation ran. Call once per frame, after `update`. */
 export function pose(person, name) {
   if (!name) return;
-  if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] = o; }); }
+  siapkan(person);
   for (const [bone, child, dir, only] of POSES[name]) for (const s of only ? [only] : ['Left', 'Right']) {
     point(person, s + bone, s + child, [s === 'Left' ? dir[0] : -dir[0], dir[1], dir[2]]);
   }

@@ -111,6 +111,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const m of parkir) { if (m.hilang) continue; const d = lihat(m, 90); if (d) pasang(d < 11 ? JENIS.motor.dekat : JENIS.motor.jauh, m); }
     for (const J of Object.values(JENIS)) { J.dekat.tutup(); J.jauh?.tutup(); J.ojol?.tutup(); J.warga?.tutup(); }
     orang.forEach((o, i) => {
+      if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
       if ((jam > 21 && i % 4) || (jam > 23 && i % 9)) { o.x += o.diam ? 0 : 0; o.jauh = true; return; }
       if (!o.diam) {
         const t = o.t, taruh = (s, geser) => (t.datar ? [s, t.p + geser] : [t.p + geser, s]); if (Math.hypot(o.x - pemain[0].x, o.z - pemain[0].z) > .75) { o.s += o.arah * o.v * dt; o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt) % 8; }
