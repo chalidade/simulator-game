@@ -208,7 +208,7 @@ export const dodiPergi = (g) => { const h = g.s.hari, d = q(g).dodi; return h ==
 export const malamPenagihan = (g) => g.s.hari === 31 && g.jam() >= 19 && !q(g).penagihan && !g.s.tamat;
 /** Koper: data yang dibawa ke season berikutnya. Yang terburuk pun tetap bisa dimainkan. */
 export function isiKoper(g) {
-  const s = g.s, K = B.koper, u = g.totalUtang(); return { jenis: 'koper-gang-sempit', versi: 1, season: 1, ending: s.ending, judul: ENDING[s.ending].judul, rompalPergi: q(g).penagihan === 'bongkar', hari: s.hari,
+  const s = g.s, K = B.koper, u = g.totalUtang(); return { jenis: 'koper-gang-sempit', versi: 1, season: 1, asal: s.asal, ending: s.ending, judul: ENDING[s.ending].judul, rompalPergi: q(g).penagihan === 'bongkar', hari: s.hari,
     status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id };
 }
 

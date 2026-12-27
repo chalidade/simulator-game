@@ -55,3 +55,18 @@ export function ambience(dt, nearRoad, night) {
   cricket -= dt;
   if (night > .8 && cricket < 0) { cricket = .9 + Math.random() * 1.6; for (let i = 0; i < 4; i++) tone(4200, i * .055, .035, .02, 'sine'); }
 }
+
+// ---- video pembuka ----
+/** Petikan pelan untuk musik kampung; langkah menghitung naik terus. */
+const LAGU = [0, 4, 7, 4, 9, 7, 4, 2, 0, 4, 7, 12, 11, 7, 4, 7, 5, 9, 12, 9, 4, 7, 11, 7, 2, 5, 9, 5, 7, 5, 4, 2];
+export const petik = (langkah, keras = 1) => { const n = LAGU[langkah % LAGU.length], f = 261.6 * 2 ** (n / 12); tone(f, 0, 1.7, .075 * keras, 'triangle'); if (langkah % 4 === 0) tone(f / 2, 0, 2.6, .06 * keras, 'sine'); };
+export const batuk = () => { for (const [t, f] of [[0, 520], [230, 430], [620, 480]]) setTimeout(() => { hit(f, 1.5, .16); hit(f * 2.4, .5, .09); }, t); };
+export const tepukTangan = () => hit(1300 + Math.random() * 1500, .35, .05);
+let keran;
+/** Suara air keran, atau hujan: 0 sampai 1. */
+export function air(n) {
+  if (!ctx) return; if (!keran) { if (!n) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = 'highpass'; f.frequency.value = 1500; g.gain.value = 0; s.connect(f).connect(g).connect(out); s.start(); keran = g; }
+  keran.gain.setTargetAtTime(n * .9, ctx.currentTime, .12);
+}
+/** Mesin bis dari dalam: 0 mati. */
+export const dengungBis = (n) => { if (ctx) bed.gain.setTargetAtTime(n * 1.3, ctx.currentTime, .3); };

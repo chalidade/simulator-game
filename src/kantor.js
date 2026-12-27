@@ -2,6 +2,7 @@ import { TEMPAT } from './peta.js';
 import { rp } from './data.js';
 import { BALASAN, KANTOR, KEJADIAN_KANTOR, LOWONGAN, PERTANYAAN, SP } from './kantor-data.js';
 import { kocok, rangkai } from './shift.js';
+import { EFEK } from './asal.js';
 
 // Kerja kantoran: melamar lewat aplikasi Loker, wawancara yang bisa gagal, lalu masuk tiap hari kerja. Yang bolos dapat surat peringatan.
 // Keadaannya di s.kantor: { lamar: id ke { hari, status, pada, jam }, kerja, surat, ... }. status: kirim | panggil | tolak | diam | lewat | tunggu | kandas | terima | palsu | bayar | lapor.
@@ -25,7 +26,7 @@ export function lamar(g, id) {
   const s = g.s, K = s.kantor, L = lowongan(id); if (takBisaLamar(g, id)) return false; g.lewat(15);
   if (id === 'senyum') { K.lamar[id] = { hari: s.hari, status: 'palsu' }; return true; }
   const lama = KANTOR.balasHari, d = lama[0] + Math.floor(g.acak() * (lama[1] - lama[0] + 1)), l = K.lamar[id] = { hari: s.hari, status: 'kirim' };
-  if (g.acak() < L.panggil) {
+  if (g.acak() < L.panggil + (g.punya('legalisir') ? EFEK.legalisir : 0)) {
     const pada = kerjaBerikut(s.hari + d), terisi = Object.values(K.lamar).filter((q) => q.pada === pada).map((q) => q.jam), jam = [9, 11, 13, 15, 10, 14].find((j) => !terisi.includes(j)), besok = pada - 1 > s.hari;
     l.janji = [pada, jam]; kirim(s, 'hrd', pada - 1, besok ? 10 : Math.min(20, g.jam() + 1), `${L.perusahaan}: ${isi(acakDari(g, BALASAN.panggil), pada, jam)}`, { panggil: id });
   } else if (g.acak() < .5) kirim(s, 'hrd', s.hari + d, 10, `${L.perusahaan}: ${acakDari(g, BALASAN.tolak)}`, { tolak: id }); else l.diam = true;
