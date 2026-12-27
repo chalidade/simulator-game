@@ -77,7 +77,7 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
   while (node) {
-    const opsi = (node.pilihan ?? []).filter(Boolean); siapkan(node.baris);
+    const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
     for (let i = 0; i < node.baris.length; i++) {
       const [siapa, teks] = node.baris[i], akhir = i === node.baris.length - 1;
       const o = ORANG[siapa];
@@ -103,6 +103,11 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
       daftar.find((b) => !b.disabled)?.focus({ preventScroll: true });
     });
     langkah = null; diamkan();
+    const kataku = ucapkan('kamu', o.t);      // pilihan yang berupa ucapan dibacakan dulu; bisa dilewati
+    if (kataku) {
+      $('#siapa').textContent = ORANG.kamu.nama; $('#siapa').style.color = ORANG.kamu.warna; kata.className = ''; kata.textContent = o.t.replace(/[“”]/g, ''); kartu.hidden = true; pilih.replaceChildren(); lanjut.hidden = false; lanjut.focus({ preventScroll: true });
+      ucap('kamu', kataku); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
+    }
     const mulai = g.s.menit; node = o.aksi?.(g);
     if (g.s.menit - mulai >= 18) { box.hidden = true; await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
