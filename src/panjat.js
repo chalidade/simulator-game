@@ -1,0 +1,71 @@
+// Naik ke atas benda. Tinggi permukaannya diukur dari bentuk yang terlihat, dan baru saat pemain melompat ke sana.
+import { MEJA_KAFE } from './keseharian.js';
+import { tinggi } from './peta.js';
+
+const jepit = (v, a, b) => Math.min(b, Math.max(a, v)), TUMPU = .12;
+/** Setinggi apa yang bisa dinaiki dari tempat berdiri, dalam meter. */
+export const JANGKAU = [.22, 1.65];
+const di = (b, x, z, d = 0) => x > b.x0 - d && x < b.x1 + d && z > b.z0 - d && z < b.z1 + d;
+
+/** Permukaan tertinggi di bawah kaki: tanah, atau benda yang sudah pernah dinaiki. */
+export function lantai(kotak, x, z, y) {
+  let t = tinggi(x, z); for (const b of kotak) if (b.atap > t && b.atap <= y + .25 && di(b, x, z, TUMPU)) t = b.atap; return t;
+}
+
+/** Kotak yang menghalangi badan pada ketinggian ini; yang sedang dipijak tidak menghalangi. */
+export const menghalangi = (b, y) => !(b.atap <= y + .1);
+
+/**
+ * Benda di depan yang bisa dinaiki.
+ * @param ukur (x, z, y) => [tinggi permukaan, ruang kosong di atasnya] atau null
+ * @returns { kotak, x, z, y } titik mendarat, atau null
+ */
+export function cariPijakan(kotak, p, arah, ukur) {
+  const sx = Math.sin(arah), sz = Math.cos(arah), calon = [];
+  for (const b of kotak) {
+    if (b.lapak || di(b, p.x, p.z) && b.atap <= p.y + .1) continue;
+    const x = jepit(p.x + sx * .5, b.x0, b.x1), z = jepit(p.z + sz * .5, b.z0, b.z1), dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
+    if (d < .8 && dx * sx + dz * sz > d * .6) calon.push({ b, d });
+  }
+  calon.sort((a, c) => a.d - c.d);
+  for (const { b } of calon) {
+    const tepi = (v, lo, hi) => (hi - lo < .5 ? (lo + hi) / 2 : jepit(v, lo + .22, hi - .22)), x = tepi(p.x + sx * .65, b.x0, b.x1), z = tepi(p.z + sz * .65, b.z0, b.z1), u = ukur(x, z, p.y + JANGKAU[1] + .3);
+    if (u && u[0] - p.y >= JANGKAU[0] && u[0] - p.y <= JANGKAU[1] && u[1] > 1.75) return { kotak: b, x, z, y: u[0] };
+  }
+  return null;
+}
+
+/** Gerak naik dan jatuh pemain. `update` mengembalikan true selama pemain sedang memanjat. */
+export class Panjat {
+  constructor() { this.naik = null; this.vy = 0; }
+  mulai(p, ke) { this.naik = { ...ke, dari: p.clone(), t: 0, lama: .5 + (ke.y - p.y) * .22 }; ke.kotak.atap = ke.y; this.vy = 0; }
+  batal() { this.naik = null; this.vy = 0; }
+  update(p, dt, kotak) {
+    const n = this.naik;
+    if (n) {
+      if (Math.hypot(p.x - n.dari.x, p.z - n.dari.z) > 2.5) { this.batal(); return false; }      // dipindahkan oleh cerita
+      n.t += dt; const t = Math.min(1, n.t / n.lama), a = jepit((t - .15) / .55, 0, 1), m = jepit((t - .45) / .55, 0, 1), h = (v) => v * v * (3 - 2 * v);
+      p.set(n.dari.x + (n.x - n.dari.x) * h(m), n.dari.y + (n.y - n.dari.y) * h(a), n.dari.z + (n.z - n.dari.z) * h(m)); if (t >= 1) this.naik = null; return true;
+    }
+    const t = lantai(kotak, p.x, p.z, p.y);
+    if (p.y - t > .2) { this.vy += 9.8 * dt; p.y = Math.max(t, p.y - this.vy * dt); if (p.y === t) this.vy = 0; } else { this.vy = 0; p.y += (t - p.y) * Math.min(1, dt * 14); }
+    return false;
+  }
+}
+
+/** Kursi dan bangku di luar gang yang bisa diduduki: [x, z, arah hadap]. */
+export const KURSI = [
+  ...MEJA_KAFE.flatMap(([x, z]) => [[x - .72, z, Math.PI / 2], [x + .72, z, -Math.PI / 2]]),
+  [-26, 77.5, Math.PI], [-24, 77.6, Math.PI], [-20, 77.4, Math.PI], [-18, 77.6, Math.PI],      // warteg, menghadap lauk
+  [69, -36, -Math.PI / 2], [69, -35.2, -Math.PI / 2], [69, -28.5, -Math.PI / 2],      // puskesmas
+  [33.8, .62, 0], [34.8, .62, 0], [35.8, .62, 0],      // halte
+  [105.9, 78.1, 0], [106.6, 78.1, 0], [107.2, 78.1, 0],      // terminal
+];
+
+/** Tempat yang membuat orang tersinggung kalau dinaiki. */
+export function teguran(kotak, x, z) {
+  if (x > 94 && x < 134 && z > -106 && z < -78) return { id: 'naikMakam', selalu: true, teks: 'Kamu berdiri di makam orang. Penjaganya melihat, dan tidak perlu bilang apa-apa.' };
+  if (kotak.x1 - kotak.x0 > 1.5 && Math.abs(kotak.z1 - kotak.z0 - 4.2) < .1 || Math.abs(kotak.x1 - kotak.x0 - 4.2) < .1 && kotak.z1 - kotak.z0 > 1.5) return { id: 'naikMobil', teks: 'Itu mobil orang, Bang! Cicilannya belum lunas!' };
+  if (x > -55 && x < -21 && z > 18 && z < 43) return { id: 'naikLapak', teks: 'Turun, Bang! Itu buat naruh dagangan, bukan sandal.' };
+  return null;
+}
