@@ -85,7 +85,7 @@ export class Character extends THREE.EventDispatcher {
       action.setEffectiveWeight(clip.name === 'Idle' ? 1 : 0);
       this.actions[clip.name] = action;
     }
-    const own = this.info.SitIdle?.floor; // four-legged: sits on the ground, has its own pace
+    const own = this.info.SitIdle?.floor || this.info.Crawl; // cats and babies have their own pace
     this.pace = own ? { walk: this.info.Walk.speed, run: this.info.Run.speed } : { walk: WALK_SPEED, run: RUN_SPEED };
     gltf.scene.updateMatrixWorld(true);
     this.height = gltf.scene.getObjectByName('Head')?.getWorldPosition(new THREE.Vector3()).y ?? 1.5; // of the head's joint, for cameras
@@ -132,6 +132,7 @@ export class Character extends THREE.EventDispatcher {
     if (this.state === 'getUp') return 'GetUp';
     if (this.state === 'pose' || this.state === 'riding') return this.current;
     if (this.floating) return 'Float';
+    if (this.crawling) return 'Crawl';
     if (this.spinLeft) return 'Spin';
     return this.speed > (this.pace.walk + this.pace.run) / 2 ? 'Run' : this.speed > 0.15 ? 'Walk' : 'Idle';
   }
@@ -204,6 +205,24 @@ export class Character extends THREE.EventDispatcher {
     if (!this.actions.Float) return false;
     this.floating = on;
     if (on && ['pose', 'action'].includes(this.state)) this.state = 'free';
+    return true;
+  }
+
+  /** Go on all fours (babies only). `move()` then crawls instead of walking. */
+  crawl(on = true) {
+    if (!this.actions.Crawl) return false;
+    this.crawling = on;
+    if (on && ['pose', 'action'].includes(this.state)) this.state = 'free';
+    return true;
+  }
+
+  /** Sit on the floor (babies only). `sitFloor(false)` gets up again, and so does walking. */
+  sitFloor(on = true) {
+    if (!on) { if (this.state === 'pose') this.state = 'free'; return true; }
+    if (!this.actions.SitFloor || (this.state !== 'free' && this.state !== 'action')) return false;
+    this.crawling = false;
+    this.#start('SitFloor');
+    this.state = 'pose';
     return true;
   }
 
@@ -340,7 +359,7 @@ export class Character extends THREE.EventDispatcher {
     } else if (this.state === 'free' || this.current === 'Jump') {
       const k = this.wish.length();
       if (k > 0.1) {
-        target = k * (this.running ? this.pace.run : this.pace.walk);
+        target = k * (this.crawling ? this.info.Crawl.speed * 1.5 : this.running ? this.pace.run : this.pace.walk);
         face = Math.atan2(this.wish.x, this.wish.z);
       }
     }
@@ -375,7 +394,7 @@ export class Character extends THREE.EventDispatcher {
     const activity = this.activity;
     if (activity !== this.reported) {
       this.reported = activity;
-      const prop = this.info[activity]?.prop;
+      const prop = (this.info[activity] ?? this.info.Idle)?.prop; // turning on the spot has no clip of its own
       for (const o of this.props) o.visible = !!prop && o.name.startsWith(`Prop_${prop}`);
       this.dispatchEvent({ type: 'activity', activity });
     }
@@ -418,13 +437,18 @@ export class Character extends THREE.EventDispatcher {
     let rate = 10;
     if (this.state === 'action' || ['sitDown', 'standUp', 'down', 'getUp', 'pose', 'riding'].includes(this.state)) {
       goal[this.current] = 1;
-      rate = { action: this.info[this.current].hit ? 30 : 12, pose: 9, riding: 60 }[this.state] ?? 25;
+      rate = this.current === 'SitFloor' ? 5 : { action: this.info[this.current].hit ? 30 : 12, pose: 9, riding: 60 }[this.state] ?? 25;
     } else if (this.state === 'sitting') {
       goal.SitIdle = 1;
       rate = 25;
     } else if (this.floating) {
       goal.Float = 1;
       rate = 3;
+    } else if (this.crawling) {
+      goal.Crawl = 1;
+      rate = 5;
+      this.actions.Crawl.timeScale = 0; // the knees stop where they are when the baby stops
+      this.actions.Crawl.time = (this.actions.Crawl.time + (Math.max(this.speed, turning * 0.1) / this.info.Crawl.speed) * dt) % this.info.Crawl.duration;
     } else {
       const v = this.speed;
       const r = THREE.MathUtils.clamp((v - walk) / (run - walk), 0, 1);
