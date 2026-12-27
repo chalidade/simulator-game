@@ -238,6 +238,8 @@ export function buildWorld(scene, props, photo) {
     const m = new THREE.Mesh(g, glass); m.position.set(x, h * .275 - 1, z); scene.add(m);
   }
   // rumah lampu: [x, y, z, jangkauan, warna, kuat]. Hanya yang terdekat yang benar-benar menyala.
+  const suasana = { padam: false, air: 0 }, GANG = 6;      // padam: listrik gang mati; air: tinggi banjir dalam meter
+  const air = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: '#8a6a3c', roughness: .3, transparent: true, opacity: .88 }); for (const [x0, x1, z0, z1] of [[-1.72, 1.72, -36, .1], [1.7, 14, -18.4, -16], [9.6, 14, -21, -18.4], [-4.75, -1.7, -26.9, -24.3]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), m); p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); p.receiveShadow = true; air.add(p); } air.visible = false; scene.add(air); }
   const lampu = [[2.9, 2.3, -3.2, 9, '#ffd9a0'], [-.2, 3.0, -12.5, 7, '#ffcf8a'], [-.9, 2.4, -25.0, 7, '#ffcf8a'], [11, 2.5, -17.4, 7, '#ffd9a0'], [-5, 2.1, 1.6, 8, '#fff0d0'], [-3.2, 2.1, -25.6, 5, '#ffe2b0']];
   const bola = new THREE.MeshBasicMaterial();
   for (const [x, y, z] of lampu) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), bola); m.position.set(x, y, z); scene.add(m); }
@@ -270,17 +272,17 @@ export function buildWorld(scene, props, photo) {
     sun.position.set(-Math.sin(a) * 26, 6 + Math.cos(a) * 24, 9).add(focus); sun.target.position.copy(focus);
     dome.material.uniforms.siang.value = THREE.MathUtils.smoothstep(hour, 5.8, 7.5) * (1 - THREE.MathUtils.smoothstep(hour, 16, 17.8));
     const n = mix(7), dekat = lampu.map((l, k) => [Math.hypot(l[0] - focus.x, l[2] - focus.z), l, k]).sort((p, q) => p[0] - q[0]);
-    for (let i = 0; i < 4; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[4][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); }
+    for (let i = 0; i < 4; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = suasana.padam && k < GANG ? 0 : on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[4][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); }
     semuaLampu(n > .02 || (main && focus.x < -1.7 && focus.x > -4.7 && focus.z > -26.9 && focus.z < -24.3));
-    bola.color.set(n > .2 ? '#fff3d6' : '#b9b4a6'); dome.position.set(focus.x, 0, focus.z); kota.malam(n); iklanMalam(n);
-    b.material('window').emissiveIntensity = n * .75; b.material('lamp').emissiveIntensity = n; glass.emissiveIntensity = n * .9;
+    bola.color.set(n > .2 && !suasana.padam ? '#fff3d6' : '#b9b4a6'); dome.position.set(focus.x, 0, focus.z); kota.malam(n); iklanMalam(n);
+    b.material('window').emissiveIntensity = suasana.padam ? 0 : n * .75; b.material('lamp').emissiveIntensity = suasana.padam ? 0 : n; glass.emissiveIntensity = n * .9;
     sorot.intensity = motor && n > .05 ? 26 * n : 0; if (motor) { sorot.position.set(motor.x + Math.sin(motor.h) * 3.2, 1.3, motor.z + Math.cos(motor.h) * 3.2); sorot.distance = 14; sorot.color.set('#fff3d6'); }
     return n;
   }
 
   let clock = 0;
   function update(dt) {
-    clock += dt;
+    clock += dt; air.visible = suasana.air > .01; air.position.y = suasana.air + Math.sin(clock * 1.1) * .006;
     belly.scale.y = .1 + Math.sin(clock * 1.8) * .004;
     cloths.forEach((c, i) => { c.rotation.x = Math.sin(clock * 1.3 + i) * .05; });
     ghost.position.z = -19.2 + Math.sin(clock * .9) * .04;
@@ -289,5 +291,5 @@ export function buildWorld(scene, props, photo) {
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { suasana, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }

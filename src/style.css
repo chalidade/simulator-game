@@ -142,6 +142,7 @@ body:not(.touch) #siaran { position: absolute; left: 196px; bottom: calc(62px + 
 #kartu-bagi { z-index: 5; } #kartu-bagi > div { display: grid; gap: 10px; justify-items: center; } #k-gambar { max-height: calc(100dvh - 150px); max-width: 100%; border-radius: 12px; } #k-pesan { color: #fff; font-weight: 700; min-height: 1.4em; } #kartu-bagi nav { display: flex; gap: 8px; } #k-bagi { background: var(--kuning); }
 #foto { pointer-events: auto; position: absolute; left: 50%; translate: -50% 0; bottom: calc(152px + env(safe-area-inset-bottom)); background: var(--merah); color: #fff; animation: kedip 1s infinite alternate; } @keyframes kedip { to { background: #ff5a3c; } }
 #tempat { display: flex; flex-wrap: wrap; gap: 8px; } #tempat button { background: #eef0f6; } #tempat button:hover { background: var(--kuning); } #tempat button[aria-pressed="true"] { background: var(--biru); color: #fff; }
+#unduh-koper { background: var(--biru); color: #fff; margin: 0 10px 10px 0; }
 #a-kartu { background: var(--merah); color: #fff; margin: 0 10px 10px 0; }
 @media (orientation: portrait) { .touch #tombol { display: grid; grid-template-columns: 1fr 1fr; max-width: 190px; } }
 #besok { background: var(--biru); color: #fff; margin: 0 10px 10px 0; }

@@ -3,6 +3,7 @@ import { ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, park
 import { PESAN, cariPesan } from './ponsel-data.js';
 import { RUMAH } from './rumah.js';
 import { gajian, kantorAwal, suratSampai, tujuanKantor, tutupHari } from './kantor.js';
+import { tentukan, tutupBabak } from './babak.js';
 import { CERITA, HARI_TERAKHIR, TEMPO, kenalUtang, tujuanCerita } from './cerita.js';
 import { lokasi, rute } from './peta.js';
 
@@ -37,7 +38,7 @@ export const awal = () => ({
   dibantu: {},   // dibantu: id ke nomor pilihan; jualan: { sisa, laku, mahal, razia }
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
   jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang
-  kejadian: 0, hantu: true, tamat: false,
+  kejadian: 0, hantu: true, tamat: false, ending: null,   // ending: kunci di ENDING, babak.js
 });
 
 /** Kepada siapa kekurangannya dicatat. */
@@ -498,13 +499,14 @@ export class Hari extends EventTarget {
     if (s.tabrak.tunda) this.tabrakLari(s.tabrak.tunda.saksi, s.tabrak.tunda.id);
     if (s.motor.ada) this.kembaliMotor(ATUR.denda); if (s.sewaan) this.kembaliSewa(s.sewaan.jenis === 'mobil' ? ATUR.mobil.telat : ATUR.denda);
     if (s.curian) s.maling.motor.push({ i: s.curian.i, akhir: 'ditinggal', ganti: false });
-    this.#usahaMalam(); tutupHari(this); this.pesanDidiamkan(); s.alasan = []; const tempo = s.utang.find((u) => u[0] === TEMPO);
+    tutupBabak(this); this.#usahaMalam(); tutupHari(this); this.pesanDidiamkan(); s.alasan = []; const tempo = s.utang.find((u) => u[0] === TEMPO);
     if (tempo && s.hari >= 4) { tempo[0] = 'Sewa kamar'; s.sewa.status = 'utang'; s.tanda.tempoLewat = true; this.namaBaik(-1); }
     if (s.hari % 7 === 0 && s.utang.some(([k]) => !/^Kasbon/.test(k) && k !== PINJOL)) { s.tanda.bunga = true; for (const u of s.utang) if (!/^Kasbon/.test(u[0]) && u[0] !== PINJOL) u[1] = Math.round(u[1] * (1 + CERITA.bunga)); }
     if (s.makan >= 2 && s.tenaga >= 35 && s.sehat < 8 && s.hari > 1) s.sehat++;
     if (s.makan < 2) { s.sehat--; s.alasan.push(s.makan ? 'cuma makan sekali' : 'tidak makan'); }
     if (s.tenaga < 15 && s.rumah.id < 2) { s.sehat--; s.alasan.push('terlalu capek'); }
     s.sehat = Math.max(0, s.sehat); s.tamat = true;
+    if (!this.bisaLanjut()) s.ending ??= tentukan(this);
     this.#umum('tamat');
   }
 }

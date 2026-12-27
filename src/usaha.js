@@ -99,6 +99,12 @@ export const urusIzin = (g) => {
 
 // ---- gerobaknya di jalan ----
 /** @param alat { scene, props, ramai, solid } */
+/** Gerobak besar yang dibawa Bang Rompal di Malam Penagihan: di belakang orang-orangnya, belum berisi. */
+export function gerobakKosong() {
+  const grup = new THREE.Group(), a = alatBentuk(grup, { props: {}, cetakan: {} }); a.kotak('#6b4a2c', 0, .62, 0, 1.3, .08, 2.2); for (const x of [-.64, .64]) a.kotak('#8a6240', x, .82, 0, .05, .34, 2.2); a.kotak('#8a6240', 0, .82, -1.08, 1.3, .34, .05);
+  for (const x of [-.74, .74]) a.tabung('#22242a', x, .36, 0, .36, .07, [0, 0, Math.PI / 2], .36); for (const x of [-.5, .5]) a.kotak('#8a6240', x, .66, 1.5, .06, .06, 1); a.kotak('#8a6240', 0, .66, 1.98, 1.1, .06, .06);
+  grup.position.set(0, 0, -7.1); grup.visible = false; return grup;
+}
 export function buatGerobak({ scene, props, ramai, solid }) {
   const grup = new THREE.Group(); scene.add(grup); grup.visible = false; const kotak = solid.filter((b) => b.lapak), letak = kotak.map((b) => [b.x0, b.x1]); let kini = '', P = null;
   const wawan = { diam: true, tetap: true, jam: [], x: 0, z: 0, h: 0, rupa: 1, gaya: 8, skala: 1, fase: 0 }, antre = [0, 1].map((i) => ({ ...wawan, rupa: 2 + i, gaya: 8 + i })); ramai.orang.push(wawan, ...antre);

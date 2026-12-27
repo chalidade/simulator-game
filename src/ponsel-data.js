@@ -1,3 +1,5 @@
+import { ENDING } from './babak.js';
+
 // Pesan di ponsel, dari rancangan "Ponsel dan momen viral". hari: null berarti hari apa saja kalau syaratnya terpenuhi, sekali saja.
 // akibat: { dekat, uang, nama, sehat, lelah, menit, tanda }. diam: akibat kalau sampai tidur belum dibalas.
 export const PESAN = [
@@ -32,6 +34,7 @@ export const cariPesan = (id) => (id.includes('#') ? { id, dari: id.split('#')[0
 /** Satu kalimat nasib untuk kartu hari. */
 export function nasib(g) {
   const s = g.s, u = g.totalUtang(), rp = (n) => (n >= 1000 ? `Rp${(n / 1000).toFixed(1).replace('.', ',')} juta` : `Rp${n} ribu`), n = Object.values(s.dekat);
+  if (s.ending) return `${s.hari < 31 ? `Tamat di hari ke-${s.hari}` : 'Sebulan di Gang Sempit'}: ${ENDING[s.ending].nasib}.`;
   if (s.hari === 7 && s.tamat && !s.tanda.sel && !s.tanda.kabur) return `Seminggu di Jakarta: ${u >= 100 ? `utang ${rp(u)}, teman ${n.filter((x) => x > 1).length} orang` : 'belum kaya, belum pulang'}.`;
   const akhir = s.tanda.kabur ? 'pergi naik bis malam, tidak pamit' : s.tanda.sel || s.tanda.serah ? 'dapat kamar gratis dari negara' : s.buron ? 'masih dicari, dan bukan untuk kerja' : s.sewa.status === 'jalan' && !s.tamat ? 'sewa belum dibayar, senyum sudah' : s.maling.dijual ? 'kaya mendadak, tidurnya tidak' : s.preman.menang ? 'menang lawan preman, kalah lawan sewa' : s.lirik.n > 2 ? 'dicari hansip' : u >= 100 ? `pulang bawa utang ${rp(u)}` : u ? `utang ${rp(u)}, masih bisa senyum` : s.uang >= 100 ? `masih pegang ${rp(s.uang)}. Tolong jangan bilang siapa-siapa` : 'tidak punya utang, tidak punya apa-apa';
   const awal = s.hari === 1 ? 'datang bawa koper' : s.shift.laku >= 10 ? 'jualan sampai serak' : s.cerita.surat === 'antre' && s.hari === 2 ? 'antre seharian demi selembar surat' : s.cerita.surat === 'calo' && s.hari === 2 ? 'mendadak dua tahun lebih tua' : s.cerita.upah && s.hari === 6 ? 'gajian, dipotong uang potongan' : s.cerita.giliran === s.hari ? (s.cerita.kerja === 'pasar' ? 'jadi punggung beras bantuan' : 'dibayar untuk muncul tiba-tiba') : s.narik ? `narik ${s.narik} kali` : s.dekat.tini >= 3 ? 'disayang Bu Tini' : s.sehat < 5 ? 'badan minta cuti' : n.some((x) => x > 3) ? 'punya teman' : 'masih di Gang Sempit';

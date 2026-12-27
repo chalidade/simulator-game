@@ -4,6 +4,7 @@
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
+import { ENDING, dodiPergi } from './babak.js';
 import { judulHari, malam } from './cerita.js';
 import { BANTU, JADWAL, KATA } from './jadwal-data.js';
 
@@ -96,6 +97,7 @@ export const ORANG = {
   lastri: { nama: 'Bidan Lastri', warna: '#2f7d76' },
   heru: { nama: 'Pak Heru', warna: '#6f6238' },
   cepat: { nama: 'Mas Cepat', warna: '#2a5a4a' },
+  mobil: { nama: 'Suara dari mobil', warna: '#4a4a52' },
   wulan: { nama: 'Mbak Wulan', warna: '#8f1d3a' },
   rani: { nama: 'Rani', warna: '#3f6f96' },
   hansip: { nama: 'Hansip', warna: '#4a6b2f' }, pejabat: { nama: 'Pejabat', warna: '#8a6a1f' }, pocong: { nama: 'Pocong', warna: '#5d6a78' },
@@ -577,7 +579,7 @@ export const DIALOG = {
     const h = g.selesaiAntar();
     return { baris: [...p.terima, ['layar', hasil(h)]] };
   },
-  dodi: (g) => ({ baris: [['dodi', g.jam() >= 18 ? '(dari balik pintu, musik riang sekali) Bentar, bentar, ini mesinnya lagi baik sama gue.' : '(dari balik pintu) Belum bangun. Ini gue ngomongnya sambil tidur.']] }),
+  dodi: (g) => (dodiPergi(g) ? { baris: [['layar', 'Pintunya tidak dikunci. Kasurnya rapi. Di dinding ada kertas: “Gue cari angin.”']] } : { baris: [['dodi', g.jam() >= 18 ? '(dari balik pintu, musik riang sekali) Bentar, bentar, ini mesinnya lagi baik sama gue.' : '(dari balik pintu) Belum bangun. Ini gue ngomongnya sambil tidur.']] }),
 
   // ---- Kakek Darmo ------------------------------------------------------------
   kakek: (g) => {
@@ -681,7 +683,7 @@ export const KEJADIAN = [
 
 /** Judul dan kalimat penutup hari. */
 export function penutup(g) {
-  const s = g.s;
+  const s = g.s; if (s.ending && !s.tanda.kabur) return [ENDING[s.ending].judul, ENDING[s.ending].teks];
   if (s.tanda.kabur) return ['Kaya, dan tidak bisa pulang', `${rp(s.uang)} di dalam jaket. Di setiap kota nanti, kamu duduk menghadap pintu.`];
   if (s.tanda.serah) return ['Tidur nyenyak', 'Lantainya ubin dan lampunya tidak pernah mati. Anehnya, malam ini kamu tidur.'];
   if (s.tanda.sel) return ['Kamar gratis', 'Lantainya ubin, lampunya tidak pernah mati. Bu Ida sudah menurunkan kopermu ke depan pintu.'];
