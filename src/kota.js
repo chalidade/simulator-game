@@ -9,7 +9,7 @@ import { RUMAH } from './rumah.js';
 import { LAPAK } from './usaha.js';
 import { LAPAK_PASAR } from './usaha-besar.js';
 import { GEROBAK, MEJA_KAFE } from './keseharian.js';
-import { BIS, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
+import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
 // jadi petak yang tidak terlihat kamera tidak ikut digambar.
@@ -178,7 +178,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   { // terminal
     const [x0, x1, z0, z1] = L('terminal'); T.box('aspal', '#6a6b6e', x0, x1, -.1, .004, z0, z1); box('plaster', '#d7dfe0', x0 + 1, x1 - 1, 0, 4.4, z0, z0 + 7); block(x0 + 1, x1 - 1, z0, z0 + 7, 4.4); box('zinc', '#8fa3a4', x0, x1, 4.4, 4.55, z0, z0 + 9.5);
     for (let x = x0 + 3; x < x1; x += 6) { box('kaca', '#7e97a0', x - 1.6, x + 1.6, .4, 2.6, z0 + 7, z0 + 7.05); box('plain', '#e9b13a', x - 2, x + 2, 2.8, 3.1, z0 + 7, z0 + 7.06); }
-    const bus = [[99, 0, 66, 0], [105, 0, 65, 0], [111, 0, 66.5, 0], [127, 0, 65.5, 0]]; sebar(props.city_bus, bus); for (const [x, , z] of bus) block(x - 1.45, x + 1.45, z - 6.1, z + 6.1, 3.2);
+    sebar(props.city_bus, BIS_TERMINAL); for (const [x, , z] of BIS_TERMINAL) block(x - 1.45, x + 1.45, z - 6.1, z + 6.1, 3.2);
     for (const x of [104, 120]) { box('plain', '#1d4f86', x - .2, x + .2, 0, 5.2, 80.8, 81.2); block(x - .2, x + .2, 80.8, 81.2); } sign(16.4, 1.3, 112, 5.4, 81.1, 0, (g, w, h) => tulis(g, w, h, '#1d4f86', '#ffc914', 'TERMINAL KAPUK', 'hati-hati barang bawaan, dan ajakan'));
     sign(2.2, .8, 117, 2.4, z0 + 7.12, 0, (g, w, h) => tulis(g, w, h, '#fff', '#1d4f86', 'TOILET', 'Rp2.000, tisu tidak termasuk')); lamps.push([112, 4.6, 56, 15, '#eef6ff'], [120, 4.6, 74, 14, '#ffe2b0']);
   }

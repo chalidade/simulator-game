@@ -5,7 +5,7 @@ import { loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { ATUR, DIALOG, rp, MOTOR_YANTO, ORANG, DI_BIS, daftarPesanan, parkiran } from './data.js';
 import { Hari, VERSI } from './state.js';
-import { DATAR, LUBANG, TEGAK, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
+import { BIS_TERMINAL, DATAR, LUBANG, TEGAK, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
 import { petaBesar, petaKecil } from './peta-layar.js';
 import { agen, razia, stand, tawarkan, toko } from './shift.js';
 import { buatJadwal } from './jadwal.js';
@@ -18,7 +18,8 @@ import { gambarIklan, gambarPoster } from './iklan.js';
 import { IKUT_LEWAT, RUPA_BARU, RUPA_LAIN, gantiTubuh, muatKarakter, patung } from './karakter-baru.js';
 import { isiSlot } from './sponsor.js';
 import { buatRamai, cetak } from './ramai.js';
-import { loadProps } from './props.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadProps, muatBis } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
@@ -226,11 +227,20 @@ async function start(panas) {
     if (kucing && kucing.position.distanceToSquared(camera.position) < 900) { bangunnya -= dt; if (kucing.state === 'free') { if (bangunnya > 5 && bangunnya < 8) kucing.stretch(); else if (bangunnya < 0) kucing.fall(); } kucing.update(dt); if (kucing.state === 'down') for (const m of kucing.faces) m.morphTargetInfluences[m.morphTargetDictionary.blink] = 1; }
     if (hantu && (hantu.object.visible = world.ghost.visible)) { const a = Math.atan2(hero.position.x - hantu.position.x, hero.position.z - hantu.position.z) - hantu.heading; hantu.heading += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * .8); hantu.update(dt); }
   }
+  /** Bis buatan sendiri menggantikan yang lama, lengkap dengan sopir dan penumpangnya. */
+  async function bisBaru(duduknya, sopir) {
+    const [kota, antar] = [await muatBis('bus-putih'), await muatBis('bus-kuning')], { Drive, SitIdle } = hero.info, taruh = (g, [x, y, z], [a, b, c]) => g.clone().translate(x - a, y - b, z - c);
+    const kursi = kota.info.passengers.filter((_, i) => [0, 3, 5, 6, 9, 12, 15, 17, 22, 25].includes(i));
+    const isi = mergeGeometries([taruh(sopir, kota.info.seat, Drive.seat), ...kursi.map((k, i) => taruh(duduknya[i % duduknya.length], k, [0, SitIdle.seat, -.02]))]);
+    for (const { material } of [...kota.dekat, ...antar.dekat]) if (material.map) renderer.initTexture(material.map);
+    const lama = []; scene.traverse((o) => { if (o.isInstancedMesh && o.geometry.name === 'city_bus') lama.push(o); }); ramai.gantiBis(kota, isi, antar, BIS_TERMINAL); for (const o of lama) o.removeFromParent();
+  }
   async function rupaBaru() {
     if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return;
     const tunggu = (ms) => new Promise((r) => setTimeout(r, ms)), siapGambar = async (o) => { o.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (q.map) renderer.initTexture(q.map); }); await tunggu(60); };
     const bebasGanti = (id) => { const p = warga[id]; return !p.laga && !preman.pakai(id) && p.state !== 'riding' && !(bicara.aktif && bicara.siapa === id) && (!main || !p.object.visible || p.position.distanceToSquared(camera.position) > 625); };
-    const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; ramai.gantiRupa(n, cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel'))); if (p.state === 'sitting') p.state = 'free'; };
+    const duduknya = []; let sopir = cetakan.sopir[1];      // untuk isi bis
+    const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; const b = cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel')); if (b[10]) duduknya.push(b[10]); ramai.gantiRupa(n, b); if (p.state === 'sitting') p.state = 'free'; };
     const utuhkan = async (n, p) => { while (ramai.dekat.tambah(n, p)) await tunggu(60); };
     for (const [id, nama] of [...Object.entries(RUPA_BARU), ...Object.entries(RUPA_LAIN)]) try {
       const p = await muatKarakter(nama, hero); await siapGambar(p.object);
@@ -241,11 +251,13 @@ async function start(panas) {
         p.object.position.set(12.25, 0, -19.4); p.heading = 0; p.object.visible = false; hantu = p; continue; }
       cetakJalan(id, p); await tunggu(60); if (PENUMPANG.includes(id)) await utuhkan(PENUMPANG.indexOf(id), p); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); p.state = 'free'; await tunggu(60); await utuhkan(n, p); }
       if (id === 'yanto' || id === 'ojolLain') { const i = +(id !== 'yanto'); diam.add(p.object); ramai.gantiPengendara('ojol', i, berkendara(p, ['RideScooter', 'RideTrail'][i])[0]); p.leave(); p.object.removeFromParent(); }
+      if (id === 'slamet') { diam.add(p.object); sopir = berkendara(p, 'Drive')[0]; p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) continue;
       while (!bebasGanti(id)) await tunggu(700);
       const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk('yanto', ...BANGKU_YANTO);
     } catch (e) { console.warn('rupa lama dipakai:', id, e); }
     await utuhkan(PENUMPANG.indexOf('raka'), warga.raka); if (ramai.ucup !== undefined) await utuhkan(ramai.ucup, warga.ucup);
+    await bisBaru(duduknya, sopir).catch((e) => console.warn('bis lama dipakai:', e));
     window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu };
   }
 
