@@ -1,5 +1,6 @@
 // Naik ke atas benda. Tinggi permukaannya diukur dari bentuk yang terlihat, dan baru saat pemain melompat ke sana.
 import { MEJA_KAFE } from './keseharian.js';
+import { teras } from './gedung-data.js';
 import { tinggi } from './peta.js';
 
 const jepit = (v, a, b) => Math.min(b, Math.max(a, v)), TUMPU = .12;
@@ -9,7 +10,7 @@ const di = (b, x, z, d = 0) => x > b.x0 - d && x < b.x1 + d && z > b.z0 - d && z
 
 /** Permukaan tertinggi di bawah kaki: tanah, atau benda yang sudah pernah dinaiki. */
 export function lantai(kotak, x, z, y) {
-  let t = tinggi(x, z); for (const b of kotak) if (b.atap > t && b.atap <= y + .25 && di(b, x, z, TUMPU)) t = b.atap; return t;
+  let t = Math.max(tinggi(x, z), teras(x, z, y)); for (const b of kotak) if (b.atap > t && b.atap <= y + .25 && di(b, x, z, TUMPU)) t = b.atap; return t;
 }
 
 /** Kotak yang menghalangi badan pada ketinggian ini; yang sedang dipijak tidak menghalangi. */

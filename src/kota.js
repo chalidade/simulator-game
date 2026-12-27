@@ -9,6 +9,7 @@ import { RUMAH } from './rumah.js';
 import { LAPAK } from './usaha.js';
 import { LAPAK_PASAR } from './usaha-besar.js';
 import { GEROBAK, MEJA_KAFE } from './keseharian.js';
+import { GEDUNG, TEMBOK, kotakGedung } from './gedung-data.js';
 import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
@@ -30,7 +31,8 @@ function pelana(w, d, t) {
 }
 
 export function buildTown(scene, props, { inti, solid, lamps }) {
-  const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), ini = (x, z) => { const k = `${Math.floor(x / PETAK)},${Math.floor(z / PETAK)}`; if (!bagian.has(k)) bagian.set(k, new Builder()); return bagian.get(k); };
+  const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), kotakLama = new Builder(), cadangan = new THREE.Group(); let alih = false;      // rumah kotak yang digantikan bangunan dari aset, lihat gedung.js
+  const ini = (x, z) => { if (alih) return kotakLama; const k = `${Math.floor(x / PETAK)},${Math.floor(z / PETAK)}`; if (!bagian.has(k)) bagian.set(k, new Builder()); return bagian.get(k); };
   const box = (k, c, x0, x1, y0, y1, z0, z1) => ini((x0 + x1) / 2, (z0 + z1) / 2).box(k, c, Math.min(x0, x1), Math.max(x0, x1), y0, y1, Math.min(z0, z1), Math.max(z0, z1));
   const add = (geo, k, c, x, y, z, rx, ry, rz) => ini(x, z).add(geo, k, c, x, y, z, rx, ry, rz);
   const block = (x0, x1, z0, z1, h) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h: h ?? 4, buta: h >= 3 });
@@ -47,6 +49,9 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     } }
     for (const k of isi) { const [a, b] = k.split(',').map(Number); if (!isi.has(`${a - 1},${b}`)) { let n = a; while (isi.has(`${n + 1},${b}`)) n++; block(a / 2, (n + 1) / 2, b / 2, (b + 1) / 2); } }
   }
+
+  /** Yang dibuat f hanya tampil sampai bangunan barunya terunduh. Tabrakannya tetap ada selama kota disusun, supaya letak yang lain tidak bergeser. */
+  const usang = new Set(), sementara = (f) => { const n = solid.length; alih = true; f(); alih = false; for (const o of solid.slice(n)) usang.add(o); };
 
   // ---- tanah dan jalan ----------------------------------------------------------------------
   const T = kepala, A = '#6b6966', X0 = TEGAK[0].p - 3, X1 = TEGAK[3].p + 3;
@@ -109,7 +114,12 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     else { K('zinc', pick(SENG), u0 - .05, u1 + .05, atas, atas + .1, blk, w + s * .6); if (rnd() < .5) { const x = tukar ? w - s * 2 : m, z = tukar ? m : w - s * 2; add(new THREE.CylinderGeometry(.5, .5, 1.1, 12), 'plain', pick(['#e0702a', '#3d6fa8', '#e0702a']), x, atas + 1.1, z); box('plain', '#555a5e', x - .4, x + .4, atas, atas + .55, z - .4, z + .4); } }
   }
   const { rumah: deret, gang } = petak();
-  for (const r of deret) rumah({ u0: r.x0, u1: r.x1, w: r.hadap > 0 ? r.z1 : r.z0, s: r.hadap, d: r.z1 - r.z0, tingkat: r.tingkat, toko: r.toko, jalan: r.jalan, kiri: r.kiri, kanan: r.kanan });
+  const bangun = (r) => rumah({ u0: r.x0, u1: r.x1, w: r.hadap > 0 ? r.z1 : r.z0, s: r.hadap, d: r.z1 - r.z0, tingkat: r.tingkat, toko: r.toko, jalan: r.jalan, kiri: r.kiri, kanan: r.kanan });
+  const kapling = GEDUNG.map((g) => g.ganti).filter(Boolean), potLama = new Set();
+  for (const r of deret) {
+    if (!kapling.some(([a, b, c, d]) => r.x0 > a && r.x1 < b && r.z0 > c && r.z1 < d)) { bangun(r); continue; }
+    const p = papan.length, q = pot.length; sementara(() => bangun(r)); papan.length = p; for (const x of pot.slice(q)) potLama.add(x);
+  }
   // tepi peta: deret yang menutup pandangan keluar
   for (let x = X0; x < X1;) { const w = Math.min(rnd(6, 9), X1 - x); rumah({ u0: x, u1: x + w, w: 90, s: -1, d: 8, tingkat: rnd() < .6 ? 2 : 1, toko: rnd() < .4 }); x += w; }
   for (const s of [-1, 1]) for (let z = -112; z < 88;) { const w = Math.min(rnd(6, 9), 88 - z); rumah({ u0: z, u1: z + w, w: s * 145, s: -s, d: 8, tingkat: rnd() < .6 ? 2 : 1, toko: rnd() < .4 }, true); z += w; }
@@ -134,7 +144,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   { // pasar: atap seng besar, lapak di bawahnya
     const [x0, x1, , z1] = L('pasar'); T.box('ground', '#a39a8b', x0, x1, -.1, .005, 13, z1);
     const lapak = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) { if ((r * 7 + k * 3) % 11 === 4) continue; const x = x0 + 4.5 + k * 5.8, z = 20 + r * 7; lapak.push([x, 0, z, r % 2 ? Math.PI : 0]); block(x - 1.4, x + 1.4, z - 1.2, z + 1.2, 1.2); }
-    sebar(props.market_stall, lapak); sebar(props.goods_sack, lapak.filter((_, i) => i % 3 === 0).map(([x, , z]) => [x + 2, 0, z + .8, x])); sebar(props.market_umbrella, [[-52, 0, 15.6, 0], [-27, 0, 15.4, 1]]);
+    { const baru = GEDUNG.filter((g) => g.lapak), ganti = ([x, , z]) => baru.some((g) => Math.hypot(g.x - x, g.z - z) < 1); sebar(props.market_stall, lapak.filter((l) => !ganti(l))); place(cadangan, props.market_stall, lapak.filter(ganti)); for (const o of solid.slice(-lapak.length)) if (ganti([(o.x0 + o.x1) / 2, 0, (o.z0 + o.z1) / 2])) usang.add(o); } sebar(props.goods_sack, lapak.filter((_, i) => i % 3 === 0).map(([x, , z]) => [x + 2, 0, z + .8, x])); sebar(props.market_umbrella, [[-52, 0, 15.6, 0]]); place(cadangan, props.market_umbrella, [[-27, 0, 15.4, 1]]);
     for (let x = x0 + 1.5; x < x1; x += 11.4) for (const z of [17, 31, 45]) { add(new THREE.CylinderGeometry(.09, .09, 5, 8), 'plain', '#5d6f6a', x, 2.5, z); block(x - .12, x + .12, z - .12, z + .12); }
     for (const [a, b] of [[16, 30], [32, 46]]) add(pelana(x1 - x0, b - a + 1, 1.8), 'zinc', '#8fa3a4', (x0 + x1) / 2, 5, (a + b) / 2);
     box('brick', '#b87f60', x0, x1, 0, 2.8, z1 - .2, z1); block(x0, x1, z1 - .2, z1); box('brick', '#b87f60', x1 - .2, x1, 0, 2.6, 18, z1); block(x1 - .2, x1, 18, z1);
@@ -176,7 +186,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     for (const e of [-1, 1]) sign(1.8, .6, -56.87 + e * .06, 1.9, 24.9, e * Math.PI / 2, (g, w, h) => tulis(g, w, h, '#7a4a1a', '#fff', 'BECAK', 'tanpa aplikasi')); box('plain', '#4b4f52', -56.9, -56.84, 0, 2.2, 24.87, 24.93);
   }
   { // SPBU
-    const x = -84, z = -9; T.box('ground', '#b5b1a8', -101, -67, -.1, .004, -20, 3.2); sebar(props.fuel_station, [[x, 0, z, 0]]); padat(props.fuel_station, x, z, 0); lamps.push([-88, 4, -4, 14, '#f4f8ff'], [-78, 4, -4, 14, '#f4f8ff']);
+    const x = -84, z = -9; T.box('ground', '#b5b1a8', -101, -67, -.1, .004, -20, 3.2); place(cadangan, props.fuel_station, [[x, 0, z, 0]]); sementara(() => padat(props.fuel_station, x, z, 0)); lamps.push([-88, 4, -4, 14, '#f4f8ff'], [-78, 4, -4, 14, '#f4f8ff']);
     box('brick', '#b9a58e', -101, -67, 0, 2.4, -20.2, -20); block(-101, -67, -20.3, -20);
   }
   { // terminal
@@ -195,9 +205,9 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     sign(.62, .62, X, 2.3, q - e * .06, e > 0 ? Math.PI : 0, (g, w, h) => { g.fillStyle = '#1762a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .36}px ${FONT}`; g.fillText('BIS', w / 2, h * .34); g.fillStyle = '#ffc914'; g.font = `${h * .4}px ${FONT}`; g.fillText(r.nama, w / 2, h * .74); });
   }
   { // stand es teh di depan pasar, di bawah payung
-    const [x, z] = [-27, 14.6]; box('wood', '#a87a45', x - .75, x + .75, .05, .95, z - .3, z + .3); box('plain', '#f4efe2', x - .82, x + .82, .95, 1, z - .36, z + .36); block(x - .8, x + .8, z - .35, z + .35, 1);
-    add(new THREE.CylinderGeometry(.2, .17, .42, 14), 'kaca', '#a5531c', x - .42, 1.21, z); for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(.05, .038, .15, 9), 'kaca', i % 2 ? '#c8752f' : '#e8b04a', x + i * .15, 1.08, z - .12 + (i % 2) * .2);
-    sign(1.46, .5, x, .55, z - .32, Math.PI, (g, w, h) => tulis(g, w, h, '#c9302c', '#fff', 'ES TEH', 'manisnya jujur'));
+    const [x, z] = [-27, 14.6]; sementara(() => { box('wood', '#a87a45', x - .75, x + .75, .05, .95, z - .3, z + .3); box('plain', '#f4efe2', x - .82, x + .82, .95, 1, z - .36, z + .36); block(x - .8, x + .8, z - .35, z + .35, 1);
+    add(new THREE.CylinderGeometry(.2, .17, .42, 14), 'kaca', '#a5531c', x - .42, 1.21, z); for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(.05, .038, .15, 9), 'kaca', i % 2 ? '#c8752f' : '#e8b04a', x + i * .15, 1.08, z - .12 + (i % 2) * .2); });
+    cadangan.add(sign(1.46, .5, x, .55, z - .32, Math.PI, (g, w, h) => tulis(g, w, h, '#c9302c', '#fff', 'ES TEH', 'manisnya jujur')));
   }
   { // kali, pagar, dan rumah seberang
     const air = new THREE.Mesh(new THREE.PlaneGeometry(340, 17).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6a5f3f', roughness: .12, metalness: .1 })); air.position.set(0, -1.7, -126.4); air.receiveShadow = true; scene.add(air);
@@ -242,9 +252,13 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   // ---- hijau-hijau, motor parkir, papan toko ----------------------------------------------------------
   const kosong = (x, z, r) => !solid.some((b) => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
   for (let i = 0; i < 500 && pisang.length + kelapa.length < 60; i++) { const [x0, x1, z0, z1] = pick(BLOK), x = rnd(x0 + 3, x1 - 3), z = rnd(z0 + 3, z1 - 3); if (gang.some((g) => x > g[0] - .5 && x < g[1] + .5 && z > g[2] - .5 && z < g[3] + .5) || !kosong(x, z, .8) || Object.values(TEMPAT).some((t) => t.lahan && x > t.lahan[0] && x < t.lahan[1] && z > t.lahan[2] && z < t.lahan[3])) continue; (rnd() < .6 ? pisang : kelapa).push([x, 0, z, rnd(6), rnd(.75, 1.05)]); block(x - .2, x + .2, z - .2, z + .2, 3); }
+  // bangunan dari aset: tabrakannya menggantikan rumah kotak, dan tanaman di atasnya dicabut
+  const tapak = GEDUNG.filter((g) => g.ganti).map((g) => g.ganti), tercabut = ([x, , z]) => tapak.some(([a, b, c, d]) => x > a - .4 && x < b + .4 && z > c && z < d);
+  { const cabut = [...pisang, ...kelapa].filter(tercabut), sisa = solid.filter((o) => !usang.has(o) && !cabut.some(([x, , z]) => Math.abs(o.x0 + .2 - x) < .01 && Math.abs(o.z0 + .2 - z) < .01)); solid.splice(0, solid.length, ...sisa); }
+  for (const g of GEDUNG) for (const o of kotakGedung(g)) block(o.x0, o.x1, o.z0, o.z1, o.h); for (const [x0, x1, z0, z1, h, warna] of TEMBOK) { box('plaster', warna, x0, x1, 0, h, z0, z1); if (Math.min(x1 - x0, z1 - z0) > 1) box('zinc', '#8f8a80', x0, x1, h, h + .08, z0, z1); block(x0, x1, z0, z1, h); }
   for (const [x, , z, , s = 1] of mangga) block(x - .25 * s, x + .25 * s, z - .25 * s, z + .25 * s, 3);
-  sebar(props.banana_plant, pisang); sebar(props.coconut_palm, kelapa); sebar(props.mango_tree, mangga);
-  for (const [x, z] of pot) { add(new THREE.CylinderGeometry(.16, .12, .28, 9), 'plain', pick(['#b5563a', '#e9e9e4', '#3a3f44']), x, .14, z); for (let i = 0; i < 5; i++) add(new THREE.PlaneGeometry(.09, .5), 'leaf', pick(['#4f7d3a', '#6b9a45', '#3d6b3a']), x, .48, z, .3, i * 1.26); }
+  sebar(props.banana_plant, pisang.filter((p) => !tercabut(p))); sebar(props.coconut_palm, kelapa.filter((p) => !tercabut(p))); sebar(props.mango_tree, mangga);
+  for (const p of pot) { const [x, z] = p; alih = potLama.has(p); add(new THREE.CylinderGeometry(.16, .12, .28, 9), 'plain', pick(['#b5563a', '#e9e9e4', '#3a3f44']), x, .14, z); for (let i = 0; i < 5; i++) add(new THREE.PlaneGeometry(.09, .5), 'leaf', pick(['#4f7d3a', '#6b9a45', '#3d6b3a']), x, .48, z, .3, i * 1.26); } alih = false;
   const kotakMotor = motor.map(([x, , z]) => { block(x - .35, x + .35, z - .8, z + .8, 1); return solid.at(-1); });
   const kotakMobil = MOBIL_PARKIR.map(({ di: [x, z, h] }) => { const a = Math.abs(Math.sin(h)) > .5 ? 2.1 : .88, b = a > 1 ? .88 : 2.1; block(x - a, x + a, z - b, z + b, 1.5); return solid.at(-1); });
   sebar(props.traffic_light, [[-64.2, 0, 2.4, Math.PI / 2], [-55.8, 0, 13.8, -Math.PI / 2], [55.8, 0, 2.4, Math.PI / 2], [64.2, 0, 13.8, -Math.PI / 2]]); for (const [x, z] of [[-64.2, 2.4], [-55.8, 13.8], [55.8, 2.4], [64.2, 13.8]]) block(x - .15, x + .15, z - .15, z + .15);
@@ -253,10 +267,10 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     for (const [x, y, z, putar, w, n] of papan) { const k = `${Math.floor(x / 90)},${Math.floor(z / 90)}`, geo = new THREE.PlaneGeometry(w, .66), uv = geo.attributes.uv, u = (n % 2) / 2, v = 1 - (Math.floor(n / 2) + 1) / 12; for (let i = 0; i < 4; i++) uv.setXY(i, u + uv.getX(i) / 2, v + uv.getY(i) / 12); geo.rotateY(putar).translate(x, y, z); if (!per.has(k)) per.set(k, []); per.get(k).push(geo); }
     for (const l of per.values()) { const m = new THREE.Mesh(gabung(l), bahan); m.receiveShadow = true; scene.add(m); } }
 
-  kepala.finish(scene); for (const b of bagian.values()) b.finish(scene, kepala);
+  kepala.finish(scene); for (const b of bagian.values()) b.finish(scene, kepala); kotakLama.finish(cadangan, kepala); scene.add(cadangan);
   // lingkaran cahaya di bawah lampu jalan, murah karena hanya gambar
   const [c, g] = makeCanvas(64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
   const sinar = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), cahaya.length), M = new THREE.Matrix4();
   cahaya.forEach(([x, z], i) => sinar.setMatrixAt(i, M.makeTranslation(x, .02, z))); sinar.visible = false; scene.add(sinar);
-  return { parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
+  return { cadangan, parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
 }

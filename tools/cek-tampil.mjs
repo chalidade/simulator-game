@@ -15,7 +15,7 @@ const server = createServer(async (q, r) => {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const p = await browser.newPage({ viewport: { width: 640, height: 360 } });
-  p.on('pageerror', (e) => salah.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /karakter|\.glb|Tidak|TypeError|undefined/i.test(m.text())) salah.push(m.text()); });
+  p.on('pageerror', (e) => salah.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /karakter|bangunan|\.glb|Tidak|TypeError|undefined/i.test(m.text())) salah.push(m.text()); });
   await p.goto(`http://localhost:${server.address().port}/`); await p.waitForFunction('window.game', null, { timeout: 120000 });
   await p.evaluate(() => { game.renderer.setAnimationLoop(null); document.querySelector('#langsung').click(); });
   const warga = readdirSync(`${dist}/karakter`).filter((f) => f.endsWith('.glb')).length;
@@ -27,6 +27,8 @@ try {
     for (let i = 0; i < 200; i++) G.step(.05); G.renderer.render(G.scene, G.camera);
     const p = H.position; return { gerak, baik: [p.x, p.y, p.z].every(Number.isFinite), segitiga: G.renderer.info.render.triangles };
   });
+  // bangunan di dekat mulut gang harus sudah termuat
+  let gedung = []; for (let i = 0; i < 60 && gedung.length < 3; i++) { gedung = await p.evaluate(() => { game.gedung.update(1, 0, 3); return game.gedung.termuat; }); await p.waitForTimeout(250); } if (gedung.length < 3) salah.push(`bangunan tidak termuat: ${gedung}`);
   const n = [...diambil].filter((f) => f.startsWith('/karakter/')).length; console.log(hasil, `karakter ${n}/${warga}`);
   if (n < warga) salah.push(`hanya ${n} dari ${warga} karakter yang diunduh`); if (!hasil.baik || hasil.segitiga < 1000 || Object.values(hasil.gerak).includes(false)) salah.push('pemain tidak bergerak semestinya');
 } finally { await browser.close(); server.close(); }
