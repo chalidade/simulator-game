@@ -4,6 +4,7 @@ import { Builder, FONT, board, makeCanvas, pick, rnd, smile, texture } from './b
 import { place } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
+import { MOBIL_PARKIR } from './data.js';
 import { BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
@@ -155,6 +156,17 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     sign(15, 1.4, 75, 3.55, z1 + .2, 0, (g, w, h) => { g.fillStyle = '#f3ead6'; g.fillRect(0, 0, w, h); smile(g, h * .8, h * .42, h * .42); g.fillStyle = '#a8283a'; g.font = `${h * .52}px ${FONT}`; g.fillText('SENYUM RAKYAT GROUP', w * .55, h * .4); g.fillStyle = '#5b4d46'; g.font = `${h * .22}px ${FONT}`; g.fillText('karier, pinjaman, dan ketenangan', w * .55, h * .8); });
     sign(3.4, .9, 77.2, 8.9, z1 + .12, 0, (g, w, h) => tulis(g, w, h, '#ffc914', '#1b1b2a', 'LOWONGAN', 'lantai 3, bawa seragam sendiri')); lamps.push([75, 4.4, 4, 12, '#ffe2b0']);
   }
+  { // rental mobil: halaman terbuka, kantor kecil di belakang
+    const [x0, x1, z0] = L('rental'); T.box('ground', '#a9a69c', x0, x1, -.1, .005, z0, 1.7); box('plaster', '#dfe6ea', x0 + 1, x1 - 1, 0, 3.2, z0, -7.2); block(x0 + 1, x1 - 1, z0, -7.2, 3.2); box('plain', '#2c4a73', x0 + .8, x1 - .8, 3.2, 3.5, z0, -6.9);
+    box('kaca', '#7e97a0', 48.6, 51.4, .1, 2.5, -7.2, -7.12); for (const x of [45, 53]) { box('plain', '#fff', x - .2, x + 2, .9, 2.4, -7.2, -7.15); box('window', '#5f7f8c', x - .1, x + 1.9, 1, 2.3, -7.18, -7.1); }
+    for (const [a, b] of [[x0, x0 + .2], [x1 - .2, x1]]) { box('brick', '#b9a58e', a, b, 0, 1.6, z0, 1.2); block(a, b, z0, 1.2, 1.6); }
+    sign(11, 1.1, 50, 2.98 + 1.0, -6.88, 0, (g, w, h) => tulis(g, w, h, '#2c4a73', '#ffc914', 'RENTAL SAMPAI RUMAH', 'lepas kunci, titip KTP')); lamps.push([50, 3.4, -4, 14, '#eef6ff']);
+    for (const x of [45.2, 48.6, 52, 55.2]) box('plain', '#e9e6dc', x - .05, x + .05, 0, .012, -5.4, -.4);
+  }
+  { // pangkalan becak di samping pasar
+    const at = [[-54.9, 0, 29.6, -Math.PI / 2], [-54.9, 0, 31.6, -Math.PI / 2]]; sebar(props.becak, at); for (const [x, , z] of at) block(x - 1.25, x + 1.25, z - .5, z + .5, 1.6); sebar(props.market_umbrella, [[-55, 0, 22.6, 0]]);
+    for (const e of [-1, 1]) sign(1.8, .6, -56.87 + e * .06, 1.9, 24.9, e * Math.PI / 2, (g, w, h) => tulis(g, w, h, '#7a4a1a', '#fff', 'BECAK', 'tanpa aplikasi')); box('plain', '#4b4f52', -56.9, -56.84, 0, 2.2, 24.87, 24.93);
+  }
   { // SPBU
     const x = -84, z = -9; T.box('ground', '#b5b1a8', -101, -67, -.1, .004, -20, 3.2); sebar(props.fuel_station, [[x, 0, z, 0]]); padat(props.fuel_station, x, z, 0); lamps.push([-88, 4, -4, 14, '#f4f8ff'], [-78, 4, -4, 14, '#f4f8ff']);
     box('brick', '#b9a58e', -101, -67, 0, 2.4, -20.2, -20); block(-101, -67, -20.3, -20);
@@ -202,6 +214,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   sebar(props.banana_plant, pisang); sebar(props.coconut_palm, kelapa); sebar(props.mango_tree, mangga);
   for (const [x, z] of pot) { add(new THREE.CylinderGeometry(.16, .12, .28, 9), 'plain', pick(['#b5563a', '#e9e9e4', '#3a3f44']), x, .14, z); for (let i = 0; i < 5; i++) add(new THREE.PlaneGeometry(.09, .5), 'leaf', pick(['#4f7d3a', '#6b9a45', '#3d6b3a']), x, .48, z, .3, i * 1.26); }
   const kotakMotor = motor.map(([x, , z]) => { block(x - .35, x + .35, z - .8, z + .8, 1); return solid.at(-1); });
+  const kotakMobil = MOBIL_PARKIR.map(({ di: [x, z, h] }) => { const a = Math.abs(Math.sin(h)) > .5 ? 2.1 : .88, b = a > 1 ? .88 : 2.1; block(x - a, x + a, z - b, z + b, 1.5); return solid.at(-1); });
   sebar(props.traffic_light, [[-64.2, 0, 2.4, Math.PI / 2], [-55.8, 0, 13.8, -Math.PI / 2], [55.8, 0, 2.4, Math.PI / 2], [64.2, 0, 13.8, -Math.PI / 2]]); for (const [x, z] of [[-64.2, 2.4], [-55.8, 13.8], [55.8, 2.4], [64.2, 13.8]]) block(x - .15, x + .15, z - .15, z + .15);
   { const [c, g] = makeCanvas(1024, 1536); g.textAlign = 'center'; g.textBaseline = 'middle'; TOKO.forEach(([t, w], i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * 128; g.fillStyle = w; g.fillRect(x, y, 512, 128); g.fillStyle = '#fff'; g.fillRect(x, y + 112, 512, 6); g.font = `58px ${FONT}`; g.fillText(t, x + 256, y + 58, 470); });
     const per = new Map(), bahan = new THREE.MeshStandardMaterial({ map: texture(c), roughness: .85 });
@@ -213,5 +226,5 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   const [c, g] = makeCanvas(64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
   const sinar = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), cahaya.length), M = new THREE.Matrix4();
   cahaya.forEach(([x, z], i) => sinar.setMatrixAt(i, M.makeTranslation(x, .02, z))); sinar.visible = false; scene.add(sinar);
-  return { parkir: motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
+  return { parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
 }

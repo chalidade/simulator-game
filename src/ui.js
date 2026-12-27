@@ -1,4 +1,4 @@
-import { ADEGAN, ATUR, BARANG, OJEK, ORANG, PARKIRAN, penutup, rp } from './data.js';
+import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
@@ -24,7 +24,7 @@ export function hud(g, laju = null, darah = 100) {
   put('sewa', k, (v) => { $('#b-sewa').hidden = !v; });
   if (k) bar('#b-sewa', Math.min(ATUR.sewa, w.bayar + s.uang) / ATUR.sewa, `${ATUR.sewa}`);
   bar('#b-tenaga', s.tenaga / 100, `${Math.round(s.tenaga)}`, s.tenaga < 20);
-  const isi = g.tangki().bensin, bermotor = s.motor.ada || !!(s.curian && s.pakaiCuri);
+  const isi = g.tangki().bensin, bermotor = s.motor.ada || s.sewaan?.jenis === 'mobil' || !!(s.curian && s.pakaiCuri);
   put('motor', bermotor, (v) => { $('#b-bensin').hidden = !v; });
   if (bermotor) bar('#b-bensin', isi / 100, `${Math.round(isi)}`, isi < 12);
   const c = s.buron ? s.buron.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
@@ -49,7 +49,7 @@ export function celetuk(id, teks) { const p = $('#celetuk'), b = el('b', '', ORA
 /** Kartu pesanan ojol yang menunggu jawaban. */
 export function tawaran(g) {
   const k = $('#pesanan'); k.hidden = !g; if (!g) return;
-  const p = OJEK[g.s.ojek.i], sisa = ATUR.lewati - g.s.dilewati;
+  const p = g.pesananOjek(), sisa = ATUR.lewati - g.s.dilewati;
   $('#p-jenis').textContent = { penumpang: 'Penumpang', makanan: 'Makanan', paket: 'Paket' }[p.jenis]; $('#p-ongkos').textContent = rp(g.tarifOjek());
   $('#p-rute').textContent = `${lokasi(p.dari).nama} ke ${lokasi(p.ke).nama}`; $('#p-isi').textContent = `${p.siapa ? ORANG[p.siapa].nama : p.barang}, ${Math.round(g.jarakOjek() / 10) * 10} meter`;
   const l = $('#lewati'); l.disabled = !sisa; l.firstChild.textContent = sisa ? `Lewati (sisa ${sisa}) ` : 'Tidak bisa lewat ';
@@ -136,11 +136,12 @@ export function akhir(g) {
   const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n);
   $('#a-uang').replaceChildren(...[['Uang pagi tadi', ATUR.uang], ...sum].map(([k, n], i) => { const r = el('tr'); r.append(el('td', '', k), el('td', '', i ? `${n > 0 ? '+' : ''}${rp(n)}` : rp(n))); return r; }));
   const T = s.tanda, ingat = [
+    s.tabrak.tolong && 'Seseorang di puskesmas menyebutmu “yang nabrak, tapi nungguin”.', s.tabrak.damai && 'Seseorang menghitung uang damai sambil memijat lututnya.', s.tabrak.lari && 'Seseorang sedang mengingat-ingat nomor pelatmu.', T.jualSewaan && 'KTP-mu masih di laci rental.', T.razia && 'Fotomu di atas becak ada di laporan ketertiban.',
     s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',
     T.dodi === 'talang' && 'Dodi berutang mi padamu. Dia bilang besok.', T.dodi === 'balik' && 'Dodi tidur lapar, dan tidak marah.', T.pelamar === 'ingat' && 'Satu pelamar pulang dengan uangnya.', T.pelamar === 'biar' && 'Satu pelamar baru saja membayar seragam.',
     ...ADEGAN.map((a) => ({ lawan: a.ingat, bayar: `Preman di ${lokasi(a.di).nama} tahu kamu mau membayar.`, lewat: `${ORANG[a.korban].nama} ingat kamu berjalan terus.` })[s.preman.selesai[a.id]]), s.preman.dendam !== null && 'Ada dua orang yang menanyakan kamarmu.',
-    ...s.maling.korban.map((i) => PARKIRAN[i].besok), s.curian && 'Motor orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.sel && 'Kopermu dititipkan di gudang barang bukti.', T.serah && 'Kamu yang datang sendiri. Itu ditulis juga.', s.jahat.kantor && 'Namamu tertulis di buku kantor polisi.', s.jahat.rampas && 'Seseorang pulang tanpa ongkos.', s.jahat.palak && !s.jahat.rampas && 'Seseorang memilih jalan lain besok, lebih jauh, lebih terang.', Object.keys(s.musuh).length && `${Object.keys(s.musuh).map((i) => ORANG[i].nama).join(' dan ')} menyeberang kalau melihatmu.`, T.kabur && 'Ibu menelepon sebelas kali.', T.kabur && 'Fotomu ditempel di terminal, di sebelah lowongan kerja.', s.maling.dijual && !s.buron && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
+    ...s.maling.korban.map((i) => parkiran(i).besok), s.curian && 'Milik orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.sel && 'Kopermu dititipkan di gudang barang bukti.', T.serah && 'Kamu yang datang sendiri. Itu ditulis juga.', s.jahat.kantor && 'Namamu tertulis di buku kantor polisi.', s.jahat.rampas && 'Seseorang pulang tanpa ongkos.', s.jahat.palak && !s.jahat.rampas && 'Seseorang memilih jalan lain besok, lebih jauh, lebih terang.', Object.keys(s.musuh).length && `${Object.keys(s.musuh).map((i) => ORANG[i].nama).join(' dan ')} menyeberang kalau melihatmu.`, T.kabur && 'Ibu menelepon sebelas kali.', T.kabur && 'Fotomu ditempel di terminal, di sebelah lowongan kerja.', s.maling.dijual && !s.buron && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
     T.rompal === 'pinjam' && 'Bang Rompal sekarang hafal pintumu.', T.rompal === 'tolak' && 'Bang Rompal mencentang sesuatu di sebelah namamu.', T.ibu === 'jujur' && 'Ibu tahu kantornya bohong.', T.ibu === 'baik' && 'Ibu percaya kamu baik-baik saja. Hampir.', T.putih && 'Ada yang menitip salam dari jemuran.',
   ].filter(Boolean);
   $('#a-ingat').replaceChildren(...ingat.map((t) => el('li', '', t))); $('#akhir').hidden = false; $('#lagi').focus({ preventScroll: true });

@@ -49,8 +49,8 @@ export async function loadProps() {
 function kendaraan(out, name, scene) {
   scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });
   const datar = () => { const by = new Map(); scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isMesh) return; const g = polosin(o.geometry).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); }); return [...by].map(([material, l]) => ({ material, geometry: Object.assign(mergeGeometries(l), { name }) })); };
-  out[name] = datar(); const kaki = scene.getObjectByName('Stand'); if (!kaki) return;
-  (out.rakitan ??= {})[name] = scene; standar(scene, true); out[`${name}_parkir`] = datar(); standar(scene, false);
+  out[name] = datar(); if (!scene.getObjectByName('Crank') && !scene.getObjectByName('SteerL') && !scene.getObjectByName('Stand')) return;
+  (out.rakitan ??= {})[name] = scene; if (!scene.getObjectByName('Stand')) return; standar(scene, true); out[`${name}_parkir`] = datar(); standar(scene, false);
 }
 /** Ubah angka ringkas di berkas menjadi angka biasa supaya bisa dipindah dan digabung. */
 function polosin(g) {
@@ -60,7 +60,7 @@ function polosin(g) {
 }
 /** Turunkan atau lipat standar motor. Standar samping membuat motornya sedikit miring. */
 export function standar(motor, turun) {
-  const s = motor.getObjectByName('Stand'), a = motor.getObjectByName('Vehicle').userData.standAngle; s.rotation.x = turun ? a : 0;
+  const s = motor.getObjectByName('Stand'); if (!s) return; const a = motor.getObjectByName('Vehicle').userData.standAngle; s.rotation.x = turun ? a : 0;
   motor.getObjectByName('Vehicle').rotation.z = turun && Math.abs(s.position.x) > .02 ? -.13 : 0;
 }
 
@@ -78,7 +78,7 @@ export function place(parent, prop, at, shadow = true, warna = null) {
 
 const WARNA = new THREE.Color();
 export const bisaDicat = (material) => material === POLOS.cat;
-/** Motor yang rodanya berputar dan setangnya berbelok. */
+/** Kendaraan yang rodanya berputar dan setangnya berbelok. */
 export function rakit(props, name, warna) {
   const g = props.rakitan[name].clone(true), cat = POLOS.cat.clone(); cat.color.set(warna); g.traverse((o) => { if (o.isMesh && bisaDicat(o.material)) o.material = cat; }); return { g, cat };
 }
