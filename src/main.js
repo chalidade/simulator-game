@@ -15,7 +15,7 @@ import { buatLaga } from './laga.js';
 import { buatPreman } from './preman.js';
 import { Motor } from './motor.js';
 import { gambarIklan, gambarPoster } from './iklan.js';
-import { IKUT_LEWAT, RUPA_BARU, RUPA_LAIN, gantiTubuh, muatKarakter, patung } from './karakter-baru.js';
+import { IKUT_LEWAT, PENJAGA_JALAN, RUPA_BARU, TEMAN_UCUP, RUPA_LAIN, gantiTubuh, muatKarakter, patung } from './karakter-baru.js';
 import { isiSlot } from './sponsor.js';
 import { buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -222,8 +222,9 @@ async function start(panas) {
   }
 
   // ---- karakter baru: datang satu per satu selagi game berjalan, lihat karakter-baru.js -------------------------
-  let kucing = null, hantu = null, bangunnya = 0;
+  let kucing = null, hantu = null, bangunnya = 0; const penjaga = [];
   function gerakHewan(dt) {
+    for (const j of penjaga) { const jam = g ? g.jam() : 6.6; if (!(j.p.object.visible = jam >= j.jam[0] && jam < j.jam[1] && j.p.position.distanceToSquared(camera.position) < 3600)) continue; j.t -= dt; if (j.t < 0) { j.p.act(j.gerak[j.n++ % j.gerak.length]); j.t = 7; } j.p.update(dt); }
     if (kucing && kucing.position.distanceToSquared(camera.position) < 900) { bangunnya -= dt; if (kucing.state === 'free') { if (bangunnya > 5 && bangunnya < 8) kucing.stretch(); else if (bangunnya < 0) kucing.fall(); } kucing.update(dt); if (kucing.state === 'down') for (const m of kucing.faces) m.morphTargetInfluences[m.morphTargetDictionary.blink] = 1; }
     if (hantu && (hantu.object.visible = world.ghost.visible)) { const a = Math.atan2(hero.position.x - hantu.position.x, hero.position.z - hantu.position.z) - hantu.heading; hantu.heading += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * .8); hantu.update(dt); }
   }
@@ -253,10 +254,13 @@ async function start(panas) {
       if (id === 'yanto' || id === 'ojolLain') { const i = +(id !== 'yanto'); diam.add(p.object); ramai.gantiPengendara('ojol', i, berkendara(p, ['RideScooter', 'RideTrail'][i])[0]); p.leave(); p.object.removeFromParent(); }
       if (id === 'slamet') { diam.add(p.object); sopir = berkendara(p, 'Drive')[0]; p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) continue;
-      while (!bebasGanti(id)) await tunggu(700);
-      const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk('yanto', ...BANGKU_YANTO);
+      if (id === 'ucup') await utuhkan(ramai.ucup, p);
+      (async () => { while (!bebasGanti(id)) await tunggu(700);      // yang sedang dekat menunggu giliran tanpa menahan yang lain
+      const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk('yanto', ...BANGKU_YANTO); })();
     } catch (e) { console.warn('rupa lama dipakai:', id, e); }
-    await utuhkan(PENUMPANG.indexOf('raka'), warga.raka); if (ramai.ucup !== undefined) await utuhkan(ramai.ucup, warga.ucup);
+    await utuhkan(PENUMPANG.indexOf('raka'), warga.raka);
+    for (const nama of TEMAN_UCUP) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahAnak(cetak(p, berjalan(p))); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('rupa lama dipakai:', nama, e); }
+    for (const j of PENJAGA_JALAN) try { const p = await muatKarakter(j.nama, hero); await siapGambar(p.object); p.object.add(softSpot(.62, .5, .75)); p.position.set(j.di[0], tinggi(...j.di), j.di[1]); p.heading = j.di[2]; p.object.visible = false; scene.add(p.object); penjaga.push({ ...j, p, t: 2, n: 0 }); await tunggu(60); } catch (e) { console.warn(j.nama, 'tidak ada:', e); }
     await bisBaru(duduknya, sopir).catch((e) => console.warn('bis lama dipakai:', e));
     window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu };
   }

@@ -20,7 +20,8 @@ export const EXPRESSIONS = {
   surprised: { browUp: 1, eyesWide: 1, mouthOpen: 0.7 },
   thinking: { browDown: 0.35, browInnerUp: 0.3, pucker: 0.35, squint: 0.3 },
 };
-const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised' };
+const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised', Scold: 'angry', Cheer: 'happy' };
+const ROUGH = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/; // not lent to children
 
 /**
  * A controllable human. Add `character.object` to a scene, call `move()` with the wanted
@@ -39,7 +40,10 @@ export class Character extends THREE.EventDispatcher {
   static async load(source, { clips } = {}) {
     const loader = new GLTFLoader();
     const gltf = typeof source === 'string' ? await loader.loadAsync(source) : await loader.parseAsync(source, '');
-    if (clips) gltf.animations.push(...clips.lend(gltf.scene).filter((c) => !gltf.animations.some((own) => own.name === c.name)));
+    if (clips) {
+      const child = gltf.animations.some((c) => c.name === 'Idle' && c.userData?.peaceful);
+      gltf.animations.push(...clips.lend(gltf.scene).filter((c) => !gltf.animations.some((own) => own.name === c.name) && !(child && ROUGH.test(c.name))));
+    }
     return new Character(gltf);
   }
 
@@ -54,6 +58,8 @@ export class Character extends THREE.EventDispatcher {
       o.frustumCulled = false; // bounds are those of the rest pose
     });
     refineMaterials(gltf.scene);
+    this.props = []; // things held only during some clips
+    gltf.scene.traverse((o) => { if (o.name.startsWith('Prop_')) { o.visible = false; this.props.push(o); } });
     this.faces = []; // meshes that carry face shapes
     gltf.scene.traverse((o) => o.morphTargetDictionary && this.faces.push(o));
     this.face = {}; // current weight of every face shape
@@ -154,6 +160,11 @@ export class Character extends THREE.EventDispatcher {
 
   wave() { return this.#play('Wave'); }
   dance() { return this.#play('Dance'); }
+  /**
+   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone' or 'Count'.
+   * What it needs in the hand (`info[name].prop`) shows up while it lasts.
+   */
+  act(name) { return this.#play(name); }
   /** The cat's long stretch. */
   stretch() { return this.#play('Stretch'); }
 
@@ -364,6 +375,8 @@ export class Character extends THREE.EventDispatcher {
     const activity = this.activity;
     if (activity !== this.reported) {
       this.reported = activity;
+      const prop = this.info[activity]?.prop;
+      for (const o of this.props) o.visible = !!prop && o.name.startsWith(`Prop_${prop}`);
       this.dispatchEvent({ type: 'activity', activity });
     }
   }

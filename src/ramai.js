@@ -179,7 +179,9 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     Object.assign(terminal, { dekat: K(antar.dekat, 4), jauh: K(antar.jauh, 4), di: di.map(([x, , z, h]) => ({ x, z, h })) });
   }
   /** Tambah satu rupa untuk orang lewat, lalu bagi ulang supaya semua rupa sama seringnya terlihat. */
-  const rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama);
+  const anak = [cetakan.ucup], rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama);
   function tambahRupa(bentuk) { rupaUmum.push(langkah.push(bentuk.map((g) => K(satu(g), 14))) - 1); lewat.forEach((o, i) => { if (o.tubuh) return; o.rupa = rupaUmum[(i * 7 + (i / rupaUmum.length | 0)) % rupaUmum.length]; }); return rupaUmum.at(-1); }
-  return { update, dekat: dekatnya, gantiBis, tambahRupa, gantiRupa, gantiPengendara, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
+  /** Rupa untuk anak-anak yang main bola; Ucup tetap satu di antara mereka. */
+  function tambahAnak(bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 4))) - 1; anak.push(n); orang.filter((o) => o.bola).forEach((o, i) => { if (!o.tubuh) o.rupa = anak[i % anak.length]; }); return n; }
+  return { update, dekat: dekatnya, tambahAnak, gantiBis, tambahRupa, gantiRupa, gantiPengendara, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
 }

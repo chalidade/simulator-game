@@ -44,7 +44,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
   }
   function kerubung(lihat) {
     let n = semua.filter((f) => f.massa).length;
-    for (const o of lihat.filter((q) => q.rupa !== undefined).sort((a, b) => Math.hypot(a.x - hero.position.x, a.z - hero.position.z) - Math.hypot(b.x - hero.position.x, b.z - hero.position.z))) { if (n >= L.massa) break; const f = ambil(o, 'lawan'); if (!f) break; f.massa = true; f.cd = 1 + peluang(); n++; }
+    for (const o of lihat.filter((q) => q.rupa !== undefined && !q.aman).sort((a, b) => Math.hypot(a.x - hero.position.x, a.z - hero.position.z) - Math.hypot(b.x - hero.position.x, b.z - hero.position.z))) { if (n >= L.massa) break; const f = ambil(o, 'lawan'); if (!f) break; f.massa = true; f.cd = 1 + peluang(); n++; }
     return n;
   }
   function hantam(jenis) {
