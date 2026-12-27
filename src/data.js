@@ -299,8 +299,10 @@ function ngobrol(g, id) {
   return { baris: baris[n % baris.length](g) };
 }
 
-const beli = (g, id, harga, tawar) => ({
-  t: tawar, harga, pokok: id !== 'kopi', aksi: () => {
+/** Harga langganan: Bu Tini memotong sepuluh persen untuk yang akrab, dua puluh untuk yang sudah seperti anak sendiri. */
+export const hargaTini = (g, n) => Math.floor(n * (g.s.dekat.tini >= 5 ? .8 : g.s.dekat.tini >= 3 ? .9 : 1));
+const beli = (g, id, penuh, tawar, harga = hargaTini(g, penuh)) => ({
+  t: harga < penuh ? `${tawar}, harga langganan` : tawar, harga, pokok: id !== 'kopi', aksi: () => {
     g.bayar(harga, id === 'kopi' ? 'Kopi' : BARANG[id]?.nama ?? 'Makan', id === 'kopi' ? 'biasa' : 'pokok', 'Kasbon Bu Tini');
     if (id === 'makan') { g.makan(42, 1); g.lewat(25); return { baris: [['layar', 'Nasi, telur, sambal. Tempenya ditambah tanpa bilang apa-apa.']] }; }
     if (id === 'kopi') { g.makan(14); g.lewat(8); return { baris: [['tini', 'Gelasnya balikin.']] }; }
