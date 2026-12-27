@@ -284,13 +284,23 @@ export function makePerson(gltf, look) {
   return person;
 }
 
+/** Tempurung helm dan garis karetnya, dalam ukuran badan pemain. */
+function bentukHelm(berat, besar = 1) {
+  const helm = []; for (let i = 0; i <= 18; i++) { const y = lerp(1.845, 1.555, i / 18), k = Math.sqrt(Math.max(0, 1 - (Math.abs(y - 1.685) / (y > 1.685 ? .162 : .28)) ** 2)); helm.push([y, .142 * k * besar + .001, .17 * k * besar + .001, .04, y < 1.715 ? .8 : 0]); }
+  return [shell(helm, 40, berat), shell([[1.70, .145 * besar, .173 * besar, .04], [1.713, .145 * besar, .173 * besar, .04]], 40, berat)];
+}
+/** Pasang helm di kepala karakter ringan. acuan: pemain, yang tulang kepalanya dipakai sebagai ukuran. Mengembalikan cara melepasnya. */
+export function helm(orang, warna, acuan) {
+  let skel; acuan.object.traverse((o) => { if (o.name === 'Body') skel = o.skeleton; }); const i = skel.bones.findIndex((b) => b.name === 'Head'), kepala = orang.object.getObjectByName('Head'), grup = new THREE.Group();
+  bentukHelm(() => [[0, 1]], 1.07).forEach((g, n) => { g.applyMatrix4(skel.boneInverses[i]); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); grup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, color: n ? '#16181b' : warna, roughness: n ? .4 : .28 }))); }); kepala.add(grup);
+  return () => grup.removeFromParent();
+}
 /** Helm dan rompi ojol untuk pemain. isi: warna dan nama dari slot 'jaket-ojol' di sponsor.js. */
 export function atributOjol(orang, isi) {
   let badan; orang.object.traverse((o) => { if (o.name === 'Body') badan = o; });
   const skel = badan.skeleton, B = Object.fromEntries(skel.bones.map((b, i) => [b.name, i])), grup = [];
   const pakai = (geo, opt) => { const m = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, ...opt })); m.bind(skel, badan.bindMatrix); m.frustumCulled = false; m.castShadow = true; badan.parent.add(m); grup.push(m); };
-  const helm = []; for (let i = 0; i <= 18; i++) { const y = lerp(1.845, 1.555, i / 18), k = Math.sqrt(Math.max(0, 1 - (Math.abs(y - 1.685) / (y > 1.685 ? .162 : .28)) ** 2)); helm.push([y, .142 * k + .001, .17 * k + .001, .04, y < 1.715 ? .8 : 0]); }
-  pakai(shell(helm, 40, onHead(B)), { color: isi.warna, roughness: .28 }); pakai(shell([[1.70, .145, .173, .04], [1.713, .145, .173, .04]], 40, onHead(B)), { color: '#16181b', roughness: .4 });
+  bentukHelm(onHead(B)).forEach((g, i) => pakai(g, i ? { color: '#16181b', roughness: .4 } : { color: isi.warna, roughness: .28 }));
   const berat = (x, y) => { const a = smooth(y, 1.0, 1.12), b = smooth(y, 1.14, 1.28); return [[B.Hips, 1 - a], [B.Spine, a * (1 - b) * .5], [B.Spine1, a * (1 - b) * .5], [B.Spine2, a * b]]; };
   const rompi = []; for (let i = 0; i <= 14; i++) { const t = i / 14, y = lerp(1.47, .95, t), l = smooth(t, 0, .28); rompi.push([y, .105 + .09 * l, .1 + .052 * l, .01 + .012 * (1 - t), .12]); }
   const c = canvas(1024, 512), g = c.getContext('2d'); g.fillStyle = isi.warna; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#e9ecef'; g.fillRect(0, 392, 1024, 26); g.fillStyle = isi.tulisan; g.font = '700 74px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(isi.nama, 512, 250, 250);

@@ -28,15 +28,15 @@ export const kini = (daftar, jam) => daftar.findLast((e) => e.jam <= jam) ?? daf
 
 /**
  * Warga yang punya kesibukan sendiri. Tiap orang: { id, x, z, h, hadir, jalan }.
- * @param bebas(x, z) tidak ada tembok atau benda di titik itu
+ * @param bebas(x, z) tidak ada tembok atau benda di titik itu; lapang(x, z, o): tidak ada orang lain atau kendaraan; kosong(x, z): bukan tempat orang yang selalu berdiri di situ
  */
-export function buatJadwal({ bebas }) {
+export function buatJadwal({ bebas, lapang = () => true, kosong = () => true }) {
   const LAJU = 1.3, JAUH = 60, orang = [];
   /** Tempat berdiri: di pinggir trotoar depan tempatnya, tidak berebut dengan yang lain. */
   function berdiri(o, tempat) {
     if (tempat === 'gang') return o.gang ?? TEMPAT.gang.di; const [x, z] = lokasi(tempat ?? 'halte').di, j = keJalan([x, z]), u = ukur(j), e = sisi([x, z], j);
-    for (const luar of [1.75, .95]) for (let k = 0; k < 14; k++) { const s = (k % 2 ? -1 : 1) * (1.3 + (Math.floor(k / 2) + o.urut % 4) * 1.15), p = j.tegak ? [u.p + e * (u.l / 2 + luar), z + s] : [x + s, u.p + e * (u.l / 2 + luar)]; if (bebas(...p) && !orang.some((q) => q !== o && q.tuju && jarak(q.tuju, p) < .9)) return p; }
-    return [x, z];
+    for (const luar of [1.75, .95]) for (let k = 0; k < 24; k++) { const s = (k % 2 ? -1 : 1) * (1.3 + (Math.floor(k / 2) + o.urut % 4) * 1.15), p = j.tegak ? [u.p + e * (u.l / 2 + luar), z + s] : [x + s, u.p + e * (u.l / 2 + luar)]; if (bebas(...p) && kosong(...p) && !orang.some((q) => q !== o && q.tuju && jarak(q.tuju, p) < .9)) return p; }
+    return [x + (o.urut % 5 - 2) * .9, z + (Math.floor(o.urut / 5) - 1) * .9];
   }
   const hadap = (o) => { if (o.gang && diGang([o.x, o.z])) return o.x > 0 ? -Math.PI / 2 : Math.PI / 2; const j = keJalan([o.x, o.z]), e = sisi([o.x, o.z], j); return j.tegak ? -e * Math.PI / 2 : e > 0 ? Math.PI : 0; };
   function berangkat(o, e) { o.kini = e; const p = berdiri(o, e.tempat); o.tuju = p; if (!o.hadir) { const q = o.pulang ?? berdiri(o, null); o.x = q[0]; o.z = q[1]; o.hadir = true; } o.jalur = jalanKaki([o.x, o.z], p); o.n = 1; o.jalan = true; }
@@ -48,11 +48,14 @@ export function buatJadwal({ bebas }) {
   function maju(o, m, hero) {
     while (m > 0 && o.jalur) {
       const q = o.jalur[o.n], d = jarak([o.x, o.z], q); if (d <= m) { [o.x, o.z] = q; m -= d; if (++o.n >= o.jalur.length) sampai(o); continue; }
-      const dx = (q[0] - o.x) / d, dz = (q[1] - o.z) / d; o.x += dx * m; o.z += dz * m; const h = Math.atan2(dx, dz); o.h += Math.atan2(Math.sin(h - o.h), Math.cos(h - o.h)) * Math.min(1, m * 5); m = 0;
-      // menghindari tiang dan motor parkir dengan bergeser sebentar ke samping
-      const ax = o.x + dx * 1.1, az = o.z + dz * 1.1, dekat = jarak([o.x, o.z], hero) < 90, mau = !dekat || bebas(ax, az) ? 0 : bebas(ax + dz * 1.1, az - dx * 1.1) ? 1.1 : bebas(ax - dz * 1.1, az + dx * 1.1) ? -1.1 : 0; o.geser += (mau - o.geser) * .08; o.sx = dz * o.geser; o.sz = -dx * o.geser;
+      const dx = (q[0] - o.x) / d, dz = (q[1] - o.z) / d, dekat = jarak([o.x, o.z], hero) < 45, sx = o.sx ?? 0, sz = o.sz ?? 0;
+      // berjalan di sisi kiri, dan bergeser untuk tiang, motor parkir, atau orang di depan
+      const lega = (g, j) => { const x = o.x + dx * j + dz * g, z = o.z + dz * j - dx * g; return bebas(x, z) && lapang(x, z, o); }, celah = dekat ? [.3, 0, -.4, 1.1, -1.1].find((g) => lega(g, 1.1)) : 0;
+      o.terhalang = dekat && !lapang(o.x + sx + dx * .5, o.z + sz + dz * .5, o); o.geser += Math.max(-m * .7, Math.min(m * .7, (celah ?? o.geser) - o.geser));
+      if (o.terhalang && (o.sabar = (o.sabar ?? 0) + m) < 8) { o.sx = dz * o.geser; o.sz = -dx * o.geser; return; } if (!o.terhalang) o.sabar = 0;
+      o.x += dx * m; o.z += dz * m; const h = Math.atan2(dx, dz); o.h += Math.atan2(Math.sin(h - o.h), Math.cos(h - o.h)) * Math.min(1, m * 5); m = 0; o.sx = dz * o.geser; o.sz = -dx * o.geser;
     }
-    if (!o.jalan) { o.geser = 0; o.sx = o.sz = 0; }
+    if (!o.jalan) { o.geser = 0; o.sx = o.sz = 0; o.terhalang = false; }
   }
   /**
    * @param detik lamanya di jam game, dalam detik sungguhan; besar kalau waktunya melompat
@@ -67,7 +70,7 @@ export function buatJadwal({ bebas }) {
         else berangkat(o, e);
       }
       const jalan = o.jalan && !diam(o.id); if (jalan) maju(o, detik * LAJU * (jauh && jarak([o.x, o.z], hero) > JAUH ? 5 : 1), hero);
-      o.v = jalan ? LAJU : 0; o.y = tinggi(o.x, o.z);
+      o.v = jalan && !o.terhalang ? LAJU : 0; o.y = tinggi(o.x, o.z);
     }
   }
   return { orang, tokoh, update, reset() { for (const o of [...orang, ...tokoh]) { o.kini = null; o.hadir = false; o.tahan = false; o.tuju = null; } }, cari: (id) => orang.find((o) => o.id === id) ?? tokoh.find((o) => o.id === id) };
