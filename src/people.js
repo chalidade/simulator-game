@@ -401,6 +401,8 @@ export const LOOKS_KOTA = {
   pengendara: { height: .98, wide: .008, skin: '#d6b49c', hair: 'cap', face: {}, helmet: '#e9e9e4', shirt: '#33506b', cuff: '#22262b', sleeve: '#33506b', pants: '#2b2d33' },
 };
 /** Warga yang punya jadwal sendiri, lihat jadwal.js. */
+/** Hansip: menjaga mulut gang kalau pemain dicari, dan muncul di beberapa kejadian acak. */
+export const LOOKS_HANSIP = { hansip: { height: .98, wide: .022, belly: .05, skin: '#b0815f', hair: 'cap', face: { cheek: .08, jaw: .16, width: .04, brow: [544, 558, 552, 14], age: .8, stubble: .5 }, moustache: '#1c1715', peci: '#23262d', shirt: '#4a5f35', cuff: '#4a5f35', sleeve: '#4a5f35', pants: '#3a4a2c' } };
 export const LOOKS_JADWAL = {
   rt: { height: .95, wide: .024, belly: .06, skin: '#c79a80', hair: 'cap', hairColor: [2.6, 2.6, 2.7], face: { cheek: .08, jaw: .12, width: .04, brow: [546, 562, 548, 12], age: 1.1 }, peci: '#1b1b22', moustache: '#6b6560', shirtMap: 'bunga:#5a3a1c:#d9a441:#8a5a2a', shirt: '#ffffff', cuff: '#5a3a1c', sleeve: '#5a3a1c', pants: '#24262c' },
   sum: { height: .91, wide: .002, skin: '#c9a086', hair: 'none', face: { cheek: -.02, jaw: -.02, brow: [544, 566, 550, 7], browColor: '#2b1d18', age: .5 }, hijab: { color: '#d98a3a' }, shirt: '#5f8f7a', cuff: '#5f8f7a', sleeve: '#5f8f7a', skirt: { color: '#3d4f6b', flare: .04 }, apron: '#d8dde2' },
@@ -414,7 +416,7 @@ export const LOOKS_JADWAL = {
   wulan: { height: .94, wide: .004, skin: '#ecd0bc', hair: 'none', face: { cheek: .02, jaw: -.04, brow: [542, 574, 552, 7], browColor: '#2b1d18', lip: '#b8434a' }, hijab: { color: '#8f1d3a' }, shirt: '#22262b', cuff: '#22262b', sleeve: '#22262b', pants: '#22262b', lanyard: '#ffc914' },
   rani: { height: .95, wide: -.002, skin: '#eccfba', hair: 'none', face: { cheek: .02, jaw: -.06, brow: [548, 570, 550, 7], browColor: '#2b1d18', age: .2, lip: '#c9666a' }, hijab: { color: '#7fa6c9' }, shirt: '#e9e9ee', cuff: '#e9e9ee', sleeve: '#e9e9ee', skirt: { color: '#2b2d33', flare: .03 } },
 };
-for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA), ...Object.values(LOOKS_JADWAL)]) {
+for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA), ...Object.values(LOOKS_JADWAL), ...Object.values(LOOKS_HANSIP)]) {
   const fix = (o, k) => { if (typeof o?.[k] === 'string') { const [n, ...c] = o[k].split(':'); let t; Object.defineProperty(o, k, { get: () => (t ??= PATTERN[n](...c)) }); } };
   fix(l, 'shirtMap'); fix(l.skirt, 'map');
 }

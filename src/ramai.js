@@ -128,7 +128,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     orang.forEach((o, i) => {
       if (o.nama) { const d = o.hadir && !o.ambil && lihat(o, 75); o.jauh = !d; if (d && !o.utuh) { if (o.v) o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt / o.skala) % 8; pasang(langkah[o.rupa][o.v ? Math.floor(o.fase) % 8 : 8], o, tinggi(o.x, o.z), 1); } return; }
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
-      if ((jam > 21 && i % 4) || (jam > 23 && i % 9)) { o.x += o.diam ? 0 : 0; o.jauh = true; return; }
+      if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
       if (!o.diam) {
         const t = o.t, taruh = (s, geser) => (t.datar ? [s, t.p + geser] : [t.p + geser, s]); if (Math.hypot(o.x - pusat.x, o.z - pusat.z) > .75) { o.s += o.arah * o.v * dt; o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt) % 8; }
         if (o.s > t.b) { o.s = t.b; o.arah = -1; } if (o.s < t.a) { o.s = t.a; o.arah = 1; }

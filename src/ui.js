@@ -1,5 +1,6 @@
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BANTU } from './jadwal-data.js';
+import { cariKejadian } from './kejadian.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
@@ -29,7 +30,8 @@ export function hud(g, laju = null, darah = 100) {
   const isi = g.tangki().bensin, bermotor = s.motor.ada || s.sewaan?.jenis === 'mobil' || !!(s.curian && s.pakaiCuri);
   put('motor', bermotor, (v) => { $('#b-bensin').hidden = !v; });
   if (bermotor) bar('#b-bensin', isi / 100, `${Math.round(isi)}`, isi < 12);
-  const c = s.buron ? s.buron.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
+  const n = g.tingkat(); put('dicari', n, () => { const e = $('#dicari'); e.hidden = !n; e.setAttribute('aria-label', `Tingkat dicari ${n} dari 5`); [...e.children].forEach((x, i) => x.classList.toggle('on', i < n)); });
+  const c = s.buron ? s.buron.curiga : s.lirik.n > 2 ? s.lirik.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
   put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { $('#laju').hidden = v === null; $('#laju').textContent = `${v} km/jam`; });
   put('darah', darah < 99, (v) => { $('#b-darah').hidden = !v; }); if (darah < 99) bar('#b-darah', darah / 100, `${Math.max(0, Math.round(darah))}`, darah < 35);
@@ -139,7 +141,7 @@ export function akhir(g) {
   $('#a-uang').replaceChildren(...[['Uang pagi tadi', ATUR.uang], ...sum].map(([k, n], i) => { const r = el('tr'); r.append(el('td', '', k), el('td', '', i ? `${n > 0 ? '+' : ''}${rp(n)}` : rp(n))); return r; }));
   const T = s.tanda, ingat = [
     T.susu && 'Seorang anak minum susu malam ini.', T.roti === 'bayar' && 'Dua anak membagi satu roti jadi empat.', T.roti === 'teriak' && 'Seorang anak tidak jadi lewat depan toko itu lagi.', T.label && 'Seseorang makan roti bertanggal minggu depan.', T.haus === 'tolak' && 'Seorang anak menghafal warna standmu, supaya tidak salah bertanya lagi.',
-    ...Object.entries(s.dibantu).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut),
+    ...Object.entries(s.dibantu).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut), ...Object.entries(s.acak.hasil).map(([id, n]) => cariKejadian(id)?.pilih[n]?.sebut), s.lirik.n > 2 && 'Hansip masih hafal jaketmu.', s.buron?.foto && 'Fotomu ditempel di halte. Yang motret bagus.',
     s.tabrak.tolong && 'Seseorang di puskesmas menyebutmu “yang nabrak, tapi nungguin”.', s.tabrak.damai && 'Seseorang menghitung uang damai sambil memijat lututnya.', s.tabrak.lari && 'Seseorang sedang mengingat-ingat nomor pelatmu.', T.jualSewaan && 'KTP-mu masih di laci rental.', T.razia && 'Fotomu di atas becak ada di laporan ketertiban.',
     s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',
