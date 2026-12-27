@@ -71,8 +71,8 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     if (tukar) block(blk, w, u0, u1, tingkat > 1 ? 5.6 : 3); else block(u0, u1, blk, w, tingkat > 1 ? 5.6 : 3);
     const jendela = (u, y, muka = w, lb = 1.05) => { K('plain', '#ece6d8', u - lb / 2 - .07, u + lb / 2 + .07, y - .55, y + .55, muka, muka + s * .045); K(rnd() < .55 ? 'window' : 'kaca', '#5f7f8c', u - lb / 2, u + lb / 2, y - .48, y + .48, muka, muka + s * .06); for (const e of [-.18, .18]) K('plain', '#33383a', u + e * lb - .012, u + e * lb + .012, y - .48, y + .48, muka + s * .06, muka + s * .075); };
     if (toko) {
-      const n = Math.floor(rnd(TOKO.length)), buka = rnd() < .6;
-      K(buka ? 'plain' : 'zinc', buka ? '#2b2f33' : pick(['#aab0b2', '#7f94a3', '#9fae9a']), u0 + .45, u1 - .45, .05, 2.25, w, w + s * .04);
+      const n = Math.floor(rnd(TOKO.length)), acak = rnd() < .6, cat = acak ? '' : pick(['#aab0b2', '#7f94a3', '#9fae9a']), buka = acak || (o.jalan && !tukar && Math.abs(w - 8) < 9 && Math.abs(m) > 14 && sewa[0] === 'minimarket');      // minimarket selalu buka: pemain bisa kerja di situ
+      K(buka ? 'plain' : 'zinc', buka ? '#2b2f33' : cat, u0 + .45, u1 - .45, .05, 2.25, w, w + s * .04);
       if (buka) { K('kaca', '#7e97a0', u0 + .5, m - .2, .7, 2.1, w + s * .04, w + s * .06); K('wood', '#9b7448', m - .1, u1 - .6, .1, .95, w + s * .04, w + s * .5); K('plain', TOKO[n][1], m, u1 - .7, 1.1, 1.9, w + s * .04, w + s * .07); }
       const khusus = o.jalan && !tukar && Math.abs(w - 8) < 9 && Math.abs(m) > 14 ? sewa.shift() : null; if (khusus) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W - .3, .95), gambarIklan(isiSlot(khusus), 1024, 1024 * .95 / (W - .3))); p.position.set(m, 2.72, w + s * .1); p.rotation.y = s > 0 ? 0 : Math.PI; scene.add(p); }
       else papan.push(tukar ? [w + s * .09, 2.62, m, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.min(W - .5, 5.2), n] : [m, 2.62, w + s * .09, s > 0 ? 0 : Math.PI, Math.min(W - .5, 5.2), n]);
@@ -185,6 +185,11 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   for (const r of BIS) for (const [id, [x, z]] of r.halte) if (id !== 'halte') { // tiang perhentian bis
     const e = z > 0 ? (z > 50 || z > 8 ? 1 : -1) : -1, q = z + e * .35, X = x + 1.2; add(new THREE.CylinderGeometry(.04, .04, 2.6, 8), 'plain', '#4b4f52', X, 1.3, q); block(X - .06, X + .06, q - .06, q + .06, 2.6);
     sign(.62, .62, X, 2.3, q - e * .06, e > 0 ? Math.PI : 0, (g, w, h) => { g.fillStyle = '#1762a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .36}px ${FONT}`; g.fillText('BIS', w / 2, h * .34); g.fillStyle = '#ffc914'; g.font = `${h * .4}px ${FONT}`; g.fillText(r.nama, w / 2, h * .74); });
+  }
+  { // stand es teh di depan pasar, di bawah payung
+    const [x, z] = [-27, 14.6]; box('wood', '#a87a45', x - .75, x + .75, .05, .95, z - .3, z + .3); box('plain', '#f4efe2', x - .82, x + .82, .95, 1, z - .36, z + .36); block(x - .8, x + .8, z - .35, z + .35, 1);
+    add(new THREE.CylinderGeometry(.2, .17, .42, 14), 'kaca', '#a5531c', x - .42, 1.21, z); for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(.05, .038, .15, 9), 'kaca', i % 2 ? '#c8752f' : '#e8b04a', x + i * .15, 1.08, z - .12 + (i % 2) * .2);
+    sign(1.46, .5, x, .55, z - .32, Math.PI, (g, w, h) => tulis(g, w, h, '#c9302c', '#fff', 'ES TEH', 'manisnya jujur'));
   }
   { // kali, pagar, dan rumah seberang
     const air = new THREE.Mesh(new THREE.PlaneGeometry(340, 17).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6a5f3f', roughness: .12, metalness: .1 })); air.position.set(0, -1.7, -126.4); air.receiveShadow = true; scene.add(air);

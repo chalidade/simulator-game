@@ -39,6 +39,10 @@ export const ATUR = {
   tabrak: { pelan: 2.8, obat: 300, menit: 120, damai: 100, damaiMau: .5, nama: 3, jejak: 2, lapor: [.75, .4] },   // lapor: peluang jadi buronan kalau kabur, dilihat orang atau tidak
   curiMobil: { alarm: .8, bobol: 35, lapor: 20, jebakan: [.55, .75], bocor: .8, ganti: 1000, laju: 11.5 },
   bis: { ongkos: 4, buka: 5, tutup: 22, gelapPeluang: .5 },
+  // kerja tanpa kendaraan, lihat shift.js
+  toko: { upah: 110, potong: 20, lelah: 22 }, stand: { jam: 5, pokok: 50, perGelas: 2, lelah: 18 },
+  jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
+    tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
@@ -63,6 +67,11 @@ export const ORANG = {
   penadah: { nama: 'Bengkel tanpa papan', warna: '#4a4a52' },
   rental: { nama: 'Rental Sampai Rumah', warna: '#2c4a73' },
   juragan: { nama: 'Juragan becak', warna: '#7a4a1a' },
+  bos: { nama: 'Bos', warna: '#8a4a1a' },
+  pembeli: { nama: 'Pembeli', warna: '#2c7a5b' },
+  bocah: { nama: 'Anak kecil', warna: '#a8690c' },
+  agen: { nama: 'Agen grosir', warna: '#6b5aa8' },
+  satpol: { nama: 'Petugas ketertiban', warna: '#5a6b34' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },
@@ -621,6 +630,8 @@ export function penutup(g) {
   if (s.jahat.rampas || s.jahat.hasil) return ['Tanganmu masih sakit', 'Uangnya cukup untuk makan. Kamu makan pelan-pelan, karena buku jarimu lecet.'];
   if (s.maling.dijual) return ['Uang siapa ini', 'Tumpukannya tidak muat di telapak tangan. Di suatu rumah, seseorang masih berdiri di tempat kendaraannya tadi.'];
   if (s.preman.menang > 1) return ['Namamu disebut orang', 'Ada yang menaruh gorengan di depan pintumu, tanpa nama. Buku jarimu perih waktu memegang yang masih panas.'];
+  if (s.shift.laku >= 15) return ['Suaramu habis', 'Seharian kamu menyebut dua kata, tisu dan air. Waktu mau berdoa, yang keluar juga itu.'];
+  if (s.shift.toko && s.sewa.status === 'lunas') return ['Kembaliannya pas', 'Kamu tidur sambil menghitung kembalian orang. Punyamu sendiri belum ketemu.'];
   if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewanya lunas dengan uang orang lain. Di luar, sebuah buku kecil punya satu nama baru.'];
   if (s.sewa.status === 'utang') return ['Masih berutang', 'Kertas kecil di pintumu bergerak kena angin. Angkanya jelas dibaca dari gang.'];
   if (s.sewa.status === 'tempo') return ['Dikasih tiga hari', 'Belum lunas, tapi ada yang mau menunggu. Itu juga semacam uang.'];
