@@ -1,0 +1,56 @@
+# Karakter dan kendaraan yang berubah di repo character-3d masuk ke game sendiri.
+name: Samakan karakter
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: sinkron
+jobs:
+  samakan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: baru
+        name: Ada yang baru?
+        run: |
+          asal=$(git ls-remote https://github.com/chalidade/character-3d refs/heads/main | cut -f1)
+          test -n "$asal"
+          if grep -q "$asal" vendor/character-3d/VERSI; then echo "Sudah yang terbaru"; else echo "ada=ya" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.baru.outputs.ada
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.baru.outputs.ada
+        id: ambil
+        run: |
+          npm ci
+          npm run karakter
+          # yang dinilai isinya; VERSI saja yang berganti tidak perlu diterbitkan
+          git add -A
+          if git diff --cached --quiet -- . ':!vendor/character-3d/VERSI'; then echo "Tidak ada yang dipakai game yang berubah"; else echo "ubah=ya" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.ambil.outputs.ubah
+        name: Uji dulu, baru dipakai
+        run: |
+          npm test
+          npm run build
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps --only-shell chromium
+          node tools/cek-tampil.mjs
+      - if: steps.ambil.outputs.ubah
+        name: Simpan dan terbitkan
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Samakan karakter dengan character-3d $(cut -d' ' -f3 vendor/character-3d/VERSI | cut -c1-7)"
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main

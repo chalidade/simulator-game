@@ -1,18 +1,37 @@
-// Copy the player character from the character-3d repo into vendor/character-3d, and the light residents into karakter/.
-// node tools/ambil-karakter.mjs [branch] [path or URL of the repo]
+// Samakan karakter dan kendaraan game dengan repo character-3d. Dipakai tangan, dan oleh .github/workflows/sinkron.yml.
+//   node tools/ambil-karakter.mjs [branch] [alamat atau folder repo]
+// Berkas yang rusak atau kehilangan tulang, gerakan, atau bagian yang dipakai game tidak diambil: yang lama tetap dipakai.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { kurang } from './periksa-glb.mjs';
 
 const [branch = 'main', repo = 'https://github.com/chalidade/character-3d'] = process.argv.slice(2);
-const dir = mkdtempSync(join(tmpdir(), 'karakter-')), out = new URL('../vendor/character-3d/', import.meta.url).pathname;
-execFileSync('git', ['clone', '--quiet', '--depth', '1', '--branch', branch, repo, dir], { stdio: 'inherit' });
-for (const [a, b] of [['src/character.js', 'character.js'], ['src/materials.js', 'materials.js'], ['assets/character.glb', 'character.glb'], ['demo/park.hdr.jpg', 'park.hdr.jpg'], ['CREDITS.md', 'CREDITS.md'], ['LICENSE.md', 'LICENSE.md']]) cpSync(join(dir, a), join(out, b));
-// salinan ringan untuk warga: hanya yang sudah ada di folder karakter/
-const warga = new URL('../karakter/', import.meta.url).pathname;
-for (const f of readdirSync(warga)) cpSync(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(warga, f));
-const commit = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD']).toString().trim();
-writeFileSync(join(out, 'VERSI'), `${repo} ${branch} ${commit}\n`);
-rmSync(dir, { recursive: true });
-console.log('karakter', branch, commit.slice(0, 7));
+const akar = fileURLToPath(new URL('..', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'karakter-')), out = join(akar, 'vendor/character-3d'), ditolak = [], berubah = [];
+const sama = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
+function ambil(dari, ke, nama, terbesar = 8e6) {
+  if (sama(dari, ke)) return false; let salah;
+  try { if (ke.endsWith('.glb')) salah = kurang(readFileSync(ke), readFileSync(dari), terbesar); else if (!readFileSync(dari).length) salah = 'kosong'; } catch (e) { salah = e.message; }
+  if (salah) { ditolak.push(`${nama}: ${salah}`); return false; } cpSync(dari, ke); berubah.push(nama); return true;
+}
+try {
+  execFileSync('git', ['clone', '--quiet', '--depth', '1', '--branch', branch, repo, dir], { stdio: 'inherit' });
+  for (const [a, b] of [['src/character.js', 'character.js'], ['src/materials.js', 'materials.js'], ['assets/character.glb', 'character.glb'], ['demo/park.hdr.jpg', 'park.hdr.jpg'], ['CREDITS.md', 'CREDITS.md'], ['LICENSE.md', 'LICENSE.md']]) ambil(join(dir, a), join(out, b), b);
+  // salinan ringan untuk warga: hanya yang sudah ada di folder karakter/
+  for (const f of readdirSync(join(akar, 'karakter'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(akar, 'karakter', f), f, 3e6);
+  // kendaraan: salinan ringannya dibuat di sini, dan hanya kalau berkas aslinya berubah
+  const catatan = join(akar, 'vendor/kendaraan-asal.json'), asal = JSON.parse(readFileSync(catatan));
+  for (const nama of Object.keys(asal)) {
+    const sidik = execFileSync('git', ['-C', dir, 'hash-object', `assets/${nama}.glb`]).toString().trim(); if (sidik === asal[nama]) continue;
+    const tempat = join(akar, nama.startsWith('bus-') ? 'bis' : 'vendor/kendaraan'), dua = [`${nama}.glb`, `${nama}_jauh.glb`], lama = dua.map((f) => readFileSync(join(tempat, f))); let salah = null;
+    try { execFileSync(process.execPath, [join(akar, 'tools/ambil-kendaraan.mjs'), join(dir, 'assets'), nama], { stdio: 'pipe' }); dua.forEach((f, i) => { salah ??= kurang(lama[i], readFileSync(join(tempat, f)), 4e6); }); } catch (e) { salah = e.message.split('\n')[0]; }
+    if (salah) { dua.forEach((f, i) => writeFileSync(join(tempat, f), lama[i])); ditolak.push(`${nama}: ${salah}`); } else { asal[nama] = sidik; berubah.push(nama); }
+  }
+  writeFileSync(catatan, `${JSON.stringify(asal, null, 1)}\n`);
+  const commit = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD']).toString().trim();
+  writeFileSync(join(out, 'VERSI'), `${repo} ${branch} ${commit}\n`);
+  console.log(`karakter ${branch} ${commit.slice(0, 7)}: ${berubah.length ? berubah.join(', ') : 'tidak ada yang berubah'}`);
+  for (const t of ditolak) console.log(`::warning::Tidak diambil, yang lama tetap dipakai. ${t}`);
+} finally { rmSync(dir, { recursive: true, force: true }); }
