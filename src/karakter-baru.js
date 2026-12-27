@@ -12,6 +12,8 @@ export const RUPA_BARU = {
 };
 /** Warga berjadwal yang rupanya juga dipakai orang lewat, supaya jalanan tidak berisi orang kembar. */
 export const IKUT_LEWAT = ['kantoran', 'lastri', 'rani', 'cepat'];
+/** Yang juga terlihat naik motor di jalan: [kelompok di ramai.js, warna helm; null kalau sudah memakai helm]. */
+export const PENUNGGANG = { yanto: ['ojol', null], ojolLain: ['ojol', null], kantoran: ['warga', '#e9ecef'], heru: ['warga', '#23262d'], lastri: ['warga', '#b3264a'], cepat: ['warga', '#1f5f8b'] };
 /** Teman main bola Ucup. Anak-anak tidak punya gerak berkelahi, dan tidak boleh dilibatkan. */
 export const TEMAN_UCUP = ['anak-sd-poni', 'anak-sd-kuncir', 'anak-sd-bob'];
 /** Yang berdiri di satu tempat dengan geraknya sendiri. di: [x, z, arah] */
