@@ -38,7 +38,7 @@ export const TEMPAT = {
   layanan: { nama: 'Layanan warga', di: [-88, 12.2], ikon: 'L', lahan: [-104, -72, 13, 38], tahu: 'Papan antrean: nomor 9. Nomormu: 214. Kemarin juga nomor 9.' },
   puskesmas: { nama: 'Puskesmas', di: [62.2, -32], ikon: '+', lahan: [63, 86, -43, -21], tahu: 'Di pintu ada kertas: “Obat batuk kosong. Batuk harap ditunda.”' },
   masjid: { nama: 'Masjid dan lapangan', di: [-14, -57.4], ikon: 'M', lahan: [-36, 8, -104, -58], tahu: 'Anak-anak main bola. Gawangnya sandal, wasitnya tidak ada.' },
-  terminal: { nama: 'Terminal', di: [112, 82.6], ikon: 'T', lahan: [92, 134, 46, 82], tahu: 'Dua hari lalu kamu turun di sini. Toiletnya masih dua ribu.' },
+  terminal: { nama: 'Terminal', di: [112, 82.6], ikon: 'T', lahan: [92, 134, 46, 82], tahu: 'Di sini kamu turun dengan satu koper. Toiletnya masih dua ribu.' },
   kali: { nama: 'Tepi kali', di: [-98, -112.4], ikon: 'K', lahan: null, tahu: 'Airnya cokelat dan pelan. Garis banjir di tembok lebih tinggi dari kepalamu.' },
   makam: { nama: 'Pemakaman', di: [112, -107.6], ikon: '†', lahan: [94, 134, -107, -78], tahu: 'Pagarnya tidak dikunci. Kata penjaganya, yang di dalam tidak pernah kabur.' },
   warteg: { nama: 'Warteg Bahari Jaya', di: [-22, 82.6], ikon: 'W', lahan: [-29, -15, 70, 82] },

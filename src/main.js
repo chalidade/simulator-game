@@ -26,6 +26,7 @@ import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
 import { JUMLAH_MOMEN, TINGKAT, bawaan } from './momen.js';
 import { nasib } from './ponsel-data.js';
 import { album, buatPonsel } from './ponsel.js';
+import { pagi, titikCerita } from './cerita.js';
 import { buatRadio } from './radio.js';
 import { ambience, mesin, play, setSound, startSound } from './sound.js';
 
@@ -108,9 +109,15 @@ async function start(panas) {
     naik = false; seragam(false); kejar = null; korban = null; if (bis) bis.c.isi = false; bis = null; laga.bubar(); preman.bubar(); kejadian.bubar(); jejak.length = 0; motor = motorYanto; motorYanto.object.visible = g.s.motor.ada; aturParkir(); aturSewa(); if (g.s.tabrak.tunda) g.tabrakLari(g.s.tabrak.tunda.saksi, g.s.tabrak.tunda.id);
     if (g.s.motor.ada) motorYanto.taruh(g.s.motor.x, g.s.motor.z, g.s.motor.h); if (g.s.curian) motorCuri.taruh(g.s.curian.x, g.s.curian.z, g.s.curian.h); if (d?.naik) { const m = g.s.pakaiCuri && g.s.curian ? motorCuri : g.s.sewaan ? motorSewa : g.s.motor.ada && motorYanto; if (m) naikMotor(m); } tawaran(g.s.ojek?.tahap === 'tawar' ? g : null);
     cam.yaw = hero.heading + Math.PI; $('#judul').hidden = true; $('#akhir').hidden = true; $('#hud').hidden = false; $('#hantu').checked = g.s.hantu; main = true; jeda = false;
-    for (const id in jalur) jalur[id].i = 0; jadwal.reset(); menitJadwal = g.s.menit;
+    world.hariKe(g.s.hari); for (const id in jalur) jalur[id].i = 0; jadwal.reset(); menitJadwal = g.s.menit;
     aturWarga(true); if (g.s.tamat) { main = false; $('#hud').hidden = true; akhir(g); }
     else if (!d) ajak(DIALOG.pembuka(g));
+  }
+
+  /** Bangun di hari berikutnya: di kamar, atau di depan kantor polisi kalau semalam ditahan. */
+  function hariBerikut() {
+    if (!g.besok()) return; const [x, z] = g.s.kemarin.sel ? TEMPAT.layanan.di : [bangun.x, bangun.z];
+    gelap(`Hari ke-${g.s.hari}`, 900, () => { mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }); simpan(); }).then(() => ajak(pagi(g)));
   }
 
   // ---- where everybody is ------------------------------------------------------------------------
@@ -134,7 +141,7 @@ async function start(panas) {
     if (!diJadwal.has('ida') && (di !== idaDi || paksa)) { if (di === 'pintu') taruh('ida', -.7, -25.0, -Math.PI / 2); else if (paksa) taruh('ida', -1.0, -23.75, Math.PI / 2); idaDi = di; }
     tampak('ida', di !== 'pulang');
     if (tampak('kantoran', (j > 7.2 && j < 8.1) || (j > 17.6 && j < 18.4))) { jalur.kantoran.i = 0; taruh('kantoran', .55, -35, 0); }
-    const pg = T.pelamar && !bicara.aktif; if (tampak('pelamar', j > 8.3 && j < 10.6 && !(pg && jalur.pelamar.usai))) { jalur.pelamar.i = 0; jalur.pelamar.usai = false; taruh('pelamar', -9, 1, Math.PI / 2); }
+    const pg = T.pelamar && !bicara.aktif; if (tampak('pelamar', s.hari === 1 && j > 8.3 && j < 10.6 && !(pg && jalur.pelamar.usai))) { jalur.pelamar.i = 0; jalur.pelamar.usai = false; taruh('pelamar', -9, 1, Math.PI / 2); }
     if (tampak('rompal', j > 18.5 && j < 21.8)) { jalur.rompal.i = 0; jalur.rompal.tunggu = 0; taruh('rompal', -.4, 2.4, Math.PI); }
     for (const id of PENUMPANG) { if (warga[id].laga || preman.pakai(id)) continue; const o = s.ojek, p = g.pesananOjek(); if (p?.siapa === id && o.tahap === 'antar') { warga[id].object.visible = true; continue; } if (warga[id].state === 'riding') { warga[id].leave(); warga[id].object.rotation.z = 0; }
       if (tampak(id, p?.siapa === id && o.tahap === 'jemput')) { const [x, z] = lokasi(p.dari).di, y = jalanRaya(x, z); taruh(id, x + y[0] * 2.6, z + y[1] * 2.6, Math.atan2(-y[0], -y[1])); warga[id].position.y = tinggi(warga[id].position.x, warga[id].position.z); } }
@@ -206,6 +213,7 @@ async function start(panas) {
   benda.push({ r: 3.4, berat: -.5, di: () => V(TEMPAT.toko.di[0], 0, 2.6), aksi: 'Masuk minimarket', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => DIALOG.warga(g, id, jadwal.cari(id).kini.kerja) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
+  for (const id of ['loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
   // ---- jualan keliling: menawarkan ke orang yang lewat ----
   function pembeli() {
     if (!g.s.jualan || kejar || laga.panas || g.penuh() || hero.state !== 'free') return null; let o = null, d = 2.1; for (const p of ramai.orang) { if (p.jauh || p.ambil || g.s.menit - (p.ditawari ?? -999) < 90) continue; const j = jarakKe(p.x, p.z); if (j < d) { d = j; o = p; } } if (!o) return null;
@@ -356,7 +364,7 @@ async function start(panas) {
   for (const b of document.querySelectorAll('[data-tutup]')) b.onclick = tutup;
   let lariKunci = false; $('#lari').onclick = (e) => { lariKunci = !lariKunci; e.currentTarget.setAttribute('aria-pressed', lariKunci); };
   $('#suara').onchange = (e) => { setSound(e.target.checked); if (!e.target.checked) diamkan(); }; $('#volume').value = volumeSuara() * 100; $('#volume').oninput = (e) => aturVolume(e.target.value / 100); $('#hantu').onchange = (e) => { g.s.hantu = e.target.checked; };
-  $('#ulang').onclick = () => { tutup(); mulai(); }; $('#lagi').onclick = () => { startSound(); mulai(); };
+  $('#ulang').onclick = () => { tutup(); mulai(); }; $('#besok').onclick = () => { startSound(); hariBerikut(); }; $('#lagi').onclick = () => { startSound(); mulai(); };
   document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
   const pad = $('#stick'), setStick = (e) => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const l = Math.max(Math.hypot(x, y), 1); stick.x = x / l; stick.y = y / l; $('#knob').style.transform = `translate(${stick.x * 38}px, ${stick.y * 38}px)`; };
   const lepas = () => { stick.x = stick.y = 0; $('#knob').style.transform = ''; };
@@ -477,6 +485,7 @@ async function start(panas) {
     }
     if (s.antar) return [];
     { const acara = kejadian.tanda(); if (acara && g.jam() < ATUR.jamTagih - .4 && T.galon !== 'bawa') return [acara]; }
+    { const t = T.galon !== 'bawa' && !(s.sewa.status === 'jalan' && g.jam() >= 18) && titikCerita(g).find((q) => q.wajib); if (t) return [[t.nama, V(t.di[0], 0, t.di[1]), 2.2]]; }
     if (T.galon === 'bawa') return [['Kakek Darmo', warga.kakek.position, 1.75]];
     if (s.sewa.status === 'jalan') { if (g.jam() >= ATUR.jamTagih || s.uang >= k) return [ida]; return [!T.kenalTini && ['Warung Bu Tini', V(2.6, 0, -3.3), 2.2], !T.kenalYanto && warga.yanto.object.visible && ['Pangkalan ojol', V(-4.7, 0, 1.2), 2.2]].filter(Boolean); }
     return g.jam() >= 19 ? [['Kamarmu', V(-2.2, 0, -25), 1.9]] : [];
@@ -594,7 +603,7 @@ async function start(panas) {
   renderer.setAnimationLoop(frame);
 
   let d = bukaSimpanan(); if (d?.s?.versi !== VERSI) d = null; /* simpanan versi lama tidak cocok lagi */ $('#muat').hidden = true; $('#mulai').hidden = false;
-  if (d?.s && d.s.versi === VERSI && !d.s.tamat) { $('#lanjutkan').hidden = false; $('#lanjutkan').textContent = `Lanjutkan dari jam ${new Hari(d.s).jamTeks()}`; $('#lanjutkan').onclick = () => { startSound(); mulai(d); }; $('#baru').textContent = 'Mulai dari pagi'; }
+  if (d?.s) { const h = new Hari(d.s), besok = h.bisaLanjut(); if (!d.s.tamat || besok) { $('#lanjutkan').hidden = false; $('#lanjutkan').textContent = besok ? `Lanjut ke hari ke-${h.s.hari + 1}` : `Lanjutkan hari ke-${h.s.hari}, jam ${h.jamTeks()}`; $('#lanjutkan').onclick = () => { startSound(); if (besok) { g = h; hariBerikut(); } else mulai(d); }; $('#baru').textContent = 'Ulang dari hari pertama'; } }
   $('#baru').onclick = () => { startSound(); mulai(); };
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g ? data() : null)); if (panas?.s) mulai(panas);

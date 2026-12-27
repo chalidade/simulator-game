@@ -112,7 +112,7 @@ export function buildWorld(scene, props, photo) {
   b.add(new THREE.CylinderGeometry(.03, .11, .3, 12), 'shiny', '#e8e8e8', -4.45, .57, -24.58); b.add(new THREE.TorusGeometry(.15, .008, 6, 22), 'shiny', '#5aa0c8', -4.45, .8, -24.56, 0, Math.PI / 2); b.add(new THREE.BoxGeometry(.02, .24, .05), 'shiny', '#5aa0c8', -4.45, .8, -24.56, .5); b.add(new THREE.BoxGeometry(.02, .24, .05), 'shiny', '#5aa0c8', -4.45, .8, -24.56, 2.07);
   for (const [i, c] of ['#f4f4f1', '#33506b', '#7f8a4d'].entries()) b.add(new THREE.BoxGeometry(.03, .62, .36), 'cloth', c, -3.0 - i * .16, 1.35, kz1 - .22, 0, Math.PI / 2 + .1 * i);
   b.box('plain', '#555', -3.6, -2.7, 1.68, 1.695, kz1 - .22, kz1 - .205);
-  sign(.42, .56, -4.68, 1.5, -25.4, Math.PI / 2, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#d7263d'; g.fillRect(0, 0, w, h * .3); g.fillStyle = '#fff'; g.font = `${h * .17}px ${FONT}`; g.fillText('HARI', w / 2, h * .16); g.fillStyle = '#1b1b2a'; g.font = `${h * .48}px ${FONT}`; g.fillText('1', w / 2, h * .65); });
+  let kalender = null; const hariKe = (n) => { kalender?.removeFromParent(); kalender = sign(.42, .56, -4.68, 1.5, -25.4, Math.PI / 2, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#d7263d'; g.fillRect(0, 0, w, h * .3); g.fillStyle = '#fff'; g.font = `${h * .17}px ${FONT}`; g.fillText('HARI', w / 2, h * .16); g.fillStyle = '#1b1b2a'; g.font = `${h * .48}px ${FONT}`; g.fillText(String(n), w / 2, h * .65); }); }; hariKe(1);
 
   // ---- warung (east corner of the mouth), open to the alley ---------------------------
   const wx = 2.75;
@@ -289,5 +289,5 @@ export function buildWorld(scene, props, photo) {
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }

@@ -143,3 +143,5 @@ body:not(.touch) #siaran { position: absolute; left: 196px; bottom: calc(62px + 
 #tempat { display: flex; flex-wrap: wrap; gap: 8px; } #tempat button { background: #eef0f6; } #tempat button:hover { background: var(--kuning); } #tempat button[aria-pressed="true"] { background: var(--biru); color: #fff; }
 #a-kartu { background: var(--merah); color: #fff; margin: 0 10px 10px 0; }
 @media (orientation: portrait) { .touch #tombol { display: grid; grid-template-columns: 1fr 1fr; max-width: 190px; } }
+#besok { background: var(--biru); color: #fff; margin: 0 10px 10px 0; }
+.hp li:has(.hp-bayar) { align-items: center; } .hp li:has(.hp-bayar) span { flex: 1; } .hp-bayar { background: var(--kuning); padding: 6px 12px; } .hp-bayar:disabled { opacity: .5; }

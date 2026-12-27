@@ -366,5 +366,121 @@
  "ibu|Tapi jangan malam ini, busnya mahal. (batuk) Debu.": {
   "berkas": "ibu-5f6062f1.mp3",
   "durasi": 3.67
+ },
+ "jali|Senggol FM! Radio yang kalau dipencet, goyang. Sama Bang Jali di sini, menemani yang lagi macet, yang lagi nunggu, dan yang lagi pura-pura kerja.": {
+  "berkas": "sg-buka-1.mp3",
+  "durasi": 7.27
+ },
+ "jali|Selamat pagi, warga Kapuk! Matahari sudah naik. Harga juga. Mari kita goyang dua-duanya.": {
+  "berkas": "sg-buka-2.mp3",
+  "durasi": 5.66
+ },
+ "jali|Malam-malam begini masih di jalan? Hati-hati. Kalau ada yang numpang pakai baju putih, tanya dulu, putihnya merek apa.": {
+  "berkas": "sg-buka-3.mp3",
+  "durasi": 8.71
+ },
+ "jali|Ada pesan dari Bunga, bukan nama sebenarnya, nama sebenarnya Bunga juga. Katanya, Bang Jali, suami saya bilang lembur, tapi pulangnya bawa cucian kering. Bunga, itu bukan lembur. Itu jemuran.": {
+  "berkas": "sg-curhat-1.mp3",
+  "durasi": 12.7
+ },
+ "jali|Pesan dari Hamba Allah di kontrakan. Bang, saya sudah melamar ke empat puluh tempat, yang membalas cuma satu, itu pun menawarkan pinjaman. Sabar, Hamba. Minimal ada yang percaya kamu bisa bayar.": {
+  "berkas": "sg-curhat-2.mp3",
+  "durasi": 10.94
+ },
+ "jali|Dari Udin di pasar. Bang, titip salam buat pembeli yang bilang nanti balik lagi. Sudah tiga tahun, Bang. Saya masih di sini.": {
+  "berkas": "sg-curhat-3.mp3",
+  "durasi": 7.9
+ },
+ "jali|Kita putar satu lagu, judulnya Cinta Tanpa Uang Muka. Cocok buat yang sayangnya lunas, motornya belum.": {
+  "berkas": "sg-lagu-1.mp3",
+  "durasi": 6.46
+ },
+ "jali|Yang ini permintaan pangkalan ojek, judulnya Kau Batalkan Setelah Kujemput. Ini bukan lagu cinta. Ini laporan kerja.": {
+  "berkas": "sg-lagu-2.mp3",
+  "durasi": 7.1
+ },
+ "ratna|Kabar Kapuk, berita dari yang dekat. Saya Ratna. Kami tidak selalu cepat, tetapi kami masih di sini.": {
+  "berkas": "kb-buka.mp3",
+  "durasi": 7.37
+ },
+ "ratna|Jalan berlubang di depan pasar akhirnya mendapat perhatian. Petugas datang kemarin, memotret lubangnya, lalu jatuh ke dalamnya. Perbaikan dijadwalkan setelah fotonya disetujui.": {
+  "berkas": "kb-1.mp3",
+  "durasi": 12.05
+ },
+ "ratna|Layanan warga memperkenalkan antrean digital. Warga kini mengambil nomor lewat ponsel, lalu datang untuk mengantre mengambil kertasnya.": {
+  "berkas": "kb-2.mp3",
+  "durasi": 7.9
+ },
+ "ratna|Pemerintah kota mengumumkan Kartu Warga Tertib. Kartu ini wajib bagi yang belum tertib. Cara mendapatkannya, tunjukkan Kartu Warga Tertib.": {
+  "berkas": "kb-3.mp3",
+  "durasi": 9.41
+ },
+ "ratna|Harga cabai naik lagi. Seorang ibu di Gang Sempit mengaku sudah mengganti cabai dengan omelan. Pedasnya sama.": {
+  "berkas": "kb-4.mp3",
+  "durasi": 7.27
+ },
+ "ratna|Lalu lintas. Jalan Raya padat di kedua arah. Pengendara disarankan lewat Jalan Tikus, yang juga padat karena saran ini.": {
+  "berkas": "kb-macet.mp3",
+  "durasi": 9.02
+ },
+ "ratna|Peringatan air. Kali naik malam ini. Warga bantaran diminta mengangkat barang, lalu mengangkat yang lebih penting daripada barang.": {
+  "berkas": "kb-banjir.mp3",
+  "durasi": 8.71
+ },
+ "ratna|Sebuah motor dilaporkan hilang dari pinggir jalan. Pemiliknya tidak marah. Ia hanya bertanya, besok berangkat kerja naik apa.": {
+  "berkas": "kb-motor.mp3",
+  "durasi": 8.71
+ },
+ "ratna|Seorang pejalan kaki terluka ditabrak kendaraan yang tidak berhenti. Kalau pengemudinya sedang mendengarkan siaran ini, puskesmas buka sampai siang. Beliau menunggu di sana.": {
+  "berkas": "kb-tabrak.mp3",
+  "durasi": 10.46
+ },
+ "ratna|Ada yang jarang terjadi kemarin. Seorang pengemudi menabrak orang, lalu berhenti dan mengantarnya berobat. Kami memeriksa dua kali sebelum menyiarkannya.": {
+  "berkas": "kb-tolong.mp3",
+  "durasi": 9.82
+ },
+ "ratna|Polisi mencari seorang pendatang baru. Ciri-cirinya, membawa koper, beroda tiga. Yang keempat tidak diketahui.": {
+  "berkas": "kb-buron.mp3",
+  "durasi": 7.58
+ },
+ "ratna|Seorang warga baru dikabarkan menghentikan pemalakan di jalan. Para tetangga tidak melihat apa-apa, tetapi semuanya tersenyum.": {
+  "berkas": "kb-preman.mp3",
+  "durasi": 7.82
+ },
+ "senyum|Radio Senyum. Hidup berat? Tersenyumlah. Beratnya tetap, tetapi fotonya bagus.": {
+  "berkas": "sn-buka.mp3",
+  "durasi": 6.77
+ },
+ "senyum|Orang sukses bangun jam empat pagi. Kalau kamu bangun jam empat dan belum sukses, coba jam tiga. Teruslah mencoba. Kami tidur sampai jam sembilan.": {
+  "berkas": "sn-1.mp3",
+  "durasi": 10.27
+ },
+ "senyum|Miskin itu pola pikir. Pikirkan uang yang banyak, lalu buka mata. Kalau uangnya belum ada, berarti pikiranmu kurang sopan.": {
+  "berkas": "sn-2.mp3",
+  "durasi": 8.28
+ },
+ "senyum|Senyum Rakyat membuka lowongan untuk semua lulusan. Gaji menarik. Seragam ditanggung pelamar. Senyum ditanggung bersama.": {
+  "berkas": "sn-3.mp3",
+  "durasi": 6.98
+ },
+ "senyum|Untuk petugas lapangan. Buku kecil disetor sebelum jam dua belas. Gang nomor tiga masih kurang. Ulangi, masih kurang. Selamat malam, dan tetap tersenyum.": {
+  "berkas": "sn-aneh.mp3",
+  "durasi": 12.84
+ },
+ "jali|Ngantuk? Kopi Melek Sebentar! Kuat sampai jam sepuluh. Lewat jam sepuluh, itu urusan Anda.": {
+  "berkas": "ik-kopi.mp3",
+  "durasi": 5.78
+ },
+ "jali|Tanggal muda makan enak, tanggal tua makan Mi Tanggal Tua. Rasa ayam, katanya.": {
+  "berkas": "ik-mi.mp3",
+  "durasi": 5.18
+ },
+ "senyum|Jamu Besok Sembuh. Minum hari ini, sembuh besok. Kalau belum, besoknya lagi.": {
+  "berkas": "ik-jamu.mp3",
+  "durasi": 7.54
+ },
+ "senyum|Dompet Tipis. Aman, karena tidak ada yang bisa diambil.": {
+  "berkas": "ik-dompet.mp3",
+  "durasi": 4.78
  }
 }
