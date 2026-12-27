@@ -6,7 +6,7 @@ const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTowards = (from, to, step) => from + THREE.MathUtils.clamp(wrap(to - from), -step, step);
 
-const RUN_SPEED = 3.9;
+const RUN_SPEED = 3.9; // of people; an animal goes at the speed its clips were made for
 const WALK_SPEED = 1.45;
 const TURN_RATE = 9; // rad/s while moving
 const SPIN_RATE = 2.6; // rad/s when turning on the spot
@@ -26,14 +26,20 @@ const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'an
  * A controllable human. Add `character.object` to a scene, call `move()` with the wanted
  * direction and `update(dt)` once per frame. Everything else is one call per action:
  * `jump()`, `wave()`, `dance()`, `spin()`, `sit(seat)`, `stand()`, `punch()`, `kick()`, `hit()`, `fall()`,
- * `getUp()`, `handsUp()`, and `ride(vehicle, clip)` with `leave()`. The face is separate and
+ * `getUp()`, `handsUp()`, `float()`, and `ride(vehicle, clip)` with `leave()`. The face is separate and
  * works during any action: `express(name)` and `talk(seconds)`. He blinks by himself.
+ * Not every model has every clip: ghosts and animals have their own set. A call the model has no clip for returns false.
  */
 export class Character extends THREE.EventDispatcher {
-  /** @param {string|ArrayBuffer} source URL of character.glb, or its bytes */
-  static async load(source) {
+  /**
+   * @param {string|ArrayBuffer} source URL of character.glb, or its bytes
+   * @param {{clips?: Character}} [options] `clips`: someone already loaded who lends his movements, for the light
+   *   copies in assets/ringan, which bring only what he can't do
+   */
+  static async load(source, { clips } = {}) {
     const loader = new GLTFLoader();
     const gltf = typeof source === 'string' ? await loader.loadAsync(source) : await loader.parseAsync(source, '');
+    if (clips) gltf.animations.push(...clips.lend(gltf.scene).filter((c) => !gltf.animations.some((own) => own.name === c.name)));
     return new Character(gltf);
   }
 
@@ -57,6 +63,8 @@ export class Character extends THREE.EventDispatcher {
     this.talkLeft = 0;
     this.nextBlink = 2;
     this.clock = 0;
+    this.clips = gltf.animations;
+    this.hips = gltf.scene.getObjectByName('Hips')?.position.y; // standing at rest, before any clip moves them
     this.mixer = new THREE.AnimationMixer(gltf.scene);
     this.actions = {};
     this.info = {};
@@ -71,16 +79,37 @@ export class Character extends THREE.EventDispatcher {
       action.setEffectiveWeight(clip.name === 'Idle' ? 1 : 0);
       this.actions[clip.name] = action;
     }
+    const own = this.info.SitIdle?.floor; // four-legged: sits on the ground, has its own pace
+    this.pace = own ? { walk: this.info.Walk.speed, run: this.info.Run.speed } : { walk: WALK_SPEED, run: RUN_SPEED };
+    gltf.scene.updateMatrixWorld(true);
+    this.height = gltf.scene.getObjectByName('Head')?.getWorldPosition(new THREE.Vector3()).y ?? 1.5; // of the head's joint, for cameras
     this.weights = Object.fromEntries(Object.keys(this.actions).map((n) => [n, n === 'Idle' ? 1 : 0]));
     this.state = 'free'; // free | action | approach | sitDown | sitting | standUp | down | getUp | pose | riding
     this.speed = 0;
     this.phase = 0;
     this.wish = new THREE.Vector3();
     this.running = false;
+    this.floating = false;
     this.spinLeft = 0;
     this.current = null; // name of the one-shot being played
     this.seat = null;
     this.reported = 'Idle';
+  }
+
+  /** Copies of all movements that fit another model with the same bones: only the height of the hips differs. */
+  lend(scene) {
+    const k = scene.getObjectByName('Hips').position.y / this.hips;
+    return this.clips.map((clip) => {
+      const copy = clip.clone();
+      copy.userData = clip.userData;
+      copy.tracks = clip.tracks.map((t) => {
+        if (t.name !== 'Hips.position') return t; // shared, not copied
+        const own = t.clone();
+        own.values = own.values.map((v) => v * k);
+        return own;
+      });
+      return copy;
+    });
   }
 
   get position() { return this.object.position; }
@@ -96,8 +125,9 @@ export class Character extends THREE.EventDispatcher {
     if (this.state === 'down') return this.#done() ? 'Lying' : 'Fall';
     if (this.state === 'getUp') return 'GetUp';
     if (this.state === 'pose' || this.state === 'riding') return this.current;
+    if (this.floating) return 'Float';
     if (this.spinLeft) return 'Spin';
-    return this.speed > (WALK_SPEED + RUN_SPEED) / 2 ? 'Run' : this.speed > 0.15 ? 'Walk' : 'Idle';
+    return this.speed > (this.pace.walk + this.pace.run) / 2 ? 'Run' : this.speed > 0.15 ? 'Walk' : 'Idle';
   }
 
   /**
@@ -124,6 +154,8 @@ export class Character extends THREE.EventDispatcher {
 
   wave() { return this.#play('Wave'); }
   dance() { return this.#play('Dance'); }
+  /** The cat's long stretch. */
+  stretch() { return this.#play('Stretch'); }
 
   /** Hit and kick with the right hand and foot. They land `info.Punch.hit` and `info.Kick.hit` seconds in. */
   punch() { return this.#play('Punch'); }
@@ -150,9 +182,17 @@ export class Character extends THREE.EventDispatcher {
   /** Stand with raised hands. `handsUp(false)` lowers them, and so does walking. */
   handsUp(on = true) {
     if (!on) { if (this.state === 'pose') this.state = 'free'; return true; }
-    if (this.state !== 'free' && this.state !== 'action') return false;
+    if (!this.actions.HandsUp || (this.state !== 'free' && this.state !== 'action')) return false;
     this.#start('HandsUp');
     this.state = 'pose';
+    return true;
+  }
+
+  /** Rise off the ground (ghosts only). `move()` then glides instead of walking. */
+  float(on = true) {
+    if (!this.actions.Float) return false;
+    this.floating = on;
+    if (on && ['pose', 'action'].includes(this.state)) this.state = 'free';
     return true;
   }
 
@@ -211,14 +251,16 @@ export class Character extends THREE.EventDispatcher {
   }
 
   /**
-   * Walk to a seat and sit down on it.
+   * Walk to a seat and sit down on it. An animal sits down where it is and needs no seat.
    * @param {{position: THREE.Vector3, heading: number}} seat centre of the seat on the floor and
    *   the direction the sitter faces. Seats should be `info.SitIdle.seat` metres high.
    */
   sit(seat) {
-    if (this.state !== 'free' && !(this.state === 'action' && this.current !== 'Jump')) return false;
-    this.seat = seat;
+    if (!this.actions.SitDown || (this.state !== 'free' && !(this.state === 'action' && this.current !== 'Jump'))) return false;
+    this.floating = false;
     this.spinLeft = 0;
+    if (this.info.SitIdle.floor) { this.#start('SitDown'); this.state = 'sitDown'; return true; }
+    this.seat = seat;
     this.state = 'approach';
     this.approachTime = 0;
     return true;
@@ -268,7 +310,7 @@ export class Character extends THREE.EventDispatcher {
       this.approachTime += dt;
       if (dist > 0.05 && this.approachTime < 8) {
         face = dist > 0.12 ? Math.atan2(to.x, to.z) : null;
-        target = Math.min(WALK_SPEED, dist * 3 + 0.15);
+        target = Math.min(this.pace.walk, dist * 3 + 0.15);
         if (dist < 0.35) { // last step: glide in while already turning around
           this.position.addScaledVector(to.normalize(), Math.min(dist, dt * 0.7));
           face = s.heading;
@@ -287,7 +329,7 @@ export class Character extends THREE.EventDispatcher {
     } else if (this.state === 'free' || this.current === 'Jump') {
       const k = this.wish.length();
       if (k > 0.1) {
-        target = k * (this.running ? RUN_SPEED : WALK_SPEED);
+        target = k * (this.running ? this.pace.run : this.pace.walk);
         face = Math.atan2(this.wish.x, this.wish.z);
       }
     }
@@ -367,6 +409,9 @@ export class Character extends THREE.EventDispatcher {
     } else if (this.state === 'sitting') {
       goal.SitIdle = 1;
       rate = 25;
+    } else if (this.floating) {
+      goal.Float = 1;
+      rate = 3;
     } else {
       const v = this.speed;
       const r = THREE.MathUtils.clamp((v - walk) / (run - walk), 0, 1);

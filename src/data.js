@@ -610,7 +610,7 @@ export const DIALOG = {
   kantoran: () => ({ baris: [['layar', 'Dia memotong jalan lewat gang, menatap ponsel, dan tidak menjawab.']] }),
   kucing: (g) => {
     if (!g.s.tanda.kucing) { g.s.tanda.kucing = true; g.makan(3); }
-    return { baris: [['layar', 'Kucing oranye tidur tepat di tengah jalan. Kalungnya bertuliskan “Pak Lurah”.'], ['kucing', 'Mrrh.'], ['layar', 'Rapat ditunda.']] };
+    return { baris: [['layar', 'Kucing oranye menguasai tepat tengah jalan. Kalungnya bertuliskan “Pak Lurah”.'], ['kucing', 'Mrrh.'], ['layar', 'Rapat ditunda.']] };
   },
   bakso: () => ({ baris: [['layar', 'Di gerobak ada kertas: “Salat dulu, 10 menit.” Kertasnya sudah menguning.']] }),
   spanduk: () => ({ baris: [['layar', '“SENYUM RAKYAT PEDULI WARGA.” Logonya bibir tersenyum, sama persis dengan yang di kuitansi seragammu.']] }),

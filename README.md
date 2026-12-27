@@ -42,7 +42,8 @@ Toko dan produk memakai nama parodi sampai ada kerja sama. Semuanya ada di `src/
 
 ## Memperbarui karakter dan properti
 
-- `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Jangan dijalankan sebelum gerak naik motor dan berkelahi ada di sana, karena versi di sini lebih baru. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Cahaya dan langitnya juga diambil dari demo karakter (`src/sky.js`). Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah.
+- `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Cahaya dan langitnya juga diambil dari demo karakter (`src/sky.js`). Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah.
+- Folder `karakter/` berisi salinan ringan karakter lain dari repo itu. Diunduh sesudah game bisa dimainkan, lalu menggantikan rupa sementara warga. Siapa memakai yang mana diatur di `src/karakter-baru.js`; berkas baru cukup ditaruh di folder itu.
 - `python3 tools/ambil-properti.py <folder asia-3d-assets>` mengambil ulang properti jalan.
 - `node tools/ambil-kendaraan.mjs <folder berisi GLB kendaraan>` membuat salinan ringan motor, becak, dan mobil di `vendor/kendaraan`. Warna catnya dipilih game (`PARKIRAN` dan `MOTOR_YANTO` di `src/data.js`, `CAT_MOTOR` dan `CAT_MOBIL` di `src/ramai.js`).
 
