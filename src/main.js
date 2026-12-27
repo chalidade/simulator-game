@@ -15,6 +15,7 @@ import { buatLaga } from './laga.js';
 import { buatPreman } from './preman.js';
 import { Motor } from './motor.js';
 import { gambarIklan, gambarPoster } from './iklan.js';
+import { IKUT_LEWAT, RUPA_BARU, RUPA_LAIN, gantiTubuh, muatKarakter, patung } from './karakter-baru.js';
 import { isiSlot } from './sponsor.js';
 import { buatRamai, cetak } from './ramai.js';
 import { loadProps } from './props.js';
@@ -80,7 +81,7 @@ async function start(panas) {
   const naikkan = (p, klip) => { if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(diam, klip); for (let i = 0; i < 6; i++) p.update(.05); };
   const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
-  const cetakan = { jalan: [], umum: PENUMPANG.length }; for (const id of [...PENUMPANG, ...BERJADWAL, 'hansip']) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); }
+  const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'hansip', 'polisi']; for (const id of URUT.slice(0, -1)) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); } cetakan.jalan.push(cetakan.jalan.at(-1).map((b) => b.clone()));      // polisi meminjam rupa hansip sampai rupanya sendiri datang
   for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
   const ramai = buatRamai(scene, props, cetakan, world); const gerobak = buatGerobak({ scene, props, ramai, solid: world.solid }); let naik = false;
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32) }); let menitJadwal = 0;
@@ -135,7 +136,7 @@ async function start(panas) {
   };
   const taruh = (id, x, z, h) => { const p = warga[id]; p.position.set(x, 0, z); p.heading = h; };
   const duduk = (id, x, z, h) => { const p = warga[id]; taruh(id, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); };
-  taruh('tini', 3.62, -3.3, -Math.PI / 2); duduk('yanto', -4.75, .75, 0); duduk('kakek', 12.4, -16.6, Math.PI);
+  const BANGKU_YANTO = [-4.75, .75, 0]; taruh('tini', 3.62, -3.3, -Math.PI / 2); duduk('yanto', ...BANGKU_YANTO); duduk('kakek', 12.4, -16.6, Math.PI);
   /** Arah menjauhi jalan di titik berhenti. */
   const jalanRaya = (x, z) => { const y = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([a, b]) => tinggi(x + a * 2.6, z + b * 2.6) === 0 && !world.dekat(x + a * 2.6, z + b * 2.6).some((o) => x + a * 2.6 > o.x0 - .3 && x + a * 2.6 < o.x1 + .3 && z + b * 2.6 > o.z0 - .3 && z + b * 2.6 < o.z1 + .3)); return y ?? [0, 1]; };
   const gerobakTagih = gerobakKosong(); scene.add(gerobakTagih);
@@ -198,6 +199,32 @@ async function start(panas) {
     }
   }
 
+  // ---- karakter baru: datang satu per satu selagi game berjalan, lihat karakter-baru.js -------------------------
+  let kucing = null, hantu = null, bangunnya = 0;
+  function gerakHewan(dt) {
+    if (kucing && kucing.position.distanceToSquared(camera.position) < 900) { bangunnya -= dt; if (kucing.state === 'free') { if (bangunnya > 5 && bangunnya < 8) kucing.stretch(); else if (bangunnya < 0) kucing.sit(); } kucing.update(dt); }
+    if (hantu && (hantu.object.visible = world.ghost.visible)) { const a = Math.atan2(hero.position.x - hantu.position.x, hero.position.z - hantu.position.z) - hantu.heading; hantu.heading += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * .8); hantu.update(dt); }
+  }
+  async function rupaBaru() {
+    if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return;
+    const tunggu = (ms) => new Promise((r) => setTimeout(r, ms)), siapGambar = async (o) => { o.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (q.map) renderer.initTexture(q.map); }); await tunggu(60); };
+    const bebasGanti = (id) => { const p = warga[id]; return !p.laga && !preman.pakai(id) && p.state !== 'riding' && !(bicara.aktif && bicara.siapa === id) && (!main || !p.object.visible || p.position.distanceToSquared(camera.position) > 625); };
+    const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; ramai.gantiRupa(n, cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel'))); if (p.state === 'sitting') p.state = 'free'; };
+    for (const [id, nama] of [...Object.entries(RUPA_BARU), ...Object.entries(RUPA_LAIN)]) try {
+      const p = await muatKarakter(nama, hero); await siapGambar(p.object);
+      if (id === 'kucing') { p.object.position.copy(world.cat.position); p.heading = world.cat.rotation.y; scene.add(p.object); world.cat.visible = false; kucing = p; const duduk = await muatKarakter(nama, hero); duduk.sit(); for (let i = 0; i < 60; i++) duduk.update(.05); cetakan.kucing = () => patung(duduk); continue; }
+      if (id === 'pocong') { for (let i = 0; i < 10; i++) p.update(.05); cetakan.pocong = () => patung(p); continue; }
+      if (id === 'kuntilanak') { p.float(); p.object.position.set(12.25, 0, -19.4); world.ghost.material.visible = false;      // kain kedelapan itu ternyata dia
+        p.object.visible = false; scene.add(p.object); hantu = p; continue; }
+      cetakJalan(id, p); await tunggu(60); if (IKUT_LEWAT.includes(id)) { ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); p.state = 'free'; await tunggu(60); }
+      if (id === 'yanto' || id === 'ojolLain') { const i = +(id !== 'yanto'); diam.add(p.object); ramai.gantiPengendara('ojol', i, berkendara(p, ['RideScooter', 'RideTrail'][i])[0]); p.leave(); p.object.removeFromParent(); }
+      if (!warga[id]) continue;
+      while (!bebasGanti(id)) await tunggu(700);
+      const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk('yanto', ...BANGKU_YANTO);
+    } catch (e) { console.warn('rupa lama dipakai:', id, e); }
+    window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu };
+  }
+
   // ---- things to do nearby ------------------------------------------------------------------------------
   /** Tokoh cerita yang ditemui di luar gang bilang dulu dia sedang apa. */
   const luar = (id, n) => (diJadwal.has(id) && jadwal.cari(id).kini.kata ? { ...n, baris: [[id, jadwal.cari(id).kini.kata], ...n.baris] } : n);
@@ -210,7 +237,7 @@ async function start(panas) {
     { r: 1.6, di: () => dekatOrang('rompal'), kata: 'Bang Rompal', siapa: 'rompal', node: () => (diJadwal.has('rompal') ? { baris: [['rompal', KATA.rompal[g.s.menit % 2 < 1 ? 0 : 1]]] } : DIALOG.rompal(g)) },
     { r: 1.5, di: () => (g.s.tanda.pelamar ? null : dekatOrang('pelamar')), kata: 'Pelamar kerja', siapa: 'pelamar', node: () => DIALOG.pelamar(g) },
     { r: 1.3, di: () => dekatOrang('kantoran'), kata: 'Orang lewat', siapa: 'kantoran', berat: .5, node: () => DIALOG.kantoran(g) },
-    { r: 1.0, di: () => V(world.spots.kucing.x, 0, world.spots.kucing.z), aksi: 'Elus kucing', node: () => DIALOG.kucing(g) },
+    { r: 1.0, di: () => V(world.spots.kucing.x, 0, world.spots.kucing.z), aksi: 'Elus kucing', node: () => { if (kucing?.stand()) bangunnya = 9; return DIALOG.kucing(g); } },
     { r: .75, di: () => V(world.spots.radio.x, 0, world.spots.radio.z), aksi: 'Dengarkan radio', node: () => DIALOG.radio(g), berat: .4 },
     { r: 1.1, di: () => V(world.spots.spanduk.x, 0, world.spots.spanduk.z), aksi: 'Baca spanduk', node: () => DIALOG.spanduk(g), berat: .6 },
     { r: 1.3, di: () => V(world.spots.bakso.x, 0, world.spots.bakso.z), aksi: 'Pesan bakso', node: () => DIALOG.bakso(g) },
@@ -434,7 +461,7 @@ async function start(panas) {
     return { aksi: 'Cegat orang ini', cegat: t.o, node() { const f = laga.cegat(t.o); if (!f) return null; this.siapa = f.id; hero.heading = Math.atan2(t.o.x - hero.position.x, t.o.z - hero.position.z); f.p.heading = hero.heading + Math.PI; const l = laga.saksi(f.p.position.x, f.p.position.z); return DIALOG.palak(g, f.id, l.length, (h) => { laga.mode(f, h === 'lawan' ? 'lawan' : h === 'lepas' ? 'lepas' : 'lari'); f.dipukul = true; if (h === 'lepas') laga.lepas(f); if (h === 'teriak') laga.kerubung(l); }); } };
   }
   // ---- kejadian acak -----------------------------------------------------------------------------------
-  const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, cetakan, rupa: (id) => (id === 'hansip' ? cetakan.jalan.length - 1 : PENUMPANG.length + BERJADWAL.indexOf(id)), menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
+  const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, cetakan, rupa: (id) => URUT.indexOf(id), menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
     bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35),
     boleh: () => { const s = g.s; return s.sewa.status !== 'belum' && !s.antar && (naik || !s.ojek || s.ojek.tahap === 'tawar') && !s.buron && s.lirik.n < 2 && !kejar && !korban && !bis && !laga.panas && !preman.siaga() && !g.penuh() && !s.jualan && !(s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .7 && g.jam() < ATUR.jamTagih + 1); } });
   benda.push(kejadian.pilihan); const keseharian = buatKeseharian({ scene, props, ramai, hero, camera, hari: () => g, wadah: $('#marks') });
@@ -549,7 +576,7 @@ async function start(panas) {
     } else ramai.update(dt, 6.6, [{ x: 0, z: 5, l: 1 }], { x: 0, z: 5 }, camera);
     kamera(dt);
     const hour = g ? g.jam() : 6.6, night = world.light(hour, look.set(main ? hero.position.x : 0, 0, main ? hero.position.z : -8), naik ? motor : null, main);
-    world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
+    gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
     camera.updateMatrixWorld(); gambarTanda(waktu);
   }
 
@@ -622,6 +649,7 @@ async function start(panas) {
   $('#baru').onclick = () => { startSound(); mulai(); };
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g ? data() : null)); if (panas?.s) mulai(panas);
+  rupaBaru().catch(console.warn);
   window.game = { jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 

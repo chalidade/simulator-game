@@ -18,6 +18,14 @@ function pembaca(map) {
   return (u, v) => { u = u * map.repeat.x + map.offset.x; v = v * map.repeat.y + map.offset.y; u -= Math.floor(u); v -= Math.floor(v); if (map.flipY) v = 1 - v; const i = (Math.min(n - 1, Math.floor(v * n)) * n + Math.min(n - 1, Math.floor(u * n))) * 4; return warna.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace); };
 }
 
+/** Nomor lapisan tiap titik: baju, kulit, dan rambut yang tidak menyambung tidak boleh ikut melebur jadi satu. */
+function lapisan(g) {
+  const p = g.attributes.position, induk = Int32Array.from({ length: p.count }, (_, i) => i), sama = new Map();
+  const akar = (i) => { while (induk[i] !== i) i = induk[i] = induk[induk[i]]; return i; };
+  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; if (sama.has(k)) induk[akar(i)] = akar(sama.get(k)); else sama.set(k, i); }
+  for (let t = 0; t < g.index.count; t += 3) { const a = akar(g.index.getX(t)); for (const q of [1, 2]) induk[akar(g.index.getX(t + q))] = a; }
+  return akar;
+}
 /** Cetak satu orang menjadi bentuk diam, satu per gaya. gaya: fungsi yang menyiapkan posenya. */
 export function cetak(orang, gaya) {
   const o = orang.object, bagian = []; let jumlah = 0;
@@ -27,10 +35,11 @@ export function cetak(orang, gaya) {
     if (!m.isMesh || m.material.isMeshBasicMaterial || !m.geometry.index || /Lashes|Eyes/.test(m.name)) return;
     m.skeleton?.update();
     const g = m.geometry, p = g.attributes.position, uv = g.attributes.uv, mats = [m.material].flat(), kelompok = g.groups.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: 0 }];
+    const lapis = m.material.name?.startsWith('Light') ? lapisan(g) : () => 0, kepala = lapis.length ? .014 : .027;      // karakter ringan: semuanya satu benda, dan mukanya dicetak lebih halus
     for (const k of kelompok) {
       const mat = mats[k.materialIndex]; if (!mat || (mat.transparent && mat.opacity < .5)) continue;
       const baca = pembaca(mat.map), wakil = new Map(), ke = new Map();
-      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.42 ? .027 : .05, kunci = `${Math.round(V.x / s)},${Math.round(V.y / s)},${Math.round(V.z / s)}`; if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
+      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.36 ? kepala : .05, kunci = `${lapis(i)},${Math.round(V.x / s)},${Math.round(V.y / s)},${Math.round(V.z / s)}`; if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
       const pernah = new Set();
       for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const [a, b, c] = [0, 1, 2].map((q) => cari(g.index.getX(t + q))); if (a === b || b === c || a === c) continue; const id = [a, b, c].sort((x, y) => x - y).join(); if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
     }
@@ -157,5 +166,11 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const o of orang) if (!o.jauh && Math.abs(o.x - p.x) < 1.5 && dorong(o.x, o.z, .24 + r)) kena ??= o;
     return kena;
   }
-  return { update, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
+  /** Rupa baru untuk orang lewat (nomor rupa) atau pengendara motor ('ojol' atau 'warga', 0 matic dan 1 trail). */
+  const ganti = (k, bentuk) => { for (const m of k.m) { m.geometry.dispose(); m.geometry = bentuk; } };
+  const gantiRupa = (rupa, bentuk) => bentuk.forEach((b, i) => langkah[rupa][i] && ganti(langkah[rupa][i], b)), gantiPengendara = (apa, i, bentuk) => ganti(Object.values(MOTOR)[i][apa], bentuk);
+  /** Tambah satu rupa untuk orang lewat, lalu bagi ulang supaya semua rupa sama seringnya terlihat. */
+  const rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama);
+  function tambahRupa(bentuk) { rupaUmum.push(langkah.push(bentuk.map((g) => K(satu(g), 14))) - 1); lewat.forEach((o, i) => { o.rupa = rupaUmum[(i * 7 + (i / rupaUmum.length | 0)) % rupaUmum.length]; }); }
+  return { update, tambahRupa, gantiRupa, gantiPengendara, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
 }

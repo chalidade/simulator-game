@@ -56,6 +56,7 @@ export const lukisBaris = (latar, baris) => (g, w, h) => { g.fillStyle = latar; 
 
 /** Kucing duduk menghadap +z. */
 function kucingDuduk(a, x, y, z, s = 1) {
+  if (a.cetakan?.kucing) { const o = a.cetakan.kucing(); o.position.set(x, y, z); o.scale.setScalar(s); a.grup.add(o); return; }
   const f = '#e08a2e', t = '#a8541a', k = '#f7e2c2', b = (w, dx, dy, dz, r1, r2, r3) => a.bola(w, x + dx * s, y + dy * s, z + dz * s, r1 * s, r2 * s, r3 * s);
   b(f, 0, .15, -.03, .13, .17, .13); b(k, 0, .14, .07, .075, .12, .05); b(f, 0, .36, .02, .115, .1, .1); b(k, 0, .325, .1, .05, .036, .035); b('#d9707a', 0, .345, .134, .012, .009, .008);
   for (const e of [-1, 1]) { b('#1b1b1d', e * .043, .375, .106, .019, .023, .012); b('#ffffff', e * .037, .383, .116, .006, .006, .005); b(f, e * .055, .02, .1, .035, .03, .05); const q = a.tabung(f, x + e * .07 * s, y + .46 * s, z + .01 * s, .04 * s, .09 * s, [0, 0, -e * .25]); q.geometry = new THREE.ConeGeometry(1, 1, 8); for (const h of [-.012, .012]) a.kotak('#fff4e0', x + e * .1 * s, y + (.33 + h) * s, z + .1 * s, .09 * s, .003 * s, .003 * s, [0, e * -.3, h * 12]); }
@@ -104,6 +105,7 @@ function pocongAntre(a) {
 }
 /** Badan terbungkus kain putih dengan ikatan, menghadap ry. */
 export function pocong(a, x, y, z, ry) {
+  if (a.cetakan?.pocong) { const o = a.cetakan.pocong(); o.position.set(x, y, z); o.rotation.y = ry; a.grup.add(o); return; }
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; a.grup.add(g); const b = alatBentuk(g, {}), k = a.cat('#eeeae0', { emissive: '#8f9bb0', emissiveIntensity: .32 }), ikat = '#a59a84';
   b.tabung(k, 0, .42, 0, .2, .84, [0, 0, 0], .17); b.bola(k, 0, .95, 0, .27, .42, .22); b.bola(k, 0, 1.24, 0, .25, .2, .2); b.bola(k, 0, 1.52, 0, .195, .235, .2); b.bola(k, 0, .06, 0, .2, .12, .17); const m = b.tabung(k, 0, 1.79, 0, .13, .2); m.geometry = new THREE.CylinderGeometry(1, .35, 1, 14); b.bola(k, 0, 1.9, 0, .12, .05, .1);
   for (const [t, r] of [[1.74, .075], [1.36, .175], [.78, .25], [.2, .195]]) b.tabung(ikat, 0, t, 0, r, .035, [0, 0, 0], r * .86);

@@ -138,7 +138,7 @@ function refine(m, textures) {
   } else if (m.name === 'Eyes') {
     m.envMapIntensity = 2.2; // wet
     m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is
-      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `
+      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 bounce = reflect(-normalize(vViewPosition), normal);
         totalEmissiveRadiance += 0.8 * smoothstep(0.984, 0.994, dot(bounce, normalize(vec3(-0.22, -0.24, 0.94)))) * vColor.r;`);
     };

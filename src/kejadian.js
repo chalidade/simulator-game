@@ -21,7 +21,7 @@ export const KEJADIAN_ACAK = [
   { id: 'hajatan', nama: 'Hajatan', tempat: 'Jalan Kenanga', jam: [9, 22], orang: [[1, -1.4, 0], [0, .2, .4], [2, 1.5, -.4]], benda: 'tenda', buka: 'Tenda biru di pinggir jalan. Organ tunggal sedang cek suara, sudah dua jam.', pilih: [
     { t: 'Mampir, isi amplop', akibat: { menit: 30, uang: -20, makan: 38, baik: 1 }, jawab: 'Silakan, silakan! Teman pengantin pria? Oh, wanita? Oh, bukan dua-duanya? Silakan!', sebut: 'Kamu masuk di foto keluarga orang.' },
     { t: 'Mampir, amplopnya kosong', akibat: { menit: 30, makan: 38, ketahuan: [.4, -1], jejak: 1 }, jawab: 'Silakan! (amplopmu ditimbang dengan dua jari)', sebut: 'Amplopnya ternyata bernomor.' }] },
-  { id: 'razia', nama: 'Razia surat', tempat: 'Jalan Raya', jam: [8, 17], berkendara: true, orang: [['hansip', -.8, 0]], benda: 'kerucut', siapa: 'polisi', buka: 'Polisi memberi tanda berhenti dengan sangat sopan.', pilih: [
+  { id: 'razia', nama: 'Razia surat', tempat: 'Jalan Raya', jam: [8, 17], berkendara: true, orang: [['polisi', -.8, 0]], benda: 'kerucut', siapa: 'polisi', buka: 'Polisi memberi tanda berhenti dengan sangat sopan.', pilih: [
     { t: 'Tunjukkan surat', akibat: { surat: true, menit: 5 }, jawab: 'Lengkap. Jarang ini. (memotret surat-suratmu) Buat contoh.' },
     { t: 'Damai di tempat', akibat: { uang: -50, jejak: 1 }, jawab: 'Lho, kok tahu? Hati-hati di jalan. Besok saya di sini juga.', sebut: 'Petugas razia yang sama akan menunggumu lagi.' },
     { t: 'Putar balik', akibat: { level: 2, kejar: true }, jawab: '(meniup peluit, lalu mencari motornya)' }] },
