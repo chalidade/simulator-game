@@ -29,6 +29,8 @@ export const TEMPAT = {
   gang: { nama: 'Gang Sempit', di: [0, 4.4], ikon: '⌂', lahan: null },
   pasar: { nama: 'Pasar', di: [-38, 12.2], ikon: 'P', lahan: [-57, -19, 13, 47], tahu: 'Pasar. Ayamnya masih hidup, harganya sudah mati-matian.' },
   halte: { nama: 'Halte', di: [36, 4.2], ikon: 'H', lahan: [31, 41, 0, 3.2], tahu: 'Jam di halte berhenti pukul 07.12. Busnya ikut.' },
+  rental: { nama: 'Rental mobil', di: [50, 4.2], ikon: 'S', lahan: [43, 57, -13, 3.2] },
+  becak: { nama: 'Pangkalan becak', di: [-58.4, 26.5], ikon: '3', lahan: null },
   ruko: { nama: 'Ruko Senyum Rakyat', di: [75, 4.2], ikon: 'R', lahan: [66, 84, -14, 3.2], tahu: 'Lantai tiga masih menyala. Lowongannya masih dibuka.' },
   spbu: { nama: 'SPBU', di: [-84, 2.4], ikon: 'B', lahan: [-101, -67, -20, 3.2] },
   layanan: { nama: 'Layanan warga', di: [-88, 12.2], ikon: 'L', lahan: [-104, -72, 13, 38], tahu: 'Papan antrean: nomor 9. Nomormu: 214. Kemarin juga nomor 9.' },

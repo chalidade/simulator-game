@@ -9,12 +9,13 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 
 // salah: penyimpangan bentuk yang boleh, dalam meter. gerak: bagian yang tetap terpisah supaya bisa diputar.
 const RODA2 = ['Body', 'Steer', 'WheelFront', 'WheelRear', 'Stand'];
+const RODA4 = ['SteerL', 'SteerR', 'WheelFrontL', 'WheelFrontR', 'WheelRearL', 'WheelRearR', 'SteeringWheel'], RODA3 = ['Steer', 'WheelFrontL', 'WheelFrontR', 'WheelRear', 'Crank'];
 const DAFTAR = {
   'motor-matic': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint'] },
   'motor-trail': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint', 'Seat'] },
-  becak: { dekat: .004, jauh: .02, cat: [], putar: { Crank: -4.169 } },
-  'mobil-hatchback': { dekat: .005, jauh: .024, cat: ['Paint'] },
-  'mobil-keluarga': { dekat: .005, jauh: .024, cat: ['Paint'] },
+  becak: { dekat: .004, jauh: .02, gerak: RODA3, cat: [], putar: { Crank: -4.169 } },
+  'mobil-hatchback': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
+  'mobil-keluarga': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
 };
 const RATA = { Plate: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03, .03], Wood: [.2, .075, .03] };   // pengganti gambar kecil
 const KACA_JAUH = [.035, .04, .05], DALAM = /^(Seat|Gauges|Radio|Light)$/;
@@ -85,10 +86,11 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
   const { j, baca, gambar } = buka(await readFile(`${asal}/${nama}.glb`));
   for (const jauh of [false, true]) {
     const gerak = jauh ? [] : aturan.gerak ?? [], salah = jauh ? aturan.jauh : aturan.dekat, pics = {};
+    const memuat = (i) => gerak.includes(j.nodes[i].name) || (j.nodes[i].children ?? []).some(memuat);     // bagian lain, seperti pintu, menyatu dengan badannya
     const telusur = (i, induk, M) => {
       const n = { ...j.nodes[i] }; if (aturan.putar?.[n.name]) n.rotation = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), aturan.putar[n.name]).toArray();      // pedal pas dengan kaki pengayuh
       const lokal = new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))); let s = induk, m = new Matrix4().multiplyMatrices(M, lokal);
-      if (!induk || (gerak.length && n.mesh === undefined)) { s = { nama: n.name, t: n.translation, r: n.rotation, isi: new Map(), anak: [] }; induk?.anak.push(s); m = new Matrix4(); }
+      if (!induk || (n.mesh === undefined && memuat(i))) { s = { nama: n.name, t: n.translation, r: n.rotation, isi: new Map(), anak: [] }; induk?.anak.push(s); m = new Matrix4(); }
       if (n.mesh !== undefined) for (const p of j.meshes[n.mesh].primitives) {
         const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, f = pbr.baseColorFactor ?? [1, 1, 1, 1]; if (jauh && DALAM.test(b.name) && nama.startsWith('mobil')) continue; if (jauh && b.alphaMode === 'BLEND' && f[3] < .3) continue;
         const batik = b.name === 'Batik' && !jauh, k = batik ? 'gambar' : kelompok(b, aturan, jauh), P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = baca(p.attributes.COLOR_0), v = new Vector3();
