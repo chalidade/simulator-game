@@ -109,7 +109,7 @@ export class Hari extends EventTarget {
   pinjaman() { return this.s.utang.find((u) => u[0] === PINJOL) ?? null; }
   /** Uang yang sampai di tangan untuk pilihan ke-i, sesudah menutup pinjaman lama. Negatif: tidak cukup menutup. */
   cairPinjol(i) { return ATUR.pinjol.pilihan[i][0] - (this.pinjaman()?.[1] ?? 0); }
-  bukaPinjol() { return this.s.hari >= ATUR.pinjol.mulai; }
+  bukaPinjol() { return this.s.hari >= ATUR.pinjol.mulai && !this.s.misi.pinjolTutup; }
   /** untuk: 'usaha' atau 'hidup'. Hanya diingat, tidak diperiksa. Mereka juga tidak memeriksa. */
   pinjol(i, untuk) {
     const s = this.s, n = this.cairPinjol(i), lama = this.pinjaman(); if (!this.bukaPinjol() || n < 0) return false; if (lama) s.utang.splice(s.utang.indexOf(lama), 1);

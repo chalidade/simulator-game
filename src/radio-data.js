@@ -35,6 +35,9 @@ export const SIARAN = [
   { id: 'kb-misi-serah', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_serah', teks: 'Ralat. Pemuda dalam video pasar ternyata bukan pencopet, melainkan yang menangkapnya. Ralat ini diperkirakan akan ditonton empat puluh orang.' },
   { id: 'kb-misi-lepas', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_lepas', teks: 'Sebuah dompet kembali kepada pemiliknya di pasar, lengkap dengan isinya. Pemiliknya menghitung tiga kali, lalu menangis sekali.' },
   { id: 'kb-misi-dodi', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'misi_dodi', teks: 'Dua penagih utang melapor kehilangan seorang peminjam dan satu buah kursi. Kursinya sudah ditemukan.' },
+  { id: 'kb-markas-salin', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'markas_salin', teks: 'Sebuah kantor di lantai tiga ruko melaporkan kebocoran data. Pelapor menolak menjelaskan mengapa data itu ada di sana sejak awal.' },
+  { id: 'kb-markas-hapus', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'markas_hapus', teks: 'Ratusan warga melaporkan hal aneh: hari ini tidak ada yang menagih mereka. Sebagian mengecek apakah ponselnya rusak.' },
+  { id: 'kb-markas-jual', stasiun: 'kabar', jenis: 'reaksi', penyiar: 'ratna', kapan: 'markas_jual', teks: 'Warga mulai menerima tawaran pinjaman dari perusahaan yang belum pernah mereka dengar. Perusahaan itu sudah mendengar tentang mereka.' },
   { id: 'sn-aneh', stasiun: 'senyum', jenis: 'rahasia', penyiar: 'senyum', kapan: 'tengah malam', teks: 'Untuk petugas lapangan. Buku kecil disetor sebelum jam dua belas. Gang nomor tiga masih kurang. Ulangi, masih kurang. Selamat malam, dan tetap tersenyum.' },
   { id: 'ik-kopi', stasiun: 'semua', jenis: 'iklan', penyiar: 'jali', teks: 'Ngantuk? Kopi Melek Sebentar! Kuat sampai jam sepuluh. Lewat jam sepuluh, itu urusan Anda.' },
   { id: 'ik-mi', stasiun: 'semua', jenis: 'iklan', penyiar: 'jali', teks: 'Tanggal muda makan enak, tanggal tua makan Mi Tanggal Tua. Rasa ayam, katanya.' },
@@ -59,6 +62,7 @@ export function bolehSiar(siaran, g) {
     case 'misi_kejar': return s.misi.bukan === 'copet';
     case 'misi_serah': return s.misi.bukan === 'serah';
     case 'misi_lepas': return s.misi.bukan === 'lepas';
+    case 'markas_salin': case 'markas_hapus': case 'markas_jual': return s.misi.markas === siaran.kapan.slice(7);
     case 'misi_dodi': return s.misi.dodi === 'bebas';
     default: return false;      // banjir dan minggu keempat belum ada di hari pertama
   }

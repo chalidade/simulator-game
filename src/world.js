@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, FONT, acak, benihkan, board, kakiDinding, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
 import { buildTown } from './kota.js';
+import { buatRuangMarkas } from './ruang-markas.js';
+import { diMarkas } from './markas-data.js';
 import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
 
@@ -262,6 +264,8 @@ export function buildWorld(scene, props, photo) {
   // bekas kotor dan teduh di kaki bangunan; kendaraan parkir bisa pindah, jadi tidak ikut
   { const pindah = new Set(kota.parkir.map((p) => p.kotak)); scene.add(kakiDinding(solid.filter((o) => !pindah.has(o) && !o.lapak && o.x1 - o.x0 < 60 && o.z1 - o.z0 < 60 && o.x1 - o.x0 > .25 && o.z1 - o.z0 > .1).map((o) => { const besar = Math.min(o.x1 - o.x0, o.z1 - o.z0) > 1.5 && (o.h ?? 3) > 2; return [o.x0, o.x1, o.z0, o.z1, besar ? .85 : .35, besar ? .55 : .32, !besar]; }))); }
 
+  const markas = buatRuangMarkas(scene, b, solid, lampu);
+
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 3;
@@ -282,13 +286,14 @@ export function buildWorld(scene, props, photo) {
     let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < hour) i++;
     const A = SKY[i], Z = SKY[i + 1], t = THREE.MathUtils.clamp((hour - A[0]) / (Z[0] - A[0]), 0, 1), mix = (k) => A[k] + (Z[k] - A[k]) * t;
     dome.material.uniforms.a.value.lerpColors(C(i, 1), C(i + 1, 1), t); dome.material.uniforms.b.value.lerpColors(C(i, 2), C(i + 1, 2), t); scene.fog.color.copy(dome.material.uniforms.b.value);
-    sun.color.lerpColors(C(i, 3), C(i + 1, 3), t); sun.intensity = mix(4); hemi.intensity = mix(5); hemi.color.lerpColors(C(i, 1), C(i + 1, 2), .6); scene.environmentIntensity = mix(6);
+    sun.color.lerpColors(C(i, 3), C(i + 1, 3), t); sun.intensity = mix(4); hemi.intensity = mix(5); hemi.groundColor.set('#8b8068'); hemi.color.lerpColors(C(i, 1), C(i + 1, 2), .6); scene.environmentIntensity = mix(6);
     const day = THREE.MathUtils.clamp((hour - 6) / 12, 0, 1), a = hour > 18.7 ? 1.1 : (day - .5) * 2.5;      // east is +x, where the sun rises
     sun.position.set(-Math.sin(a) * 26, 6 + Math.cos(a) * 24, 9).add(focus); sun.target.position.copy(focus);
     dome.material.uniforms.siang.value = THREE.MathUtils.smoothstep(hour, 5.8, 7.5) * (1 - THREE.MathUtils.smoothstep(hour, 16, 17.8));
     const n = mix(7), dekat = lampu.map((l, k) => [Math.hypot(l[0] - focus.x, l[2] - focus.z), l, k]).sort((p, q) => p[0] - q[0]);
-    for (let i = 0; i < 4; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = suasana.padam && k < GANG ? 0 : on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[4][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); }
-    semuaLampu(n > .02 || (main && focus.x < -1.7 && focus.x > -4.7 && focus.z > -26.9 && focus.z < -24.3));
+    for (let i = 0; i < 4; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 || l[6] ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = suasana.padam && k < GANG ? 0 : on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[4][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); }
+    if (diMarkas(focus.x)) { sun.intensity = 0; hemi.intensity = .75; hemi.color.set('#f1f3f0'); hemi.groundColor.set('#d5d0c4'); scene.environmentIntensity = .75; }      // di dalam: hanya lampu ruangan
+    semuaLampu(n > .02 || diMarkas(focus.x) || (main && focus.x < -1.7 && focus.x > -4.7 && focus.z > -26.9 && focus.z < -24.3));
     bola.color.set(n > .2 && !suasana.padam ? '#fff3d6' : '#b9b4a6'); dome.position.set(focus.x, 0, focus.z); kota.malam(n); iklanMalam(n);
     b.material('window').emissiveIntensity = suasana.padam ? 0 : n * .75; b.material('lamp').emissiveIntensity = suasana.padam ? 0 : n; malamGedung.value = n; kabut.value.copy(scene.fog.color); terang.value.copy(sun.color).multiplyScalar(Math.min(1.15, sun.intensity * .4 + .06));
     sorot.intensity = motor && n > .05 ? 26 * n : 0; if (motor) { sorot.position.set(motor.x + Math.sin(motor.h) * 3.2, 1.3, motor.z + Math.cos(motor.h) * 3.2); sorot.distance = 14; sorot.color.set('#fff3d6'); }
@@ -306,5 +311,5 @@ export function buildWorld(scene, props, photo) {
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { suasana, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { suasana, markas, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }

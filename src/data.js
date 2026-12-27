@@ -111,7 +111,7 @@ export const ORANG = {
   sari: { nama: 'Sari', warna: '#b3264a' }, rektor: { nama: 'Rektor', warna: '#7a5a1c' }, tetangga: { nama: 'Tetangga', warna: '#6f6238' }, jek: { nama: 'Bang Jek', warna: '#a81d30' }, teman: { nama: 'Teman kerja', warna: '#5a4a2a' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
-  polisi: { nama: 'Polisi', warna: '#5a4a2a' }, copet: { nama: 'Kotak Merah', warna: '#a8231f' },
+  polisi: { nama: 'Polisi', warna: '#5a4a2a' }, pengawas: { nama: 'Pengawas', warna: '#a8283a' }, satpam: { nama: 'Satpam', warna: '#23324a' }, staf: { nama: 'Staf telepon', warna: '#5f7287' }, copet: { nama: 'Kotak Merah', warna: '#a8231f' },
   kucing: { nama: 'Pak Lurah', warna: '#c4702a' },
   kamu: { nama: 'Kamu', warna: '#1b1b2a' },
   layar: { nama: '', warna: '#1b1b2a' },
