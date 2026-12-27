@@ -26,9 +26,9 @@ export const ATUR = {
   dibocorkan: [.75, .5], jedaBuron: [30, 120], ongkosKabur: 150,   // peluang jadi buronan setelah menjual, dan berapa menit kemudian (dikenali, tidak dikenali)
   kejar: { laju: 8.3, lajuLari: 3.1, gas: 3.4, jarak: 20, lolos: 50, lama: 50, tunda: 6, tangkap: 2.6 },   // meter dan detik sungguhan
   // berkelahi. Waktu dalam detik, jarak dalam meter
-  laga: { pukul: { kuat: 1, lama: .5, sampai: .2, tenaga: 1 }, tendang: { kuat: 2, lama: .85, sampai: .36, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
+  laga: { pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
-  motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4, duduk: { naik: .3, maju: .16 } },
+  motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
 
 export const ORANG = {
@@ -117,14 +117,16 @@ export const OJEK = [
     turun: [['raka', 'Doain ya, Mas!'], ['layar', 'Dia berlari ke dalam ruko. Kopernya mirip kopermu.']] },
 ];
 
+/** Motor pinjaman Mas Yanto. rupa: [model di vendor/kendaraan, warna cat] */
+export const MOTOR_YANTO = ['motor-matic', '#3c5878'];
 // Motor yang diparkir di pinggir jalan, bergiliran. `kunci`: gantung (tinggal ambil), stang (perlu waktu), gembok (tidak bisa).
 export const PARKIRAN = [
-  { lihat: 'Rantainya lebih mahal daripada motornya.', kunci: 'gembok', bensin: 50, harga: 900, besok: '' },
-  { lihat: 'Di belakangnya ada keranjang sayur. Masih ada satu ikat kangkung.', kunci: 'gantung', bensin: 45, harga: 1700, besok: 'Seorang tukang sayur mendorong gerobak pinjaman besok pagi.' },
-  { lihat: 'Ada helm kecil bergambar kelinci digantung di setang.', kunci: 'stang', bensin: 60, harga: 2400, besok: 'Seorang anak jalan kaki ke sekolah, membawa helm kelinci.' },
-  { lihat: 'Di setangnya tergantung kantong obat dari puskesmas.', kunci: 'stang', bensin: 25, harga: 1400, besok: 'Obat seseorang terlambat satu malam.' },
-  { lihat: 'Jaket ojol dilipat rapi di atas jok. Cicilannya masih ditempel di spidometer: bulan ke-7 dari 36.', kunci: 'gantung', bensin: 80, harga: 2800, besok: 'Seorang tukang ojek masih mencicil motor yang sudah tidak ada. Sisa 29 bulan.' },
-  { lihat: 'Ada stiker: “Hasil keringat sendiri.”', kunci: 'stang', bensin: 35, harga: 1900, besok: 'Seseorang mencopot stiker “Hasil keringat sendiri” dari pintu rumahnya.' },
+  { rupa: ['motor-matic', '#4a4f57'], lihat: 'Rantainya lebih mahal daripada motornya.', kunci: 'gembok', bensin: 50, harga: 900, besok: '' },
+  { rupa: ['motor-matic', '#2f7d5b'], lihat: 'Di belakangnya ada keranjang sayur. Masih ada satu ikat kangkung.', kunci: 'gantung', bensin: 45, harga: 1700, besok: 'Seorang tukang sayur mendorong gerobak pinjaman besok pagi.' },
+  { rupa: ['motor-matic', '#e3a7b4'], lihat: 'Ada helm kecil bergambar kelinci digantung di setang.', kunci: 'stang', bensin: 60, harga: 2400, besok: 'Seorang anak jalan kaki ke sekolah, membawa helm kelinci.' },
+  { rupa: ['motor-matic', '#e9e7e0'], lihat: 'Di setangnya tergantung kantong obat dari puskesmas.', kunci: 'stang', bensin: 25, harga: 1400, besok: 'Obat seseorang terlambat satu malam.' },
+  { rupa: ['motor-matic', '#23262d'], lihat: 'Jaket ojol dilipat rapi di atas jok. Cicilannya masih ditempel di spidometer: bulan ke-7 dari 36.', kunci: 'gantung', bensin: 80, harga: 2800, besok: 'Seorang tukang ojek masih mencicil motor yang sudah tidak ada. Sisa 29 bulan.' },
+  { rupa: ['motor-trail', '#b3161c'], lihat: 'Ada stiker: “Hasil keringat sendiri.”', kunci: 'stang', bensin: 35, harga: 1900, besok: 'Seseorang mencopot stiker “Hasil keringat sendiri” dari pintu rumahnya.' },
 ];
 
 /** Orang lewat yang bisa dipalak. kuat: berapa pukulan sampai jatuh. berani: peluang melawan. */

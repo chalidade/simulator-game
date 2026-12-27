@@ -1,0 +1,106 @@
+// Buat salinan ringan kendaraan dari proyek character-3d untuk dipakai di game.
+//   node tools/ambil-kendaraan.mjs <folder berisi motor-matic.glb dan lainnya>
+// Tiap kendaraan jadi dua berkas: yang dekat, dan `_jauh` untuk yang jauh. Bahan polos digabung
+// menjadi beberapa kelompok (cat, logam, licin, kasar, kaca) dan warnanya pindah ke titik.
+// Kelompok `cat` sengaja putih: warnanya dipilih game per kendaraan.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { MeshoptSimplifier as S } from 'meshoptimizer';
+import { Matrix4, Quaternion, Vector3 } from 'three';
+
+// salah: penyimpangan bentuk yang boleh, dalam meter. gerak: bagian yang tetap terpisah supaya bisa diputar.
+const RODA2 = ['Body', 'Steer', 'WheelFront', 'WheelRear', 'Stand'];
+const DAFTAR = {
+  'motor-matic': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint'] },
+  'motor-trail': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint', 'Seat'] },
+  becak: { dekat: .004, jauh: .02, cat: [], putar: { Crank: -4.169 } },
+  'mobil-hatchback': { dekat: .005, jauh: .024, cat: ['Paint'] },
+  'mobil-keluarga': { dekat: .005, jauh: .024, cat: ['Paint'] },
+};
+const RATA = { Plate: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03, .03], Wood: [.2, .075, .03] };   // pengganti gambar kecil
+const KACA_JAUH = [.035, .04, .05], DALAM = /^(Seat|Gauges|Radio|Light)$/;
+
+await S.ready;
+const [, , asal] = process.argv, tujuan = new URL('../vendor/kendaraan/', import.meta.url);
+await mkdir(tujuan, { recursive: true });
+
+function buka(b) {
+  const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), isi = b.subarray(28 + n);
+  const T = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, U = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  const baca = (i) => {
+    const a = j.accessors[i], v = j.bufferViews[a.bufferView], C = T[a.componentType], u = U[a.type], w = C.BYTES_PER_ELEMENT, langkah = v.byteStride ?? u * w, out = new Float64Array(a.count * u), mulai = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), bagi = a.normalized ? 2 ** (8 * w) - 1 : 1;
+    for (let k = 0; k < a.count; k++) { const p = new C(isi.buffer.slice(isi.byteOffset + mulai + k * langkah, isi.byteOffset + mulai + k * langkah + u * w)); for (let q = 0; q < u; q++) out[k * u + q] = p[q] / bagi; }
+    return { d: out, u, n: a.count };
+  };
+  return { j, baca, gambar: (i) => { const v = j.bufferViews[j.images[i].bufferView]; return isi.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength); } };
+}
+
+function kelompok(m, aturan, jauh) {
+  const p = m.pbrMetallicRoughness ?? {}, M = p.metallicFactor ?? 1, R = p.roughnessFactor ?? 1;
+  if (aturan.cat.includes(m.name)) return 'cat';
+  if (m.alphaMode === 'BLEND') return jauh ? 'licin' : 'kaca';
+  return M > .5 ? 'logam' : R < .46 ? 'licin' : 'kasar';
+}
+
+/** Sederhanakan satu bagian, buang titik yang tidak terpakai. */
+function ringkas(b, salah, rapat) {
+  // titik yang sama persis disatukan supaya permukaannya tersambung
+  const ke = new Map(), pos = [], sifat = [], uv = [], idx = new Uint32Array(b.idx.length);
+  b.idx.forEach((i, k) => { const kunci = [0, 1, 2].map((q) => Math.round(b.pos[i * 3 + q] * 2e4)).join() + [0, 1, 2].map((q) => Math.round(b.nor[i * 3 + q] * 24)).join() + (b.uv ? `${b.uv[i * 2].toFixed(4)},${b.uv[i * 2 + 1].toFixed(4)}` : ''); let n = ke.get(kunci); if (n === undefined) { n = ke.size; ke.set(kunci, n); for (let q = 0; q < 3; q++) pos.push(b.pos[i * 3 + q]); sifat.push(...[0, 1, 2].map((q) => b.nor[i * 3 + q]), ...[0, 1, 2].map((q) => b.war[i * 3 + q])); if (b.uv) uv.push(b.uv[i * 2], b.uv[i * 2 + 1]); } idx[k] = n; });
+  const P = new Float32Array(pos), A = new Float32Array(sifat), t = salah;
+  const [sisa] = S.simplifyWithAttributes(idx, P, 3, A, 6, [t * .5, t * .5, t * .5, t, t, t], null, 0, salah, rapat ? ['ErrorAbsolute', 'Prune'] : ['ErrorAbsolute', 'Prune', 'Permissive']);
+  const baru = new Map(), out = { pos: [], nor: [], war: [], uv: b.uv && [], idx: [] };
+  for (const i of sisa) { if (!baru.has(i)) { baru.set(i, baru.size); out.pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); out.nor.push(A[i * 6], A[i * 6 + 1], A[i * 6 + 2]); out.war.push(A[i * 6 + 3], A[i * 6 + 4], A[i * 6 + 5]); if (b.uv) out.uv.push(uv[i * 2], uv[i * 2 + 1]); } out.idx.push(baru.get(i)); }
+  return out;
+}
+
+function tulis(simpul, extras, gambar) {
+  const j = { asset: { version: '2.0', generator: 'simulator-game tools/ambil-kendaraan.mjs' }, extensionsUsed: ['KHR_mesh_quantization'], extensionsRequired: ['KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: [0] }], nodes: [], meshes: [], materials: [], accessors: [], bufferViews: [] }, potong = []; let panjang = 0, segitiga = 0;
+  const view = (d, target, langkah) => { const b = Buffer.from(d.buffer ?? d, d.byteOffset, d.byteLength); potong.push(b, Buffer.alloc(-b.length & 3)); j.bufferViews.push({ buffer: 0, byteOffset: panjang, byteLength: b.length, ...(target && { target }), ...(langkah && { byteStride: langkah }) }); panjang += b.length + (-b.length & 3); return j.bufferViews.length - 1; };
+  const acc = (d, type, componentType, count, lain) => { j.accessors.push({ bufferView: view(d, type === 'SCALAR' ? 34963 : 34962, lain?.langkah), componentType, count, type, ...lain?.isi }); return j.accessors.length - 1; };
+  const bahan = new Map(), untuk = (nama) => { if (!bahan.has(nama)) { bahan.set(nama, j.materials.length); const m = { name: nama, pbrMetallicRoughness: {} }; if (nama === 'kaca') m.alphaMode = 'BLEND'; if (gambar?.[nama]) { j.images ??= []; j.textures ??= []; j.images.push({ mimeType: 'image/jpeg', bufferView: view(gambar[nama]) }); j.textures.push({ source: j.images.length - 1 }); m.pbrMetallicRoughness = { baseColorTexture: { index: j.textures.length - 1 }, metallicFactor: 0, roughnessFactor: .55 }; } j.materials.push(m); } return bahan.get(nama); };
+  const pasang = (s) => {
+    const n = { name: s.nama, ...(s.t && { translation: s.t }), ...(s.r && { rotation: s.r }), ...(s.extras && { extras: s.extras }) }, i = j.nodes.push(n) - 1, anak = [];
+    if (s.isi?.size) {
+      const prim = [];
+      for (const [nama, b] of s.isi) {
+        const N = b.pos.length / 3; if (!b.idx.length) continue; segitiga += b.idx.length / 3;
+        const p = new Int16Array(N * 4), no = new Int8Array(N * 4), w = new Uint16Array(N * 4).fill(65535), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+        for (let k = 0; k < N; k++) for (let q = 0; q < 3; q++) { const v = p[k * 4 + q] = Math.round(b.pos[k * 3 + q] * 8192); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); no[k * 4 + q] = Math.round(b.nor[k * 3 + q] * 127); w[k * 4 + q] = Math.round(Math.min(1, Math.max(0, b.war[k * 3 + q])) * 1023) * 64; }
+        const at = { POSITION: acc(p, 'VEC3', 5122, N, { langkah: 8, isi: { min: lo, max: hi } }), NORMAL: acc(no, 'VEC3', 5120, N, { langkah: 4, isi: { normalized: true } }) };
+        at.COLOR_0 = acc(w, 'VEC4', 5123, N, { isi: { normalized: true } });
+        if (b.uv) at.TEXCOORD_0 = acc(new Float32Array(b.uv), 'VEC2', 5126, N);
+        const besar = N > 65535; prim.push({ attributes: at, indices: acc(besar ? new Uint32Array(b.idx) : new Uint16Array(b.idx), 'SCALAR', besar ? 5125 : 5123, b.idx.length), material: untuk(nama) });
+      }
+      if (prim.length) { j.meshes.push({ primitives: prim }); anak.push(j.nodes.push({ mesh: j.meshes.length - 1, scale: [1 / 8192, 1 / 8192, 1 / 8192] }) - 1); }
+    }
+    for (const a of s.anak ?? []) anak.push(pasang(a)); if (anak.length) n.children = anak; return i;
+  };
+  pasang({ ...simpul, extras }); j.buffers = [{ byteLength: panjang }];
+  let t = Buffer.from(JSON.stringify(j)); t = Buffer.concat([t, Buffer.alloc(-t.length & 3, 32)]);
+  const isi = Buffer.concat(potong), kepala = Buffer.alloc(20), kepala2 = Buffer.alloc(8); kepala.write('glTF'); kepala.writeUInt32LE(2, 4); kepala.writeUInt32LE(28 + t.length + isi.length, 8); kepala.writeUInt32LE(t.length, 12); kepala.write('JSON', 16); kepala2.writeUInt32LE(isi.length); kepala2.write('BIN\0', 4);
+  return [Buffer.concat([kepala, t, kepala2, isi]), segitiga];
+}
+
+for (const [nama, aturan] of Object.entries(DAFTAR)) {
+  const { j, baca, gambar } = buka(await readFile(`${asal}/${nama}.glb`));
+  for (const jauh of [false, true]) {
+    const gerak = jauh ? [] : aturan.gerak ?? [], salah = jauh ? aturan.jauh : aturan.dekat, pics = {};
+    const telusur = (i, induk, M) => {
+      const n = { ...j.nodes[i] }; if (aturan.putar?.[n.name]) n.rotation = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), aturan.putar[n.name]).toArray();      // pedal pas dengan kaki pengayuh
+      const lokal = new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))); let s = induk, m = new Matrix4().multiplyMatrices(M, lokal);
+      if (!induk || (gerak.length && n.mesh === undefined)) { s = { nama: n.name, t: n.translation, r: n.rotation, isi: new Map(), anak: [] }; induk?.anak.push(s); m = new Matrix4(); }
+      if (n.mesh !== undefined) for (const p of j.meshes[n.mesh].primitives) {
+        const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, f = pbr.baseColorFactor ?? [1, 1, 1, 1]; if (jauh && DALAM.test(b.name) && nama.startsWith('mobil')) continue; if (jauh && b.alphaMode === 'BLEND' && f[3] < .3) continue;
+        const batik = b.name === 'Batik' && !jauh, k = batik ? 'gambar' : kelompok(b, aturan, jauh), P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = baca(p.attributes.COLOR_0), v = new Vector3();
+        const warna = k === 'cat' ? [1, 1, 1] : b.name === 'Batik' ? (batik ? [1, 1, 1] : [.24, .12, .06]) : RATA[b.name] ?? (b.alphaMode === 'BLEND' && jauh ? KACA_JAUH : f), pos = [], nor = [], war = []; if (batik) pics.gambar = gambar(j.textures[pbr.baseColorTexture.index].source);
+        for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push(C.d[q * C.u + w] * warna[w]); }
+        const r = ringkas({ pos, nor, war, uv: batik && baca(p.attributes.TEXCOORD_0).d, idx: p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d] }, k === 'cat' && !jauh ? salah * .5 : salah, k === 'cat');      // cat paling kelihatan, jadi jangan sampai retak
+        const isi = s.isi.get(k); if (!isi) s.isi.set(k, r); else { const g = isi.pos.length / 3; for (const a of ['pos', 'nor', 'war']) for (const x of r[a]) isi[a].push(x); for (const x of r.idx) isi.idx.push(x + g); }
+      }
+      for (const a of n.children ?? []) telusur(a, s, m);
+      return s;
+    };
+    const [data, n] = tulis(telusur(j.scenes[0].nodes[0], null, new Matrix4()), j.nodes[j.scenes[0].nodes[0]].extras, pics), berkas = nama + (jauh ? '_jauh' : '');
+    await writeFile(new URL(`${berkas}.glb`, tujuan), data); console.log(berkas.padEnd(24), `${Math.round(data.length / 1024)} KB`, `${n} segitiga`);
+  }
+}

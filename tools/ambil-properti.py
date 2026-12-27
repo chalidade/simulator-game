@@ -13,7 +13,7 @@ from PIL import Image
 
 # name: (category, level of detail, largest picture side)
 PROPS = {
-    "angkot": ("vehicles", 1, 512), "pickup_truck": ("vehicles", 2, 512), "underbone_motorcycle": ("vehicles", 1, 512),
+    "angkot": ("vehicles", 1, 512), "pickup_truck": ("vehicles", 2, 512),
     "bakso_cart_printed": ("vehicles", 1, 512), "utility_pole": ("street", 2, 512), "small_mosque": ("buildings", 2, 512),
     "plastic_stool": ("furniture", 1, 256), "plastic_chair": ("furniture", 1, 256),
     "delivery_bag": ("gear", 1, 256), "goods_sack": ("market", 2, 256), "market_umbrella": ("market", 2, 256),
@@ -21,9 +21,9 @@ PROPS = {
     "instant_noodle_pack": ("products", 2, 256), "instant_noodle_cup": ("products", 2, 256), "tea_bottle": ("products", 2, 256),
     "fuel_station": ("buildings", 1, 512), "market_stall": ("buildings", 2, 256), "traffic_light": ("street", 1, 256),
     "banana_plant": ("nature", 2, 256), "coconut_palm": ("nature", 2, 256), "mango_tree": ("nature", 2, 256),
-    "city_bus": ("vehicles", 2, 512), "becak": ("vehicles", 2, 256),
+    "city_bus": ("vehicles", 2, 512),
     # simpler copies for traffic further away; they borrow the pictures of the detailed ones
-    "angkot_jauh": ("vehicles", 2, 8), "underbone_motorcycle_jauh": ("vehicles", 2, 8),
+    "angkot_jauh": ("vehicles", 2, 8),
     "chili_sauce": ("products", 2, 256), "energy_drink": ("products", 2, 256), "condensed_milk": ("products", 2, 256),
 }
 

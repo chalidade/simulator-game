@@ -8,7 +8,7 @@ const pak = async (p) => gzipSync(await readFile(at(p)), { level: 9 }).toString(
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const js = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, minify: true, format: 'esm', write: false });
 const glb = await pak('vendor/character-3d/character.glb');
-const props = await Promise.all((await readdir(at('vendor/asia-3d-assets/'))).filter((f) => f.endsWith('.glb')).map(async (f) => `<script type="application/octet-stream" id="glb-${f.slice(0, -4)}">${await pak(`vendor/asia-3d-assets/${f}`)}</script>`));
+const props = (await Promise.all(['asia-3d-assets', 'kendaraan'].map(async (d) => Promise.all((await readdir(at(`vendor/${d}/`))).filter((f) => f.endsWith('.glb')).map(async (f) => `<script type="application/octet-stream" id="glb-${f.slice(0, -4)}">${await pak(`vendor/${d}/${f}`)}</script>`))))).flat();
 const sky = await pak('vendor/character-3d/park.hdr.jpg');
 // gambar sponsor dari folder iklan/
 const jenis = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }, iklan = {};
