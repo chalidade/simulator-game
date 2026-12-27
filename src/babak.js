@@ -14,7 +14,7 @@ export const BABAK = {
 const B = BABAK, layar = (t) => ['layar', t], q = (g) => (g.s.cerita.q ??= {});
 export const BUKTI = { kuitansi: 'Kuitansi seragam dari ruko', dodi: 'Catatan Dodi: nama, jam, dan nomor penagih', buku: 'Foto semua halaman buku kecil Bang Rompal', suara: 'Rekaman suara dari dalam mobil', warga: 'Kuitansi warga yang ditagih dua kali' };
 export const buktiku = (g) => [...(g.punya('kuitansi') ? ['kuitansi'] : []), ...(g.s.cerita.bukti ?? [])];
-const dapatBukti = (g, ...id) => { const l = (g.s.cerita.bukti ??= []); for (const i of id) if (!l.includes(i)) l.push(i); g.kabar(`Bukti: ${buktiku(g).length} dari 5`, 'baik'); };
+export const dapatBukti = (g, ...id) => { const l = (g.s.cerita.bukti ??= []); for (const i of id) if (!l.includes(i)) l.push(i); g.kabar(`Bukti: ${buktiku(g).length} dari 5`, 'baik'); };
 const sakit = (g, n = 1) => { g.s.sehat = Math.max(1, g.s.sehat - n); g.kabar('Sehatmu turun', 'buruk'); };
 const pilih = (g, id, jawab) => { q(g)[id] = jawab; };
 const diGang = (g) => g.s.rumah.id === 1;

@@ -1,3 +1,4 @@
+import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BUKTI, ENDING, buktiku } from './babak.js';
 import { ingatCerita } from './cerita.js';
@@ -21,10 +22,10 @@ const last = {};
 const put = (key, value, set) => { if (last[key] !== value) { last[key] = value; set(value); } };
 const bar = (id, frac, label, low) => put(id, `${Math.round(frac * 100)}|${label}|${low}`, () => { const b = $(id); b.querySelector('u').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; b.querySelector('em').textContent = label; b.classList.toggle('rendah', !!low); });
 
-export function hud(g, laju = null, darah = 100) {
+export function hud(g, laju = null, darah = 100, misi = null) {
   const s = g.s;
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; });
-  put('hari', s.hari, (v) => { $('#hari').textContent = `Hari ${v}`; }); put('tujuan', g.tujuan(), (v) => { $('#tujuan').textContent = v; });
+  put('hari', s.hari, (v) => { $('#hari').textContent = `Hari ${v}`; }); put('tujuan', misi?.tugas ?? g.tujuan(), (v) => { $('#tujuan').textContent = v; });
   put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); put('utang', g.totalUtang(), (v) => { $('#utang').hidden = !v; $('#utang b').textContent = rp(v); });
   const w = s.sewa, k = w.status === 'jalan';
   put('sewa', k, (v) => { $('#b-sewa').hidden = !v; });
@@ -37,6 +38,7 @@ export function hud(g, laju = null, darah = 100) {
   const c = s.buron ? s.buron.curiga : s.lirik.n > 2 ? s.lirik.curiga : s.curian?.dicari ? s.curian.curiga : null; put('curiga', c !== null, (v) => { $('#b-curiga').hidden = !v; }); if (c !== null) bar('#b-curiga', c, `${Math.round(c * 100)}`, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
   put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { $('#laju').hidden = v === null; $('#laju').textContent = `${v} km/jam`; });
+  put('misi', misi?.bar?.[0] ?? null, (v) => { $('#b-misi').hidden = !v; if (v) $('#b-misi span').textContent = v; }); if (misi?.bar) bar('#b-misi', misi.bar[1], `${Math.round(misi.bar[1] * 100)}`, misi.bar[2]);
   put('darah', darah < 99, (v) => { $('#b-darah').hidden = !v; }); if (darah < 99) bar('#b-darah', darah / 100, `${Math.max(0, Math.round(darah))}`, darah < 35);
   bar('#b-sehat', s.sehat / 10, `${s.sehat}`, s.sehat < 4);
 }
@@ -119,6 +121,10 @@ export async function gelap(teks = '', lama = 500, tengah) {
   e.classList.remove('on');
 }
 
+/** Tulisan besar di tengah layar: misi mulai, selesai, atau gagal. */
+let spandukT = 0;
+export function spanduk(judul, isi, baik) { const e = $('#spanduk'); e.replaceChildren(el('b', '', judul), el('span', '', isi)); e.className = baik ? 'baik' : 'buruk'; void e.offsetWidth; e.classList.add('on'); clearTimeout(spandukT); spandukT = setTimeout(() => e.classList.remove('on'), 3600); }
+
 // ---- suitcase ----------------------------------------------------------------------
 export function koper(g, pilihan = null) {
   const s = g.s, kotak = $('#kotak'), rinci = $('#rinci');
@@ -148,7 +154,7 @@ export function akhir(g) {
     T.susu && 'Seorang anak minum susu malam ini.', T.roti === 'bayar' && 'Dua anak membagi satu roti jadi empat.', T.roti === 'teriak' && 'Seorang anak tidak jadi lewat depan toko itu lagi.', T.label && 'Seseorang makan roti bertanggal minggu depan.', T.haus === 'tolak' && 'Seorang anak menghafal warna standmu, supaya tidak salah bertanya lagi.',
     ...Object.entries(s.dibantu).filter(([id]) => s.hariBantu?.[id]).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut), ...Object.entries({ ...s.acak.hasil, ...s.momen.temu }).map(([id, n]) => cariKejadian(id)?.pilih[n]?.sebut), s.lirik.n > 2 && 'Hansip masih hafal jaketmu.', s.buron?.foto && 'Fotomu ditempel di halte. Yang motret bagus.',
     s.tabrak.tolong && 'Seseorang di puskesmas menyebutmu “yang nabrak, tapi nungguin”.', s.tabrak.damai && 'Seseorang menghitung uang damai sambil memijat lututnya.', s.tabrak.lari && 'Seseorang sedang mengingat-ingat nomor pelatmu.', T.jualSewaan && 'KTP-mu masih di laci rental.', T.razia && 'Fotomu di atas becak ada di laporan ketertiban.',
-    ...ingatCerita(g), (s.hari === 1 || s.hari % 7 === 0) && s.rumah.id === 1 && s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.rumah.id === 1 && s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
+    ...ingatMisi(g), ...ingatCerita(g), (s.hari === 1 || s.hari % 7 === 0) && s.rumah.id === 1 && s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.rumah.id === 1 && s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',
     T.dodi === 'talang' && 'Dodi berutang mi padamu. Dia bilang besok.', T.dodi === 'balik' && 'Dodi tidur lapar, dan tidak marah.', T.pelamar === 'ingat' && 'Satu pelamar pulang dengan uangnya.', T.pelamar === 'biar' && 'Satu pelamar baru saja membayar seragam.',
     ...ADEGAN.map((a) => ({ lawan: a.ingat, warga: a.ingat, bayar: `Preman di ${lokasi(a.di).nama} tahu kamu mau membayar.`, lewat: `${ORANG[a.korban].nama} ingat kamu berjalan terus.` })[s.preman.selesai[a.id]]), s.preman.dendam !== null && 'Ada dua orang yang menanyakan kamarmu.',

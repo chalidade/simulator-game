@@ -39,6 +39,7 @@ export const play = {
   bentur: () => { hit(180, 1.6, .16); hit(900, .5, .08); },
   pukul: () => { hit(150, 1.4, .09); hit(700, .6, .04); },
   peluit: () => { tone(2300, 0, .3, .1, 'square', 2500); tone(2300, .36, .5, .1, 'square', 2500); },
+  degup: () => { tone(62, 0, .1, .3, 'sine'); tone(54, .14, .12, .24, 'sine'); },
   bunyi: () => { tone(988, 0, .1, .12, 'square'); tone(1319, .12, .22, .1, 'square'); },
 };
 /** Suara mesin motor. laju dalam meter per detik, null untuk mati. */

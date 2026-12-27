@@ -22,7 +22,7 @@ export const PENJAGA_JALAN = [
   { nama: 'manusia-silver', di: [53.4, 2.2, 0], jam: [9, 18], gerak: ['Salute'] },
 ];
 /** Yang dipakai selain sebagai warga: ojol aplikasi sebelah, polisi razia, hantu, dan kucing. */
-export const RUPA_LAIN = { ojolLain: 'pengemudi-ojol', polisi: 'polisi-lalu-lintas', kucing: 'kucing-oren', kuntilanak: 'kuntilanak', pocong: 'pocong' };
+export const RUPA_LAIN = { ojolLain: 'pengemudi-ojol', polisi: 'polisi-lalu-lintas', polisi2: 'polisi-lalu-lintas', kucing: 'kucing-oren', kuntilanak: 'kuntilanak', pocong: 'pocong' };
 const KASAR = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/;
 const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong'];
 
