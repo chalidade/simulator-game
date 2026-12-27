@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { glbLoader } from './loader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Everyday Indonesian props from "Asia 3D Assets" by PandhuWibowo (CC BY 4.0), pictures reduced.
@@ -8,7 +8,7 @@ export const NAMES = ['angkot', 'pickup_truck', 'underbone_motorcycle', 'bakso_c
 
 /** Load every prop as one geometry per material, so many copies stay cheap to draw. */
 export async function loadProps() {
-  const loader = new GLTFLoader(), out = {};
+  const loader = glbLoader(), out = {};
   await Promise.all(NAMES.map(async (name) => {
     const inline = document.getElementById(`glb-${name}`);
     const gltf = inline ? await loader.parseAsync(Uint8Array.from(atob(inline.textContent.trim()), (c) => c.charCodeAt(0)).buffer, '')

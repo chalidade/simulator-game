@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { glbLoader } from './loader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { ATUR, DIALOG, ORANG } from './data.js';
@@ -30,7 +30,7 @@ function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN));
 
 async function start(panas) {
   // a single-file build embeds the model in the page; otherwise it is fetched
-  const inline = document.getElementById('glb'), loader = new GLTFLoader();
+  const inline = document.getElementById('glb'), loader = glbLoader();
   const gltf = inline
     ? await loader.parseAsync(Uint8Array.from(atob(inline.textContent.trim()), (c) => c.charCodeAt(0)).buffer, '')
     : await loader.loadAsync(new URL('../vendor/character-3d/character.glb', import.meta.url).href);
