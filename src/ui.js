@@ -2,6 +2,7 @@ import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
+import { diamkan, siapkan, ucapkan } from './suara.js';
 
 export const $ = (q) => document.querySelector(q);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -45,7 +46,7 @@ export function kabar(teks, nada) {
 
 /** Ucapan orang yang dibonceng, tanpa menghentikan permainan. */
 let hilang;
-export function celetuk(id, teks) { const p = $('#celetuk'), b = el('b', '', ORANG[id].nama); b.style.color = ORANG[id].warna; p.replaceChildren(b, el('span', '', teks)); p.hidden = false; clearTimeout(hilang); hilang = setTimeout(() => { p.hidden = true; }, 2200 + teks.length * 55); play.kata(); }
+export function celetuk(id, teks) { const p = $('#celetuk'), b = el('b', '', ORANG[id].nama); b.style.color = ORANG[id].warna; p.replaceChildren(b, el('span', '', teks)); p.hidden = false; clearTimeout(hilang); hilang = setTimeout(() => { p.hidden = true; }, 2200 + teks.length * 55); if (!ucapkan(id, teks)) play.kata(); }
 /** Kartu pesanan ojol yang menunggu jawaban. */
 export function tawaran(g) {
   const k = $('#pesanan'); k.hidden = !g; if (!g) return;
@@ -63,7 +64,7 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
   while (node) {
-    const opsi = (node.pilihan ?? []).filter(Boolean);
+    const opsi = (node.pilihan ?? []).filter(Boolean); siapkan(node.baris);
     for (let i = 0; i < node.baris.length; i++) {
       const [siapa, teks] = node.baris[i], akhir = i === node.baris.length - 1;
       const o = ORANG[siapa];
@@ -72,7 +73,7 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
       kata.replaceChildren(...teks.split(/(\([^)]*\))/).filter(Boolean).map((t) => (t[0] === '(' && siapa !== 'layar' ? el('i', '', t) : document.createTextNode(t))));
       kartu.hidden = !(akhir && node.kartu);
       if (akhir && node.kartu) { const k = node.kartu, a = el('a', '', k.sumber); a.href = k.url; a.target = '_blank'; a.rel = 'noopener'; const p = el('p', '', `${k.isi} Sumber: `); p.append(a); kartu.replaceChildren(el('b', '', k.judul), p); }
-      ucap(siapa, Math.min(4, .5 + teks.length * .045)); play.kata();
+      const lama = ucapkan(siapa, teks); ucap(siapa, lama || Math.min(4, .5 + teks.length * .045)); if (!lama) play.kata();
       const pilihDiSini = akhir && opsi.length > 0;
       pilih.replaceChildren(); lanjut.hidden = pilihDiSini;
       if (!pilihDiSini) { lanjut.focus({ preventScroll: true }); await new Promise((r) => { langkah = { lanjut: r }; }); }
@@ -88,11 +89,11 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
       pilih.replaceChildren(...daftar); langkah = { nomor: (n) => daftar[n] && !daftar[n].disabled && daftar[n].click(), geser: (d) => { const bisa = daftar.filter((b) => !b.disabled), i = bisa.indexOf(document.activeElement); bisa[(i + d + bisa.length) % bisa.length]?.focus(); } };
       daftar.find((b) => !b.disabled)?.focus({ preventScroll: true });
     });
-    langkah = null;
+    langkah = null; diamkan();
     const mulai = g.s.menit; node = o.aksi?.(g);
     if (g.s.menit - mulai >= 18) { box.hidden = true; await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
-  langkah = null; box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
+  langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
 }
 $('#lanjut').onclick = () => langkah?.lanjut?.();
 /** Keys while talking. Returns true if the key was used. */

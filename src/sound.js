@@ -11,6 +11,8 @@ export function startSound() {
   src.buffer = noise; src.loop = true; low.type = 'lowpass'; low.frequency.value = 260; bed.gain.value = .0;
   src.connect(low).connect(bed).connect(out); src.start();
 }
+/** Untuk suara tokoh, lihat suara.js. null sebelum pemain menyentuh layar atau kalau suara dimatikan. */
+export const konteks = () => (ctx && on ? { ctx, out } : null);
 export function setSound(v) { on = v; if (out) out.gain.value = v ? .5 : 0; }
 function tone(f, at, len, vol = .15, type = 'triangle', to = f) {
   if (!ctx || !on) return;
