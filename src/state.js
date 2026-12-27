@@ -1,11 +1,12 @@
 import { ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, parkiran, rp } from './data.js';
+import { PESAN, cariPesan } from './ponsel-data.js';
 import { lokasi, rute } from './peta.js';
 
 const jepit = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export const VERSI = 2;
 export const awal = () => ({
-  versi: VERSI, menit: ATUR.mulaiJam * 60, uang: ATUR.uang, sehat: ATUR.sehat, nama: ATUR.namaBaik, tenaga: ATUR.tenaga,
+  versi: VERSI, hari: 1, menit: ATUR.mulaiJam * 60, uang: ATUR.uang, sehat: ATUR.sehat, nama: ATUR.namaBaik, tenaga: ATUR.tenaga,
   makan: 0, utang: [], koper: [...KOPER_AWAL], catatan: [],
   dekat: { tini: 1, ida: 0, yanto: 0, kakek: 0, dodi: 0 }, obrolan: {}, disapa: {}, tanda: {},
   sewa: { status: 'belum', bayar: 0 },          // belum | jalan | lunas | tempo | utang
@@ -21,6 +22,7 @@ export const awal = () => ({
   preman: { selesai: {}, menang: 0, kalah: 0, dendam: null },   // selesai: tempat ke lawan | kalah | bayar | lewat | lari; dendam: menit teman-temannya datang
   shift: { toko: false, stand: false, jualan: 0, laku: 0 }, jualan: null, acak: { muncul: 0, hasil: {}, baik: 0, buka: 420 },   // acak: kejadian di jalan; hasil: id ke nomor pilihan, -1 kalau dilewati
   lirik: { n: 0, pada: 0, curiga: 0 }, ganti: 0,   // lirik.n: 1 dilirik, 2 dikejar warga, 3 dicari hansip; tingkat 4 dan 5 ada di buron. ganti: baju lain dipakai sampai menit ini
+  pesan: [], tuju: null, momen: { hari: 0, temu: {} },   // pesan: { id, hari, menit, balas, baca }; tuju: tempat yang dipilih di peta; momen: hari terakhir muncul, dan id ke nomor pilihan
   radio: 1,   // nomor stasiun, 0 mati
   dibantu: {},   // dibantu: id ke nomor pilihan; jualan: { sisa, laku, mahal, razia }
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
@@ -30,7 +32,7 @@ export const awal = () => ({
 
 /** Aturan hari: jam, uang, koper, tagihan. Tidak tahu apa-apa soal tampilan. */
 export class Hari extends EventTarget {
-  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat }, preman: { ...a.preman, ...simpanan?.preman }, tabrak: { ...a.tabrak, ...simpanan?.tabrak }, shift: { ...a.shift, ...simpanan?.shift }, acak: { ...a.acak, ...simpanan?.acak }, lirik: { ...a.lirik, ...simpanan?.lirik } }; }
+  constructor(simpanan) { super(); const a = awal(); this.s = { ...a, ...simpanan, maling: { ...a.maling, ...simpanan?.maling }, jahat: { ...a.jahat, ...simpanan?.jahat }, preman: { ...a.preman, ...simpanan?.preman }, tabrak: { ...a.tabrak, ...simpanan?.tabrak }, shift: { ...a.shift, ...simpanan?.shift }, acak: { ...a.acak, ...simpanan?.acak }, momen: { ...a.momen, ...simpanan?.momen }, lirik: { ...a.lirik, ...simpanan?.lirik } }; }
 
   #umum(jenis, isi) { this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
   kabar(teks, nada = 'biasa') { this.#umum('kabar', { teks, nada }); }
@@ -64,7 +66,7 @@ export class Hari extends EventTarget {
     if (s.motor.ada) this.#cekMotor(); if (s.sewaan) this.#cekSewa(); this.#cekPesanan();
     if (s.curian && !s.curian.dicari && s.menit >= s.curian.lapor) { s.curian.dicari = true; this.kabar(`Pemilik ${this.kataCurian()} sudah lapor. Orang mulai memperhatikanmu.`, 'buruk'); }
     if (s.buronPada !== null && s.menit >= s.buronPada) this.#jadiBuron(s.buronKarena ?? (s.maling.dikenali ? 'Fotomu disebar di grup warga. Kamu buronan.' : 'Penadahnya tertangkap, dan menyebut namamu. Kamu buronan.'));
-    if (s.menit >= 24 * 60) this.#umum('larut');
+    this.#pesanMasuk(); if (s.menit >= 24 * 60) this.#umum('larut');
   }
 
   #catat(jumlah, untuk) { this.s.catatan.push([Math.floor(this.s.menit), untuk, jumlah]); this.#umum('uang', { jumlah, untuk }); }
@@ -208,10 +210,23 @@ export class Hari extends EventTarget {
   /** Minta maaf lewat Pak RT: laporan yang belum sampai ke polisi ikut dicabut. */
   mintaMaaf() { this.bayar(ATUR.dicari.maaf, 'Buah tangan untuk korban'); this.lewat(40); this.lupakan(); this.s.buronPada = null; this.kabar('Laporannya dicabut', 'baik'); }
 
+  // ---- ponsel ----
+  #pesanMasuk() {
+    const s = this.s, j = this.jam(); if (s.sewa.status === 'belum') return;
+    for (const p of PESAN) { if (j < p.jam || (p.hari !== null ? p.hari !== s.hari : j > p.jam + 6) || s.pesan.some((m) => m.id === p.id) || p.syarat && !p.syarat(s)) continue; s.pesan.push({ id: p.id, hari: s.hari, menit: s.menit, balas: null, baca: false }); this.#umum('pesan', { pesan: p }); }
+  }
+  belumDibaca() { return this.s.pesan.filter((m) => !m.baca).length; }
+  #akibatPesan(a, nama) { if (!a) return; const s = this.s; for (const [id, n] of Object.entries(a.dekat ?? {})) this.dekat(id, n); if (a.uang) this.bayar(-a.uang, nama); if (a.nama) this.namaBaik(a.nama); if (a.sehat) s.sehat = jepit(s.sehat + a.sehat, 1, 10); if (a.lelah) this.lelah(a.lelah); if (a.tanda) s.tanda[a.tanda] = true; if (a.menit) this.lewat(a.menit); }
+  balasPesan(id, i) { const m = this.s.pesan.find((q) => q.id === id), p = cariPesan(id), b = p.balas[i]; if (!m || m.balas !== null) return; m.balas = i; this.#akibatPesan(b.akibat, `Kirim ke ${ORANG[p.dari].nama}`); }
+  /** Waktu tidur: pesan hari ini yang tidak dibalas juga ada akibatnya. */
+  pesanDidiamkan() { for (const m of this.s.pesan) if (m.balas === null && m.hari === this.s.hari) { m.balas = -1; this.#akibatPesan(cariPesan(m.id)?.diam); } }
+
+  fotoMomen(k) { const m = this.s.momen; m.foto = [...new Set([...(m.foto ?? []), k.id])]; }
+
   // ---- kejadian acak ----
   /** Akibat memilih nomor i. Mengembalikan { baris, kejar, ganti }; ganti: baris menggantikan jawaban biasanya. */
   kejadianAcak(k, i) {
-    const s = this.s, p = k.pilih[i], a = p.akibat, baris = [], untuk = k.nama; let kejar = false; s.acak.hasil[k.id] = i;
+    const s = this.s, p = k.pilih[i], a = p.akibat, baris = [], untuk = k.nama; let kejar = false; (k.langka ? s.momen.temu : s.acak.hasil)[k.id] = i;
     if (a.surat && s.pakaiCuri) return { baris: [['polisi', 'Nama di surat sama nama di KTP kok beda jenis kelamin?']], kejar: 'gerebek', ganti: true };
     if (a.uang > 0) this.dapat(a.uang, untuk); else if (a.uang) this.bayar(-a.uang, untuk); if (a.lelah) this.lelah(a.lelah); if (a.makan) this.makan(a.makan, 1); if (a.jejak) s.jejakKotor += a.jejak; if (a.menit) this.lewat(a.menit);
     if (a.sehat) { s.sehat = jepit(s.sehat + a.sehat, 1, 10); this.kabar(a.sehat > 0 ? 'Sehatmu naik' : 'Sehatmu turun', a.sehat > 0 ? 'baik' : 'buruk'); }
@@ -219,10 +234,11 @@ export class Hari extends EventTarget {
     if (a.untung) { if (this.acak() < a.untung[0]) { this.dapat(a.untung[1], untuk); baris.push(['layar', 'Kamu menang. Skakmatnya baru dia sadari dua langkah kemudian.']); } else baris.push(['layar', 'Kamu kalah. Rajamu ternyata sudah tidak di papan dari tadi.']); }
     if (a.hansip && s.lirik.n) this.lupakan();
     if (a.ketahuan && this.acak() < a.ketahuan[0]) { baris.push(['warga', 'Yang amplopnya kosong siapa, ya? Nomor tujuh belas?']); this.namaBaik(a.ketahuan[1]); }
+    if (a.nama) this.namaBaik(a.nama); if (a.lamar) s.lamar = true;
     if (a.level) { this.naikDicari(a.level); kejar = true; }
     return { baris, kejar };
   }
-  lewatiKejadian(k) { this.s.acak.hasil[k.id] = -1; }
+  lewatiKejadian(k) { (k.langka ? this.s.momen.temu : this.s.acak.hasil)[k.id] ??= -1; }
 
   // ---- jualan keliling ----
   ambilDagangan(mahal) { this.bayar(ATUR.jualan.modal, 'Modal jualan'); this.s.shift.jualan++; this.s.jualan = { sisa: ATUR.jualan.isi, laku: 0, mahal, razia: false }; }
@@ -360,7 +376,7 @@ export class Hari extends EventTarget {
     if (s.tabrak.tunda) this.tabrakLari(s.tabrak.tunda.saksi, s.tabrak.tunda.id);
     if (s.motor.ada) this.kembaliMotor(ATUR.denda); if (s.sewaan) this.kembaliSewa(s.sewaan.jenis === 'mobil' ? ATUR.mobil.telat : ATUR.denda);
     if (s.curian) s.maling.motor.push({ i: s.curian.i, akhir: 'ditinggal', ganti: false });
-    s.alasan = [];
+    this.pesanDidiamkan(); s.alasan = [];
     if (s.makan < 2) { s.sehat--; s.alasan.push(s.makan ? 'cuma makan sekali' : 'tidak makan'); }
     if (s.tenaga < 15) { s.sehat--; s.alasan.push('terlalu capek'); }
     s.sehat = Math.max(0, s.sehat); s.tamat = true;

@@ -30,10 +30,11 @@
   <p id="celetuk" hidden></p>
   <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
   <p id="laju" hidden></p>
+  <button id="foto" hidden>Foto momen ini <kbd>C</kbd></button>
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
   <div id="laga" hidden><button id="pukul">Pukul <kbd>F</kbd></button><button id="tendang">Tendang <kbd>G</kbd></button></div>
   </div>
-  <div id="tombol"><button id="lari" aria-pressed="false">Lari</button><button id="radio" hidden>Radio <kbd>R</kbd></button><button id="buka-koper">Koper <kbd>I</kbd></button><button id="buka-menu">Menu <kbd>Esc</kbd></button></div>
+  <div id="tombol"><button id="lari" aria-pressed="false">Lari</button><button id="radio" hidden>Radio <kbd>R</kbd></button><button id="buka-hp">Ponsel <kbd>P</kbd><em id="hp-baru" hidden></em></button><button id="buka-koper">Koper <kbd>I</kbd></button><button id="buka-menu">Menu <kbd>Esc</kbd></button></div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 </div>
 
@@ -41,13 +42,17 @@
 
 <div class="layar" id="koper" hidden><div class="isi"><header><h2>Koper</h2><button data-tutup>Tutup</button></header><div id="kotak"></div><div id="rinci"></div><h3>Utang dan tagihan</h3><ul id="tagihan"></ul><h3>Orang yang mulai kenal kamu</h3><ul id="kenal"></ul></div></div>
 
-<div class="layar" id="peta" hidden><div class="isi"><header><h2>Peta</h2><button data-tutup>Tutup</button></header><canvas aria-label="Peta kampung"></canvas></div></div>
+<div class="layar" id="peta" hidden><div class="isi"><header><h2>Peta</h2><button data-tutup>Tutup</button></header><canvas aria-label="Peta kampung"></canvas><h3>Tunjukkan jalan ke</h3><div id="tempat"></div></div></div>
+
+<div class="layar" id="ponsel" hidden><div class="hp"><header><button id="hp-kembali" aria-label="Kembali" hidden>‹</button><b id="hp-judul"></b><button data-tutup>Tutup</button></header><div id="hp-isi"></div></div></div>
+
+<div class="layar" id="kartu-bagi" role="dialog" aria-label="Kartu untuk dibagikan" hidden><div><img id="k-gambar" alt=""><p id="k-pesan" role="status"></p><nav><button id="k-bagi">Bagikan</button><button id="k-simpan">Simpan</button><button id="k-tutup">Tutup</button></nav></div></div>
 
 <div class="layar" id="menu" hidden><div class="isi kecil"><header><h2>Menu</h2><button data-tutup>Lanjut main</button></header>
   <label><input type="checkbox" id="suara" checked> Suara</label>
   <label>Suara tokoh <input type="range" id="volume" min="0" max="100" step="5"></label>
   <label><input type="checkbox" id="hantu" checked> Hantu boleh muncul</label>
-  <p>Jalan: W A S D atau panah. Lari: Shift. Bicara, ambil, naik dan turun kendaraan: E. Batalkan pesanan ojol: X. Jaga toko, jaga stand es teh, dan jualan: cari tanda $, E, dan P di peta. Kalau diserang preman, pukul: F, tendang: G. Ganti stasiun radio di kendaraan, bis, dan warung Bu Tini: R. Koper: I. Peta: M. Di motor, mobil, dan becak: W gas, S rem, A dan D belok, Spasi klakson. Seret layar untuk memutar kamera, gulir untuk mendekat.</p>
+  <p>Jalan: W A S D atau panah. Lari: Shift. Bicara, ambil, naik dan turun kendaraan: E. Batalkan pesanan ojol: X. Jaga toko, jaga stand es teh, dan jualan: cari tanda $, E, dan P di peta. Kalau diserang preman, pukul: F, tendang: G. Ganti stasiun radio di kendaraan, bis, dan warung Bu Tini: R. Koper: I. Ponsel: P. Foto: C. Peta: M. Di motor, mobil, dan becak: W gas, S rem, A dan D belok, Spasi klakson. Seret layar untuk memutar kamera, gulir untuk mendekat.</p>
   <p id="dukung-menu" hidden></p>
   <p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0). Suara dibuat dengan AI (VoxCPM2).<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p>
   <button id="ulang">Ulangi hari dari pagi</button></div></div>
@@ -64,7 +69,7 @@
 <div class="layar" id="akhir" hidden><div class="isi"><p id="a-hari">Hari pertama selesai</p><h2 id="a-judul"></h2><p id="a-teks"></p>
   <div id="a-angka"></div><div id="a-kolom"><div><h3>Uang hari ini</h3><table id="a-uang"></table></div><div><h3>Yang ikut ke besok</h3><ul id="a-ingat"></ul></div></div>
   <p id="dukung-akhir" hidden></p>
-  <button id="lagi">Main lagi dari pagi</button><small>Hari kedua sedang dibuat.</small></div></div>
+  <button id="a-kartu">Bagikan kartu hari ini</button><button id="lagi">Main lagi dari pagi</button><small>Hari kedua sedang dibuat.</small></div></div>
 <div id="gelap" aria-hidden="true"><p></p></div>
 <script type="module" src="./src/main.js"></script>
 </body>

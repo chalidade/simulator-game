@@ -103,7 +103,8 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const KURSI = { becak: [0, 0, 0], hatchback: [0, 0, 0], keluarga: [-.023, .089, -.04] };
 
   /** pemain: yang harus direm oleh lalu lintas (kosong selama dia di dalam bis); titik: letak pemain. */
-  function update(dt, jam, pemain, titik, camera) {
+  function update(dt, jam, pemain, titik, camera, kosong = null) {      // kosong: { x, z, r } tempat yang tidak boleh ada kendaraan atau orang lewat di fotonya
+    const halangi = (o) => kosong && !o.tetap && Math.hypot(o.x - kosong.x, o.z - kosong.z) < kosong.r;
     pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
     for (const c of kendaraan) {
       const raya = Math.abs(c.z - DATAR[2].p) < 5; let mau = c.v0 * (sibuk && raya ? (c.jenis === 'motor' ? .55 : .24) : 1), sx = Math.sin(c.h), sz = Math.cos(c.h), halang = false;
@@ -119,7 +120,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
       c.v += Math.max(-9 * dt, Math.min(2.4 * dt, mau - c.v)); if (c.v < .02) c.v = 0; c.s = (c.s + c.v * dt) % c.j.panjang;
       const p = diJalur(c.j, c.s, Math.min(c.k, c.j.titik.length - 1)); c.x = p.x; c.z = p.z; c.k = p.k; const b = Math.atan2(Math.sin(p.h - c.h), Math.cos(p.h - c.h)); c.h += b * Math.min(1, dt * 7); if (Math.abs(b) > 2) c.h = p.h;
       if (malam && (c.halte ? !c.isi : c.id % 3)) continue;
-      const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.jenis];      // jangan menggambar kendaraan yang sedang menembus kamera
+      const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || halangi(c) || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.jenis];      // jangan menggambar kendaraan yang sedang menembus kamera
       pasang(d < 11 || !J.jauh ? J.dekat : J.jauh, c, -.12, 1, c.rupa.warna); if (c.jenis === 'motor') pasang(c.ojol ? J.ojol : J.warga, c, -.12); else if (KURSI[c.jenis] && (d < 11 || c.jenis === 'becak')) pengemudi(JENIS[c.jenis === 'becak' ? 'becak' : 'keluarga'].sopir, c, KURSI[c.jenis]);
     }
     for (const p of pemburu) if (lihat(p, 130)) { pasang(MOTOR['motor-matic'].dekat, p, -.12, 1, CAT_MOTOR[0]); pasang(MOTOR['motor-matic'].warga, p, -.12); }
@@ -135,7 +136,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
         const [ax, az] = taruh(o.s + o.arah * 1.2, t.o), penuh = dekat(ax, az).some((b) => ax > b.x0 - .3 && ax < b.x1 + .3 && az > b.z0 - .3 && az < b.z1 + .3); o.o += ((penuh ? t.o - Math.sign(t.o) * 1.15 : t.o) - o.o) * Math.min(1, dt * 2.2);
         const [x, z] = taruh(o.s, o.o); o.h = t.datar ? o.arah * Math.PI / 2 : o.arah > 0 ? 0 : Math.PI; o.x = x; o.z = z;
       }
-      const d = lihat(o, 75); o.jauh = !d; if (d) pasang(langkah[o.rupa][o.diam ? 8 : Math.floor(o.fase) % 8], o, tinggi(o.x, o.z), o.skala);
+      const d = lihat(o, 75); o.jauh = !d; if (d && !halangi(o)) pasang(langkah[o.rupa][o.diam ? o.gaya ?? 8 : Math.floor(o.fase) % 8], o, tinggi(o.x, o.z), o.skala);
     });
     for (const r of langkah) for (const k of r) k.tutup();
   }
