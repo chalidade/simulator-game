@@ -3,19 +3,23 @@ import { glbLoader, tertanam } from './loader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Everyday Indonesian props from "Asia 3D Assets" by PandhuWibowo (CC BY 4.0), pictures reduced.
-export const NAMES = ['angkot', 'pickup_truck', 'underbone_motorcycle', 'bakso_cart_printed', 'utility_pole', 'small_mosque', 'plastic_stool', 'plastic_chair', 'delivery_bag',
+export const NAMES = ['angkot', 'pickup_truck', 'bakso_cart_printed', 'utility_pole', 'small_mosque', 'plastic_stool', 'plastic_chair', 'delivery_bag',
   'goods_sack', 'market_umbrella', 'gas_cylinder', 'water_gallon', 'coffee_sachets', 'instant_noodle_pack', 'instant_noodle_cup', 'tea_bottle', 'chili_sauce', 'energy_drink', 'condensed_milk',
-  'fuel_station', 'market_stall', 'traffic_light', 'banana_plant', 'coconut_palm', 'mango_tree', 'city_bus', 'becak', 'angkot_jauh', 'underbone_motorcycle_jauh'];
+  'fuel_station', 'market_stall', 'traffic_light', 'banana_plant', 'coconut_palm', 'mango_tree', 'city_bus', 'angkot_jauh'];
+// Kendaraan buatan sendiri dari proyek character-3d, disederhanakan oleh tools/ambil-kendaraan.mjs.
+const KENDARAAN = ['motor-matic', 'motor-trail', 'becak', 'mobil-hatchback', 'mobil-keluarga'].flatMap((n) => [n, `${n}_jauh`]);
 
 // Bahan polos (tanpa gambar) digabung jadi tiga saja, warnanya dipindah ke titik. Satu motor tadinya butuh 19 kali gambar.
-const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 } };
+// `cat` putih, diwarnai per kendaraan.
+const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 }, cat: { metalness: .15, roughness: .34 }, kaca: { metalness: 0, roughness: .05, transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false } };
 for (const k in POLOS) POLOS[k] = Object.assign(new THREE.MeshStandardMaterial({ ...POLOS[k], vertexColors: true }), { name: k });
 
 /** Load every prop as one geometry per material, so many copies stay cheap to draw. */
 export async function loadProps() {
   const loader = glbLoader(), out = {};
-  await Promise.all(NAMES.map(async (name) => {
-    const isi = await tertanam(`glb-${name}`), gltf = isi ? await loader.parseAsync(isi, '') : await loader.loadAsync(new URL(`../vendor/asia-3d-assets/${name}.glb`, import.meta.url).href);
+  await Promise.all([...NAMES, ...KENDARAAN].map(async (name) => {
+    const isi = await tertanam(`glb-${name}`), gltf = isi ? await loader.parseAsync(isi, '') : await loader.loadAsync(new URL(`../vendor/${KENDARAAN.includes(name) ? 'kendaraan' : 'asia-3d-assets'}/${name}.glb`, import.meta.url).href);
+    if (KENDARAAN.includes(name)) return kendaraan(out, name, gltf.scene);
     const by = new Map();
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((o) => {
@@ -41,15 +45,42 @@ export async function loadProps() {
   return out;
 }
 
+/** Kendaraan: bahannya diganti dengan yang dipakai bersama. Yang bisa bergerak disimpan utuh di out.rakitan. */
+function kendaraan(out, name, scene) {
+  scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });
+  const datar = () => { const by = new Map(); scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isMesh) return; const g = polosin(o.geometry).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); }); return [...by].map(([material, l]) => ({ material, geometry: Object.assign(mergeGeometries(l), { name }) })); };
+  out[name] = datar(); const kaki = scene.getObjectByName('Stand'); if (!kaki) return;
+  (out.rakitan ??= {})[name] = scene; standar(scene, true); out[`${name}_parkir`] = datar(); standar(scene, false);
+}
+/** Ubah angka ringkas di berkas menjadi angka biasa supaya bisa dipindah dan digabung. */
+function polosin(g) {
+  const b = new THREE.BufferGeometry(), n = g.attributes.position.count; b.setIndex(g.index.clone());
+  for (const [k, u] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = g.attributes[k], f = new Float32Array(n * u); if (k === 'uv' && !a) continue; for (let i = 0; i < n; i++) for (let q = 0; q < u; q++) f[i * u + q] = a.getComponent(i, q); b.setAttribute(k, new THREE.BufferAttribute(f, u)); }
+  return b;
+}
+/** Turunkan atau lipat standar motor. Standar samping membuat motornya sedikit miring. */
+export function standar(motor, turun) {
+  const s = motor.getObjectByName('Stand'), a = motor.getObjectByName('Vehicle').userData.standAngle; s.rotation.x = turun ? a : 0;
+  motor.getObjectByName('Vehicle').rotation.z = turun && Math.abs(s.position.x) > .02 ? -.13 : 0;
+}
+
 /** Put copies of a prop in the scene. at: [x, y, z, turn, scale] */
-export function place(parent, prop, at, shadow = true) {
+export function place(parent, prop, at, shadow = true, warna = null) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   for (const { geometry, material } of prop) {
     const mesh = new THREE.InstancedMesh(geometry, material, at.length);
     at.forEach(([x, y, z, turn = 0, s = 1], i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, turn), new THREE.Vector3(s, s, s))));
+    if (warna && material === POLOS.cat) at.forEach((_, i) => mesh.setColorAt(i, WARNA.set(warna[i % warna.length])));
     mesh.castShadow = shadow && !material.transparent; mesh.receiveShadow = true;
     parent.add(mesh);
   }
+}
+
+const WARNA = new THREE.Color();
+export const bisaDicat = (material) => material === POLOS.cat;
+/** Motor yang rodanya berputar dan setangnya berbelok. */
+export function rakit(props, name, warna) {
+  const g = props.rakitan[name].clone(true), cat = POLOS.cat.clone(); cat.color.set(warna); g.traverse((o) => { if (o.isMesh && bisaDicat(o.material)) o.material = cat; }); return { g, cat };
 }
 
 /** One movable copy. */

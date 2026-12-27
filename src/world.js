@@ -160,7 +160,7 @@ export function buildWorld(scene, props, photo) {
   for (const [x0, x1, c, t] of shops) { b.box('zinc', '#aab0b2', x0 + .2, x1 - .2, 0, 2.3, -.22, -.16); sign(x1 - x0 - .3, .7, (x0 + x1) / 2, 2.85, -.17, 0, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .5}px ${FONT}`; g.fillText(t, w / 2, h / 2, w * .92); }); }
 
   // parked motorbikes, one with Mas Yanto's bag
-  place(scene, props.underbone_motorcycle, [[-6.3, 0, 1.8, .5], [-7.4, 0, 1.9, .62], [1.18, 0, -27.6, Math.PI]]);
+  place(scene, props['motor-matic_parkir'], [[-6.3, 0, 1.8, .5], [1.18, 0, -27.6, Math.PI]], true, ['#e8e6df', '#7a1f2b']); place(scene, props['motor-trail_parkir'], [[-7.4, 0, 1.9, .62]], true, ['#1c5f3a']);
   block(-6.8, -5.8, 1.2, 2.4, 1); block(-7.9, -6.9, 1.35, 2.5, 1); block(.85, 1.5, -28.5, -26.7, 1);
   // the bakso cart whose owner is always just away
   place(scene, props.bakso_cart_printed, [[5.2, 0, 1.15, 0]]); block(4.1, 6.3, .6, 1.7, 1); place(scene, props.market_umbrella, [[7.1, 0, 1.6, .3]]); block(7.0, 7.2, 1.5, 1.7, 3);

@@ -20,12 +20,13 @@ export const EXPRESSIONS = {
   surprised: { browUp: 1, eyesWide: 1, mouthOpen: 0.7 },
   thinking: { browDown: 0.35, browInnerUp: 0.3, pucker: 0.35, squint: 0.3 },
 };
-const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy' };
+const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised' };
 
 /**
  * A controllable human. Add `character.object` to a scene, call `move()` with the wanted
  * direction and `update(dt)` once per frame. Everything else is one call per action:
- * `jump()`, `wave()`, `dance()`, `spin()`, `sit(seat)` and `stand()`. The face is separate and
+ * `jump()`, `wave()`, `dance()`, `spin()`, `sit(seat)`, `stand()`, `punch()`, `kick()`, `hit()`, `fall()`,
+ * `getUp()`, `handsUp()`, and `ride(vehicle, clip)` with `leave()`. The face is separate and
  * works during any action: `express(name)` and `talk(seconds)`. He blinks by himself.
  */
 export class Character extends THREE.EventDispatcher {
@@ -71,7 +72,7 @@ export class Character extends THREE.EventDispatcher {
       this.actions[clip.name] = action;
     }
     this.weights = Object.fromEntries(Object.keys(this.actions).map((n) => [n, n === 'Idle' ? 1 : 0]));
-    this.state = 'free'; // free | action | approach | sitDown | sitting | standUp
+    this.state = 'free'; // free | action | approach | sitDown | sitting | standUp | down | getUp | pose | riding
     this.speed = 0;
     this.phase = 0;
     this.wish = new THREE.Vector3();
@@ -92,6 +93,9 @@ export class Character extends THREE.EventDispatcher {
     if (this.state === 'sitting') return 'SitIdle';
     if (this.state === 'sitDown') return 'SitDown';
     if (this.state === 'standUp') return 'StandUp';
+    if (this.state === 'down') return this.#done() ? 'Lying' : 'Fall';
+    if (this.state === 'getUp') return 'GetUp';
+    if (this.state === 'pose' || this.state === 'riding') return this.current;
     if (this.spinLeft) return 'Spin';
     return this.speed > (WALK_SPEED + RUN_SPEED) / 2 ? 'Run' : this.speed > 0.15 ? 'Walk' : 'Idle';
   }
@@ -108,7 +112,8 @@ export class Character extends THREE.EventDispatcher {
     if (this.wish.lengthSq() < 0.01) return;
     this.spinLeft = 0;
     if (this.state === 'sitting') this.stand();
-    else if (this.state === 'approach') this.state = 'free';
+    else if (this.state === 'down') this.getUp();
+    else if (this.state === 'approach' || this.state === 'pose') this.state = 'free';
     else if (this.state === 'action' && this.current !== 'Jump') this.state = 'free';
   }
 
@@ -119,6 +124,70 @@ export class Character extends THREE.EventDispatcher {
 
   wave() { return this.#play('Wave'); }
   dance() { return this.#play('Dance'); }
+
+  /** Hit and kick with the right hand and foot. They land `info.Punch.hit` and `info.Kick.hit` seconds in. */
+  punch() { return this.#play('Punch'); }
+  kick() { return this.#play('Kick'); }
+  /** Stagger back from a blow. */
+  hit() { return this.#play('HitReact'); }
+
+  /** Fall on his back and stay there until `getUp()`, or until asked to walk. */
+  fall() {
+    if (!['free', 'action', 'pose'].includes(this.state) || !this.actions.Fall) return false;
+    this.spinLeft = 0;
+    this.#start('Fall');
+    this.state = 'down';
+    return true;
+  }
+
+  getUp() {
+    if (this.state !== 'down' || !this.#done()) return false;
+    this.#start('GetUp');
+    this.state = 'getUp';
+    return true;
+  }
+
+  /** Stand with raised hands. `handsUp(false)` lowers them, and so does walking. */
+  handsUp(on = true) {
+    if (!on) { if (this.state === 'pose') this.state = 'free'; return true; }
+    if (this.state !== 'free' && this.state !== 'action') return false;
+    this.#start('HandsUp');
+    this.state = 'pose';
+    return true;
+  }
+
+  /**
+   * Get on a vehicle at once. He becomes a child of it and moves along.
+   * @param {THREE.Object3D} vehicle a model from the vehicle builder, or `Vehicle.object`
+   * @param {string} clip RideScooter, RideTrail, RidePillion, Pedal or Drive
+   * @param {number[]} [seat] where he sits, in the vehicle's space; default: the seat the clip was made for
+   */
+  ride(vehicle, clip, seat = this.info[clip]?.seat) {
+    if (!this.actions[clip] || this.state === 'riding') return false;
+    this.ground = this.object.parent;
+    vehicle.add(this.object);
+    this.object.position.fromArray(seat).sub(new THREE.Vector3().fromArray(this.info[clip].seat));
+    this.object.rotation.set(0, 0, 0);
+    this.speed = this.spinLeft = 0;
+    this.#start(clip);
+    this.state = 'riding';
+    return true;
+  }
+
+  /** Step off, `aside` metres to the left of the vehicle's middle. */
+  leave(aside = 0.75) {
+    if (this.state !== 'riding') return false;
+    const vehicle = this.object.parent;
+    const p = vehicle.localToWorld(new THREE.Vector3(aside, 0, -0.1));
+    const ahead = vehicle.localToWorld(new THREE.Vector3(aside, 0, 0.9)).sub(p);
+    p.y = vehicle.getWorldPosition(new THREE.Vector3()).y; // the vehicle may be leaning
+    this.ground.add(this.object);
+    this.ground.worldToLocal(p);
+    this.object.position.set(p.x, p.y, p.z);
+    this.heading = Math.atan2(ahead.x, ahead.z);
+    this.state = 'free';
+    return true;
+  }
 
   /**
    * Change the face. It stays until changed, or for `seconds` if given.
@@ -172,7 +241,8 @@ export class Character extends THREE.EventDispatcher {
   }
 
   #play(name, at) {
-    if (this.state !== 'free' && !(this.state === 'action' && this.current !== 'Jump')) return false;
+    if (!this.actions[name]) return false;
+    if (this.state !== 'free' && this.state !== 'pose' && !(this.state === 'action' && this.current !== 'Jump')) return false;
     this.spinLeft = 0;
     this.#start(name, at);
     this.state = 'action';
@@ -222,7 +292,7 @@ export class Character extends THREE.EventDispatcher {
       }
     }
     if (this.state === 'sitDown' && this.#done()) this.state = 'sitting';
-    if (this.state === 'standUp' && this.#done()) this.state = 'free';
+    if ((this.state === 'standUp' || this.state === 'getUp') && this.#done()) this.state = 'free';
     if (this.state === 'action' && this.#done(0.05)) this.state = 'free';
 
     // heading and travel
@@ -241,7 +311,7 @@ export class Character extends THREE.EventDispatcher {
     }
     this.speed = damp(this.speed, target, target > this.speed ? 6 : 9, dt);
     if (this.speed < 0.01) this.speed = 0;
-    if (this.state !== 'approach' || this.speed > 0.2) {
+    if (this.state !== 'riding' && (this.state !== 'approach' || this.speed > 0.2)) {
       this.position.x += Math.sin(this.heading) * this.speed * dt;
       this.position.z += Math.cos(this.heading) * this.speed * dt;
     }
@@ -291,9 +361,9 @@ export class Character extends THREE.EventDispatcher {
     const walk = this.info.Walk.speed;
     const run = this.info.Run.speed;
     let rate = 10;
-    if (this.state === 'action' || this.state === 'sitDown' || this.state === 'standUp') {
+    if (this.state === 'action' || ['sitDown', 'standUp', 'down', 'getUp', 'pose', 'riding'].includes(this.state)) {
       goal[this.current] = 1;
-      rate = this.state === 'action' ? 12 : 25;
+      rate = { action: this.info[this.current].hit ? 30 : 12, pose: 9, riding: 60 }[this.state] ?? 25;
     } else if (this.state === 'sitting') {
       goal.SitIdle = 1;
       rate = 25;

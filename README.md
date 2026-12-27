@@ -42,8 +42,9 @@ Toko dan produk memakai nama parodi sampai ada kerja sama. Semuanya ada di `src/
 
 ## Memperbarui karakter dan properti
 
-- `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Cahaya dan langitnya juga diambil dari demo karakter (`src/sky.js`). Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah.
+- `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Jangan dijalankan sebelum gerak naik motor dan berkelahi ada di sana, karena versi di sini lebih baru. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Cahaya dan langitnya juga diambil dari demo karakter (`src/sky.js`). Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah.
 - `python3 tools/ambil-properti.py <folder asia-3d-assets>` mengambil ulang properti jalan.
+- `node tools/ambil-kendaraan.mjs <folder berisi GLB kendaraan>` membuat salinan ringan motor, becak, dan mobil di `vendor/kendaraan`. Warna catnya dipilih game (`PARKIRAN` dan `MOTOR_YANTO` di `src/data.js`, `CAT_MOTOR` dan `CAT_MOBIL` di `src/ramai.js`).
 
 ## Lisensi
 
@@ -53,4 +54,5 @@ Bukan open source. Kode boleh dilihat, tapi pemakaian apa pun butuh izin tertuli
 
 - "Asia 3D Assets" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahannya dicatat di [CREDITS.md](vendor/asia-3d-assets/CREDITS.md).
 - Karakter 3D oleh chalidade, https://github.com/chalidade/character-3d, dengan [lisensinya sendiri](vendor/character-3d/LICENSE.md). Bahan dasar dan gerakannya: lihat [CREDITS.md](vendor/character-3d/CREDITS.md).
+- Motor, becak, dan mobil di `vendor/kendaraan` buatan sendiri dan mengikuti lisensi repo ini.
 - Mesin 3D: three.js (MIT).

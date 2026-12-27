@@ -1,14 +1,21 @@
 import * as THREE from 'three';
 import { ATUR } from './data.js';
-import { single } from './props.js';
+import { rakit, standar } from './props.js';
 import { tinggi } from './peta.js';
 
 /** Motor yang dikendarai pemain. Tidak tahu soal uang atau pesanan. */
 export class Motor {
-  constructor(props) {
-    this.object = new THREE.Group(); this.badan = single(props.underbone_motorcycle); this.object.add(this.badan); this.object.visible = false;
+  /** rupa: [nama model, warna cat] */
+  constructor(props, rupa) {
+    this.object = new THREE.Group(); this.badan = new THREE.Group(); this.object.add(this.badan); this.object.visible = false; this.props = props; this.dipakai = false; this.rupa(rupa);
     this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = 0; this.miring = 0;
   }
+  rupa([nama, warna]) {
+    if (this.nama !== nama) { if (this.bentuk) { this.badan.remove(this.bentuk.g); this.bentuk.cat.dispose(); } this.nama = nama; this.bentuk = rakit(this.props, nama, warna); this.badan.add(this.bentuk.g); const cari = (n) => this.bentuk.g.getObjectByName(n); this.setang = cari('Steer'); this.roda = [cari('WheelFront'), cari('WheelRear')]; this.jari = cari('Vehicle').userData.wheelRadius; standar(this.bentuk.g, !this.dipakai); }
+    this.bentuk.cat.color.set(warna);
+  }
+  /** Standar dilipat saat dinaiki, diturunkan saat ditinggal. */
+  pakai(ya) { if (ya === this.dipakai) return; this.dipakai = ya; standar(this.bentuk.g, !ya); }
   taruh(x, z, h) { Object.assign(this, { x, z, h, v: 0, belok: 0, miring: 0, y: tinggi(x, z) }); this.#pasang(0); }
 
   /** gas -1..1, belok -1..1 (positif ke kanan). geser(p) mendorong titik keluar dari tembok. Mengembalikan keras benturan. */
@@ -29,10 +36,11 @@ export class Motor {
   #pasang(dt) {
     this.y += (tinggi(this.x, this.z) - this.y) * Math.min(1, dt * 14); this.miring += (this.belok * Math.min(1, Math.abs(this.v) / 7) * .42 - this.miring) * Math.min(1, dt * 6);
     this.object.position.set(this.x, this.y, this.z); this.object.rotation.set(0, this.h, 0); this.badan.rotation.z = this.miring;
+    this.setang.rotation.y = -this.belok * .5 / (1 + Math.abs(this.v) * .35); this.roda.forEach((r, i) => { r.rotation.x = (r.rotation.x + this.v * dt / this.jari[i]) % (Math.PI * 2); });
   }
-  /** Dudukkan orang di motor. mundur: jarak ke belakang dari pengemudi. */
-  dudukkan(orang, mundur = 0) {
-    const sx = Math.sin(this.h), sz = Math.cos(this.h), f = ATUR.motor.duduk.maju - mundur, o = orang.object, naik = ATUR.motor.duduk.naik * (orang.look?.height ?? 1) + (mundur ? .05 : 0);
-    o.position.set(this.x + sx * f - sz * this.miring * -.3, this.y + naik, this.z + sz * f + sx * this.miring * -.3); o.rotation.set(0, this.h, this.miring);
+  /** Letakkan orang yang sedang memutar klip naik motor. Klipnya dibuat untuk tinggi 1, jadi joknya disamakan dulu. */
+  dudukkan(orang) {
+    const [, y, z] = orang.info[orang.current].seat, beda = 1 - (orang.look?.height ?? 1), sx = Math.sin(this.h), sz = Math.cos(this.h), o = orang.object;
+    o.position.set(this.x + sx * z * beda, this.y + y * beda, this.z + sz * z * beda); o.rotation.set(0, this.h, this.miring);
   }
 }

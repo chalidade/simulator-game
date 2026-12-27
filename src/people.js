@@ -317,19 +317,13 @@ const POSES = {
   // look at a phone in the right hand
   ponsel: [['Arm', 'ForeArm', [.16, -1, .22], 'Right'], ['ForeArm', 'Hand', [-.42, .62, 1], 'Right']],
   // hold a note book against the body
-  // duduk di motor: tangan ke setang, atau di paha untuk yang dibonceng
-  motor: [['UpLeg', 'Leg', [.3, -.42, 1]], ['Leg', 'Foot', [-.06, -1, -.42]], ['Foot', 'ToeBase', [.08, -.3, 1]], ['Arm', 'ForeArm', [.36, -.9, .55]], ['ForeArm', 'Hand', [.02, -.1, 1]]],
-  bonceng: [['UpLeg', 'Leg', [.34, -.4, 1]], ['Leg', 'Foot', [-.06, -1, -.3]], ['Foot', 'ToeBase', [.08, -.25, 1]], ['Arm', 'ForeArm', [.16, -1, .25]], ['ForeArm', 'Hand', [-.1, -.35, 1]]],
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
 };
 
-// Gerak berkelahi: [tulang, anak, arah awal, arah di puncak, sisi]. Dipakai sampai karakter punya klipnya sendiri.
-const SIAGA = [['Arm', 'ForeArm', [.3, -1, .35]], ['ForeArm', 'Hand', [-.3, .75, .8]]];
+// Gerak tambahan di atas klip: [tulang, anak, arah awal, arah di puncak, sisi].
 const LAGA = {
-  pukul: [...SIAGA.map(([a, b, d]) => [a, b, d, d, 'Left']), ['Arm', 'ForeArm', [.3, -1, .1], [-.12, .02, 1], 'Right'], ['ForeArm', 'Hand', [-.3, .75, .8], [-.18, .06, 1], 'Right']],
-  tendang: [...SIAGA.map(([a, b, d]) => [a, b, d, d]), ['UpLeg', 'Leg', [.06, -1, .05], [.02, -.18, 1], 'Right'], ['Leg', 'Foot', [0, -1, -.25], [0, -.05, 1], 'Right']],
-  kena: [['Arm', 'ForeArm', [.2, -1, .05], [.75, -.5, .6]], ['ForeArm', 'Hand', [.05, -1, .2], [.2, .5, 1]]],
-  takut: [['Arm', 'ForeArm', [.2, -1, .05], [.75, -.35, .35]], ['ForeArm', 'Hand', [.05, -1, .2], [.1, 1, .25]]],
+  siaga: [['Arm', 'ForeArm', [.3, -1, .35], [.3, -1, .35]], ['ForeArm', 'Hand', [-.3, .75, .8], [-.3, .75, .8]]],
+  kena: [['Arm', 'ForeArm', [.2, -1, .05], [.75, -.5, .6]], ['ForeArm', 'Hand', [.05, -1, .2], [.2, .5, 1]]],      // untuk yang sedang duduk
 };
 /** k: 0 di awal gerak, 1 di puncaknya. */
 export function gerakLaga(person, name, k) {
