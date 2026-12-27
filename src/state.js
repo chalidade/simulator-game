@@ -177,6 +177,10 @@ export class Hari extends EventTarget {
   jualSewaan() { const s = this.s, n = ATUR.mobil.jual; s.sewaan = null; s.pakaiSewa = false; s.ojek = null; s.tanda.jualSewaan = true; s.maling.hasil += n; s.maling.dikenali = true; s.jejakKotor += 2; this.dapat(n, 'Jual mobil rental'); this.namaBaik(-3); this.#umum('ojek'); this.#umum('sewa'); this.#jadiBuron('Rentalnya memegang KTP-mu. Kamu buronan.'); }
   razia() { const s = this.s; s.tanda.razia = true; const b = Math.min(ATUR.becak.razia, s.uang); if (b) this.bayar(b, 'Razia becak'); if (b < ATUR.becak.razia) this.utang(ATUR.becak.razia - b, 'Denda razia becak'); }
 
+  naikBis() { this.bayar(ATUR.bis.ongkos, 'Ongkos bis'); this.s.tanda.bis = (this.s.tanda.bis ?? 0) + 1; }
+  /** Tidak bayar. Mengembalikan true kalau kernetnya tahu. */
+  bisGelap() { this.s.jejakKotor++; return this.acak() < ATUR.bis.gelapPeluang; }
+
   // ---- menabrak orang ----
   menabrak(saksi, id) { this.s.tabrak.tunda = { saksi, id }; if (this.goyang()) this.goyang(); }
   /** Tersenggol pelan: dimarahi. Yang ketiga kali jadi omongan. */
@@ -246,6 +250,8 @@ export class Hari extends EventTarget {
     const s = this.s, P = ATUR.preman, n = Math.min(P.rampasMaks, Math.round(s.uang * P.rampas / 5) * 5); s.preman.kalah++; if (n) this.bayar(n, 'Diambil preman');
     if (tempat) { s.preman.selesai[tempat] = 'kalah'; this.namaBaik(1); } this.pingsan();
   }
+  /** Warga datang kalau namamu cukup baik. */
+  panggilWarga(tempat) { const s = this.s; if (s.nama < ATUR.preman.warga) return false; s.preman.selesai[tempat] = 'warga'; this.namaBaik(1); return true; }
   bayarPreman(tempat) { this.bayar(ATUR.preman.jatah, 'Uang keamanan'); this.s.preman.selesai[tempat] = 'bayar'; this.#dendam(); }
   lewatPreman(tempat) { this.s.preman.selesai[tempat] = 'lewat'; this.namaBaik(-1); }
   balasDatang() { this.s.preman.dendam = null; }

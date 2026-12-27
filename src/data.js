@@ -26,9 +26,10 @@ export const ATUR = {
   dibocorkan: [.75, .5], jedaBuron: [30, 120], ongkosKabur: 150,   // peluang jadi buronan setelah menjual, dan berapa menit kemudian (dikenali, tidak dikenali)
   kejar: { laju: 8.3, lajuLari: 3.1, gas: 3.4, jarak: 20, lolos: 50, lama: 50, tunda: 6, tangkap: 2.6 },   // meter dan detik sungguhan
   // berkelahi. Waktu dalam detik, jarak dalam meter
-  laga: { pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
+  laga: { bebas: false,        // false: hanya melawan preman, untuk membela diri atau orang lain. true: siapa saja bisa dipukul dan dipalak
+    pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
   // melawan preman itu baik: namanya naik, tapi mereka ingat
-  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, nama: 2, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
+  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
   // menyetir. gas, rem, dan mundur dalam meter per detik kuadrat; dorong: laju kalau bensin (atau tenaga) habis
   setir: { mobil: { maks: 14, gas: 4.4, rem: 12, mundur: 2.6, dorong: 1.1 }, becak: { maks: 4.6, gas: 2.2, rem: 6, mundur: .9, dorong: 1.9 } },
   mobil: { sewa: 200, bensin: 50, awal: 40, perMeter: .032, penyok: 25, maksPenyok: 250, tutup: 21, telat: 50, jual: 5000 },
@@ -37,6 +38,7 @@ export const ATUR = {
   // menabrak orang: di bawah `pelan` (meter per detik) cuma dimarahi
   tabrak: { pelan: 2.8, obat: 300, menit: 120, damai: 100, damaiMau: .5, nama: 3, jejak: 2, lapor: [.75, .4] },   // lapor: peluang jadi buronan kalau kabur, dilihat orang atau tidak
   curiMobil: { alarm: .8, bobol: 35, lapor: 20, jebakan: [.55, .75], bocor: .8, ganti: 1000, laju: 11.5 },
+  bis: { ongkos: 4, buka: 5, tutup: 22, gelapPeluang: .5 },
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
@@ -61,6 +63,7 @@ export const ORANG = {
   penadah: { nama: 'Bengkel tanpa papan', warna: '#4a4a52' },
   rental: { nama: 'Rental Sampai Rumah', warna: '#2c4a73' },
   juragan: { nama: 'Juragan becak', warna: '#7a4a1a' },
+  kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },
   kucing: { nama: 'Pak Lurah', warna: '#c4702a' },
@@ -197,6 +200,11 @@ export const BECAK = [
   { jenis: 'penumpang', siapa: 'raka', dari: 'warteg', ke: 'becak',
     naik: [['raka', 'Mas, saya baru sekali naik becak. Duduknya di depan? Yang nabrak duluan saya, dong.']], cerita: ['Mas, itu ada motor. Mas. Mas!', 'Seru juga. Saya merem.'], turun: [['raka', 'Kaki saya masih mengayuh sendiri.']] },
   { jenis: 'penumpang', siapa: 'wati', dari: 'rt', ke: 'kos', naik: [['wati', 'Arisan pindah. Yang menang pindah juga, katanya ke Bekasi.']], cerita: ['Pelan-pelan. Arisannya juga belum tentu ada orangnya.'], turun: [['wati', 'Nah, dengar? Sudah ribut. Berarti benar di sini.']] },
+];
+/** Yang terdengar di dalam bis. */
+export const DI_BIS = [
+  ['warga', 'Mas, geser sedikit. Geser sedikit lagi. Nah, sekarang itu tempat saya.'], ['kernet', 'Dompetnya ditaruh depan! Bukan nuduh, pengalaman!'], ['warga', 'Dulu ongkosnya seribu. Busnya juga yang ini.'],
+  ['kernet', 'Pelan-pelan, Pir! Ini bukan bawa karung! Eh, ada karung juga.'], ['warga', 'Saya turun di mana, ya? Tadi ketiduran sejak hari Kamis.'], ['kernet', 'Pintu belakang rusak! Yang mau turun, niatnya dari sekarang!'],
 ];
 const DAFTAR_PESANAN = { ojek: OJEK, taksi: TAKSI, becak: BECAK };
 /** Semua pesanan untuk satu jenis pekerjaan. */
@@ -422,6 +430,9 @@ export const DIALOG = {
   // ---- preman ----
   preman: (g, a, hasil) => ({ baris: [['preman', a.kata], ['layar', a.jumlah > 1 ? `Mereka berdua. ${ORANG[a.korban].nama} melihat ke arahmu, lalu ke tanah.` : `${ORANG[a.korban].nama} melihat ke arahmu, lalu ke tanah.`]], pilihan: [
     { t: '“Lepaskan. Sekarang.” (lawan)', aksi: () => ({ baris: [['kamu', 'Lepaskan. Sekarang.'], ['preman', 'Wah. Ada pahlawan. Pahlawan biasanya namanya jadi nama jalan, tahu kenapa?']], selesai: () => hasil('lawan') }) },
+    { t: 'Panggil warga', aksi: () => { const datang = g.panggilWarga(a.id); return datang
+      ? { baris: [['kamu', 'Pak! Bu! Tolong ke sini sebentar!'], ['warga', 'Ada apa? Oh, kamu lagi. (menggulung lengan) Rumahmu di mana?'], ['preman', '(melihat jam tangan yang tidak ada) Sudah sore. Permisi.']], selesai: () => hasil('warga') }
+      : { baris: [['kamu', 'Pak! Bu! Tolong!'], ['layar', 'Dua jendela ditutup pelan-pelan. Namamu belum cukup dikenal untuk ditolong.'], ['preman', 'Sudah? Sekarang giliran saya yang ngomong.']], selesai: () => hasil('lawan') }; } },
     { t: 'Bayarkan jatahnya', harga: ATUR.preman.jatah, aksi: () => ({ baris: [['preman', 'Nah. Begini kan enak. Besok saya cari kamu lagi.'], [a.korban, 'Harusnya jangan, Mas. Sekarang dia tahu kamu bisa bayar.']], selesai: () => { g.bayarPreman(a.id); hasil('bayar'); } }) },
     { t: 'Bukan urusanku', aksi: () => ({ baris: [['layar', `Kamu berjalan terus. ${ORANG[a.korban].nama} sempat melihat wajahmu.`]], selesai: () => { g.lewatPreman(a.id); hasil('lewat'); } }) }] }),
   diselamatkan: (g, a) => ({ baris: [[a.korban, a.terima]], pilihan: [
@@ -474,6 +485,13 @@ export const DIALOG = {
   jualSewaan: (g) => ({ baris: [['penadah', 'Ini mobil rental. Stikernya masih ada.'], ['kamu', 'KTP saya di sana.'], ['penadah', 'Berarti sampai jam sembilan malam kamu masih orang baik.']], pilihan: [
     { t: `Jual mobil rentalnya, ${rp(ATUR.mobil.jual)}`, aksi: () => ({ baris: [['penadah', 'KTP bisa dibuat lagi. Muka yang susah.']], selesai: () => g.jualSewaan() }) },
     { t: 'Tidak jadi' }] }),
+  // ---- bis ----------------------------------------------------------------------------
+  /** naik(gelap) dipanggil kalau pemain jadi naik. */
+  bis: (g, r, tujuan, naik) => ({ baris: [['kernet', `Rute ${r.nama}! ${r.lewat}! Yang berdiri geser, yang duduk pura-pura tidur!`], ['layar', `Berikutnya berhenti di ${tujuan}.`]], pilihan: [
+    { t: 'Naik', harga: ATUR.bis.ongkos, aksi: () => { g.naikBis(); return { baris: [['kernet', 'Kosong, kosong! (tidak kosong)']], selesai: () => naik(false) }; } },
+    { t: 'Naik lewat pintu belakang, tidak bayar', aksi: () => ({ baris: [['layar', 'Kamu berdiri di belakang orang yang badannya besar.']], selesai: () => naik(true) }) },
+    { t: 'Tidak jadi' }] }),
+  ketahuanBis: (g) => ({ baris: [['kernet', 'Yang belakang! Ongkosnya mana?'], ['kamu', 'Sudah tadi.'], ['kernet', 'Tadi itu kemarin. Turun di depan, ya.'], ['layar', 'Satu bis menoleh. Bahkan yang tidur.']], selesai: () => g.namaBaik(-1) }),
   tempat: (g, t) => ({ baris: [['layar', t]] }),
 
   // ---- pintu rumah ------------------------------------------------------------

@@ -5,7 +5,7 @@ import { place } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
 import { MOBIL_PARKIR } from './data.js';
-import { BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
+import { BIS, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
 // jadi petak yang tidak terlihat kamera tidak ikut digambar.
@@ -181,6 +181,10 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   { // halte
     const x = 36; box('zinc', '#5b7c8a', x - 4, x + 4, 2.6, 2.7, .1, 2.4); for (const e of [-3.8, 3.8]) { box('plain', '#4b4f52', x + e - .06, x + e + .06, 0, 2.6, .3, .42); block(x + e - .1, x + e + .1, .25, .5); } box('kaca', '#9db7c0', x - 3.7, x + 1, .5, 2.2, .2, .24); block(x - 3.8, x + 3.8, .1, .3); box('plain', '#c9ccce', x - 3, x + .6, .42, .47, .45, .85); block(x - 3, x + .6, .4, .85, .5);
     sign(4.4, .6, x - 1, 2.42, 2.42, 0, (g, w, h) => tulis(g, w, h, '#1762a8', '#fff', 'HALTE GANG SEMPIT')); sign(1.1, 1.1, x + 2.4, 1.6, .3, 0, (g, w, h) => { g.fillStyle = '#f7f7f4'; g.beginPath(); g.arc(w / 2, h / 2, w * .46, 0, 7); g.fill(); g.strokeStyle = '#1b1b2a'; g.lineWidth = w * .05; g.stroke(); g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w * .36, h * .62); g.moveTo(w / 2, h / 2); g.lineTo(w * .83, h * .42); g.stroke(); }); lamps.push([x, 2.4, 1.6, 8, '#eef6ff']);
+  }
+  for (const r of BIS) for (const [id, [x, z]] of r.halte) if (id !== 'halte') { // tiang perhentian bis
+    const e = z > 0 ? (z > 50 || z > 8 ? 1 : -1) : -1, q = z + e * .35, X = x + 1.2; add(new THREE.CylinderGeometry(.04, .04, 2.6, 8), 'plain', '#4b4f52', X, 1.3, q); block(X - .06, X + .06, q - .06, q + .06, 2.6);
+    sign(.62, .62, X, 2.3, q - e * .06, e > 0 ? Math.PI : 0, (g, w, h) => { g.fillStyle = '#1762a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .36}px ${FONT}`; g.fillText('BIS', w / 2, h * .34); g.fillStyle = '#ffc914'; g.font = `${h * .4}px ${FONT}`; g.fillText(r.nama, w / 2, h * .74); });
   }
   { // kali, pagar, dan rumah seberang
     const air = new THREE.Mesh(new THREE.PlaneGeometry(340, 17).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6a5f3f', roughness: .12, metalness: .1 })); air.position.set(0, -1.7, -126.4); air.receiveShadow = true; scene.add(air);
