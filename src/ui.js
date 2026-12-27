@@ -3,6 +3,7 @@ import { BUKTI, ENDING, buktiku } from './babak.js';
 import { ingatCerita } from './cerita.js';
 import { BANTU } from './jadwal-data.js';
 import { cariKejadian } from './kejadian.js';
+import { besok } from './quest.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
@@ -23,7 +24,7 @@ const bar = (id, frac, label, low) => put(id, `${Math.round(frac * 100)}|${label
 export function hud(g, laju = null, darah = 100) {
   const s = g.s;
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; });
-  put('tujuan', g.tujuan(), (v) => { $('#tujuan').textContent = v; });
+  put('hari', s.hari, (v) => { $('#hari').textContent = `Hari ${v}`; }); put('tujuan', g.tujuan(), (v) => { $('#tujuan').textContent = v; });
   put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); put('utang', g.totalUtang(), (v) => { $('#utang').hidden = !v; $('#utang b').textContent = rp(v); });
   const w = s.sewa, k = w.status === 'jalan';
   put('sewa', k, (v) => { $('#b-sewa').hidden = !v; });
@@ -137,11 +138,12 @@ export function koper(g, pilihan = null) {
 
 // ---- end of the day ---------------------------------------------------------------------
 export function akhir(g) {
-  const s = g.s, [judul, teks] = penutup(g); $('#a-judul').textContent = judul; $('#a-teks').textContent = teks;
-  const kotak = (l, v, buruk) => { const d = el('div', buruk ? 'buruk' : ''); d.append(el('b', '', v), document.createTextNode(l)); return d; };
-  $('#a-hari').textContent = s.ending ? 'Season 1 tamat' : `Hari ke-${s.hari} selesai`; $('#unduh-koper').hidden = !s.ending; $('#a-kartu').textContent = s.ending ? 'Bagikan kartu ending' : 'Bagikan kartu hari ini'; $('#a-angka').replaceChildren(kotak('Uang', rp(s.uang), s.uang < 0), kotak('Utang', rp(g.totalUtang()), g.totalUtang() > 0), kotak(s.alasan.length ? `Sehat, ${s.alasan.join(' dan ')}` : 'Sehat', `${s.sehat}`, s.alasan.length), kotak('Nama baik', `${s.nama}`));
-  const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n);
-  $('#a-uang').replaceChildren(...[['Uang pagi tadi', s.uangPagi], ...sum].map(([k, n], i) => { const r = el('tr'); r.append(el('td', '', k), el('td', '', i ? `${n > 0 ? '+' : ''}${rp(n)}` : rp(n))); return r; }));
+  const s = g.s, [judul, teks] = penutup(g), tanda = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${rp(Math.abs(n))}`; $('#a-judul').textContent = judul; $('#a-teks').textContent = teks;
+  const kotak = (nama, nilai, ket, nada = '') => { const d = el('div', nada); d.append(el('span', '', nama), el('b', '', nilai), el('small', '', ket)); return d; }, selisih = s.uang - s.uangPagi, utang = g.totalUtang();
+  $('#a-hari').textContent = s.ending ? 'Season 1 tamat' : `Hari ke-${s.hari} dari 31 selesai`; $('#unduh-koper').hidden = !s.ending; $('#a-kartu').textContent = s.ending ? 'Bagikan kartu ending' : 'Bagikan kartu hari ini';
+  $('#a-angka').replaceChildren(kotak('Uang', rp(s.uang), selisih ? `${tanda(selisih)} hari ini` : 'Sama seperti pagi tadi', selisih < 0 ? 'buruk' : 'baik'), kotak('Utang', rp(utang), utang ? 'Bisa dicicil lewat Dompet' : 'Tidak ada', utang ? 'buruk' : 'baik'), kotak('Sehat', `${s.sehat} dari 10`, s.alasan.length ? `Turun: ${s.alasan.join(', ')}` : 'Aman', s.alasan.length || s.sehat < 4 ? 'buruk' : 'baik'), kotak('Nama baik', `${s.nama}`, s.nama < 2 ? 'Orang mulai berbisik' : s.nama > 5 ? 'Orang mulai menyapa' : 'Biasa saja', s.nama < 2 ? 'buruk' : 'baik'));
+  const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n); const besar = Math.max(1, ...[...sum.values()].map(Math.abs));
+  $('#a-uang').replaceChildren(...(sum.size ? [...sum].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const r = el('li', n < 0 ? 'keluar' : 'masuk'), u = el('u'); u.style.width = `${Math.max(3, Math.abs(n) / besar * 100)}%`; r.append(el('span', '', k), el('b', '', tanda(n)), u); return r; }) : [el('li', '', 'Tidak ada uang masuk atau keluar.')]));
   const T = s.tanda, ingat = [
     T.susu && 'Seorang anak minum susu malam ini.', T.roti === 'bayar' && 'Dua anak membagi satu roti jadi empat.', T.roti === 'teriak' && 'Seorang anak tidak jadi lewat depan toko itu lagi.', T.label && 'Seseorang makan roti bertanggal minggu depan.', T.haus === 'tolak' && 'Seorang anak menghafal warna standmu, supaya tidak salah bertanya lagi.',
     ...Object.entries(s.dibantu).filter(([id]) => s.hariBantu?.[id]).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut), ...Object.entries({ ...s.acak.hasil, ...s.momen.temu }).map(([id, n]) => cariKejadian(id)?.pilih[n]?.sebut), s.lirik.n > 2 && 'Hansip masih hafal jaketmu.', s.buron?.foto && 'Fotomu ditempel di halte. Yang motret bagus.',
@@ -153,6 +155,9 @@ export function akhir(g) {
     ...s.maling.korban.map((i) => parkiran(i).besok), s.curian && 'Milik orang masih di tangan yang salah.', s.maling.tertangkap && 'Fotomu masih di grup warga.', T.sel && 'Kopermu dititipkan di gudang barang bukti.', T.serah && 'Kamu yang datang sendiri. Itu ditulis juga.', s.jahat.kantor && 'Namamu tertulis di buku kantor polisi.', s.jahat.rampas && 'Seseorang pulang tanpa ongkos.', s.jahat.palak && !s.jahat.rampas && 'Seseorang memilih jalan lain besok, lebih jauh, lebih terang.', Object.keys(s.musuh).length && `${Object.keys(s.musuh).map((i) => ORANG[i].nama).join(' dan ')} menyeberang kalau melihatmu.`, T.kabur && 'Ibu menelepon sebelas kali.', T.kabur && 'Fotomu ditempel di terminal, di sebelah lowongan kerja.', s.maling.dijual && !s.buron && 'Bengkel tanpa papan ingat wajahmu.', s.maling.dikembalikan && 'Satu motor kembali ke tempatnya.',
     s.hari === 1 && T.rompal === 'pinjam' && 'Bang Rompal sekarang hafal pintumu.', s.hari === 1 && T.rompal === 'tolak' && 'Bang Rompal mencentang sesuatu di sebelah namamu.', T.ibu === 'jujur' && 'Ibu tahu kantornya bohong.', T.ibu === 'baik' && 'Ibu percaya kamu baik-baik saja. Hampir.', T.putih && 'Ada yang menitip salam dari jemuran.',
   ].filter(Boolean);
-  $('#a-ingat').replaceChildren(...ingat.map((t) => el('li', '', t))); const lanjut = g.bisaLanjut(); $('#besok').hidden = !lanjut; $('#besok').textContent = `Lanjut ke hari ke-${s.hari + 1}`; $('#lagi').textContent = 'Ulang dari hari pertama'; $('#a-nanti').textContent = lanjut ? 'Tersimpan otomatis di browser ini.' : s.tanda.kabur ? 'Ceritamu di gang berakhir di sini.' : s.ditangkap > 2 ? 'Tertangkap tiga kali. Bu Ida sudah menyewakan kamarmu ke orang lain.' : `${ENDING[s.ending].lanjut} Season 2 belum dibuat; kopermu tersimpan di browser ini, dan bisa diunduh.`;
-  $('#akhir').hidden = false; $(lanjut ? '#besok' : '#lagi').focus({ preventScroll: true });
+  const lanjut = g.bisaLanjut(), AWAL = 4, sisa = ingat.length - AWAL; $('#a-ingat').replaceChildren(...(ingat.length ? ingat : ['Tidak ada yang berubah karena kamu. Itu juga pilihan.']).map((t, i) => { const l = el('li', '', t); l.hidden = sisa > 1 && i >= AWAL; return l; }));
+  if (sisa > 1) { const b = el('button', '', `Lihat ${sisa} lagi`), l = el('li'); b.onclick = () => { l.remove(); for (const q of $('#a-ingat').children) q.hidden = false; }; l.append(b); $('#a-ingat').append(l); }
+  const b = lanjut && besok(g), kata = b ? [b.cerita, b.tagihan].filter(Boolean) : []; $('#a-besok').hidden = !kata.length; $('#a-besok').replaceChildren(el('b', '', 'Besok'), el('span', '', kata.join(' ')));
+  $('#besok').hidden = !lanjut; $('#besok').textContent = `Lanjut ke hari ke-${s.hari + 1}`; $('#a-nanti').textContent = lanjut ? 'Tersimpan otomatis di browser ini.' : s.tanda.kabur ? 'Ceritamu di gang berakhir di sini.' : s.ditangkap > 2 ? 'Tertangkap tiga kali. Bu Ida sudah menyewakan kamarmu ke orang lain.' : `${ENDING[s.ending].lanjut} Season 2 belum dibuat; kopermu tersimpan di browser ini, dan bisa diunduh.`;
+  $('#akhir').hidden = false; $('#akhir').scrollTop = 0; $(lanjut ? '#besok' : '#lagi').focus({ preventScroll: true });
 }
