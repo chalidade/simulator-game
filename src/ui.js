@@ -1,4 +1,5 @@
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
+import { BANTU } from './jadwal-data.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
 import { play } from './sound.js';
@@ -138,6 +139,7 @@ export function akhir(g) {
   $('#a-uang').replaceChildren(...[['Uang pagi tadi', ATUR.uang], ...sum].map(([k, n], i) => { const r = el('tr'); r.append(el('td', '', k), el('td', '', i ? `${n > 0 ? '+' : ''}${rp(n)}` : rp(n))); return r; }));
   const T = s.tanda, ingat = [
     T.susu && 'Seorang anak minum susu malam ini.', T.roti === 'bayar' && 'Dua anak membagi satu roti jadi empat.', T.roti === 'teriak' && 'Seorang anak tidak jadi lewat depan toko itu lagi.', T.label && 'Seseorang makan roti bertanggal minggu depan.', T.haus === 'tolak' && 'Seorang anak menghafal warna standmu, supaya tidak salah bertanya lagi.',
+    ...Object.entries(s.dibantu).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut),
     s.tabrak.tolong && 'Seseorang di puskesmas menyebutmu “yang nabrak, tapi nungguin”.', s.tabrak.damai && 'Seseorang menghitung uang damai sambil memijat lututnya.', s.tabrak.lari && 'Seseorang sedang mengingat-ingat nomor pelatmu.', T.jualSewaan && 'KTP-mu masih di laci rental.', T.razia && 'Fotomu di atas becak ada di laporan ketertiban.',
     s.sewa.status === 'lunas' && 'Bu Ida menulis namamu tanpa tanda tanya.', s.sewa.status === 'utang' && 'Bu Ida menempel kertas di pintumu.', s.sewa.status === 'tempo' && 'Bu Ida menghitung tiga hari.',
     T.galon === 'dalam' && 'Kakek Darmo minum air dari dapurnya sendiri.', T.galon === 'pintu' && 'Galon Kakek Darmo masih separuh jalan ke dapur.', T.nasiKakek && 'Kakek Darmo ingat siapa yang duduk makan bersamanya.',

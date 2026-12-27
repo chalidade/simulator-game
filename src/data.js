@@ -1,6 +1,8 @@
 // Semua isi hari pertama ada di sini: nama, harga, jam, dan dialog.
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
+import { BANTU, JADWAL, KATA } from './jadwal-data.js';
+
 export const ATUR = {
   detikPerJam: 75,            // satu jam di game = 75 detik sungguhan, jadi sehari sekitar 22 menit
   mulaiJam: 6,
@@ -72,6 +74,17 @@ export const ORANG = {
   bocah: { nama: 'Anak kecil', warna: '#a8690c' },
   agen: { nama: 'Agen grosir', warna: '#6b5aa8' },
   satpol: { nama: 'Petugas ketertiban', warna: '#5a6b34' },
+  rt: { nama: 'Pak RT', warna: '#7a5a1c' },
+  sum: { nama: 'Mbak Sum', warna: '#a85f1c' },
+  ucup: { nama: 'Ucup', warna: '#b3262c' },
+  gino: { nama: 'Mandor Gino', warna: '#6b5a24' },
+  udin: { nama: 'Bang Udin', warna: '#a8431c' },
+  rini: { nama: 'Rini', warna: '#3b3e66' },
+  lastri: { nama: 'Bidan Lastri', warna: '#2f7d76' },
+  heru: { nama: 'Pak Heru', warna: '#6f6238' },
+  cepat: { nama: 'Mas Cepat', warna: '#2a5a4a' },
+  wulan: { nama: 'Mbak Wulan', warna: '#8f1d3a' },
+  rani: { nama: 'Rani', warna: '#3f6f96' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },
@@ -171,6 +184,8 @@ export const KORBAN = {
   slamet: { kuat: 4, berani: .5, uang: [20, 60], lihat: 'Jalannya pelan. Mapnya berisi nomor antrean kemarin.', dompet: 'Kartu berobat, nomor antrean, foto cucu.' },
   raka: { kuat: 4, berani: .6, uang: [50, 150], lihat: 'Seumuranmu. Sepatunya baru disemir, seperti orang mau wawancara.', dompet: 'Ongkos pulang kampung, dibungkus kertas bertuliskan “jangan dipakai”.' },
 };
+
+for (const id of Object.keys(JADWAL)) KORBAN[id] = { kuat: 3, berani: .3, uang: [20, 60], lihat: 'Dia mengenalimu.', dompet: 'Tidak banyak.' };
 
 export const TAKSI = [
   { jenis: 'penumpang', siapa: 'sinta', dari: 'layanan', ke: 'kamboja',
@@ -501,6 +516,15 @@ export const DIALOG = {
     { t: 'Naik lewat pintu belakang, tidak bayar', aksi: () => ({ baris: [['layar', 'Kamu berdiri di belakang orang yang badannya besar.']], selesai: () => naik(true) }) },
     { t: 'Tidak jadi' }] }),
   ketahuanBis: (g) => ({ baris: [['kernet', 'Yang belakang! Ongkosnya mana?'], ['kamu', 'Sudah tadi.'], ['kernet', 'Tadi itu kemarin. Turun di depan, ya.'], ['layar', 'Satu bis menoleh. Bahkan yang tidur.']], selesai: () => g.namaBaik(-1) }),
+  // ---- warga yang punya kesibukan sendiri ------------------------------------------------
+  /** kerja: yang sedang dia lakukan. */
+  warga: (g, id, kerja) => {
+    const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
+    return { baris: [[id, n && sudah !== undefined && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
+      b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => ({ baris: [[id, b.minta]], pilihan: [...b.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }) },
+      { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
+      { t: 'Pamit' }] };
+  },
   tempat: (g, t) => ({ baris: [['layar', t]] }),
 
   // ---- pintu rumah ------------------------------------------------------------

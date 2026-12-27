@@ -19,7 +19,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
     return orangDekat(x, z, L.lihat).filter((o) => { if (o === kecuali || o.p?.laga) return false; const d = Math.hypot(o.x - x, o.z - z); return d < .5 || pandang({ x, y: 1.4, z }, { x: (o.x - x) / d, y: 0, z: (o.z - z) / d }, d) > d - .25; });
   }
   function ambil(o, mode) {
-    const bebas = (id) => !warga[id].laga && !sibuk(id), id = bebas(kolam[o.rupa]) ? kolam[o.rupa] : kolam.find(bebas); if (!id) return null;
+    const bebas = (id) => !warga[id].laga && !sibuk(id), id = bebas(kolam[o.rupa]) ? kolam[o.rupa] : o.nama ? null : kolam.slice(0, 4).find(bebas); if (!id) return null;
     const p = warga[id], f = { id, p, o, hp: KORBAN[id].kuat, mode, t: 0, cd: .5 + peluang(), aksi: null, kena: 0, jatuh: 0 };
     p.position.set(o.x, tinggi(o.x, o.z), o.z); p.heading = o.h; p.speed = 0; p.state = 'free'; p.object.visible = true; p.laga = f; o.ambil = true; semua.push(f); return f;
   }

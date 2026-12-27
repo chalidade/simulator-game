@@ -400,7 +400,21 @@ export const LOOKS_KOTA = {
   gondrong: { height: 1.0, wide: .01, skin: '#c49a7e', hair: 'full', face: { jaw: .1, brow: [542, 556, 552, 14], stubble: .8 }, shirt: '#6d1f24', cuff: '#6d1f24', pants: '#23252b' },
   pengendara: { height: .98, wide: .008, skin: '#d6b49c', hair: 'cap', face: {}, helmet: '#e9e9e4', shirt: '#33506b', cuff: '#22262b', sleeve: '#33506b', pants: '#2b2d33' },
 };
-for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA)]) {
+/** Warga yang punya jadwal sendiri, lihat jadwal.js. */
+export const LOOKS_JADWAL = {
+  rt: { height: .95, wide: .024, belly: .06, skin: '#c79a80', hair: 'cap', hairColor: [2.6, 2.6, 2.7], face: { cheek: .08, jaw: .12, width: .04, brow: [546, 562, 548, 12], age: 1.1 }, peci: '#1b1b22', moustache: '#6b6560', shirtMap: 'bunga:#5a3a1c:#d9a441:#8a5a2a', shirt: '#ffffff', cuff: '#5a3a1c', sleeve: '#5a3a1c', pants: '#24262c' },
+  sum: { height: .91, wide: .002, skin: '#c9a086', hair: 'none', face: { cheek: -.02, jaw: -.02, brow: [544, 566, 550, 7], browColor: '#2b1d18', age: .5 }, hijab: { color: '#d98a3a' }, shirt: '#5f8f7a', cuff: '#5f8f7a', sleeve: '#5f8f7a', skirt: { color: '#3d4f6b', flare: .04 }, apron: '#d8dde2' },
+  ucup: { height: .68, wide: .0, skin: '#c99c80', hair: 'cap', face: { cheek: .14, jaw: -.04, width: .05, brow: [550, 568, 556, 7] }, shirt: '#f6f6f2', cuff: '#f6f6f2', pants: '#b3262c' },
+  gino: { height: 1.02, wide: .032, belly: .045, skin: '#a87a5e', hair: 'cap', face: { cheek: .08, jaw: .18, width: .05, brow: [542, 556, 552, 16], age: .7, stubble: .9 }, moustache: '#1c1715', shirt: '#7a6a3a', cuff: '#7a6a3a', pants: '#3b3a36', lanyard: '#c9302c' },
+  udin: { height: .97, wide: -.004, skin: '#b88768', hair: 'full', face: { cheek: -.04, jaw: .06, brow: [548, 562, 548, 12], age: .4, stubble: .7 }, shirtMap: 'kotak:#c9562c:#7a2a18:#f0d08a', shirt: '#ffffff', cuff: '#c9562c', pants: '#4b4438' },
+  rini: { height: .92, wide: -.004, skin: '#f0d6c3', hair: 'none', face: { cheek: .05, jaw: -.08, brow: [546, 576, 554, 6], browColor: '#2b1d18', lip: '#d0646a' }, hijab: { color: '#2b2d44' }, shirt: '#f0c14a', cuff: '#f0c14a', sleeve: '#f0c14a', pants: '#3f5f86', glasses: { frame: '#222' } },
+  lastri: { height: .94, wide: .012, belly: .015, skin: '#e2c3ab', hair: 'none', face: { cheek: .08, jaw: .02, brow: [544, 572, 554, 6], browColor: '#2b1d18', age: .4, lip: '#c9726e' }, hijab: { color: '#ffffff' }, shirt: '#f3f5f6', cuff: '#f3f5f6', sleeve: '#f3f5f6', pants: '#e6eaec', lanyard: '#2f7d76' },
+  heru: { height: .97, wide: .018, belly: .06, skin: '#d2ab90', hair: 'cap', face: { cheek: .1, jaw: .1, width: .03, brow: [546, 560, 546, 11], age: .9 }, shirt: '#a3936a', cuff: '#a3936a', sleeve: '#a3936a', pants: '#8a7b55', lanyard: '#1762a8', glasses: { frame: '#3a2a1a' } },
+  cepat: { height: .99, wide: .004, skin: '#c89c82', hair: 'full', face: { jaw: .02, brow: [544, 564, 556, 11], stubble: .4 }, moustache: '#1c1715', shirt: '#2a5a4a', cuff: '#2a5a4a', pants: '#1f2126', glasses: { frame: '#111', lens: '#1a1a1a' } },
+  wulan: { height: .94, wide: .004, skin: '#ecd0bc', hair: 'none', face: { cheek: .02, jaw: -.04, brow: [542, 574, 552, 7], browColor: '#2b1d18', lip: '#b8434a' }, hijab: { color: '#8f1d3a' }, shirt: '#22262b', cuff: '#22262b', sleeve: '#22262b', pants: '#22262b', lanyard: '#ffc914' },
+  rani: { height: .95, wide: -.002, skin: '#eccfba', hair: 'none', face: { cheek: .02, jaw: -.06, brow: [548, 570, 550, 7], browColor: '#2b1d18', age: .2, lip: '#c9666a' }, hijab: { color: '#7fa6c9' }, shirt: '#e9e9ee', cuff: '#e9e9ee', sleeve: '#e9e9ee', skirt: { color: '#2b2d33', flare: .03 } },
+};
+for (const l of [...Object.values(LOOKS), ...Object.values(LOOKS_KOTA), ...Object.values(LOOKS_JADWAL)]) {
   const fix = (o, k) => { if (typeof o?.[k] === 'string') { const [n, ...c] = o[k].split(':'); let t; Object.defineProperty(o, k, { get: () => (t ??= PATTERN[n](...c)) }); } };
   fix(l, 'shirtMap'); fix(l.skirt, 'map');
 }
