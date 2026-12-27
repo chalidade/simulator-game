@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { rp } from './data.js';
 import { alatBentuk, lukisBaris } from './momen.js';
+import { titikGedung, kursiGedung } from './gedung-data.js';
 import { TEMPAT } from './peta.js';
 
 // Kegiatan sehari-hari: orang berangkat kerja, belanja, menongkrong, main bola, dan mengobrol. Tidak ada cerita di sini.
 
-const PAGI = [5.8, 8.8], SORE = [16.3, 19.2], BELANJA = [[5, 11.5]], KERJA = [PAGI, SORE], BUKA_KAFE = [8, 23];
-/** Kursi kafe: [x, z, arah hadap]. Mejanya di antara dua kursi. */
-export const MEJA_KAFE = [[23.2, 14.1], [31.4, 14.1], [23.2, 17.4], [31.6, 17.4], [31.6, 20.6]];
-const kursi = MEJA_KAFE.flatMap(([x, z]) => [[x - .72, z, Math.PI / 2], [x + .72, z, -Math.PI / 2]]);
+const PAGI = [5.8, 8.8], SORE = [16.3, 19.2], BELANJA = [[5, 11.5]], KERJA = [PAGI, SORE], BUKA_KAFE = [8, 23], BUKA_WARTEG = [6, 22];
+/** Tempat bicara di depan kasir atau etalasenya. */
+export const KASIR = { kafe: titikGedung('kedai-kopi', .7, -1.4), warteg: titikGedung('warteg', .5, -1.8), toko: titikGedung('minimarket', 3.2, -2) };
+const kursi = kursiGedung('kedai-kopi'), meja = kursiGedung('warteg');
 
 /** Orang tambahan di jalan. t: penyaring ruas trotoar di ramai.js; jam: hanya tampak pada jam-jam itu; bawa: yang dijinjing. */
 export const PEJALAN = [
@@ -19,10 +20,10 @@ export const PEJALAN = [
 export const BERDIAM = [
   { jam: KERJA, bawa: 'ransel', di: [[31.6, 2.3, 0, 9], [32.7, 1.9, .2, 8], [34.6, 2.4, -.2, 9], [35.7, 2, .1, 9], [37.2, 2.4, 0, 8], [40, 2.2, -.3, 9], [103, 80.6, 0, 9], [105, 81.2, .3, 8], [107.6, 80.9, 0, 9], [109.4, 81.3, -.3, 9]] },
   { jam: [[6.2, 7.4], [11.4, 12.8]], di: [[-111, -54.7, 0, 8], [-112.2, -54.5, .4, 9], [-101.4, -54.6, 0, 8], [-100, -54.8, -.5, 8]] },
-  { jam: [[11.3, 13.6], [18.5, 20.5]], di: [[-26, 77.5, Math.PI, 10], [-20, 77.4, Math.PI, 10], [-18, 77.6, Math.PI, 10]] },
+  { jam: [[11.3, 13.6], [18.5, 20.5]], di: [3, 5, 8, 10, 1].map((i) => [...meja[i], 10]) },
   { jam: [[17.7, 19.6]], di: [[-24, -60.4, Math.PI, 8], [-26.4, -60.8, Math.PI, 8], [-28.4, -60.2, 2.8, 8], [-22.2, -61, -2.8, 8]] },
-  { jam: [BUKA_KAFE], di: [1, 2, 4, 5, 8].map((i) => [...kursi[i], 10]) }, { jam: [[8, 11]], di: [6, 7].map((i) => [...kursi[i], 10]) }, { jam: [[16, 23]], di: [6, 9, 0, 3].map((i) => [...kursi[i], 10]) },
-  { jam: [BUKA_KAFE], di: [[27.4, 21.9, Math.PI, 8]] },
+  { jam: [BUKA_KAFE], di: [1, 2, 4, 5, 10, 12].map((i) => [...kursi[i], 10]) }, { jam: [[8, 11]], di: [6, 7].map((i) => [...kursi[i], 10]) }, { jam: [[16, 23]], di: [6, 9, 0, 3].map((i) => [...kursi[i], 10]) },
+  { jam: [BUKA_KAFE], di: [[...titikGedung('kedai-kopi', 2.3, -1.6), Math.PI / 2, 8]] }, { jam: [BUKA_WARTEG], di: [[...titikGedung('warteg', .9, -3.6), 0, 8]] }, { jam: [[6.5, 21]], di: [[...titikGedung('minimarket', 5.1, -2.7), -Math.PI / 2, 8]] },
 ];
 
 /** [syarat, kalimat pertama, jawaban]. Syarat: (g, tempat, jam). tempat: kunci TEMPAT terdekat. */
@@ -96,15 +97,15 @@ const tempatDi = (x, z) => { let id = null, d = 26; for (const [k, t] of Object.
 
 /**
  * Orang-orang yang mengobrol di dekat pemain, main bola sore hari, dan gerobak malam.
- * @param alat { scene, props, ramai, hero, camera, hari(), wadah, acak }
+ * @param alat { scene, props, ramai, hero, camera, hari(), wadah, cadangan, acak }
  */
-export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah, acak = Math.random }) {
+export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah, cadangan = scene, acak = Math.random }) {
   const gelembung = [0, 1].map(() => { const b = document.createElement('p'); b.className = 'omong'; b.hidden = true; wadah.append(b); return { b, o: null, t: 0, tunda: 0 }; }), P = new THREE.Vector3(), baru = [];
-  // ---- gerobak nasi goreng: siang ditutup terpal, malam menyala
-  const grup = new THREE.Group(), a = alatBentuk(grup, { props, cetakan: {} }); grup.position.set(...GEROBAK.di); grup.rotation.y = Math.PI; scene.add(grup);
+  // ---- gerobak nasi goreng: gambar ini tampil sampai asetnya terunduh; malam menyala
+  const grup = new THREE.Group(), a = alatBentuk(grup, { props, cetakan: {} }); grup.position.set(...GEROBAK.di); grup.rotation.y = Math.PI; cadangan.add(grup);
   a.kotak('#2f8f5b', 0, .55, 0, 1.5, .8, .7); a.kotak('#c9ccce', 0, .97, 0, 1.56, .05, .76); for (const x of [-.55, .55]) a.tabung('#22242a', x, .2, .38, .2, .06, [Math.PI / 2, 0, 0], .2); for (const x of [-.7, .7]) for (const z of [-.3, .3]) a.kotak('#6f6a62', x, 1.5, z, .04, 1.1, .04); a.kotak('#c9302c', 0, 2.08, 0, 1.8, .06, 1.1);
   a.papan(1.5, .42, 0, .56, .36, 0, lukisBaris('#ffc914', [['NASI GORENG', .5, '#a81d30'], ['pedasnya sesuai nasib', .3, '#1b1b2a']])); a.tabung('#1b1b1d', -.3, 1.03, 0, .24, .06); a.bola('#c9772b', -.3, 1.06, 0, .19, .05, .19); for (let i = 0; i < 4; i++) a.bola('#f4efe2', .25 + i * .1, 1.03, .12, .035, .045, .035);
-  const lampu = a.bola(a.cat('#fff3d6', { emissive: '#ffd890', emissiveIntensity: 2.4 }), 0, 1.9, 0, .07), cahaya = new THREE.PointLight('#ffcf8a', 0, 9, 1.6); cahaya.position.set(0, 1.85, .2); grup.add(cahaya); const terpal = a.kotak('#2d62b8', 0, 1.25, 0, 1.66, .7, .86);
+  const lampu = a.bola(a.cat('#fff3d6', { emissive: '#ffd890', emissiveIntensity: 2.4 }), 0, 1.9, 0, .07), cahaya = new THREE.PointLight('#ffcf8a', 0, 9, 1.6); cahaya.position.set(GEROBAK.di[0], 1.75, GEROBAK.di[2] - .2); scene.add(cahaya);
   const [gx, , gz] = GEROBAK.di; ramai.orang.push({ diam: true, tetap: true, jam: [GEROBAK.jam], x: gx, z: gz + .75, h: Math.PI, rupa: 2, gaya: 8, skala: 1, fase: 0 }, { diam: true, tetap: true, jam: [[19, 22.5]], x: gx + 1.3, z: gz - .6, h: 1.9, rupa: 3, gaya: 9, skala: 1, fase: 0 });
   // ---- main bola di lapangan masjid
   const bola = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), new THREE.MeshStandardMaterial({ color: '#f4f4f1', roughness: .6 })); bola.castShadow = true; scene.add(bola); const B = { x: -4, z: -82, tx: -4, tz: -74, v: 0 };
@@ -129,7 +130,7 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
   function diam() { for (const g of gelembung) { g.o = null; g.b.hidden = true; } }
   /** boleh: tidak sedang berbicara, menyetir, atau dikejar. */
   function update(dt, boleh) {
-    const jam = hari().jam(), malam = jam >= GEROBAK.jam[0] && jam < GEROBAK.jam[1]; terpal.visible = !malam; lampu.visible = malam; cahaya.intensity = malam ? 9 : 0;
+    const jam = hari().jam(), malam = jam >= GEROBAK.jam[0] && jam < GEROBAK.jam[1]; lampu.visible = malam; cahaya.intensity = malam ? 9 : 0;
     const main = jam >= BOLA[0] && jam < BOLA[1]; bola.visible = main; if (main && Math.hypot(hero.position.x + 4, hero.position.z + 82) < 90) mainBola(dt);
     if (!boleh) return diam(); if ((jeda -= dt) < 0) jeda = gelembung.some((g) => g.o) ? 2 : mulai() ? 9 + acak() * 6 : 1.5;
     for (const g of gelembung) {
@@ -143,7 +144,7 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
 export const GEROBAK = { di: [16.4, 0, 14.4], jam: [18, 24] };
 const BOLA = [15, 17.9];
 
-// ---- percakapan di kafe dan gerobak malam ----
+// ---- percakapan di kafe, warteg, dan gerobak malam ----
 const LAYAR = (...t) => ({ baris: t.map((x) => (Array.isArray(x) ? x : ['layar', x])) });
 const KATA_KAFE = [
   ['Meja sebelah sedang memutus kontrak dua belas orang lewat panggilan video. Kameranya mati, latarnya pantai.', 'Dia memesan kopi kedua. Dibebankan ke kantor.'],
@@ -154,9 +155,18 @@ const KATA_KAFE = [
 export const kafe = (g) => {
   const s = g.s, T = s.tanda, jam = g.jam(); if (jam < BUKA_KAFE[0] || jam >= 23) return LAYAR('Pintunya tertutup. Di kacanya ada tulisan: “Tutup. Kopinya juga butuh istirahat.”');
   return { baris: [['barista', T.kafe ? 'Balik lagi. Mejanya masih hangat.' : 'Selamat datang di Kopi Mahal Dikit. Dikitnya di gelas, mahalnya di kasir.']], pilihan: [
-    { t: 'Kopi susu', harga: 28, aksi: () => { T.kafe = true; g.bayar(28, 'Kopi Mahal Dikit'); g.lewat(20); g.makan(18); return LAYAR(['barista', 'Atas nama siapa? (menulis nama yang lain)'], 'Rasanya seperti kopi lima ribu di warung Bu Tini, tapi duduknya lebih tinggi.'); } },
+    { t: 'Cappuccino', harga: 22, aksi: () => { T.kafe = true; g.bayar(22, 'Kopi Mahal Dikit'); g.lewat(20); g.makan(18); return LAYAR(['barista', 'Atas nama siapa? (menulis nama yang lain)'], 'Rasanya seperti kopi lima ribu di warung Bu Tini, tapi duduknya lebih tinggi.'); } },
     { t: 'Duduk dan dengar meja sebelah', aksi: () => { const n = T.duduk = (T.duduk ?? 0) + 1, [a, b] = KATA_KAFE[(s.hari + n) % KATA_KAFE.length]; g.lewat(30); g.istirahat(6); if (n === 1) { T.kafe = true; return LAYAR(a, b); } if (g.mampu(10)) g.bayar(10, 'Biaya duduk di kafe'); else g.namaBaik(-1); return LAYAR(a, b, ['barista', 'Kak, yang duduk tanpa pesan kena biaya suasana. Sepuluh ribu.']); } },
     { t: `Cuci gelas dua jam, upah ${rp(45)}`, kunci: T.cuci ? 'Gelasnya sudah bersih' : s.tenaga < 12 ? 'Kamu terlalu capek' : jam > 21 && 'Sudah mau tutup', aksi: () => { T.cuci = T.kafe = true; g.lewat(120); g.lelah(12); g.dapat(45, 'Cuci gelas di kafe'); return LAYAR('Delapan puluh gelas. Tiga belas masih penuh, difoto lalu ditinggal.', ['barista', 'Ini upahnya. Kalau mau dibayar kopi, dapatnya satu setengah gelas.']); } },
+    { t: 'Pamit' }] };
+};
+export const warteg = (g) => {
+  const s = g.s, T = s.tanda, jam = g.jam(); if (jam < BUKA_WARTEG[0] || jam >= BUKA_WARTEG[1]) return LAYAR('Lampunya mati. Di kacanya tertulis: “Besok buka, asal cabai turun.”');
+  return { baris: [['warteg', T.warteg ? 'Nambah, Mas? Nasinya masih ngebul.' : 'Makan sini apa bungkus? Tunjuk saja, jangan malu. Lauknya enggak bisa lihat dompet.']], pilihan: [
+    { t: 'Nasi telur', harga: 11, pokok: true, aksi: () => { T.warteg = true; g.bayar(11, 'Warteg Bahagia', 'pokok'); g.lewat(20); g.makan(32, 1); return LAYAR('Telurnya dibelah dua sejak harganya naik. Kuahnya ditambah supaya tidak kelihatan.'); } },
+    { t: 'Nasi ayam dan es teh', harga: 21, pokok: true, aksi: () => { T.warteg = true; g.bayar(21, 'Warteg Bahagia', 'pokok'); g.lewat(25); g.makan(48, 1); return LAYAR('Bapak di sebelahmu melirik piringmu, lalu piringnya. Dia memesan kuah opornya saja.', ['warteg', 'Kuah saja gratis, Pak. Ayamnya cuma numpang lewat.']); } },
+    { t: 'Cuci piring satu jam, dibayar makan', kunci: T.piring ? 'Piringnya sudah bersih' : s.tenaga < 10 ? 'Kamu terlalu capek' : jam > 20.5 && 'Sudah mau tutup', aksi: () => { T.piring = T.warteg = true; g.lewat(60); g.lelah(8); g.makan(34, 1); return LAYAR('Enam puluh piring. Yang makan tiga puluh orang. Tidak ada yang bertanya.', ['warteg', 'Duduk, makan. Ambil telurnya juga. Yang kerja jangan makan sayur doang.']); } },
+    { t: 'Ngobrol', aksi: () => { g.lewat(10); return LAYAR(...[[['warteg', 'Orang kantor pajak makan di sini, Mas. Bayarnya pas, tapi tanya saya punya izin apa.'], ['warteg', 'Saya bilang izin Allah. Dia ketawa. Suratnya tetap datang.']], [['warteg', 'Harga naik saya enggak berani naik. Yang saya kecilkan sendoknya.'], 'Kamu melihat sendok sayurnya. Memang kecil.']][s.hari % 2]); } },
     { t: 'Pamit' }] };
 };
 export const nasiGoreng = (g) => ({ baris: [['nasgor', 'Pedas apa enggak? Kalau enggak pedas, saya enggak enak.']], pilihan: [

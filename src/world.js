@@ -169,7 +169,7 @@ export function buildWorld(scene, props, photo) {
   for (const [n, at, warna] of [['matic', [-6.3, 0, 1.8, .5], '#e8e6df'], ['matic', [1.18, 0, -27.6, Math.PI], '#7a1f2b'], ['trail', [-7.4, 0, 1.9, .62], '#1c5f3a']]) placeDua(scene, props[`motor-${n}_parkir`], props[`motor-${n}_jauh`], at, [warna]);
   block(-6.8, -5.8, 1.2, 2.4, 1); block(-7.9, -6.9, 1.35, 2.5, 1); block(.85, 1.5, -28.5, -26.7, 1);
   // the bakso cart whose owner is always just away
-  place(scene, props.bakso_cart_printed, [[5.2, 0, 1.15, 0]]); block(4.1, 6.3, .6, 1.7, 1); place(scene, props.market_umbrella, [[7.1, 0, 1.6, .3]]); block(7.0, 7.2, 1.5, 1.7, 3);
+  place(warungLama, props.bakso_cart_printed, [[5.2, 0, 1.15, 0]]); block(4.1, 6.3, .6, 1.7, 1); solid.at(-1).lama = true; place(scene, props.market_umbrella, [[7.1, 0, 1.6, .3]]); block(7.0, 7.2, 1.5, 1.7, 3);
   place(scene, props.plastic_stool, [[6.75, 0, 1.0, .3], [7.6, 0, 1.2, 1], [7.4, 0, 2.2, 2]]); place(scene, props.plastic_chair, [[-3.35, 0, .72, .35], [11.0, 0, -16.55, Math.PI], [1.35, 0, -23.0, -1.7]]);
   place(warungLama, props.goods_sack, [[4.75, .02, -5.9, 0]]); place(scene, props.goods_sack, [[8.0, 0, -17.95, 2]]); block(7.6, 8.4, -18.3, -17.6, .9); block(1.15, 1.6, -23.3, -22.7, .9); block(-3.6, -3.1, .5, 1, .9); block(10.8, 11.25, -16.8, -16.2, .9);
   spots.bakso = { x: 5.2, z: 2.1 };

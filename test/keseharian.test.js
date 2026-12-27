@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ORANG } from '../src/data.js';
 import { KEJADIAN_WNI } from '../src/kejadian-wni.js';
-import { OBROLAN, SAPAAN, kafe, nasiGoreng } from '../src/keseharian.js';
+import { OBROLAN, SAPAAN, kafe, nasiGoreng, warteg } from '../src/keseharian.js';
 import { Hari } from '../src/state.js';
 
 const mulai = (jam = 12) => { const g = new Hari(); g.s.menit = jam * 60; g.acak = () => .1; return g; };
 const kata = (n) => n.baris.every(([o, t]) => ORANG[o] && t);
 
 test('kafe dan nasi goreng: semua pilihan jalan, duduk kedua kali dikenai biaya', () => {
-  for (const buat of [kafe, nasiGoreng]) for (const [i] of buat(mulai()).pilihan.entries()) { const n = buat(mulai()), r = n.pilihan[i].aksi?.(); assert.ok(kata(n)); if (r) assert.ok(kata(r)); }
+  for (const buat of [kafe, nasiGoreng, warteg]) for (const [i] of buat(mulai()).pilihan.entries()) { const n = buat(mulai()), r = n.pilihan[i].aksi?.(); assert.ok(kata(n)); if (r) assert.ok(kata(r)); }
   const g = mulai(), duduk = () => kafe(g).pilihan[1].aksi(), u = g.s.uang; duduk(); assert.equal(g.s.uang, u); duduk(); assert.equal(g.s.uang, u - 10);
   kafe(g).pilihan[2].aksi(); assert.equal(g.s.uang, u + 35); assert.ok(kafe(g).pilihan[2].kunci);
   assert.equal(kafe(mulai(3)).pilihan, undefined);

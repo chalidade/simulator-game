@@ -4,6 +4,7 @@ import { CERITA, titikCerita, tujuanCerita } from './cerita.js';
 import { BANTU } from './jadwal-data.js';
 import { tujuanKantor } from './kantor.js';
 import { questMisi } from './misi-data.js';
+import { KASIR } from './keseharian.js';
 import { TEMPAT } from './peta.js';
 import { RUMAH, rumahku } from './rumah.js';
 
@@ -51,7 +52,7 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
     // ---- cari uang
     if (!s.motorKe && !s.motor.ada && j >= ATUR.jamMotor && j < ATUR.jamPinjam) tambah('kerja', 'Ngojek', 'Pinjam motor Mas Yanto, atau antar jalan kaki di gang.', PANGKALAN);
     if (!s.sewaan && !s.motor.ada && j < ATUR.mobil.tutup) { tambah('kerja', 'Narik taksi online', `Sewa mobil ${rp(ATUR.mobil.sewa)} sehari.`, TEMPAT.rental.di); tambah('kerja', 'Narik becak', `Sewa becak ${rp(ATUR.becak.sewa)}. Jangan lewat Jalan Raya.`, TEMPAT.becak.di); }
-    if (!s.shift.toko && j < 17) tambah('kerja', 'Jaga minimarket', `Upahnya ${rp(ATUR.toko.upah)}.`, TEMPAT.toko.di);
+    if (!s.shift.toko && j < 17) tambah('kerja', 'Jaga minimarket', `Upahnya ${rp(ATUR.toko.upah)}. Kasirnya di dalam.`, KASIR.toko);
     if (!s.shift.stand && j < 17) tambah('kerja', 'Jaga stand es teh', `${rp(ATUR.stand.pokok)}, tambah komisi tiap gelas.`, TEMPAT.stand.di);
     if (!s.jualan && j < 20) tambah('kerja', 'Jualan keliling', `Ambil barang di agen grosir pasar. Modal ${rp(ATUR.jualan.modal)}.`, [-52, 14.6]);
   }

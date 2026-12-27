@@ -1,6 +1,5 @@
 // Naik ke atas benda. Tinggi permukaannya diukur dari bentuk yang terlihat, dan baru saat pemain melompat ke sana.
-import { MEJA_KAFE } from './keseharian.js';
-import { teras } from './gedung-data.js';
+import { kursiGedung, teras } from './gedung-data.js';
 import { tinggi } from './peta.js';
 
 const jepit = (v, a, b) => Math.min(b, Math.max(a, v)), TUMPU = .12;
@@ -56,8 +55,7 @@ export class Panjat {
 
 /** Kursi dan bangku di luar gang yang bisa diduduki: [x, z, arah hadap]. */
 export const KURSI = [
-  ...MEJA_KAFE.flatMap(([x, z]) => [[x - .72, z, Math.PI / 2], [x + .72, z, -Math.PI / 2]]),
-  [-26, 77.5, Math.PI], [-24, 77.6, Math.PI], [-20, 77.4, Math.PI], [-18, 77.6, Math.PI],      // warteg, menghadap lauk
+  ...['kedai-kopi', 'warteg', 'minimarket'].flatMap(kursiGedung),
   [69, -36, -Math.PI / 2], [69, -35.2, -Math.PI / 2], [69, -28.5, -Math.PI / 2],      // puskesmas
   [33.8, .62, 0], [34.8, .62, 0], [35.8, .62, 0],      // halte
   [105.9, 78.1, 0], [106.6, 78.1, 0], [107.2, 78.1, 0],      // terminal
