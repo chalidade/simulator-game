@@ -20,6 +20,7 @@ import { buatRamai, cetak } from './ramai.js';
 import { loadProps } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
+import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, gelap, hud, kabar, koper, tawaran, tombolDialog, uangBerubah } from './ui.js';
 import { aturVolume, diamkan, volumeSuara } from './suara.js';
 import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
@@ -72,9 +73,9 @@ async function start(panas) {
   // orang di kendaraan memutar klip; tempatnya diatur dari luar, jadi mereka tetap anak dari benda diam ini
   const diam = new THREE.Group(); scene.add(diam);
   const naikkan = (p, klip) => { if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(diam, klip); for (let i = 0; i < 6; i++) p.update(.05); };
-  const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi)] : [])];
+  const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
-  const cetakan = { jalan: [], umum: PENUMPANG.length }; for (const id of [...PENUMPANG, ...BERJADWAL, 'hansip']) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); await nextFrame(); }
+  const cetakan = { jalan: [], umum: PENUMPANG.length }; for (const id of [...PENUMPANG, ...BERJADWAL, 'hansip']) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); }
   for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
   const ramai = buatRamai(scene, props, cetakan, world); let naik = false;
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32) }); let menitJadwal = 0;
@@ -215,6 +216,7 @@ async function start(panas) {
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => DIALOG.warga(g, id, jadwal.cari(id).kini.kerja) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
   for (const id of ['loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
+  benda.push({ r: 2.1, berat: -.4, di: () => V(26.4, 0, 19.7), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
   // ---- jualan keliling: menawarkan ke orang yang lewat ----
   function pembeli() {
     if (!g.s.jualan || kejar || laga.panas || g.penuh() || hero.state !== 'free') return null; let o = null, d = 2.1; for (const p of ramai.orang) { if (p.jauh || p.ambil || g.s.menit - (p.ditawari ?? -999) < 90) continue; const j = jarakKe(p.x, p.z); if (j < d) { d = j; o = p; } } if (!o) return null;
@@ -423,7 +425,7 @@ async function start(panas) {
   const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, cetakan, rupa: (id) => (id === 'hansip' ? cetakan.jalan.length - 1 : PENUMPANG.length + BERJADWAL.indexOf(id)), menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
     bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35),
     boleh: () => { const s = g.s; return s.sewa.status !== 'belum' && !s.antar && (naik || !s.ojek || s.ojek.tahap === 'tawar') && !s.buron && s.lirik.n < 2 && !kejar && !korban && !bis && !laga.panas && !preman.siaga() && !g.penuh() && !s.jualan && !(s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .7 && g.jam() < ATUR.jamTagih + 1); } });
-  benda.push(kejadian.pilihan);
+  benda.push(kejadian.pilihan); const keseharian = buatKeseharian({ scene, props, ramai, hero, camera, hari: () => g, wadah: $('#marks') });
   // ---- naik bis ----------------------------------------------------------------------------------------
   let bis = null;       // bis: { c: kendaraan di ramai.js, gelap, bicara: detik sampai ada yang bicara lagi }
   const bisDekat = () => { if (naik || kejar || g.penuh() || korban || hero.state !== 'free' || g.jam() < ATUR.bis.buka || g.jam() >= ATUR.bis.tutup) return null; return ramai.kendaraan.find((c) => { if (!c.di || c.v > .3 || c.henti < 1) return false; const dx = hero.position.x - c.x, dz = hero.position.z - c.z, s = Math.sin(c.h), k = Math.cos(c.h); return Math.abs(dx * s + dz * k) < 7.5 && Math.abs(dx * k - dz * s) < 4.6; }); };
@@ -527,7 +529,7 @@ async function start(panas) {
       }
       if (waktu) { g.motorDekat = Math.hypot(motorYanto.x + 5, motorYanto.z - 3) < 9; g.sewaDekat = g.s.sewaan?.jenis === 'becak' ? Math.hypot(motorSewa.x + 56, motorSewa.z - 26) < 9 : Math.hypot(motorSewa.x - 50, motorSewa.z + 1) < 10; g.jalan(dt, !naik && lari && hero.speed > 2); aturWarga(); gerakKejar(dt); simpanLagi -= dt; if (simpanLagi < 0) { simpanLagi = 4; simpan(); } }
       if (larut && waktu) { larut = false; sibuk = true; if (naik) turun(); if (bis) { bis.c.isi = false; bis = null; } gelap('24.00', 700, () => { hero.position.copy(bangun); }).then(() => { sibuk = false; ajak(DIALOG.telepon(g)); }); }
-      const fase = Math.floor(hero.phase * 2); if (hero.speed > .5 && fase !== kaki) play.langkah(hero.speed > 2.4); kaki = fase; ramai.update(jeda ? 0 : dt, g.jam(), [...(bis ? [] : [{ x: hero.position.x, z: hero.position.z, l: naik ? motor.model.panjang : .5 }]), ...[...jadwal.orang, ...jadwal.tokoh].filter((o) => o.hadir && o.jalan && o.y < -.05)], hero.position, camera); if ((tikMini = (tikMini + 1) % 4) === 0) petaKecil($('#mini'), keadaanPeta());
+      keseharian.update(jeda ? 0 : dt, waktu && !naik && !bis && !kejar && !laga.panas); const fase = Math.floor(hero.phase * 2); if (hero.speed > .5 && fase !== kaki) play.langkah(hero.speed > 2.4); kaki = fase; ramai.update(jeda ? 0 : dt, g.jam(), [...(bis ? [] : [{ x: hero.position.x, z: hero.position.z, l: naik ? motor.model.panjang : .5 }]), ...[...jadwal.orang, ...jadwal.tokoh].filter((o) => o.hadir && o.jalan && o.y < -.05)], hero.position, camera); if ((tikMini = (tikMini + 1) % 4) === 0) petaKecil($('#mini'), keadaanPeta());
       pilihan = waktu ? terdekat() : null; const b = $('#ajak'); b.hidden = !pilihan; if (pilihan) { const t = typeof pilihan.aksi === 'function' ? pilihan.aksi() : pilihan.aksi ?? `Bicara dengan ${pilihan.kata}`; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; }
       kardus.visible = g.s.ojek?.tahap === 'antar' && !g.pesananOjek().siapa; muatan.visible = kardus.visible && g.kerja() === 'becak';
       radio.update(jeda ? 0 : dt); $('#lari').hidden = naik || !!bis; $('#foto').hidden = !waktu || !kejadian.momen();

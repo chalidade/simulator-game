@@ -48,7 +48,7 @@ export const ATUR = {
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
   // tingkat dicari. lupa, baju, dan pos dalam menit game; laju: seberapa cepat curiga naik di tingkat 3, 4, dan 5
-  dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 2, jeda: 100 },
+  dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 4, jeda: 60 },
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
@@ -91,6 +91,7 @@ export const ORANG = {
   rani: { nama: 'Rani', warna: '#3f6f96' },
   hansip: { nama: 'Hansip', warna: '#4a6b2f' }, pejabat: { nama: 'Pejabat', warna: '#8a6a1f' }, pocong: { nama: 'Pocong', warna: '#5d6a78' },
   petugas: { nama: 'Petugas loket', warna: '#1762a8' }, operator: { nama: 'Operator', warna: '#b3264a' }, grup_rt: { nama: 'Grup RT 03', warna: '#2f7d5b' }, penipu: { nama: 'Nomor tidak dikenal', warna: '#5c5c6b' }, penagih: { nama: 'Penagih', warna: '#7a1016' }, hrd: { nama: 'HRD', warna: '#1762a8' }, tanpa_nama: { nama: 'Tanpa nama', warna: '#1b1b2a' },
+  barista: { nama: 'Barista', warna: '#5b3d28' }, nasgor: { nama: 'Tukang nasi goreng', warna: '#2f8f5b' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' },

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { ATUR } from './data.js';
 import { MOMEN, TINGKAT, alatBentuk, cariMomen } from './momen.js';
+import { KEJADIAN_WNI } from './kejadian-wni.js';
 import { DATAR, TEGAK, keJalan, lokasi, tinggi } from './peta.js';
 
 /**
  * Kejadian acak di jalan, dari rancangan "Kota yang hidup". tempat: kunci di peta.js atau nama jalan; jam: [dari, sampai].
  * orang: rupa orang yang tampak di sana, [rupa, geser, arah hadap]; benda: yang digambar bersama mereka, lihat main.js.
- * akibat: { menit, lelah, uang, baik, nama, jejak, makan, sehat, level, untung: [peluang, uang], ketahuan: [peluang, nama] }.
+ * akibat: { menit, lelah, uang, baik, nama, jejak, makan, sehat, level, utang: [kepada, n], untung: [peluang, uang], kata: [untung, tidak], ketahuan: [peluang, nama] }.
  * baik dihitung setengah: dua kali menolong baru menjadi Nama baik +1. sebut: lanjutannya, muncul di akhir hari.
  */
 export const KEJADIAN_ACAK = [
@@ -56,6 +57,7 @@ export const KEJADIAN_ACAK = [
     { t: 'Peringatkan dia', akibat: { menit: 15, baik: 1 }, jawab: 'Bohong? Tapi mereka sudah minta fotokopi KTP saya. Tiga lembar. (diam) Oh.', sebut: 'Seorang pemuda bekerja di pasar, dan mengirimimu gorengan.' },
     { t: 'Tunjukkan jalannya', akibat: {}, jawab: 'Makasih, Bang! Doakan, ya!', sebut: 'Seorang pemuda berdiri di halte, tanpa koper.' },
     { t: 'Antar, minta ongkos', akibat: { menit: 25, uang: 20, jejak: 1 }, jawab: 'Dua puluh ribu? Boleh. Kan sebentar lagi saya gajian.', sebut: 'Seorang pemuda berdiri di halte, tanpa koper. Dia masih berterima kasih padamu.' }] },
+  ...KEJADIAN_WNI,
 ];
 export const cariKejadian = (id) => KEJADIAN_ACAK.find((k) => k.id === id) ?? cariMomen(id);
 
@@ -75,8 +77,8 @@ export function titikKejadian(k, hero, bebas, acak) {
 export function dialogKejadian(g, k, selesai) {
   const siapa = k.siapa ?? 'warga';
   return { baris: [['layar', k.buka]], pilihan: [
-    ...k.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
-    !k.berkendara && { t: 'Lewat saja', aksi: () => { g.lewatiKejadian(k); selesai(false); return k.lewat ? { baris: [['layar', k.lewat]] } : null; } }] };
+    ...k.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[p.siapa ?? siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
+    !k.berkendara && !k.wajibPilih && { t: 'Lewat saja', aksi: () => { g.lewatiKejadian(k); selesai(false); return k.lewat ? { baris: [['layar', k.lewat]] } : null; } }] };
 }
 
 // ---- benda di sekitar kejadian: [lebar, tinggi, dalam, x, y, z, warna]; +z menghadap jalan

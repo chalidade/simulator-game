@@ -5,6 +5,7 @@ import { place } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
 import { MOBIL_PARKIR } from './data.js';
+import { GEROBAK, MEJA_KAFE } from './keseharian.js';
 import { BIS, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
@@ -208,6 +209,15 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     const [x0, x1, z0] = L('warteg'), z1 = 80; T.box('tile', '#c9b9a4', x0, x1, -.1, .004, z0, 82); box('plaster', '#8fc7a0', x0, x1, 0, 3, z0, z0 + 5); block(x0, x1, z0, z0 + 5, 3); box('plaster', '#8fc7a0', x0, x0 + .15, 0, 3, z0, z1); box('plaster', '#8fc7a0', x1 - .15, x1, 0, 3, z0, z1); block(x0, x0 + .15, z0, z1); block(x1 - .15, x1, z0, z1); box('zinc', '#a5673f', x0 - .3, x1 + .3, 3, 3.1, z0, z1 + .9);
     box('tile', '#2f7d76', x0 + 2, x1 - 2, 0, .95, 75.9, 76.5); block(x0 + 2, x1 - 2, 75.9, 76.5, 1); box('kaca', '#dcebe8', x0 + 2.2, x1 - 2.2, .95, 1.5, 75.95, 76.4); for (let i = 0; i < 9; i++) add(new THREE.CylinderGeometry(.24, .2, .12, 12), 'plain', pick(['#c9552f', '#e8b04a', '#6b8f3f', '#9b5d2f']), x0 + 3 + i, 1.05, 76.18);
     for (let i = 0; i < 14; i++) box('cloth', i % 2 ? '#2f8f5b' : '#f4f4f1', x0 + .3 + i * .96, x0 + 1.26 + i * .96, 2.2, 2.95, z1, z1 + .02); sign(9, .9, -22, 3.45, z1 + .95, 0, (g, w, h) => tulis(g, w, h, '#1f6b4a', '#ffc914', 'WARTEG BAHARI JAYA', 'kenyang dulu, hitungnya belakangan')); lamps.push([-22, 2.6, 78, 9, '#ffe2b0']); sebar(props.plastic_stool, [[-26, 0, 77.5, 0], [-24, 0, 77.6, 1], [-20, 0, 77.4, 2], [-18, 0, 77.6, 0]]);
+  }
+  { // kafe Kopi Mahal Dikit, terbuka ke Jalan Raya
+    const [x0, x1, , z1] = L('kafe'), z0 = 15; T.box('tile', '#b9a88f', x0, x1, -.1, .006, 13, z1); box('brick', '#8a5a44', x0, x1, 0, 3.7, z1 - .2, z1); block(x0, x1, z1 - .2, z1, 3.7); for (const x of [x0, x1 - .2]) { box('plain', '#2b2d30', x, x + .2, 0, 3.7, z0, z1); block(x, x + .2, z0, z1, 3.7); } box('plain', '#2b2d30', x0 - .1, x1 + .1, 3.7, 4.05, z0 - .3, z1);
+    for (const x of [25.2, 29.4]) { box('plain', '#2b2d30', x - .07, x + .07, 0, 3.7, z0, z0 + .14); block(x - .07, x + .07, z0, z0 + .14, 3.7); } for (const [a, b] of [[x0 + .2, 25.1], [29.5, x1 - .2]]) { box('wood', '#8a6240', a, b, 0, .5, z0, z0 + .14); box('plain', '#2b2d30', a, b, 2.9, 3, z0, z0 + .1); block(a, b, z0, z0 + .14, .6); }
+    box('wood', '#8a6240', 24, 29.6, 0, 1.02, 20.6, 21.2); box('plain', '#e9e4da', 23.95, 29.65, 1.02, 1.08, 20.55, 21.25); block(24, 29.6, 20.6, 21.2, 1.1); box('plain', '#b9bcc0', 28, 29, 1.08, 1.5, 20.7, 21.15); box('plain', '#22242a', 28.1, 28.9, 1.2, 1.32, 20.64, 20.7); box('kaca', '#dcebe8', 24.3, 25.4, 1.08, 1.45, 20.7, 21.1); for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(.05, .04, .1, 10), 'plain', '#f4efe2', 26 + i * .16, 1.13, 20.95);
+    sign(4.6, 1.3, 26.8, 2.55, z1 - .22, Math.PI, (g, w, h) => { g.fillStyle = '#1b1b1d'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4efe2'; g.font = `${h * .15}px ${FONT}`; ['Kopi susu ........ 28', 'Kopi, susunya beda ........ 34', 'Es batu ........ 9', 'Air putih, suasananya ........ 12'].forEach((t, i) => g.fillText(t, w / 2, h * (.19 + i * .21))); });
+    sign(8.6, 1, 27.3, 4.5, z0 - .32, Math.PI, (g, w, h) => tulis(g, w, h, '#1b1b1d', '#ffe2b0', 'KOPI MAHAL DIKIT', 'dikitnya di gelas'));
+    for (const [x, z] of MEJA_KAFE) { box('wood', '#6b4a30', x - .34, x + .34, .7, .74, z - .34, z + .34); box('plain', '#22242a', x - .03, x + .03, 0, .7, z - .03, z + .03); block(x - .34, x + .34, z - .34, z + .34, .8); add(new THREE.CylinderGeometry(.045, .035, .1, 10), 'plain', '#f4efe2', x - .15, .79, z); box('plain', '#aeb2b6', x + .02, x + .26, .74, .755, z - .14, z + .14); } sebar(props.plastic_stool, MEJA_KAFE.flatMap(([x, z]) => [[x - .72, 0, z, 0], [x + .72, 0, z, 1]]));
+    lamps.push([24.6, 3, 18, 9, '#ffcf8a'], [30.4, 3, 18, 9, '#ffcf8a']); pot.push([25.2, 14.5], [29.4, 14.5], [21.5, 14.6], [33.1, 14.6]); { const [a, , b] = GEROBAK.di; block(a - .8, a + .8, b - .4, b + .4, 2); }
   }
   { // sekolah, menghadap utara
     const [x0, x1, , z1] = L('sekolah'); T.box('ground', '#b0a48f', x0, x1, -.1, .004, -54, z1); box('plaster', '#f0dca8', x0 + 1, x1 - 1, 0, 3.4, z1 - 8, z1); block(x0 + 1, x1 - 1, z1 - 8, z1, 3.4); add(pelana(x1 - x0 - 1, 10, 1.9), 'genteng', '#b5563a', (x0 + x1) / 2, 3.4, z1 - 4); box('plain', '#8a4a3a', x0 + 1, x1 - 1, 0, .9, z1 - 8.04, z1 - 8);

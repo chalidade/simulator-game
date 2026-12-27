@@ -240,8 +240,9 @@ export class Hari extends EventTarget {
     if (a.surat && s.pakaiCuri) return { baris: [['polisi', 'Nama di surat sama nama di KTP kok beda jenis kelamin?']], kejar: 'gerebek', ganti: true };
     if (a.uang > 0) this.dapat(a.uang, untuk); else if (a.uang) this.bayar(-a.uang, untuk, a.makan > 0 ? 'pokok' : 'biasa'); if (a.lelah) this.lelah(a.lelah); if (a.makan) this.makan(a.makan, 1); if (a.jejak) s.jejakKotor += a.jejak; if (a.menit) this.lewat(a.menit);
     if (a.sehat) { s.sehat = jepit(s.sehat + a.sehat, 1, 10); this.kabar(a.sehat > 0 ? 'Sehatmu naik' : 'Sehatmu turun', a.sehat > 0 ? 'baik' : 'buruk'); }
-    if (a.baik && ++s.acak.baik % 2 === 0) this.namaBaik(1); else if (a.baik) this.kabar('Ada yang mengingat kebaikanmu', 'baik');
-    if (a.untung) { if (this.acak() < a.untung[0]) { this.dapat(a.untung[1], untuk); baris.push(['layar', 'Kamu menang. Skakmatnya baru dia sadari dua langkah kemudian.']); } else baris.push(['layar', 'Kamu kalah. Rajamu ternyata sudah tidak di papan dari tadi.']); }
+    if (a.baik > 0) { const lama = Math.floor(s.acak.baik / 2); s.acak.baik += a.baik; const naik = Math.floor(s.acak.baik / 2) - lama; if (naik) this.namaBaik(naik); else this.kabar('Ada yang mengingat kebaikanmu', 'baik'); }
+    if (a.baik < 0) { s.acak.baik += a.baik; this.kabar('Ceritanya sampai ke ujung gang lebih dulu daripada kamu', 'buruk'); } if (a.utang) this.utang(a.utang[1], a.utang[0]);
+    if (a.untung) { const kena = this.acak() < a.untung[0], [ya, tidak] = a.kata ?? ['Kamu menang. Skakmatnya baru dia sadari dua langkah kemudian.', 'Kamu kalah. Rajamu ternyata sudah tidak di papan dari tadi.']; if (kena) this.dapat(a.untung[1], untuk); baris.push(['layar', kena ? ya : tidak]); }
     if (a.hansip && s.lirik.n) this.lupakan();
     if (a.ketahuan && this.acak() < a.ketahuan[0]) { baris.push(['warga', 'Yang amplopnya kosong siapa, ya? Nomor tujuh belas?']); this.namaBaik(a.ketahuan[1]); }
     if (a.nama) this.namaBaik(a.nama); if (a.lamar) s.lamar = true;
