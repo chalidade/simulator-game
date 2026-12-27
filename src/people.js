@@ -483,6 +483,8 @@ export const LOOKS_MISI = {
   copet: { height: .97, wide: -.004, skin: '#b98a6d', hair: 'cap', face: { cheek: -.04, jaw: .04, brow: [546, 564, 552, 11], stubble: .4 }, shirtMap: 'kotak:#c9302c:#7a1418:#f2d3c0', shirt: '#ffffff', cuff: '#c9302c', pants: '#2b2d33' },
   polisi: { height: 1.0, wide: .014, skin: '#c79f86', hair: 'cap', face: { jaw: .1, brow: [544, 560, 552, 12] }, peci: '#23262d', shirt: '#a8987a', cuff: '#a8987a', sleeve: '#a8987a', pants: '#4a3d2c' },
 };
+LOOKS_MISI.pengawas = { height: 1.0, wide: .02, belly: .035, skin: '#d6b096', hair: 'full', face: { cheek: .06, jaw: .1, brow: [544, 558, 552, 12], age: .6 }, shirt: '#f2f2ee', cuff: '#f2f2ee', sleeve: '#f2f2ee', pants: '#23262d', lanyard: '#a8283a', glasses: { frame: '#222' } };
+LOOKS_MISI.satpam = { height: 1.02, wide: .03, belly: .04, skin: '#b0815f', hair: 'cap', face: { cheek: .06, jaw: .18, width: .04, brow: [542, 556, 552, 15], age: .5 }, moustache: '#1c1715', peci: '#1c2740', shirt: '#dfe4ea', cuff: '#dfe4ea', pants: '#1c2740' };
 LOOKS_MISI.polisi2 = { ...LOOKS_MISI.polisi, height: .97 };
 export const LOOKS_JADWAL = {
   rt: { height: .95, wide: .024, belly: .06, skin: '#c79a80', hair: 'cap', hairColor: [2.6, 2.6, 2.7], face: { cheek: .08, jaw: .12, width: .04, brow: [546, 562, 548, 12], age: 1.1 }, peci: '#1b1b22', moustache: '#6b6560', shirtMap: 'bunga:#5a3a1c:#d9a441:#8a5a2a', shirt: '#ffffff', cuff: '#5a3a1c', sleeve: '#5a3a1c', pants: '#24262c' },

@@ -12,9 +12,9 @@ export const BABAK = {
   ending: { terusir: 1250, sisa: 200, nama: 2, utang: 500, naik: 500, sehat: 3 }, koper: { sehat: 4, utang: 2000, uang: 1500 },
 };
 const B = BABAK, layar = (t) => ['layar', t], q = (g) => (g.s.cerita.q ??= {});
-export const BUKTI = { kuitansi: 'Kuitansi seragam dari ruko', dodi: 'Catatan Dodi: nama, jam, dan nomor penagih', buku: 'Foto semua halaman buku kecil Bang Rompal', suara: 'Rekaman suara dari dalam mobil', warga: 'Kuitansi warga yang ditagih dua kali' };
+export const BUKTI = { kuitansi: 'Kuitansi seragam dari ruko', dodi: 'Catatan Dodi: nama, jam, dan nomor penagih', buku: 'Foto semua halaman buku kecil Bang Rompal', suara: 'Rekaman suara dari dalam mobil', warga: 'Kuitansi warga yang ditagih dua kali', data: 'Salinan data penagihan SenyumCash dari lantai 3' };
 export const buktiku = (g) => [...(g.punya('kuitansi') ? ['kuitansi'] : []), ...(g.s.cerita.bukti ?? [])];
-export const dapatBukti = (g, ...id) => { const l = (g.s.cerita.bukti ??= []); for (const i of id) if (!l.includes(i)) l.push(i); g.kabar(`Bukti: ${buktiku(g).length} dari 5`, 'baik'); };
+export const dapatBukti = (g, ...id) => { const l = (g.s.cerita.bukti ??= []); for (const i of id) if (!l.includes(i)) l.push(i); g.kabar(`Bukti: ${buktiku(g).length} dari ${Object.keys(BUKTI).length}`, 'baik'); };
 const sakit = (g, n = 1) => { g.s.sehat = Math.max(1, g.s.sehat - n); g.kabar('Sehatmu turun', 'buruk'); };
 const pilih = (g, id, jawab) => { q(g)[id] = jawab; };
 const diGang = (g) => g.s.rumah.id === 1;
@@ -260,7 +260,7 @@ const PAGI = {
   26: () => [layar('Hari ke-26. Kamu menghitung uang lagi. Kali ini lebih cepat, karena lebih sedikit yang perlu ditebak.')],
   28: () => [layar('Hari ke-28. Hujan reda. Di depan ruko, tukang parkir menghitung setoran dan salah dua kali.')],
   29: () => [layar('Tanggal 29. Warung buka seperti biasa. Bangkunya sudah ada yang duduki.')],
-  30: (g) => [layar('Tanggal 30. Selembar kertas diselipkan di bawah pintumu: “Rapat. Nanti malam. Jangan bilang ada rapat.”'), layar(`Buktimu ${buktiku(g).length} dari 5. Nama baikmu ${g.s.nama}.`)],
+  30: (g) => [layar('Tanggal 30. Selembar kertas diselipkan di bawah pintumu: “Rapat. Nanti malam. Jangan bilang ada rapat.”'), layar(`Buktimu ${buktiku(g).length} dari ${Object.keys(BUKTI).length}. Nama baikmu ${g.s.nama}.`)],
   31: (g) => [layar('Tanggal 31. Gerobak besar diparkir di mulut gang sejak subuh. Kosong.'), layar(g.totalUtang() ? `Utangmu ${rp(g.totalUtang())}. Yang bisa dilunasi, lunasi hari ini. Besok bukunya ditutup.` : 'Tidak ada namamu di buku siapa pun. Itu jarang, di sini.'), ['tini', 'Makan dulu. Apa pun nanti malam, jangan perut kosong.']],
 };
 /** Percakapan pagi dari Babak 2 dan 3, atau null. Banjir dimainkan di pagi hari. */
@@ -298,7 +298,7 @@ export function ingatBabak(g) {
     h === 19 && { penuh: 'Ibu akan ke puskesmas hari Senin.', separuh: 'Ibu menyimpan ceritamu, bukan cuma uangnya.', belum: 'Ibu batuk, lalu bilang debu.' }[a.kampung],
     h === 21 && a.dodi === 'biar' && 'Tiga hari lagi Dodi pulang sendiri. Dia tidak mengetuk pintumu lagi.', h === 21 && a.dodi === 'ketemu' && 'Dodi berutang dua ribu padamu. Yang ini pasti dia bayar.',
     h === 24 && a.atap === 'pinjol' && 'SenyumCash menyalin seluruh kontakmu.', h === 25 && (a.iuran === 'bayar' ? 'Kartu Iuran Sehat ada di koper. Wajahnya hampir kamu.' : 'Kamu belum ikut yang wajib.'),
-    h >= 27 && h < 31 && `Buktimu ${buktiku(g).length} dari 5.`, h === 30 && a.rapat === 'jual' && 'Semua nama di rapat itu sekarang ada harganya.',
+    h >= 27 && h < 31 && `Buktimu ${buktiku(g).length} dari ${Object.keys(BUKTI).length}.`, h === 30 && a.rapat === 'jual' && 'Semua nama di rapat itu sekarang ada harganya.',
     h === 31 && a.penagihan === 'bongkar' && 'Gang Sempit tidak punya penagih lagi.', h === 31 && a.penagihan && a.penagihan !== 'bongkar' && 'Buku kecil itu masih mencentang pintu.', h === 31 && a.penagihan === 'absen' && 'Malam itu mereka mencarimu. Kamu tidak ada.',
   ].filter(Boolean);
 }

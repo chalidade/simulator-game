@@ -19,7 +19,8 @@ export class Kerumunan {
   lapang(x, z, o, r = SELA) { return !this.cari(x, z, r, (q) => q !== o); }
 }
 
-const titik = (t, s, o) => (t.datar ? [s, t.p + o] : [t.p + o, s]);
+/** Letak dan arah di ruas trotoar t: s memanjang, o dari tengah jalan. */
+export const titik = (t, s, o) => (t.datar ? [s, t.p + o] : [t.p + o, s]);
 /**
  * Satu langkah orang yang mondar-mandir di ruas trotoar o.t. o.s: letak memanjang; o.o: jarak dari tengah jalan.
  * @param tembok(x, z) ada benda di titik itu; pusat: letak pemain

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MISI, copetKena, dituduh, dodiDibawa, dodiKalah, dodiPulang, ingatMisi, kamarKosong, lepaskanDodi, lolos, misiTerbuka, questMisi, tertangkap } from '../src/misi-data.js';
+import { ASAL, DALAM, DENAH, LEBAR, MARKAS, bukaKomputer, diajakRani, diperiksa, ditangkapJalan, ditangkapMarkas, markasPulang, terlarang } from '../src/markas-data.js';
+import { buktiku } from '../src/babak.js';
 import { lorong } from '../src/misi.js';
 import { bekas, kejutan, sikapWarga, tiniMau } from '../src/misi-suasana.js';
 import { SIARAN, bolehSiar } from '../src/radio-data.js';
@@ -67,4 +69,27 @@ test('motor titipan Mas Yanto hilang bersama misinya, juga kalau gamenya ditutup
 test('kota mengingat misi: selebaran, tembok, dan radio mengikuti pilihannya', () => {
   const g = hari(3, 9), siaran = () => SIARAN.filter((r) => r.id.startsWith('kb-misi') && bolehSiar(r, g)).map((r) => r.id); assert.deepEqual([bekas(g).selebaran, bekas(g).tembok, siaran()], [null, null, []]);
   g.s.misi.bukan = 'serah'; assert.equal(bekas(g).selebaran[0], 'RALAT'); assert.ok(siaran().includes('kb-misi-serah')); g.s.misi.dodi = 'bebas'; assert.ok(bekas(g).tembok.join(' ').includes('ORANG')); assert.ok(siaran().includes('kb-misi-dodi'));
+});
+
+// ---- Bongkar markas pinjol ---------------------------------------------------------------------------------
+const siapMarkas = (o = {}) => hari(o.hari ?? 3, o.jam ?? 10, { bukan: 'serah', dodi: o.dodi ?? 'bebas' });
+test('markas pinjol terbuka sesudah urusan Dodi, mulai hari ketiga, jam kantor', () => {
+  assert.equal(misiTerbuka(siapMarkas()), 'markas'); assert.equal(misiTerbuka(siapMarkas({ hari: 2 })), null); assert.equal(misiTerbuka(siapMarkas({ jam: 17 })), null); assert.equal(questMisi(siapMarkas({ jam: 8 })).nanti, true); assert.equal(questMisi(siapMarkas()).nama, MARKAS.nama);
+  const g = siapMarkas(); g.s.misi.markasLagi = 4; assert.equal(misiTerbuka(g), null); assert.equal(questMisi(g), null); g.s.hari = 4; assert.equal(misiTerbuka(g), 'markas');
+});
+test('ajakan Rani: masuk, menunda tanpa akibat, atau menolak dengan akibat', () => {
+  for (const kuitansi of [true, false]) { const l = cabang(() => { const g = siapMarkas(); if (!kuitansi) g.s.koper = g.s.koper.filter((k) => k !== 'kuitansi'); return g; }, diajakRani); assert.deepEqual(l.map((h) => h.keluar[0]), ['masuk', undefined, undefined, 'biar']); assert.equal(l[3].g.s.misi.markas, 'biar'); assert.ok(l[3].g.s.nama < siapMarkas().s.nama); assert.ok(ingatMisi(l[3].g).length); }
+});
+test('komputer: tiga pilihan, dan tiap pilihan punya untung dan rugi', () => {
+  assert.deepEqual(cabang(() => siapMarkas(), bukaKomputer).map((h) => h.keluar[0]), ['salin', 'hapus', 'jual']); const h = {};
+  for (const c of ['salin', 'hapus', 'jual']) { const g = siapMarkas(); g.s.hari = 5; assert.ok(g.pinjol(0, 'hidup')); const uang = g.s.uang, nama = g.s.nama; const n = markasPulang(g, c, () => {}); for (const [siapa] of n.baris) assert.ok(ORANG[siapa]); n.selesai(); h[c] = { g, uang: g.s.uang - uang, nama: g.s.nama - nama }; assert.equal(g.s.misi.markas, c); assert.ok(g.s.preman.dendam); assert.ok(ingatMisi(g).length); }
+  assert.ok(buktiku(h.salin.g).includes('data') && h.salin.g.pinjaman()); assert.ok(!h.hapus.g.pinjaman() && !buktiku(h.hapus.g).includes('data') && !h.hapus.g.bukaPinjol()); assert.equal(h.jual.uang, MARKAS.uang); assert.ok(h.jual.nama < 0 && h.jual.g.s.jejakKotor >= 3 && h.hapus.nama > 0);
+});
+test('tertangkap di markas atau di jalan tidak pernah buntu', () => {
+  for (const f of [ditangkapMarkas, ditangkapJalan]) for (const lepas of [true, false]) for (const hasil of [null, 'salin', 'hapus', 'jual']) { const l = cabang(() => siapMarkas(), (g, p) => f(g, hasil, p, lepas)); assert.equal(l.some((h) => h.keluar[0] === 'lagi'), lepas); assert.ok(l.some((h) => h.keluar[0] === 'keluar')); for (const h of l) { assert.equal(h.g.s.misi.markas, null); if (h.keluar[0] === 'keluar') assert.equal(h.g.s.misi.gagal, 1); } }
+  assert.deepEqual(cabang(() => siapMarkas(), diperiksa).map((h) => h.keluar[0]), [true, false, false]);
+});
+test('denah lantai 3: titiknya di dalam ruangan, ruang terlarang dikenali', () => {
+  const dalamRuang = ([x, z]) => x > ASAL[0] && x < ASAL[0] + LEBAR && z > ASAL[1] && z < ASAL[1] + DALAM; for (const p of [DENAH.tangga, DENAH.naskah, DENAH.arsip, DENAH.komputer, ...DENAH.kosong, ...DENAH.staf, ...DENAH.pengawas, ...DENAH.satpam]) assert.ok(dalamRuang(p), String(p));
+  assert.ok(terlarang(...DENAH.komputer) && terlarang(...DENAH.arsip)); for (const p of [DENAH.tangga, DENAH.naskah, ...DENAH.kosong]) assert.ok(!terlarang(...p));
 });
