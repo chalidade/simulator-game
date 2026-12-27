@@ -20,6 +20,7 @@ import { buatRamai, cetak } from './ramai.js';
 import { loadProps } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
+import { buatGerobak, gerobakku } from './usaha.js';
 import { buatLemari } from './baju.js';
 import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, gelap, hud, kabar, koper, tawaran, tombolDialog, uangBerubah } from './ui.js';
@@ -78,7 +79,7 @@ async function start(panas) {
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
   const cetakan = { jalan: [], umum: PENUMPANG.length }; for (const id of [...PENUMPANG, ...BERJADWAL, 'hansip']) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); }
   for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
-  const ramai = buatRamai(scene, props, cetakan, world); let naik = false;
+  const ramai = buatRamai(scene, props, cetakan, world); const gerobak = buatGerobak({ scene, props, ramai, solid: world.solid }); let naik = false;
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32) }); let menitJadwal = 0;
   for (const o of jadwal.orang) ramai.orang.push(Object.assign(o, { nama: o.id, rupa: PENUMPANG.length + BERJADWAL.indexOf(o.id), fase: 0, skala: LOOKS_JADWAL[o.id].height, aman: o.id === 'ucup' }));
 
@@ -91,6 +92,7 @@ async function start(panas) {
     h.addEventListener('antar', () => h.s.antar && play.bunyi());
     h.addEventListener('tagih', () => { kabar('Bu Ida sudah berdiri di depan kamarmu', 'buruk'); play.ketuk(); });
     h.addEventListener('larut', () => { larut = true; });
+    gerobak.atur(h.s.usaha); h.addEventListener('gerobak', (e) => { gerobak.atur(h.s.usaha); if (e.pindah) { const p = gerobak.di(); hero.position.set(p.x, 0, p.z + Math.sign(p.z - gerobak.grup.position.z) * .5); } });
     lemari(h.s.baju); h.addEventListener('baju', () => lemari(h.s.baju)); h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
     h.addEventListener('pesan', (e) => { play.bunyi(); kabar(`Pesan dari ${ORANG[e.pesan.dari].nama}`); ponsel.lencana(); });
     h.addEventListener('sewa', () => { aturSewa(); if (!h.s.sewaan && naik && motor === motorSewa) turun(); });
@@ -218,6 +220,7 @@ async function start(panas) {
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
   for (const id of ['loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
   benda.push({ r: 2.1, berat: -.4, di: () => V(26.4, 0, 19.7), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
+  benda.push({ r: 2, berat: -.4, di: () => gerobak.di(), aksi: 'Gerobakmu', node: () => gerobakku(g) });
   // ---- jualan keliling: menawarkan ke orang yang lewat ----
   function pembeli() {
     if (!g.s.jualan || kejar || laga.panas || g.penuh() || hero.state !== 'free') return null; let o = null, d = 2.1; for (const p of ramai.orang) { if (p.jauh || p.ambil || g.s.menit - (p.ditawari ?? -999) < 90) continue; const j = jarakKe(p.x, p.z); if (j < d) { d = j; o = p; } } if (!o) return null;
