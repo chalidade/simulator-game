@@ -19,8 +19,8 @@ function loket(g) {
   return {
     baris: [['layar', 'Ada sembilan loket. Yang buka satu: nomor 9. Nomor antreanmu 214. Layar menunjukkan 012.'], ['layar', '“Kepuasan Anda prioritas kami. Survei kepuasan ada di loket 3. Loket 3 tutup.”'], ['petugas', 'Surat domisili syaratnya surat keterangan tempat tinggal.'], ['kamu', 'Itu mengurusnya di mana?'], ['petugas', 'Di sini. Syaratnya surat domisili.'], ['kamu', 'Jadi untuk punya suratnya, saya harus sudah punya suratnya?'], ['petugas', 'Nah, Bapak Ibu yang cepat paham begini yang kami suka. Berikutnya.'], ['layar', 'Di dekat pintu, seorang lelaki berjaket membawa map tebal. Di mapnya ada stiker logo bibir tersenyum.'], ['cepat', 'Muter-muter, ya? Sama saya lurus.']],
     pilihan: [
-      { t: 'Antre sendiri sampai sore', harga: L.antre, kunci: g.jam() > L.batasAntre && 'Antreannya tidak akan sampai ke kamu hari ini. Datang sebelum jam 11.00', aksi: () => {
-        g.bayar(L.antre, 'Fotokopi dan meterai'); g.lewat(15 * 60 + 55 - s.menit); g.lelah(25); s.sehat = Math.max(1, s.sehat - 1); dapat('antre'); g.namaBaik(1);
+      { t: 'Antre sendiri sampai sore', harga: L.antre, pokok: true, kunci: g.jam() > L.batasAntre && 'Antreannya tidak akan sampai ke kamu hari ini. Datang sebelum jam 11.00', aksi: () => {
+        g.bayar(L.antre, 'Fotokopi dan meterai', 'pokok'); g.lewat(15 * 60 + 55 - s.menit); g.lelah(25); s.sehat = Math.max(1, s.sehat - 1); dapat('antre'); g.namaBaik(1);
         return { baris: [['layar', 'Kamu bolak-balik antara loket, fotokopi, dan rumah Pak RT. Di fotokopi, antreannya juga pakai nomor.'], ['rt', 'Saya tanda tangan, ya. Tapi kalau ada yang tanya, jangan bilang saya.'], ['kamu', 'Kan ada nama Bapak di situ.'], ['rt', 'Oh iya. (menghela napas) Ya sudah.'], ['layar', 'Jam empat kurang lima, suratmu dicap.']] };
       } },
       { t: `Lewat Mas Cepat, ${rp(L.muka + L.utang)}, separuhnya nanti`, harga: L.muka, aksi: () => {

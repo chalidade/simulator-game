@@ -210,6 +210,7 @@ async function start(panas) {
     ...world.seats.map((s) => ({ r: 1.0, berat: .5, kursi: s, di: () => (warga.yanto.object.visible && s.position.x === -4.75 ? null : s.position.x > 12 ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) })),
   ];
   benda.push({ r: 2.6, berat: -.5, di: () => V(50, 0, -5.4), aksi: 'Bicara dengan orang rental', siapa: 'rental', node: () => DIALOG.rental(g) }, { r: 2.4, berat: -.5, di: () => V(-56.2, 0, 23.9), aksi: 'Bicara dengan juragan becak', siapa: 'juragan', node: () => DIALOG.juragan(g) });
+  benda.push({ r: 4, berat: -.8, di: () => (g.jam() >= 16.5 && g.jam() < 19 && !g.s.tanda.masjid ? V(TEMPAT.masjid.di[0], 0, TEMPAT.masjid.di[1]) : null), aksi: 'Nasi kotak di teras masjid', siapa: 'warga', node: () => DIALOG.masjid(g) });
   benda.push({ r: 3.4, berat: -.5, di: () => V(TEMPAT.toko.di[0], 0, 2.6), aksi: 'Masuk minimarket', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => DIALOG.warga(g, id, jadwal.cari(id).kini.kerja) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });

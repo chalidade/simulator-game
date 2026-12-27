@@ -145,3 +145,4 @@ body:not(.touch) #siaran { position: absolute; left: 196px; bottom: calc(62px + 
 @media (orientation: portrait) { .touch #tombol { display: grid; grid-template-columns: 1fr 1fr; max-width: 190px; } }
 #besok { background: var(--biru); color: #fff; margin: 0 10px 10px 0; }
 .hp li:has(.hp-bayar) { align-items: center; } .hp li:has(.hp-bayar) span { flex: 1; } .hp-bayar { background: var(--kuning); padding: 6px 12px; } .hp-bayar:disabled { opacity: .5; }
+#uang.minus b { color: var(--merah); }
