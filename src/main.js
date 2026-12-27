@@ -20,7 +20,7 @@ import { buatRamai, cetak } from './ramai.js';
 import { loadProps } from './props.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, makePerson, gerakLaga, pose } from './people.js';
-import { buatGerobak, gerobakku } from './usaha.js';
+import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
 import { RUMAH, pulang, rumahku, tanyaKamar } from './rumah.js';
 import { buatLemari } from './baju.js';
 import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
@@ -30,6 +30,7 @@ import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
 import { JUMLAH_MOMEN, TINGKAT, bawaan } from './momen.js';
 import { nasib } from './ponsel-data.js';
 import { album, buatPonsel } from './ponsel.js';
+import { ENDING, isiKoper, malamPenagihan } from './babak.js';
 import { pagi, titikCerita } from './cerita.js';
 import { buatRadio } from './radio.js';
 import { ambience, mesin, play, setSound, startSound } from './sound.js';
@@ -101,7 +102,7 @@ async function start(panas) {
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
     h.addEventListener('buron', () => play.peluit()); h.addEventListener('dikejar', () => { jejak.length = 0; mulaiKejar(); });
     h.addEventListener('ojek', () => { const o = h.s.ojek; tawaran(o?.tahap === 'tawar' ? h : null); if (o?.tahap === 'tawar') play.bunyi(); cerita = { n: 0, t: 5 }; });
-    h.addEventListener('tamat', () => { simpan(); gelap('', 500, () => { main = false; radio.henti(); $('#hud').hidden = true; akhir(h); }); });
+    h.addEventListener('tamat', () => { simpan(); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; akhir(h); }); });
   };
   let kejar = null, dekatOrangLain = 0; const jejak = [];   // jejak: titik yang dilewati motor curian, dipakai para pengejar
   let larut = false, cerita = { n: 0, t: 5 }, lawan = 0;
@@ -136,6 +137,7 @@ async function start(panas) {
   taruh('tini', 3.62, -3.3, -Math.PI / 2); duduk('yanto', -4.75, .75, 0); duduk('kakek', 12.4, -16.6, Math.PI);
   /** Arah menjauhi jalan di titik berhenti. */
   const jalanRaya = (x, z) => { const y = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([a, b]) => tinggi(x + a * 2.6, z + b * 2.6) === 0 && !world.dekat(x + a * 2.6, z + b * 2.6).some((o) => x + a * 2.6 > o.x0 - .3 && x + a * 2.6 < o.x1 + .3 && z + b * 2.6 > o.z0 - .3 && z + b * 2.6 < o.z1 + .3)); return y ?? [0, 1]; };
+  const gerobakTagih = gerobakKosong(); scene.add(gerobakTagih);
   const POS_HANSIP = [-1.75, 2.75, .5]; let idaDi = '';
   // poster tingkat lima: di mulut gang dan di halte
   const poster = new THREE.Group(); poster.visible = false; scene.add(poster); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), gambarPoster()); for (const [x, y, z, h] of [[-1.9, 1.55, .42, 0], [33.4, 1.35, .28, 0]]) { const p = m.clone(); p.position.set(x, y, z); p.rotation.y = h; poster.add(p); } }
@@ -147,9 +149,11 @@ async function start(panas) {
     tampak('ida', di !== 'pulang');
     if (tampak('kantoran', (j > 7.2 && j < 8.1) || (j > 17.6 && j < 18.4))) { jalur.kantoran.i = 0; taruh('kantoran', .55, -35, 0); }
     const pg = T.pelamar && !bicara.aktif; if (tampak('pelamar', s.hari === 1 && j > 8.3 && j < 10.6 && !(pg && jalur.pelamar.usai))) { jalur.pelamar.i = 0; jalur.pelamar.usai = false; taruh('pelamar', -9, 1, Math.PI / 2); }
-    if (tampak('rompal', j > 18.5 && j < 21.8)) { jalur.rompal.i = 0; jalur.rompal.tunggu = 0; taruh('rompal', -.4, 2.4, Math.PI); }
+    if (tampak('rompal', j > 18.5 && (j < 21.8 || malamPenagihan(g)))) { jalur.rompal.i = 0; jalur.rompal.tunggu = 0; taruh('rompal', -.4, 2.4, Math.PI); }
     for (const id of PENUMPANG) { if (warga[id].laga || preman.pakai(id)) continue; const o = s.ojek, p = g.pesananOjek(); if (p?.siapa === id && o.tahap === 'antar') { warga[id].object.visible = true; continue; } if (warga[id].state === 'riding') { warga[id].leave(); warga[id].object.rotation.z = 0; }
       if (tampak(id, p?.siapa === id && o.tahap === 'jemput')) { const [x, z] = lokasi(p.dari).di, y = jalanRaya(x, z); taruh(id, x + y[0] * 2.6, z + y[1] * 2.6, Math.atan2(-y[0], -y[1])); warga[id].position.y = tinggi(warga[id].position.x, warga[id].position.z); } }
+    { const kepung = malamPenagihan(g); world.suasana.padam = s.hari === 31 && j >= 19; world.suasana.air = s.hari === 13 ? Math.max(0, .16 * Math.min(1, (12 - j) / 4)) : 0;
+      if (kepung !== gerobakTagih.visible) { gerobakTagih.visible = kepung; if (kepung) { warga.rompal.object.visible = true; taruh('rompal', 0, -4.1, 0); jalur.rompal.i = 99; } for (const [id, x] of [['codet', -.95], ['gondrong', .95]]) if (!preman.pakai(id)) { warga[id].object.visible = kepung; if (kepung) taruh(id, x, -4.7, 0); } } }
     if (tampak('hansip', s.lirik.n === 3 && !kejar)) taruh('hansip', ...POS_HANSIP); poster.visible = !!s.buron?.foto;
     world.ghost.visible = j >= 22.5 && s.hantu;
   }
@@ -219,7 +223,7 @@ async function start(panas) {
   benda.push({ r: 3.4, berat: -.5, di: () => V(TEMPAT.toko.di[0], 0, 2.6), aksi: 'Masuk minimarket', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => DIALOG.warga(g, id, jadwal.cari(id).kini.kerja) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
-  for (const id of ['wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
+  for (const id of ['babak', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
   benda.push({ r: 2.1, berat: -.4, di: () => V(26.4, 0, 19.7), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
   RUMAH.forEach((R, id) => id !== 1 && benda.push({ r: 2, berat: -.5, di: () => (id || !g.s.rumah.id ? V(R.di[0], 0, R.di[1]) : null), aksi: () => (g.s.rumah.id === id ? R.nama : `Tanya kamar, ${R.nama}`), node: () => (g.s.rumah.id === id ? pulang(g) : tanyaKamar(g, id)) }));
   benda.push({ r: 2, berat: -.4, di: () => gerobak.di(), aksi: 'Gerobakmu', node: () => gerobakku(g) });
@@ -365,10 +369,11 @@ async function start(panas) {
   $('#a-kartu').onclick = async () => {
     const s = g.s, tahan = s.tanda.sel || s.tanda.serah || s.buron; hero.state = 'free'; hero.speed = 0; hero.object.rotation.set(0, 0, 0); hero.object.visible = true; if (tahan) hero.handsUp(true); else hero.express(s.sehat < 5 || g.totalUtang() > 100 ? 'sad' : 'happy', 5); hero.position.set(-.35, 0, 2.3); hero.heading = 0; for (let i = 0; i < 30; i++) hero.update(.05); hero.position.set(-.35, 0, 2.3); hero.object.position.copy(hero.position); hero.object.rotation.y = 0;
     const lain = Object.values(warga).filter((w) => w.object.visible && Math.hypot(w.position.x, w.position.z - 2) < 4); for (const w of lain) w.object.visible = false; const foto = potret(V(.25, 1.35, 5.7), V(.05, 1.75, 1), 48, 1080, 1220, { x: 0, z: 3, r: 7 }); for (const w of lain) w.object.visible = true; if (tahan) hero.handsUp(false);
-    const teks = nasib(g); await tampilkanKartu(gambarKartu({ foto, takarir: teks, label: [`Hari ke-${s.hari}`, '#a81d30'], angka: [['Uang', rp(s.uang)], ['Utang', rp(g.totalUtang())], ['Nama baik', `${s.nama}`]] }), `gang-sempit-hari-${s.hari}`, teks);
+    const teks = nasib(g); await tampilkanKartu(gambarKartu({ foto, takarir: teks, label: s.ending ? [`Ending: ${ENDING[s.ending].judul}`, '#a81d30'] : [`Hari ke-${s.hari}`, '#a81d30'], angka: [['Uang', rp(s.uang)], ['Utang', rp(g.totalUtang())], ['Nama baik', `${s.nama}`]] }), `gang-sempit-hari-${s.hari}`, teks);
   };
   // radio: di kendaraan bermesin, di bis, dan di dekat warung Bu Tini
   const radio = buatRadio({ hari: () => g, ada: () => main && (naik ? motor.model.jenis !== 'becak' : !!bis || jarakKe(2.6, -3.3) < 4.5 && warga.tini.object.visible), pelan: () => bicara.aktif || jeda || !!kejar }); $('#radio').onclick = () => { radio.ganti(); $('#radio').blur(); };
+  $('#unduh-koper').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(isiKoper(g), null, 1)], { type: 'application/json' })), a = Object.assign(document.createElement('a'), { href: url, download: 'koper-season-1.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); $('#a-nanti').textContent = 'Kopermu diunduh: koper-season-1.json. Simpan baik-baik, ini yang dibuka di Season 2.'; };
   $('#terima').onclick = () => jawab(true); $('#lewati').onclick = () => jawab(false);
   for (const b of document.querySelectorAll('[data-tutup]')) b.onclick = tutup;
   let lariKunci = false; $('#lari').onclick = (e) => { lariKunci = !lariKunci; e.currentTarget.setAttribute('aria-pressed', lariKunci); };
