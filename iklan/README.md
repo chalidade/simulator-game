@@ -10,4 +10,4 @@ sponsor: { nama: 'Nama Merek', gambar: 'merek-papan.webp', tautan: 'https://cont
 - Usahakan di bawah 150 KB per gambar, karena semuanya ikut terunduh saat game dibuka.
 - Tanda "Sponsor" muncul otomatis selama tanggalnya berlaku. Setelah itu papan kembali ke nama parodi.
 
-Motor yang bisa dicuri tidak pernah memakai merek sponsor.
+Motor yang bisa dicuri, kantor polisi, dan adegan setelah berkelahi tidak pernah memakai merek sponsor.

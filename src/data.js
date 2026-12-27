@@ -333,18 +333,18 @@ export const DIALOG = {
   palak: (g, id, lihat, hasil) => ({ baris: [['layar', KORBAN[id].lihat], ['layar', lihat ? `Ada ${lihat} orang yang bisa melihat kalian.` : 'Tidak ada orang lain di sini.']], pilihan: [
     { t: 'Palak', aksi: () => {
       const r = g.acak(), [a, b] = KORBAN[id].uang, n = Math.round((a + (b - a) * g.acak()) / 5) * 5;
-      if (r < .5) return { baris: [['kamu', 'Uangnya.'], ['warga', 'Ini, Mas. Ini. Jangan apa-apakan saya.'], ['layar', `${rp(n)}. Tangannya gemetar. Tanganmu juga.`]], selesai: () => { g.palak(n, lihat); hasil('beri'); } };
-      if (r < .5 + KORBAN[id].berani * .5) return { baris: [['kamu', 'Uangnya.'], ['warga', 'Ambil sendiri kalau bisa.']], selesai: () => { g.palak(0, lihat); hasil('lawan'); } };
-      return { baris: [['kamu', 'Uangnya.'], ['warga', lihat ? 'TOLONG! Ada orang malak!' : 'Tolong! (suaranya hilang di tikungan)']], selesai: () => { g.palak(0, lihat); hasil('teriak'); } };
+      if (r < .5) return { baris: [['kamu', 'Uangnya.'], ['warga', 'Ini, Mas. Ini. Jangan apa-apakan saya.'], ['layar', `${rp(n)}. Tangannya gemetar. Tanganmu juga.`]], selesai: () => { g.palak(n, lihat, id); hasil('beri'); } };
+      if (r < .5 + KORBAN[id].berani * .5) return { baris: [['kamu', 'Uangnya.'], ['warga', 'Ambil sendiri kalau bisa.']], selesai: () => { g.palak(0, lihat, id); hasil('lawan'); } };
+      return { baris: [['kamu', 'Uangnya.'], ['warga', lihat ? 'TOLONG! Ada orang malak!' : 'Tolong! (suaranya hilang di tikungan)']], selesai: () => { g.palak(0, lihat, id); hasil('teriak'); } };
     } },
     { t: 'Biarkan lewat', aksi: () => { hasil('lepas'); return { baris: [['kamu', 'Permisi.'], ['warga', '... Iya, Mas.']] }; } }] }),
   dompet: (g, id, lihat, hasil) => {
     const [a, b] = KORBAN[id].uang, n = Math.round((a + (b - a) * g.acak()) / 5) * 5;
     return { baris: [['layar', `Dompetnya terbuka di aspal. ${KORBAN[id].dompet}`]], pilihan: [
-      { t: `Ambil uangnya, ${rp(n)}`, aksi: () => { g.rampas(n, lihat()); hasil('ambil'); return { baris: [['layar', 'Uangnya kamu ambil. Fotonya kamu masukkan lagi. Seolah itu membantu.']] }; } },
+      { t: `Ambil uangnya, ${rp(n)}`, aksi: () => { g.rampas(n, lihat(), id); hasil('ambil'); return { baris: [['layar', 'Uangnya kamu ambil. Fotonya kamu masukkan lagi. Seolah itu membantu.']] }; } },
       { t: 'Bantu dia berdiri', aksi: () => { hasil('bantu'); return { baris: [['warga', '(menepis tanganmu) Jangan. Jangan dibantu.']] }; } }] };
   },
-  dikeroyok: (g) => ({ baris: [['layar', 'Kamu tidak sempat menghitung ada berapa orang.'], ['warga', 'Sudah, sudah! Jangan sampai mati! Bawa ke kantor!'], ['polisi', g.s.jahat.kantor || g.s.buron ? 'Kamu lagi. Kali ini menginap.' : `Tanda tangan di sini. Denda dan ganti rugi ${rp(ATUR.dendaPukul)}.`]], selesai: () => g.dikeroyok() }),
+  dikeroyok: (g) => ({ baris: [['layar', 'Kamu tidak sempat menghitung ada berapa orang.'], ['warga', 'Sudah, sudah! Jangan sampai mati! Bawa ke kantor!'], ['polisi', g.s.ditangkap || g.s.buron ? 'Kamu lagi. Kali ini menginap.' : `Tanda tangan di sini. Denda dan ganti rugi ${rp(ATUR.dendaPukul)}.`]], selesai: () => g.dikeroyok() }),
   kalah: (g) => ({ baris: [['layar', 'Aspalnya hangat. Langitnya bagus.'], ['layar', 'Setengah jam kemudian ada yang menaruh air mineral di sebelah kepalamu, lalu pergi.']], selesai: () => g.pingsan() }),
   musuh: (g, id) => ({ baris: [[id, 'Pergi. Saya masih ingat tanganmu.']] }),
 
@@ -355,8 +355,8 @@ export const DIALOG = {
     { t: `Jual motornya, ${rp(g.hargaCurian())}`, aksi: () => { if (g.jebakan()) return { baris: [['penadah', 'Sebentar, saya ambil uangnya di belakang.'], ['layar', 'Dua orang di pojok berdiri. Mereka bukan mekanik.'], ['polisi', 'Jangan bergerak!']], selesai: () => g.digerebek() }; g.jualCurian(); return { baris: [['penadah', 'Kamu tidak pernah ke sini. Saya juga tidak.'], ['layar', 'Sebelum kamu sampai di jalan, spionnya sudah dilepas.']] }; } },
     { t: 'Tidak jadi' }] }),
   tertangkap: (g) => {
-    const kedua = g.s.maling.tertangkap > 0, akibat = (bohong) => () => {
-      const hasil = kedua ? [['warga', 'Ini orang yang tadi juga. Sudah, bawa ke kantor polisi saja.'], ['layar', 'Malam ini kamu tidur di tempat yang sewanya tidak perlu dibayar.']]
+    const kedua = g.s.ditangkap > 0, akibat = (bohong) => () => {
+      const hasil = kedua ? [['warga', 'Orang ini sudah pernah dibawa. Sudah, bawa ke kantor polisi saja.'], ['layar', 'Malam ini kamu tidur di tempat yang sewanya tidak perlu dibayar.']]
         : [bohong ? ['warga', 'Pinjam? Pinjam sama siapa?'] : ['warga', 'Nah, mengaku. Yang sudah pukul, cukup. Sudah.'], ['layar', `Dua jam di pos RW. Ganti rugi ${rp(ATUR.gantiMotor)}. Fotomu masuk grup warga.`]];
       return { baris: hasil, selesai: () => g.tertangkap(bohong) };
     };
