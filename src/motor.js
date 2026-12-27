@@ -37,14 +37,14 @@ export class Motor {
   badanDi() { return this.model.titik.map((e) => ({ x: this.x + Math.sin(this.h) * e, z: this.z + Math.cos(this.h) * e })); }
 
   /** gas -1..1, belok -1..1 (positif ke kanan). geser(p, r) mendorong titik keluar dari tembok. Mengembalikan keras benturan. */
-  update(dt, gas, belok, kosong, geser) {
+  update(dt, gas, belok, kosong, geser, lincah = 1) {
     const roda2 = this.model.jenis === 'motor', M = roda2 ? ATUR.motor : ATUR.setir[this.model.jenis], maks = kosong ? M.dorong : M.maks, v0 = this.v;
     if (gas > 0) this.v += (this.v < 0 ? M.rem : M.gas * (1 - this.v / (maks + .01))) * gas * dt; else if (gas < 0) this.v = this.v > .2 ? Math.max(0, this.v + M.rem * gas * dt) : Math.max(-M.mundur, this.v + 3 * gas * dt); else this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 1.6 * dt);
     if (this.v > maks) this.v = Math.max(maks, this.v - 6 * dt);
     // pegas teredam: tombol yang hanya bisa penuh atau lepas tetap terasa seperti setang yang diputar pelan
-    const w = 2 / LAMA_BELOK[this.model.jenis], e = Math.exp(-w * dt), beda = this.belok - belok, laju = (this.lajuBelok + w * beda) * dt; this.lajuBelok = (this.lajuBelok - w * laju) * e; this.belok = belok + (beda + laju) * e; const h0 = this.h;
-    if (roda2) this.h -= this.belok * Math.sign(this.v) * Math.min(1, Math.abs(this.v) / 1.6) * (2.3 / (1 + Math.abs(this.v) * .13)) * dt;
-    else { this.sudut = -this.belok * .62 / (1 + Math.abs(this.v) * .1); this.h += this.v / this.info.wheelbase * Math.tan(this.sudut) * dt; }
+    const w = 2 * lincah / LAMA_BELOK[this.model.jenis], e = Math.exp(-w * dt), beda = this.belok - belok, laju = (this.lajuBelok + w * beda) * dt; this.lajuBelok = (this.lajuBelok - w * laju) * e; this.belok = belok + (beda + laju) * e; const h0 = this.h;
+    if (roda2) this.h -= this.belok * Math.sign(this.v) * Math.min(1, Math.abs(this.v) / 1.6) * (2.3 / (1 + Math.abs(this.v) * .13 / lincah)) * dt;
+    else { this.sudut = -this.belok * .62 / (1 + Math.abs(this.v) * .1 / lincah); this.h += this.v / this.info.wheelbase * Math.tan(this.sudut) * dt; }
     const sx = Math.sin(this.h), sz = Math.cos(this.h), x0 = this.x, z0 = this.z, poros = this.info.wheelbase / 2 || .6; this.x += (sx - Math.sin(h0)) * poros; this.z += (sz - Math.cos(h0)) * poros;      // berputar di roda belakang, jadi buntutnya tidak terlempar keluar
     this.x += sx * this.v * dt; this.z += sz * this.v * dt;
     let dx = 0, dz = 0;

@@ -1,3 +1,4 @@
+import { MAHIR, majuMahir, tingkatMahir } from './mahir.js';
 import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BUKTI, ENDING, buktiku } from './babak.js';
@@ -137,6 +138,9 @@ export function koper(g, pilihan = null) {
   const baris = (a, c) => { const li = el('li'); li.append(el('span', '', a), el('b', '', c)); return li; };
   const w = s.sewa, t = [...(w.status === 'jalan' ? [baris(`Sewa kamar, hari ini jam ${ATUR.jamTagih}.00`, rp(g.sisaSewa()))] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))];
   $('#tagihan').replaceChildren(...(t.length ? t : [baris('Tidak ada. Nikmati selagi bisa.', '')]));
+  $('#mahir').replaceChildren(...Object.entries(MAHIR).map(([id, m]) => {
+    const n = tingkatMahir(s, id), li = el('li'), a = el('span', '', m.nama), k = el('i'), u = el('u'); a.append(el('small', '', n ? m.jadi[n - 1] : `Naik dengan: ${m.dari.toLowerCase()}`)); u.style.width = `${majuMahir(s, id) * 100}%`; k.append(u); li.append(a, el('b', '', `${n} dari 5`), k); return li;
+  }));
   const kenal = Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, `${n} dari 5`));
   $('#bukti').replaceChildren(...(buktiku(g).length ? buktiku(g).map((id) => baris(BUKTI[id], '')) : [baris('Belum ada.', '')]));
   $('#kenal').replaceChildren(...(kenal.length ? kenal : [baris('Belum ada.', '')]), baris('Nama baik di gang', `${s.nama}`));

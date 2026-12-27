@@ -53,7 +53,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
     if (t.id && preman.includes(t.id)) { kabari.tantang(t.id); t.f = tantang(t.id); }
     if (t.id && !t.f) { const p = warga[t.id]; if (t.id !== 'kakek') { p.kenaPukul = .4; p.hit(); kabari.bunyi(); } kabari.kenal(t.id, saksi(x, z, t.id)); return; }
     const f = t.f ?? ambil(t.o, 'diam'); if (!f) return; const lihat = saksi(f.p.position.x, f.p.position.z);
-    f.hp -= kuat; f.kena = .45; f.aksi = null; f.p.handsUp(false); f.p.hit(); kabari.bunyi();
+    f.hp -= kuat; if (f.preman) kabari.latih?.(); f.kena = .45; f.aksi = null; f.p.handsUp(false); f.p.hit(); kabari.bunyi();
     if (!f.dipukul && !f.massa && !f.preman) { f.dipukul = true; kabari.memukul(lihat.length, f.id); mode(f, peluang() < KORBAN[f.id].berani ? 'lawan' : 'lari'); }
     if (f.hp <= 0) { mode(f, 'jatuh'); f.dompet ??= f.massa || !f.o ? null : KORBAN[f.id]; if (f.preman && !semua.some((q) => q.preman && q.mode === 'lawan')) kabari.menang(f.id); }
     if (!f.preman && lihat.length && kerubung(lihat) && !ribut) { ribut = .01; kabari.keroyok(); }
@@ -77,7 +77,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
         else if (d > .95) { gx = dx / d; gz = dz / d; lari = d > 2.2; for (const o of semua) if (o !== f && o.mode === 'lawan') { const ex = p.position.x - o.p.position.x, ez = p.position.z - o.p.position.z, e = Math.hypot(ex, ez) || .01; if (e < 1) { gx += ex / e * .8; gz += ez / e * .8; } } }
         else { p.heading += belok(p.heading, Math.atan2(dx, dz)) * Math.min(1, dt * 10); if (f.cd < 0 && !pemain.jatuh) { f.aksi = { jenis: 'pukul', t: 0, kena: false }; p.punch(); f.cd = L.jeda + peluang() * .8; } }
       } else if (f.mode === 'jatuh' && !f.luka && f.t > (f.dompet ? 14 : 8)) { f.hp = 2; mode(f, 'lari'); }
-      if (f.aksi) { if (maju(f.aksi, dt) && d < 1.4 && !pemain.jatuh) { darah -= f.massa ? L.lukaMassa : f.preman ? ATUR.preman.luka : L.luka; pemain.kena = .3; if (!pemain.aksi) hero.hit(); tenang = 0; kabari.bunyi(); } if (f.aksi.t > L.pukul.lama) f.aksi = null; }
+      if (f.aksi) { if (maju(f.aksi, dt) && d < 1.4 && !pemain.jatuh) { darah -= f.massa ? L.lukaMassa : f.preman ? ATUR.preman.luka * (kabari.tahan?.() ?? 1) : L.luka; pemain.kena = .3; if (!pemain.aksi) hero.hit(); tenang = 0; kabari.bunyi(); } if (f.aksi.t > L.pukul.lama) f.aksi = null; }
       // jatuh, berbaring, lalu bangun lagi: klipnya sendiri yang menentukan lamanya
       if (f.mode === 'jatuh') { if (p.state !== 'down') { p.handsUp(false); p.fall(); } f.jatuh = Math.min(1, f.jatuh + dt); } else { f.jatuh = 0; if (p.state === 'down') p.getUp(); }
       if (f.mode === 'diam') p.handsUp(); if (f.aksi || f.kena || p.state === 'down' || p.state === 'getUp') gx = gz = 0;
