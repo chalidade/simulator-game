@@ -15,7 +15,7 @@ import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './
 // jadi petak yang tidak terlihat kamera tidak ikut digambar.
 
 const PETAK = 60;
-const DINDING = ['#e6c9a0', '#7fb8b0', '#d98c74', '#b9c98a', '#c9b7d4', '#f0dca8', '#eef0ee', '#e7a7a0', '#9cc3d9', '#d8c3a0', '#e9b872', '#a9c7a2', '#dcd6c8', '#c98f7a'];
+const DINDING = ['#d9c3a2', '#8fb0aa', '#c48a76', '#b3bb92', '#bfb3c4', '#e0d2ab', '#e4e3dc', '#d6a79f', '#a3bac6', '#cdbb9f', '#d6b07c', '#a9bda3', '#d6d0c2', '#b98c7a'];
 const GENTENG = ['#b5563a', '#a5673f', '#8f4a36', '#c26b45', '#7d5344'], SENG = ['#9a8f86', '#8fa3a4', '#97867a', '#7e8f93'];
 const PINTU = ['#6b4a30', '#2f6db3', '#4e7d6a', '#8a4a3a', '#5a3b57', '#3d5a56'];
 const TOKO = [['SEBLAK MERCON', '#c9302c'], ['LAUNDRY KILOAN', '#1762a8'], ['KONTER PULSA', '#d9861c'], ['BENGKEL MOTOR', '#22262b'], ['AYAM GEPREK', '#b3264a'], ['FOTOKOPI', '#2f8f5b'], ['PANGKAS RAMBUT', '#33506b'], ['TAMBAL BAN', '#8a4a3a'],
@@ -49,11 +49,11 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   }
 
   // ---- tanah dan jalan ----------------------------------------------------------------------
-  const T = kepala, A = '#55575b', X0 = TEGAK[0].p - 3, X1 = TEGAK[3].p + 3;
+  const T = kepala, A = '#6b6966', X0 = TEGAK[0].p - 3, X1 = TEGAK[3].p + 3;
   for (const [x0, x1, z0, z1] of BLOK) {
     T.box('ground', '#948d80', x0, x1, -.3, -.02, z0, z1);
     for (const [a, b, c, d] of [[x0, x1, z0, z0 + 1.5], [x0, x1, z1 - 1.5, z1], [x0, x0 + 1.5, z0 + 1.5, z1 - 1.5], [x1 - 1.5, x1, z0 + 1.5, z1 - 1.5]]) {
-      if (c < 3 && d > 3 && a < 26 && b > -26) { T.box('ground', '#b0a99d', a, -26, -.12, 0, c, d); T.box('ground', '#b0a99d', 26, b, -.12, 0, c, d); } else T.box('ground', '#b0a99d', a, b, -.12, 0, c, d);
+      if (c < 3 && d > 3 && a < 26 && b > -26) { T.box('paving', '#a8a196', a, -26, -.12, 0, c, d); T.box('paving', '#a8a196', 26, b, -.12, 0, c, d); } else T.box('paving', '#a8a196', a, b, -.12, 0, c, d);
     }
   }
   for (const [x0, x1, z0, z1] of [[-168, X0, -118, 104], [X1, 168, -118, 104], [X0, X1, 88, 104], [X0, X1, -118, -113]]) T.box('ground', '#9d968b', x0, x1, -.3, -.01, z0, z1);
@@ -61,7 +61,11 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   for (const t of TEGAK) DATAR.slice(0, 3).forEach((d, i) => T.box('aspal', A, t.p - t.l / 2, t.p + t.l / 2, -.3, -.12, d.p + d.l / 2, DATAR[i + 1].p - DATAR[i + 1].l / 2));
   for (let x = X0 + 2; x < X1; x += 4) if (!TEGAK.some((t) => Math.abs(x + 1 - t.p) < 5)) box('plain', '#e9e6dc', x, x + 2, -.12, -.108, 8.03, 8.17);
   for (const t of TEGAK) for (const e of [-4.4, 4.4]) for (let z = 3.8; z < 12.6; z += 1) box('plain', '#e9e6dc', t.p + e - .9 * Math.sign(e) - .9, t.p + e - .9 * Math.sign(e) + .9, -.12, -.108, z, z + .5);
-  for (const [x, z, r] of LUBANG) { add(new THREE.CylinderGeometry(r * 1.25, r * 1.25, .012, 11), 'aspal', '#46474a', x, -.118, z); add(new THREE.CylinderGeometry(r, r, .012, 9), 'aspal', '#26262a', x + .05, -.112, z, 0, 1); }
+  // lubang jalan: tepi aspal yang rompal, makin dalam makin gelap
+  LUBANG.forEach(([x, z, r], k) => [[1.35, '#5b5a57', -.117], [1.08, '#3f3e3c', -.114], [.7, '#2b2a28', -.111]].forEach(([u, warna, y], n) => {
+    const s = new THREE.Shape(); for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, l = r * u * (1 + .13 * Math.sin(a * 3 + k * 2 + n) + .07 * Math.sin(a * 7 + k + n * 2)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * l, Math.sin(a) * l); }
+    add(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), 'aspal', warna, x, y, z);
+  }));
 
   // ---- rumah dan toko ---------------------------------------------------------------------------
   const sewa = ['minimarket', 'toko-helm'];      // toko pertama di Jalan Raya memakai nama dari sponsor.js
@@ -73,7 +77,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     const blk = w - s * d, m = (u0 + u1) / 2, P = pick(PINTU);
     K('plaster', warna, u0, u1, 0, h, blk, w); K('plain', pick(['#7d7468', '#6a5a50', '#8a4a3a', '#5e6e70']), u0 + .01, u1 - .01, 0, .55, w, w + s * .03);
     if (tukar) block(blk, w, u0, u1, tingkat > 1 ? 5.6 : 3); else block(u0, u1, blk, w, tingkat > 1 ? 5.6 : 3);
-    const jendela = (u, y, muka = w, lb = 1.05) => { K('plain', '#ece6d8', u - lb / 2 - .07, u + lb / 2 + .07, y - .55, y + .55, muka, muka + s * .045); K(rnd() < .55 ? 'window' : 'kaca', '#5f7f8c', u - lb / 2, u + lb / 2, y - .48, y + .48, muka, muka + s * .06); for (const e of [-.18, .18]) K('plain', '#33383a', u + e * lb - .012, u + e * lb + .012, y - .48, y + .48, muka + s * .06, muka + s * .075); };
+    const jendela = (u, y, muka = w, lb = 1.05) => { K('plain', '#ece6d8', u - lb / 2 - .07, u + lb / 2 + .07, y - .55, y + .55, muka, muka + s * .045); K(rnd() < .55 ? 'window' : 'kaca', '#4c606a', u - lb / 2, u + lb / 2, y - .48, y + .48, muka, muka + s * .06); for (const e of [-.18, .18]) K('plain', '#33383a', u + e * lb - .012, u + e * lb + .012, y - .48, y + .48, muka + s * .06, muka + s * .075); };
     if (toko) {
       const n = Math.floor(rnd(TOKO.length)), acak = rnd() < .6, cat = acak ? '' : pick(['#aab0b2', '#7f94a3', '#9fae9a']), buka = acak || (o.jalan && !tukar && Math.abs(w - 8) < 9 && Math.abs(m) > 14 && sewa[0] === 'minimarket');      // minimarket selalu buka: pemain bisa kerja di situ
       K(buka ? 'plain' : 'zinc', buka ? '#2b2f33' : cat, u0 + .45, u1 - .45, .05, 2.25, w, w + s * .04);
@@ -92,7 +96,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     for (const [ada, u, e] of [[o.kiri, u0, -1], [o.kanan, u1, 1]]) if (ada) for (let t = 0; t < tingkat; t++) for (const f of [.28, .72]) {
       const y = 1.5 + t * 2.7, p = w - s * d * f, a = Math.min(u, u + e * .05), b = Math.max(u, u + e * .05), a2 = Math.min(u, u + e * .07), b2 = Math.max(u, u + e * .07);
       if (!t && f > .5 && rnd() < .5) { K('plain', '#ded8cb', a, b, 0, 2.1, p - .5, p + .5); K('wood', pick(PINTU), a2, b2, .02, 2.03, p - .42, p + .42); continue; }
-      if (rnd() < .18) continue; K('plain', '#ece6d8', a, b, y - .55, y + .55, p - .57, p + .57); K(rnd() < .55 ? 'window' : 'kaca', '#5f7f8c', a2, b2, y - .48, y + .48, p - .5, p + .5);
+      if (rnd() < .18) continue; K('plain', '#ece6d8', a, b, y - .55, y + .55, p - .57, p + .57); K(rnd() < .55 ? 'window' : 'kaca', '#4c606a', a2, b2, y - .48, y + .48, p - .5, p + .5);
     }
     let atas = h;
     if (tingkat > 1) {
@@ -139,14 +143,14 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   }
   { // layanan warga
     const [x0, x1, , z1] = L('layanan'); T.box('ground', '#aaa294', x0, x1, -.1, .005, 13, z1); box('plaster', '#e9e2cc', x0 + 2, x1 - 2, 0, 5, 24, z1); block(x0 + 2, x1 - 2, 24, z1, 5); add(pelana(x1 - x0 - 2, z1 - 22, 2.2), 'genteng', '#8f4a36', (x0 + x1) / 2, 5, (22 + z1) / 2);
-    for (let x = x0 + 3; x < x1 - 2; x += 4.4) { box('plain', '#f4f1e6', x - .2, x + .2, 0, 5, 21.8, 22.2); block(x - .2, x + .2, 21.8, 22.2); if (Math.abs(x + 88) > 2) { box('plain', '#ece6d8', x + 1, x + 3.4, .9, 2.7, 23.9, 24); box('window', '#5f7f8c', x + 1.1, x + 3.3, 1, 2.6, 23.87, 24); } }
+    for (let x = x0 + 3; x < x1 - 2; x += 4.4) { box('plain', '#f4f1e6', x - .2, x + .2, 0, 5, 21.8, 22.2); block(x - .2, x + .2, 21.8, 22.2); if (Math.abs(x + 88) > 2) { box('plain', '#ece6d8', x + 1, x + 3.4, .9, 2.7, 23.9, 24); box('window', '#4c606a', x + 1.1, x + 3.3, 1, 2.6, 23.87, 24); } }
     box('tile', '#d6cfc0', x0 + 2, x1 - 2, 0, .1, 21.6, 24); box('kaca', '#7e97a0', -89.6, -86.4, .1, 2.8, 23.9, 24);
     sign(13, 1.1, -88, 4.3, 21.7, Math.PI, (g, w, h) => tulis(g, w, h, '#1d4f86', '#fff', 'KANTOR LAYANAN WARGA', 'Buka 08.00. Istirahat 08.15.')); add(new THREE.CylinderGeometry(.05, .06, 8, 8), 'plain', '#d8d8d8', -96, 4, 17.5); block(-96.2, -95.8, 17.3, 17.7); box('cloth', '#d7263d', -96, -94, 7.2, 7.85, 17.49, 17.51); box('cloth', '#f6f6f6', -96, -94, 6.55, 7.2, 17.49, 17.51);
     lamps.push([-88, 3.6, 20.5, 12, '#fff0d0']);
   }
   { // puskesmas, menghadap barat
     const [x0, x1, z0, z1] = L('puskesmas'); T.box('ground', '#aaa294', x0, x1, -.1, .005, z0, z1); box('plaster', '#f2f4f0', 70, x1, 0, 3.6, z0 + 1, z1 - 1); block(70, x1, z0 + 1, z1 - 1, 3.6); box('plain', '#2f8f5b', 69.95, 70, 0, .9, z0 + 1, z1 - 1); box('zinc', '#8fa3a4', 68.4, x1, 3.6, 3.75, z0 + .6, z1 - .6);
-    for (const z of [-40, -37, -27, -24]) { box('plain', '#fff', 69.93, 70, 1, 2.4, z - .8, z + .8); box('window', '#5f7f8c', 69.9, 70, 1.1, 2.3, z - .7, z + .7); } box('kaca', '#8fb0ba', 69.9, 70, 0, 2.5, -33.4, -30.6);
+    for (const z of [-40, -37, -27, -24]) { box('plain', '#fff', 69.93, 70, 1, 2.4, z - .8, z + .8); box('window', '#4c606a', 69.9, 70, 1.1, 2.3, z - .7, z + .7); } box('kaca', '#8fb0ba', 69.9, 70, 0, 2.5, -33.4, -30.6);
     sign(8, 1.2, 69.8, 3.0, -32, -Math.PI / 2, (g, w, h) => { tulis(g, w, h, '#f7f7f4', '#1f6b4a', 'PUSKESMAS KAPUK', 'Senyum, sapa, sabar'); g.fillStyle = '#2f8f5b'; g.fillRect(h * .3, h * .38, h * .5, h * .18); g.fillRect(h * .46, h * .22, h * .18, h * .5); }); lamps.push([68, 3, -32, 11, '#eef6ff']); sebar(props.plastic_chair, [[69, 0, -36, -1.57], [69, 0, -35.2, -1.57], [69, 0, -28.5, -1.57]]);
   }
   { // masjid dan lapangan
@@ -162,7 +166,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   }
   { // rental mobil: halaman terbuka, kantor kecil di belakang
     const [x0, x1, z0] = L('rental'); T.box('ground', '#a9a69c', x0, x1, -.1, .005, z0, 1.7); box('plaster', '#dfe6ea', x0 + 1, x1 - 1, 0, 3.2, z0, -7.2); block(x0 + 1, x1 - 1, z0, -7.2, 3.2); box('plain', '#2c4a73', x0 + .8, x1 - .8, 3.2, 3.5, z0, -6.9);
-    box('kaca', '#7e97a0', 48.6, 51.4, .1, 2.5, -7.2, -7.12); for (const x of [45, 53]) { box('plain', '#fff', x - .2, x + 2, .9, 2.4, -7.2, -7.15); box('window', '#5f7f8c', x - .1, x + 1.9, 1, 2.3, -7.18, -7.1); }
+    box('kaca', '#7e97a0', 48.6, 51.4, .1, 2.5, -7.2, -7.12); for (const x of [45, 53]) { box('plain', '#fff', x - .2, x + 2, .9, 2.4, -7.2, -7.15); box('window', '#4c606a', x - .1, x + 1.9, 1, 2.3, -7.18, -7.1); }
     for (const [a, b] of [[x0, x0 + .2], [x1 - .2, x1]]) { box('brick', '#b9a58e', a, b, 0, 1.6, z0, 1.2); block(a, b, z0, 1.2, 1.6); }
     sign(11, 1.1, 50, 2.98 + 1.0, -6.88, 0, (g, w, h) => tulis(g, w, h, '#2c4a73', '#ffc914', 'RENTAL SAMPAI RUMAH', 'lepas kunci, titip KTP')); lamps.push([50, 3.4, -4, 14, '#eef6ff']);
     for (const x of [45.2, 48.6, 52, 55.2]) box('plain', '#e9e6dc', x - .05, x + .05, 0, .012, -5.4, -.4);
@@ -199,7 +203,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     const air = new THREE.Mesh(new THREE.PlaneGeometry(340, 17).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6a5f3f', roughness: .12, metalness: .1 })); air.position.set(0, -1.7, -126.4); air.receiveShadow = true; scene.add(air);
     T.box('ground', '#8d8778', -168, 168, -2.4, -.01, -118.2, -117.8); T.box('ground', '#857d6a', -168, 168, -2.4, -.6, -165, -134.8); block(-170, 170, -119, -117, 1);
     for (let x = -146; x < 146; x += 3) box('plain', '#4b6a72', x - .04, x + .04, 0, 1.05, -117.1, -117.02); for (const y of [.5, 1]) for (let x = -146; x < 146; x += 48) box('plain', '#4b6a72', x, x + 48, y, y + .05, -117.09, -117.03);
-    for (let x = -150; x < 150;) { const w = rnd(4.5, 7.5), h = rnd(2.4, 4.6), z = -135 - rnd(1.5); box('plaster', pick(DINDING), x, x + w, .4, .4 + h, z - 6, z); for (const e of [.3, w - .3]) box('wood', '#6b4a30', x + e - .08, x + e + .08, -1.9, .4, z - .3, z - .1); box('window', '#5f7f8c', x + w / 2 - .5, x + w / 2 + .5, 1.6, 2.5, z, z + .04); box('zinc', pick(SENG), x - .2, x + w + .2, .4 + h, .5 + h, z - 6.2, z + .7); x += w + rnd(.2, 1.4); }
+    for (let x = -150; x < 150;) { const w = rnd(4.5, 7.5), h = rnd(2.4, 4.6), z = -135 - rnd(1.5); box('plaster', pick(DINDING), x, x + w, .4, .4 + h, z - 6, z); for (const e of [.3, w - .3]) box('wood', '#6b4a30', x + e - .08, x + e + .08, -1.9, .4, z - .3, z - .1); box('window', '#4c606a', x + w / 2 - .5, x + w / 2 + .5, 1.6, 2.5, z, z + .04); box('zinc', pick(SENG), x - .2, x + w + .2, .4 + h, .5 + h, z - 6.2, z + .7); x += w + rnd(.2, 1.4); }
     mangga.push([-91, 0, -115.2, 0, 1.45]); block(-91.4, -90.6, -115.6, -114.8, 3); sign(2.6, 1, -101, 1.9, -116.6, 0, (g, w, h) => tulis(g, w, h, '#f7f7f4', '#a8283a', 'DILARANG BUANG SAMPAH', 'yang baca, bilang ke yang tidak')); for (const e of [-1, 1]) box('plain', '#4b4f52', -101 + e - .04, -101 + e + .04, 0, 1.6, -116.68, -116.62);
     box('plain', '#a8283a', -96.4, -96.1, 0, 1.9, -117, -116.8);
   }
@@ -230,7 +234,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   for (const [id, { di: [x, z] }] of Object.entries(LAPAK)) { block(x - .8, x + .8, z - .4, z + .4, 2); solid.at(-1).lapak = id; }      // gerobak pemain; dinyalakan di usaha.js
   { // sekolah, menghadap utara
     const [x0, x1, , z1] = L('sekolah'); T.box('ground', '#b0a48f', x0, x1, -.1, .004, -54, z1); box('plaster', '#f0dca8', x0 + 1, x1 - 1, 0, 3.4, z1 - 8, z1); block(x0 + 1, x1 - 1, z1 - 8, z1, 3.4); add(pelana(x1 - x0 - 1, 10, 1.9), 'genteng', '#b5563a', (x0 + x1) / 2, 3.4, z1 - 4); box('plain', '#8a4a3a', x0 + 1, x1 - 1, 0, .9, z1 - 8.04, z1 - 8);
-    for (let x = x0 + 4; x < x1 - 2; x += 5.4) { box('window', '#5f7f8c', x, x + 2.4, 1.2, 2.5, z1 - 8.06, z1 - 8); box('wood', '#8f1d1a', x + 3.1, x + 4, 0, 2.2, z1 - 8.06, z1 - 8); }
+    for (let x = x0 + 4; x < x1 - 2; x += 5.4) { box('window', '#4c606a', x, x + 2.4, 1.2, 2.5, z1 - 8.06, z1 - 8); box('wood', '#8f1d1a', x + 3.1, x + 4, 0, 2.2, z1 - 8.06, z1 - 8); }
     for (const [a, b] of [[x0, -109], [-103, x1]]) { box('plaster', '#e7a7a0', a, b, 0, 1.2, -52.6, -52.4); block(a, b, -52.6, -52.4, 1.2); } for (const x of [-109, -103]) box('plaster', '#c9302c', x - .2, x + .2, 0, 3, -52.7, -52.3);
     sign(6.4, .9, -106, 3.2, -52.6, Math.PI, (g, w, h) => tulis(g, w, h, '#fff', '#c9302c', 'SD KAMPUNG KAPUK', 'Gratis, kecuali yang tidak')); add(new THREE.CylinderGeometry(.05, .06, 7, 8), 'plain', '#d8d8d8', -106, 3.5, -46); block(-106.2, -105.8, -46.2, -45.8); box('cloth', '#d7263d', -106, -104.4, 6.4, 6.9, -46.01, -45.99); box('cloth', '#f6f6f6', -106, -104.4, 5.9, 6.4, -46.01, -45.99); mangga.push([-120, 0, -48, 1, .9], [-92, 0, -49, 2, .85]);
   }

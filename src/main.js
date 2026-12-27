@@ -41,6 +41,7 @@ import { KEJAR, SESUDAH } from './pembuka-data.js';
 import { buatKejarKoper } from './kejar-koper.js';
 import { GEROBAK, buatKeseharian, kafe, nasiGoreng } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, diriku, gelap, hud, ingatkanTujuan, kabar, koper, spanduk, tawaran, tombolDialog, uangBerubah } from './ui.js';
+import { aturCuaca } from './bahan.js';
 import { aturVolume, diamkan, dodiDiLuar, volumeSuara } from './suara.js';
 import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
 import { JUMLAH_MOMEN, TINGKAT, bawaan } from './momen.js';
@@ -67,6 +68,12 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .1,
 let detail = Math.min(devicePixelRatio, 2), kameraFilm = null;
 function resize() { renderer.setPixelRatio(detail); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 60 : 45; camera.updateProjectionMatrix(); if (kameraFilm) kameraFilm.aspect = camera.aspect; }
 addEventListener('resize', resize); resize();
+// kualitas gambar: otomatis turun sendiri di perangkat yang berat
+const SIMPAN_MUTU = 'gang-sempit-mutu'; let mutu = 'auto'; try { mutu = localStorage.getItem(SIMPAN_MUTU) ?? mutu; } catch { /* private window */ }
+function aturMutu(m) { mutu = m; detail = Math.min(devicePixelRatio, m === 'ringan' ? .85 : 2); aturCuaca(m !== 'ringan'); resize(); try { localStorage.setItem(SIMPAN_MUTU, m); } catch { /* private window */ } }
+if (mutu !== 'auto') aturMutu(mutu);
+/** Turunkan satu tingkat: ketajaman ke 1, lalu bekas cuaca di dinding, baru ketajaman lagi. */
+function ringankan() { if (mutu === 'bagus') return; if (detail > 1) detail = Math.max(1, detail * .75); else if (aturCuaca(false)) return; else detail = Math.max(.7, detail * .88); resize(); }
 
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
 
@@ -512,7 +519,7 @@ async function start(panas) {
   $('#terima').onclick = () => jawab(true); $('#lewati').onclick = () => jawab(false);
   for (const b of document.querySelectorAll('[data-tutup]')) b.onclick = tutup;
   let lariKunci = false; $('#lari').onclick = (e) => { lariKunci = !lariKunci; e.currentTarget.setAttribute('aria-pressed', lariKunci); };
-  $('#suara').onchange = (e) => { setSound(e.target.checked); if (!e.target.checked) diamkan(); }; $('#volume').value = volumeSuara() * 100; $('#volume').oninput = (e) => aturVolume(e.target.value / 100); $('#hantu').onchange = (e) => { g.s.hantu = e.target.checked; };
+  $('#suara').onchange = (e) => { setSound(e.target.checked); if (!e.target.checked) diamkan(); }; $('#volume').value = volumeSuara() * 100; $('#volume').oninput = (e) => aturVolume(e.target.value / 100); $('#kualitas').value = mutu; $('#kualitas').onchange = (e) => aturMutu(e.target.value); $('#hantu').onchange = (e) => { g.s.hantu = e.target.checked; };
   /** Menghapus kemajuan butuh dua kali tekan. */
   const yakin = (b, teks, lakukan) => { let siap = 0; b.textContent = teks; b.onclick = () => { if (performance.now() - siap < 4000) { siap = 0; b.textContent = teks; lakukan(); return; } siap = performance.now(); b.textContent = 'Semua hari akan hilang. Tekan lagi'; setTimeout(() => { b.textContent = teks; }, 4000); }; };
   yakin($('#ulang'), 'Mulai ulang dari hari pertama', () => { tutup(); mulai(null, g.s.asal); }); yakin($('#lagi'), 'Mulai ulang dari hari pertama', () => { startSound(); mulai(null, g.s.asal); }); $('#besok').onclick = () => { startSound(); hariBerikut(); }; $('#sudahi').onclick = () => { if (!sibuk && !bicara.aktif) hariPertama(); };
@@ -767,7 +774,7 @@ async function start(panas) {
   let lambat = 0, hitung = 0, genap = false; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const frame = (now) => {
     const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = (genap = !genap); if (film.di === 'panggung') renderer.render(film.scene, film.camera); else renderer.render(scene, camera);      // bayangan cukup diperbarui tiap dua gambar
-    if (main && document.visibilityState === 'visible') { hitung++; if (dt > .024) lambat++; if (hitung === 90) { if (lambat > 55 && detail > .7) { detail = Math.max(.7, detail * (detail > 1 ? .75 : .88)); resize(); } hitung = lambat = 0; } }
+    if (main && document.visibilityState === 'visible') { hitung++; if (dt > .024) lambat++; if (hitung === 90) { if (lambat > 55 && detail > .7) ringankan(); hitung = lambat = 0; } }
   };
   // siang hari lampu-lampunya dimatikan penuh; siapkan juga versi malamnya supaya sore nanti tidak tersendat
   world.semuaLampu(true); renderer.compileAsync(scene, camera).catch(() => {}); world.semuaLampu(false);
