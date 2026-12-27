@@ -22,7 +22,7 @@ test('penipu mengambil uang, sekali', () => {
 });
 test('semua pesan punya pengirim dan balasan', () => { for (const p of PESAN) { assert.ok(ORANG[p.dari], p.id); assert.ok(p.balas.length >= 2 && p.balas.length <= 4, p.id); } });
 test('momen lengkap, dan akibatnya tercatat', () => {
-  assert.ok(MOMEN.length <= JUMLAH_MOMEN); assert.equal(new Set(MOMEN.map((m) => m.id)).size, MOMEN.length);
-  for (const m of MOMEN) { assert.ok(TINGKAT[m.langka] && m.foto.length === 7 && m.takarir.length < 60 && (ORANG[m.siapa] || m.siapa === 'layar'), m.id); m.pilih.forEach((p, i) => { const g = pagi({ uang: 100 }); g.kejadianAcak(m, i); assert.equal(g.s.momen.temu[m.id], i); assert.ok(!(m.id in g.s.acak.hasil)); }); }
+  assert.equal(MOMEN.length, 16); assert.equal(JUMLAH_MOMEN, 16); assert.equal(new Set(MOMEN.map((m) => m.id)).size, MOMEN.length);
+  for (const m of MOMEN) { assert.ok(m.pilih.length >= 2 && typeof m.bangun === 'function', m.id); assert.ok(TINGKAT[m.langka] && m.foto.length === 7 && m.takarir.length < 60 && (ORANG[m.siapa] || m.siapa === 'layar'), m.id); m.pilih.forEach((p, i) => { const g = pagi({ uang: 100 }); g.kejadianAcak(m, i); assert.equal(g.s.momen.temu[m.id], i); assert.ok(!(m.id in g.s.acak.hasil)); }); }
 });
 test('kalimat hari selalu jadi', () => { const g = pagi(); assert.match(nasib(g), /^Hari 1: .+\.$/); g.tamat(); assert.match(nasib(g), /utang Rp/); });
