@@ -598,5 +598,961 @@
  "ibu|(batuk) (batuk)": {
   "berkas": "ibu-batuk-2.mp3",
   "durasi": 1.66
+ },
+ "polisi|Isi sakunya, Mas. Pelan-pelan saja, ini sedang direkam.": {
+  "berkas": "polisi-2297f528.mp3",
+  "durasi": 4.34
+ },
+ "polisi|Woi! Berhenti!": {
+  "berkas": "polisi-0a9977b3.mp3",
+  "durasi": 1.8
+ },
+ "polisi|Ada yang kenal Mas ini?": {
+  "berkas": "polisi-8a0864be.mp3",
+  "durasi": 1.39
+ },
+ "polisi|Ikut ke pos dulu.": {
+  "berkas": "polisi-f6cebed8.mp3",
+  "durasi": 1.18
+ },
+ "polisi|Tidak terbukti. Tapi juga belum terbukti tidak.": {
+  "berkas": "polisi-3f3fa0a3.mp3",
+  "durasi": 3.31
+ },
+ "wati|Terus kenapa minta maaf?": {
+  "berkas": "wati-d6ee9171.mp3",
+  "durasi": 1.94
+ },
+ "polisi|(terengah) Kalau tidak salah... kenapa lari?": {
+  "berkas": "polisi-86374b66.mp3",
+  "durasi": 2.16
+ },
+ "polisi|Ciri-ciri pelakunya cocok dengan orang lain. Tapi larimu tetap saya catat.": {
+  "berkas": "polisi-a8824460.mp3",
+  "durasi": 4.92
+ },
+ "polisi|(melihat kiri, lalu kanan) Bicaranya sudah jelas.": {
+  "berkas": "polisi-f8323ae3.mp3",
+  "durasi": 1.56
+ },
+ "polisi|Semua juga bilang begitu.": {
+  "berkas": "polisi-085470f2.mp3",
+  "durasi": 1.82
+ },
+ "warga|Pak, saya kenal anak ini. Dia yang suka bantu-bantu di gang.": {
+  "berkas": "warga-8f4856aa.mp3",
+  "durasi": 3.58
+ },
+ "polisi|(menurunkan tangannya) Kotak merah, ya? Yang itu memang langganan kami.": {
+  "berkas": "polisi-1a8260cc.mp3",
+  "durasi": 3.14
+ },
+ "udin|(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Kotak Merah. Dia selalu sembunyi di tempat yang sama, karena belum pernah dicari.": {
+  "berkas": "udin-65ce1ccd.mp3",
+  "durasi": 7.08
+ },
+ "udin|Sudah saya tandai di petamu. Jangan bilang dari saya. Bilang dari peta.": {
+  "berkas": "udin-04a300e5.mp3",
+  "durasi": 3.43
+ },
+ "copet|Yang lari pasti yang dikejar. Saya cuma butuh ada yang lari.": {
+  "berkas": "copet-94af0d66.mp3",
+  "durasi": 3.1
+ },
+ "polisi|Yang ini baru betul. Yang tadi... salah paham, ya, Mas.": {
+  "berkas": "polisi-4c437bbc.mp3",
+  "durasi": 4.51
+ },
+ "polisi|Kalau butuh apa-apa, saya jaga di pasar tiap malam. Saya berutang satu.": {
+  "berkas": "polisi-849b6659.mp3",
+  "durasi": 4.75
+ },
+ "copet|Tiga bulan saya angkut barang di ruko. Upahnya “bulan depan” terus. Kontrakan tidak bisa dibayar pakai bulan depan.": {
+  "berkas": "copet-5b6ef48f.mp3",
+  "durasi": 5.81
+ },
+ "copet|Isinya masih utuh. Sumpah, belum sempat saya hitung.": {
+  "berkas": "copet-f27676df.mp3",
+  "durasi": 3.1
+ },
+ "copet|Nama saya Cepot, Bang. Saya hafal semua lorong pasar. Kalau nanti Abang butuh lorong, bilang.": {
+  "berkas": "copet-ec76e3fb.mp3",
+  "durasi": 5.62
+ },
+ "copet|Iya, Bang. Memang salah saya.": {
+  "berkas": "copet-7fb1584c.mp3",
+  "durasi": 1.82
+ },
+ "polisi|Upahnya yang tiga bulan itu bukan urusan kami, ya. Yang ini baru urusan kami.": {
+  "berkas": "polisi-291ad0f7.mp3",
+  "durasi": 4.7
+ },
+ "copet|(menghitung cepat) Nah. Ternyata kita satu kantor.": {
+  "berkas": "copet-068b806a.mp3",
+  "durasi": 2.45
+ },
+ "tini|Mas! Dodi dibawa orang. Dua. Yang satu bertato, yang satu bertopi.": {
+  "berkas": "tini-d39c9f98.mp3",
+  "durasi": 5.66
+ },
+ "tini|Katanya cuma mau bicara soal utang. Tapi kursinya ikut dibawa.": {
+  "berkas": "tini-c42b3ac5.mp3",
+  "durasi": 3.98
+ },
+ "tini|Jalan pelan, jangan lari. Lapak-lapak itu tinggi, orang di baliknya tidak kelihatan.": {
+  "berkas": "tini-239fd1af.mp3",
+  "durasi": 4.63
+ },
+ "polisi|(telepon) Saya belum boleh masuk tanpa laporan. Tapi kalau saya dengar ribut-ribut, itu sudah laporan.": {
+  "berkas": "polisi-862c0e76.mp3",
+  "durasi": 6.02
+ },
+ "preman|Lunas. Yang ini. Bunganya beda buku.": {
+  "berkas": "preman-97cbdf30.mp3",
+  "durasi": 3.1
+ },
+ "dodi|Gue ganti, Bro. Gue tidak tahu kapan, tapi gue tahu jumlahnya.": {
+  "berkas": "dodi-e91bcbc1.mp3",
+  "durasi": 4.54
+ },
+ "tini|(melipat lapnya, lama) Iya. Bukan urusan siapa-siapa. Makanya mereka berani.": {
+  "berkas": "tini-8769f414.mp3",
+  "durasi": 3.72
+ },
+ "tini|Saya di sini sampai malam.": {
+  "berkas": "tini-f7d1f585.mp3",
+  "durasi": 1.32
+ },
+ "copet|(telepon) Pasar belakang? Itu rumah saya, Bang. Yang bertato saya ajak jalan-jalan.": {
+  "berkas": "copet-04688898.mp3",
+  "durasi": 3.98
+ },
+ "tini|Dan hati-hati. Sejak urusan dompet itu, mereka tanya-tanya soal Mas.": {
+  "berkas": "tini-f52129b5.mp3",
+  "durasi": 4.15
+ },
+ "dodi|Bro? Gila lu. Lu beneran datang.": {
+  "berkas": "dodi-7b22cc3a.mp3",
+  "durasi": 3.55
+ },
+ "dodi|Kaki gue diikat pakai tali rafia. Mereka bahkan hemat di situ.": {
+  "berkas": "dodi-592f6c6d.mp3",
+  "durasi": 3.72
+ },
+ "dodi|Gue di belakang lu.": {
+  "berkas": "dodi-071b6e7b.mp3",
+  "durasi": 1.18
+ },
+ "preman|HEI!": {
+  "berkas": "preman-7c94c072.mp3",
+  "durasi": 0.79
+ },
+ "preman|Utangnya satu orang, yang bonyok dua. Ini namanya bonus.": {
+  "berkas": "preman-ace4a576.mp3",
+  "durasi": 3.43
+ },
+ "tini|Ya Allah. Duduk. Dua-duanya. Tehnya tidak usah dihitung.": {
+  "berkas": "tini-abe53405.mp3",
+  "durasi": 4.22
+ },
+ "dodi|Mereka tanya siapa yang bisa dihubungi. Gue cuma kepikiran tembok sebelah.": {
+  "berkas": "dodi-6038bb09.mp3",
+  "durasi": 4.06
+ },
+ "dodi|Buku itu isinya bukan cuma nama gue. Hampir satu gang ada di situ.": {
+  "berkas": "dodi-41cc6022.mp3",
+  "durasi": 3.91
+ },
+ "dodi|Mereka punya buku, Bro. Nama satu gang ada di situ.": {
+  "berkas": "dodi-c04c0b00.mp3",
+  "durasi": 3.74
+ },
+ "tini|Mereka pasti mencari Mas. Besok jangan jalan sendirian.": {
+  "berkas": "tini-dcc33dfe.mp3",
+  "durasi": 2.95
+ },
+ "wati|Dompet saya! Itu! Itu di sakunya!": {
+  "berkas": "wati-c924b055.mp3",
+  "durasi": 3.58
+ },
+ "polisi|Mas. Jangan ke mana-mana.": {
+  "berkas": "polisi-78dc2706.mp3",
+  "durasi": 2.52
+ },
+ "preman|Ikut sebentar. Cuma mau bicara.": {
+  "berkas": "preman-839f53a7.mp3",
+  "durasi": 2.78
+ },
+ "dodi|Kalau cuma bicara, kursinya jangan dibawa, dong!": {
+  "berkas": "dodi-1195fb79.mp3",
+  "durasi": 2.78
+ },
+ "polisi|Bubar, bubar. Yang merekam, tolong sekalian rekam bagian ini.": {
+  "berkas": "polisi-e3ffbbf9.mp3",
+  "durasi": 4.85
+ },
+ "copet|Bang! Lorong mana saja, tinggal bilang!": {
+  "berkas": "copet-1d53fed9.mp3",
+  "durasi": 2.78
+ },
+ "dodi|Bro. Kursinya masih di sana.": {
+  "berkas": "dodi-438ec92f.mp3",
+  "durasi": 2.47
+ },
+ "tini|Kursi bisa beli lagi, Dod.": {
+  "berkas": "tini-0ee305b7.mp3",
+  "durasi": 1.42
+ },
+ "warga|Eh, eh, awas!": {
+  "berkas": "warga-b602a8f6.mp3",
+  "durasi": 1.08
+ },
+ "warga|Astaga, tahu saya!": {
+  "berkas": "warga-1e9bda34.mp3",
+  "durasi": 1.34
+ },
+ "warga|Ada apa? Ada apa?": {
+  "berkas": "warga-27efcc8d.mp3",
+  "durasi": 1.51
+ },
+ "warga|Lari kok di pasar!": {
+  "berkas": "warga-c2f5ad3b.mp3",
+  "durasi": 1.15
+ },
+ "warga|Rekam, rekam! Miringkan ponselnya!": {
+  "berkas": "warga-7dfdff70.mp3",
+  "durasi": 2.14
+ },
+ "warga|Mas, larinya ulang, tadi belum fokus!": {
+  "berkas": "warga-45f5dc29.mp3",
+  "durasi": 1.82
+ },
+ "warga|Pak! Pak! Orangnya di sini!": {
+  "berkas": "warga-f273b2e6.mp3",
+  "durasi": 2.9
+ },
+ "warga|Itu dia, Pak, belok situ!": {
+  "berkas": "warga-192efe35.mp3",
+  "durasi": 1.34
+ },
+ "warga|Ke sana, Pak! Lurus terus!": {
+  "berkas": "warga-eab5f5cf.mp3",
+  "durasi": 2.06
+ },
+ "warga|Enggak lihat, Pak. Dari tadi saya merem.": {
+  "berkas": "warga-82c20639.mp3",
+  "durasi": 2.14
+ },
+ "tini|Masuk! Jongkok di belakang galon. Jangan batuk.": {
+  "berkas": "tini-d18f567a.mp3",
+  "durasi": 2.88
+ },
+ "tini|Jangan di sini, Mas. Saya belum kenal betul sama Mas.": {
+  "berkas": "tini-25613eb7.mp3",
+  "durasi": 2.93
+ },
+ "tini|Yang lari ke sini cuma kucing, Pak.": {
+  "berkas": "tini-b56f51bb.mp3",
+  "durasi": 1.78
+ },
+ "dodi|Bro, pelan! Kaki gue kesemutan dari sore!": {
+  "berkas": "dodi-33125325.mp3",
+  "durasi": 3.26
+ },
+ "dodi|Mereka masih di belakang? Jangan dijawab!": {
+  "berkas": "dodi-68d5f3a2.mp3",
+  "durasi": 3.24
+ },
+ "dodi|Gue janji bayar utang. Semua. Sama bunganya. Sama bunga bunganya!": {
+  "berkas": "dodi-cd73b1a4.mp3",
+  "durasi": 5.83
+ },
+ "dodi|Kalau kita selamat, gue mau tidur di kamar lu!": {
+  "berkas": "dodi-b06e188c.mp3",
+  "durasi": 2.95
+ },
+ "dodi|Aduh, ponsel gue. Itu SenyumCash. Mereka selalu tahu waktu yang tepat.": {
+  "berkas": "dodi-b1de3c12.mp3",
+  "durasi": 6.31
+ },
+ "dodi|Lu punya motor dari tadi?!": {
+  "berkas": "dodi-cc6abb27.mp3",
+  "durasi": 1.46
+ },
+ "yanto|Motor saya di depan pasar, kuncinya nempel. Bawa saja. Saya pulang jalan kaki, sehat.": {
+  "berkas": "yanto-b42e526c.mp3",
+  "durasi": 5.81
+ },
+ "copet|Lewat sini, Bang! Lorong ini saya tutup dulu!": {
+  "berkas": "copet-1ed9482a.mp3",
+  "durasi": 2.93
+ },
+ "polisi|Berhenti! Tangan di atas!": {
+  "berkas": "polisi-0bb5f3f7.mp3",
+  "durasi": 2.02
+ },
+ "copet|Yang bertato sudah saya ajak ke depan, Bang. Pojoknya tinggal satu.": {
+  "berkas": "copet-c8a19af0.mp3",
+  "durasi": 3.89
+ },
+ "polisi|Unit motor! Lewat sini!": {
+  "berkas": "polisi-02e305b7.mp3",
+  "durasi": 2.11
+ },
+ "copet|Waduh. Bukan saya, Bang! Eh, belum ditanya, ya?": {
+  "berkas": "copet-1a2b7184.mp3",
+  "durasi": 3.58
+ },
+ "preman|Siapa lari-lari?": {
+  "berkas": "preman-720cb269.mp3",
+  "durasi": 1.18
+ },
+ "polisi|Nah, itu namanya laporan. Bubar! Semua bubar!": {
+  "berkas": "polisi-c2a4a0e9.mp3",
+  "durasi": 4.44
+ },
+ "preman|Bunyi apa itu?": {
+  "berkas": "preman-dd71cdd5.mp3",
+  "durasi": 1.15
+ },
+ "copet|Permisi! Permisi!": {
+  "berkas": "copet-80997eb0.mp3",
+  "durasi": 1.34
+ },
+ "copet|Aduh, Bang, larinya biasa aja!": {
+  "berkas": "copet-fdb5b5aa.mp3",
+  "durasi": 2.14
+ },
+ "copet|Saya ada janji!": {
+  "berkas": "copet-d2b8cfeb.mp3",
+  "durasi": 1.32
+ },
+ "preman|Kursinya kosong! Kejar!": {
+  "berkas": "preman-e642b528.mp3",
+  "durasi": 1.99
+ },
+ "preman|Siapa itu?! Sini kamu!": {
+  "berkas": "preman-da1f8aac.mp3",
+  "durasi": 2.14
+ },
+ "ratna|Video seorang pemuda dikejar polisi pasar sudah ditonton dua ratus ribu kali. Dari sepuluh perekam, yang bertanya ada apa berjumlah nol.": {
+  "berkas": "ratna-143ccec4.mp3",
+  "durasi": 8.52
+ },
+ "ratna|Ralat. Pemuda dalam video pasar ternyata bukan pencopet, melainkan yang menangkapnya. Ralat ini diperkirakan akan ditonton empat puluh orang.": {
+  "berkas": "ratna-b9a7e4d8.mp3",
+  "durasi": 8.71
+ },
+ "ratna|Sebuah dompet kembali kepada pemiliknya di pasar, lengkap dengan isinya. Pemiliknya menghitung tiga kali, lalu menangis sekali.": {
+  "berkas": "ratna-dd4c498e.mp3",
+  "durasi": 8.23
+ },
+ "ratna|Dua penagih utang melapor kehilangan seorang peminjam dan satu buah kursi. Kursinya sudah ditemukan.": {
+  "berkas": "ratna-7e4ba822.mp3",
+  "durasi": 6.22
+ },
+ "rani|Iya. Saya juga dulu bilang begitu.": {
+  "berkas": "rani-1378a3bc.mp3",
+  "durasi": 2.74
+ },
+ "rani|Saya tidak ke mana-mana.": {
+  "berkas": "rani-88c456ab.mp3",
+  "durasi": 1.44
+ },
+ "pengawas|(menepuk bahumu) Nah. Yang begini yang dicari.": {
+  "berkas": "pengawas-817cc862.mp3",
+  "durasi": 2.14
+ },
+ "pengawas|Lucu. (tidak tertawa) Meja kamu yang mana?": {
+  "berkas": "pengawas-6dcdfd76.mp3",
+  "durasi": 1.94
+ },
+ "pengawas|Toilet jam dua belas. Sekarang jam telepon.": {
+  "berkas": "pengawas-4dbdb346.mp3",
+  "durasi": 2.78
+ },
+ "pengawas|Tuh, kan. Semua bisa dibicarakan.": {
+  "berkas": "pengawas-cf349d5e.mp3",
+  "durasi": 3.05
+ },
+ "pengawas|Pulang. Besok sandinya ganti.": {
+  "berkas": "pengawas-049c9dbf.mp3",
+  "durasi": 1.97
+ },
+ "rani|(di seberang jalan) Besok mereka lupa lagi. Mereka selalu lupa.": {
+  "berkas": "rani-39507fd4.mp3",
+  "durasi": 3.96
+ },
+ "preman|Yang di sakumu itu punya kantor, Bos.": {
+  "berkas": "preman-ace7ae8c.mp3",
+  "durasi": 1.99
+ },
+ "preman|Uangnya, Bos. Itu uang kantor.": {
+  "berkas": "preman-fef5fde1.mp3",
+  "durasi": 2.28
+ },
+ "rani|Semuanya? Empat puluh satu ribu?": {
+  "berkas": "rani-05347ad4.mp3",
+  "durasi": 2.76
+ },
+ "rani|Dihapus? Bukan disalin?": {
+  "berkas": "rani-fba7ef80.mp3",
+  "durasi": 2.3
+ },
+ "rani|Mana datanya?": {
+  "berkas": "rani-4ffae133.mp3",
+  "durasi": 1.01
+ },
+ "pengawas|Senyum dulu, baru tekan nomornya!": {
+  "berkas": "pengawas-826e2866.mp3",
+  "durasi": 2.11
+ },
+ "tini|Ponsel saya kok sepi, ya? Enak juga.": {
+  "berkas": "tini-ce06c065.mp3",
+  "durasi": 2.86
+ },
+ "staf|Saya mengerti, Pak. Saya cuma tidak peduli secara resmi.": {
+  "berkas": "staf-ae6b5cdf.mp3",
+  "durasi": 2.74
+ },
+ "preman|Itu orangnya! Yang bajunya kerapian!": {
+  "berkas": "preman-b2d4cffb.mp3",
+  "durasi": 2.62
+ },
+ "pengawas|Siapa yang di komputer saya?!": {
+  "berkas": "pengawas-7d60d2a9.mp3",
+  "durasi": 1.46
+ },
+ "pengawas|Itu bukan karyawan! Tahan!": {
+  "berkas": "pengawas-7797a586.mp3",
+  "durasi": 2.14
+ },
+ "pengawas|Hei, ngapain di situ?": {
+  "berkas": "pengawas-0e8e201f.mp3",
+  "durasi": 1.63
+ },
+ "satpam|Jangan lari di kantor!": {
+  "berkas": "satpam-8b373ab2.mp3",
+  "durasi": 1.34
+ },
+ "kamu|Aman dari siapa, Bang?": {
+  "berkas": "kamu-5053ed35.mp3",
+  "durasi": 1.51
+ },
+ "kamu|Saya belum punya apa-apa yang perlu dijaga, Bang.": {
+  "berkas": "kamu-9f267ee9.mp3",
+  "durasi": 1.75
+ },
+ "kamu|Setengah.": {
+  "berkas": "kamu-274d2514.mp3",
+  "durasi": 0.96
+ },
+ "kamu|Kalah berapa?": {
+  "berkas": "kamu-eac363cd.mp3",
+  "durasi": 1.03
+ },
+ "kamu|Sudah, Bu.": {
+  "berkas": "kamu-59edf590.mp3",
+  "durasi": 1.32
+ },
+ "kamu|Lengkap, Bu.": {
+  "berkas": "kamu-14a2b504.mp3",
+  "durasi": 0.89
+ },
+ "kamu|Ibu butuh berapa?": {
+  "berkas": "kamu-7be7b84d.mp3",
+  "durasi": 1.27
+ },
+ "kamu|Baru ada separuh, Bu. Di sini juga lagi seret.": {
+  "berkas": "kamu-c7d5b354.mp3",
+  "durasi": 2.4
+ },
+ "kamu|Belum gajian, Bu.": {
+  "berkas": "kamu-6bb86d2b.mp3",
+  "durasi": 1.27
+ },
+ "kamu|Enggak tahu.": {
+  "berkas": "kamu-8a4ce0b9.mp3",
+  "durasi": 1.34
+ },
+ "kamu|Yang punya buku catatan di gang ini siapa?": {
+  "berkas": "kamu-2754798d.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Saya dengar malah Mas Yanto yang lapor-lapor.": {
+  "berkas": "kamu-a5350297.mp3",
+  "durasi": 2.9
+ },
+ "kamu|Sekali.": {
+  "berkas": "kamu-d6e168c5.mp3",
+  "durasi": 0.58
+ },
+ "kamu|Kalau tidak sakit?": {
+  "berkas": "kamu-15a3ca67.mp3",
+  "durasi": 0.98
+ },
+ "kamu|Kalau telat bayar?": {
+  "berkas": "kamu-11c15590.mp3",
+  "durasi": 1.25
+ },
+ "kamu|Saya enggak minta semuanya berani. Saya cuma minta besok pintunya dibuka.": {
+  "berkas": "kamu-e6aef6b0.mp3",
+  "durasi": 4.51
+ },
+ "kamu|Saya belum tahu juga, Pak.": {
+  "berkas": "kamu-eb990cce.mp3",
+  "durasi": 1.15
+ },
+ "kamu|(ke telepon) Baik, Bu. (diam) Iya. Beneran baik.": {
+  "berkas": "kamu-db56d914.mp3",
+  "durasi": 2.4
+ },
+ "kamu|Kenapa bukan Mas sendiri?": {
+  "berkas": "kamu-a6cf9109.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Itu mengurusnya di mana?": {
+  "berkas": "kamu-a050ca01.mp3",
+  "durasi": 1.46
+ },
+ "kamu|Jadi untuk punya suratnya, saya harus sudah punya suratnya?": {
+  "berkas": "kamu-de65361b.mp3",
+  "durasi": 5.62
+ },
+ "kamu|Kan ada nama Bapak di situ.": {
+  "berkas": "kamu-0f9196f6.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Ini salah, Mas.": {
+  "berkas": "kamu-bf3b90e7.mp3",
+  "durasi": 0.96
+ },
+ "kamu|Kalau mereka enggak mau bayar?": {
+  "berkas": "kamu-6d6bc721.mp3",
+  "durasi": 1.63
+ },
+ "kamu|Esnya masih ada satu, Mbak.": {
+  "berkas": "kamu-6d7bb5c5.mp3",
+  "durasi": 1.58
+ },
+ "kamu|Kenapa nomornya sama semua, Bu?": {
+  "berkas": "kamu-ec5783fd.mp3",
+  "durasi": 1.32
+ },
+ "kamu|Cepat sembuh, Pak.": {
+  "berkas": "kamu-b99aa7a3.mp3",
+  "durasi": 0.98
+ },
+ "kamu|Akunnya dipinjam, Mbak. Motornya juga.": {
+  "berkas": "kamu-e6217bb6.mp3",
+  "durasi": 2.28
+ },
+ "kamu|Bayar berapa, Mbak?": {
+  "berkas": "kamu-1ec0400a.mp3",
+  "durasi": 1.13
+ },
+ "kamu|Telurnya berapa, Bu?": {
+  "berkas": "kamu-4c8ba4c4.mp3",
+  "durasi": 1.08
+ },
+ "kamu|Baru datang, Bu.": {
+  "berkas": "kamu-c8e9ad2d.mp3",
+  "durasi": 0.94
+ },
+ "kamu|Koper itu baru, ya?": {
+  "berkas": "kamu-f9ae721a.mp3",
+  "durasi": 1.34
+ },
+ "kamu|Pindah ke mana, Bu?": {
+  "berkas": "kamu-223838de.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Pak Lurah?": {
+  "berkas": "kamu-6fbfe398.mp3",
+  "durasi": 0.7
+ },
+ "kamu|Sekarang, Kek?": {
+  "berkas": "kamu-b7744bf6.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Lumayan, Bu.": {
+  "berkas": "kamu-78b35c27.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Buat besok, Bu.": {
+  "berkas": "kamu-cd7f33df.mp3",
+  "durasi": 0.98
+ },
+ "kamu|Maaf, Bu.": {
+  "berkas": "kamu-81d68ef9.mp3",
+  "durasi": 0.96
+ },
+ "kamu|Uangnya.": {
+  "berkas": "kamu-777118f8.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Lepaskan. Sekarang.": {
+  "berkas": "kamu-51eea872.mp3",
+  "durasi": 1.49
+ },
+ "kamu|Pak! Bu! Tolong ke sini sebentar!": {
+  "berkas": "kamu-9563709a.mp3",
+  "durasi": 2.47
+ },
+ "kamu|Saya... pinjam sebentar.": {
+  "berkas": "kamu-03b9a6ad.mp3",
+  "durasi": 1.92
+ },
+ "kamu|KTP saya di sana.": {
+  "berkas": "kamu-9dcb8912.mp3",
+  "durasi": 1.61
+ },
+ "kamu|Jangan bayar seragamnya, Mas. Saya kemarin bayar.": {
+  "berkas": "kamu-d770d080.mp3",
+  "durasi": 2.93
+ },
+ "kamu|Lurus, di atas toko galon.": {
+  "berkas": "kamu-dbc79f0a.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Malam, Mbak.": {
+  "berkas": "kamu-bb2d3a10.mp3",
+  "durasi": 1.34
+ },
+ "kamu|Lantai tiga?": {
+  "berkas": "kamu-4be0aa28.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Tidak sempat dua-duanya.": {
+  "berkas": "kamu-7d4763ce.mp3",
+  "durasi": 1.25
+ },
+ "kamu|Sudah... dipindahkan.": {
+  "berkas": "kamu-3ebb751a.mp3",
+  "durasi": 1.32
+ },
+ "kamu|Selamat siang. Iya, Bu. Saya juga sedih.": {
+  "berkas": "kamu-fc2603c0.mp3",
+  "durasi": 2.42
+ },
+ "kamu|Ini, Bu. Maaf. Bukan saya yang ambil.": {
+  "berkas": "kamu-df591ea4.mp3",
+  "durasi": 2.83
+ },
+ "kamu|Karena dikejar, Pak.": {
+  "berkas": "kamu-ec68ce81.mp3",
+  "durasi": 1.32
+ },
+ "kamu|Di mana?": {
+  "berkas": "kamu-f8790253.mp3",
+  "durasi": 1.66
+ },
+ "kamu|Kenapa di saku saya?": {
+  "berkas": "kamu-dba11fcf.mp3",
+  "durasi": 1.13
+ },
+ "kamu|Tadi saya difoto sepuluh orang, Pak.": {
+  "berkas": "kamu-543240b1.mp3",
+  "durasi": 2.11
+ },
+ "kamu|Pelan. Bisa jalan?": {
+  "berkas": "kamu-d16cef2c.mp3",
+  "durasi": 1.92
+ },
+ "kamu|Bertahap.": {
+  "berkas": "kamu-409139ce.mp3",
+  "durasi": 0.7
+ },
+ "kamu|Eh. Bang? Bang!": {
+  "berkas": "kamu-d65934be.mp3",
+  "durasi": 2.3
+ },
+ "kamu|Saya enggak minta diangkutin.": {
+  "berkas": "kamu-49613e8c.mp3",
+  "durasi": 1.32
+ },
+ "kamu|Ditulis atas nama siapa?": {
+  "berkas": "kamu-2cda557e.mp3",
+  "durasi": 1.39
+ },
+ "kamu|Yang di sebelah sana juga jualan, Pak.": {
+  "berkas": "kamu-8d13cd43.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Lagi diurus, Pak.": {
+  "berkas": "kamu-448fcbc0.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Terus kenapa dijual?": {
+  "berkas": "kamu-8d43d091.mp3",
+  "durasi": 1.18
+ },
+ "kamu|“Mulai besok, pangkalan ini tidak setor lagi.”": {
+  "berkas": "kamu-9bfe096c.mp3",
+  "durasi": 2.78
+ },
+ "kamu|“Masih, Bu.”": {
+  "berkas": "kamu-93cd669a.mp3",
+  "durasi": 1.15
+ },
+ "kamu|“Tidak tahu, Bu.”": {
+  "berkas": "kamu-1926f068.mp3",
+  "durasi": 1.51
+ },
+ "kamu|“Lantai bawah, Bu.”": {
+  "berkas": "kamu-a3792b09.mp3",
+  "durasi": 1.13
+ },
+ "kamu|“Kantornya bohong, Bu.”": {
+  "berkas": "kamu-a0d4a72b.mp3",
+  "durasi": 1.44
+ },
+ "kamu|Ada yang bisa saya bantu?": {
+  "berkas": "kamu-eae0cfd1.mp3",
+  "durasi": 1.42
+ },
+ "kamu|“Lepaskan. Sekarang.” (lawan)": {
+  "berkas": "kamu-8ffa43b0.mp3",
+  "durasi": 1.49
+ },
+ "kamu|“Tidak usah, simpan saja.”": {
+  "berkas": "kamu-33504c8e.mp3",
+  "durasi": 1.34
+ },
+ "kamu|“Saya cuma pinjam!”": {
+  "berkas": "kamu-b16da267.mp3",
+  "durasi": 1.49
+ },
+ "kamu|“Bukan, Pak. Saya baru pindah.”": {
+  "berkas": "kamu-9d13e17d.mp3",
+  "durasi": 1.58
+ },
+ "kamu|Ada yang bisa dibantu?": {
+  "berkas": "kamu-8438ad44.mp3",
+  "durasi": 1.3
+ },
+ "kamu|Lagi apa?": {
+  "berkas": "kamu-91115243.mp3",
+  "durasi": 1.01
+ },
+ "kamu|“Baik, Bu.”": {
+  "berkas": "kamu-617372df.mp3",
+  "durasi": 1.18
+ },
+ "kamu|“Sembilan puluh dua.”": {
+  "berkas": "kamu-09dd1ba0.mp3",
+  "durasi": 1.18
+ },
+ "kamu|“Antreannya panjang, Pak.”": {
+  "berkas": "kamu-83de46bd.mp3",
+  "durasi": 1.18
+ },
+ "kamu|“Bu, loketnya di dalam. Gratis.”": {
+  "berkas": "kamu-81f3c491.mp3",
+  "durasi": 2.76
+ },
+ "kamu|“Setahu saya sudah pindah.”": {
+  "berkas": "kamu-693aa0bf.mp3",
+  "durasi": 2.11
+ },
+ "kamu|“Kamu yang nipu saya, dong?”": {
+  "berkas": "kamu-47eb9b11.mp3",
+  "durasi": 1.42
+ },
+ "kamu|Saya dari kampung, baru lulus, dan butuh kerja.": {
+  "berkas": "kamu-ce9477f9.mp3",
+  "durasi": 2.52
+ },
+ "kamu|Saya pekerja keras, cepat belajar, dan bisa bekerja dalam tim.": {
+  "berkas": "kamu-e8c8587f.mp3",
+  "durasi": 4.32
+ },
+ "kamu|Bapak sedang bicara dengan calon direktur.": {
+  "berkas": "kamu-ea364ab1.mp3",
+  "durasi": 2.45
+ },
+ "kamu|Saya susah bilang tidak.": {
+  "berkas": "kamu-c137c0e3.mp3",
+  "durasi": 1.58
+ },
+ "kamu|Saya terlalu perfeksionis.": {
+  "berkas": "kamu-30151b27.mp3",
+  "durasi": 2.59
+ },
+ "kamu|Tidak ada.": {
+  "berkas": "kamu-a487bc98.mp3",
+  "durasi": 0.94
+ },
+ "kamu|Karena baru lulus, Pak. Itu bukan jeda, itu awal.": {
+  "berkas": "kamu-b643cc20.mp3",
+  "durasi": 3.26
+ },
+ "kamu|Saya memakainya untuk mengembangkan diri.": {
+  "berkas": "kamu-203b9dec.mp3",
+  "durasi": 1.94
+ },
+ "kamu|Jedanya karena menunggu balasan kantor ini.": {
+  "berkas": "kamu-916881be.mp3",
+  "durasi": 2.42
+ },
+ "kamu|Yang cukup untuk kos, makan, dan ongkos.": {
+  "berkas": "kamu-1114958b.mp3",
+  "durasi": 2.66
+ },
+ "kamu|Sesuai standar perusahaan.": {
+  "berkas": "kamu-6b1ef402.mp3",
+  "durasi": 1.49
+ },
+ "kamu|Tekanan yang bagaimana, Pak?": {
+  "berkas": "kamu-5d5485a1.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Sangat bersedia.": {
+  "berkas": "kamu-e08b01dc.mp3",
+  "durasi": 1.15
+ },
+ "kamu|Saya ngekos di depan pangkalan ojek, Pak.": {
+  "berkas": "kamu-53457f99.mp3",
+  "durasi": 2.04
+ },
+ "kamu|Belum tahu. Bulan depan saja saya belum tahu.": {
+  "berkas": "kamu-6ac04610.mp3",
+  "durasi": 2.62
+ },
+ "kamu|Berkembang bersama perusahaan ini.": {
+  "berkas": "kamu-9af18ae6.mp3",
+  "durasi": 1.66
+ },
+ "kamu|Di kursi Bapak.": {
+  "berkas": "kamu-b2711e19.mp3",
+  "durasi": 1.25
+ },
+ "kamu|Karena yang lain belum membalas.": {
+  "berkas": "kamu-2e4c3075.mp3",
+  "durasi": 1.61
+ },
+ "kamu|Saya sejalan dengan visi perusahaan.": {
+  "berkas": "kamu-c9964c83.mp3",
+  "durasi": 2.76
+ },
+ "kamu|Karena dekat halte.": {
+  "berkas": "kamu-310177b2.mp3",
+  "durasi": 2.14
+ },
+ "kamu|Bersedia, kalau dibayar.": {
+  "berkas": "kamu-b4a3f5c5.mp3",
+  "durasi": 1.97
+ },
+ "kamu|Bersedia.": {
+  "berkas": "kamu-254e4ae7.mp3",
+  "durasi": 0.72
+ },
+ "kamu|Memangnya pekerjaannya tidak selesai sampai jam lima?": {
+  "berkas": "kamu-3726fc41.mp3",
+  "durasi": 3.26
+ },
+ "kamu|Iya, Pak. Saya baru lulus tiga bulan.": {
+  "berkas": "kamu-c328802c.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Saya punya pengalaman organisasi.": {
+  "berkas": "kamu-c699e526.mp3",
+  "durasi": 1.73
+ },
+ "kamu|Kalau tidak ada yang menerima, dari mana pengalamannya?": {
+  "berkas": "kamu-32dc73ea.mp3",
+  "durasi": 3.19
+ },
+ "kamu|Saya beri tahu berdua, pelan-pelan.": {
+  "berkas": "kamu-b26b45aa.mp3",
+  "durasi": 1.94
+ },
+ "kamu|Atasan tidak mungkin salah.": {
+  "berkas": "kamu-1f4e8c7c.mp3",
+  "durasi": 1.73
+ },
+ "kamu|Bapak butuh pulpen?": {
+  "berkas": "kamu-e4351be0.mp3",
+  "durasi": 1.13
+ },
+ "kamu|Pulpen ini nyaman, awet, dan bertinta.": {
+  "berkas": "kamu-29c661f3.mp3",
+  "durasi": 3.46
+ },
+ "kamu|Belum, Pak.": {
+  "berkas": "kamu-28a4cf0b.mp3",
+  "durasi": 1.97
+ },
+ "kamu|Itu tidak memengaruhi pekerjaan saya.": {
+  "berkas": "kamu-9fb8507c.mp3",
+  "durasi": 2.28
+ },
+ "kamu|Bapak ini wawancara atau tante saya?": {
+  "berkas": "kamu-1f041e7d.mp3",
+  "durasi": 2.59
+ },
+ "kamu|Datang tepat waktu, Pak. Dari tadi saya di luar.": {
+  "berkas": "kamu-ad762b55.mp3",
+  "durasi": 2.83
+ },
+ "kamu|Saya bisa mengoperasikan komputer.": {
+  "berkas": "kamu-cf656cdb.mp3",
+  "durasi": 2.28
+ },
+ "kamu|Saya bisa membetulkan printer.": {
+  "berkas": "kamu-d9e48b87.mp3",
+  "durasi": 1.75
+ },
+ "kamu|Kapan saya dikabari?": {
+  "berkas": "kamu-1af3ca40.mp3",
+  "durasi": 1.18
+ },
+ "kamu|Seperti apa budaya kerjanya?": {
+  "berkas": "kamu-6865f893.mp3",
+  "durasi": 1.46
+ },
+ "kamu|Orang yang dulu di posisi ini ke mana?": {
+  "berkas": "kamu-e2b3c3cc.mp3",
+  "durasi": 2.14
+ },
+ "kamu|“Kapan Tante berhenti tanya?”": {
+  "berkas": "kamu-06f61b69.mp3",
+  "durasi": 1.44
+ },
+ "kamu|“Lima.”": {
+  "berkas": "kamu-29c63d5a.mp3",
+  "durasi": 0.7
+ },
+ "kamu|“Gunanya apa?”": {
+  "berkas": "kamu-f3abdb78.mp3",
+  "durasi": 1.99
+ },
+ "kamu|Apa yang harus kulakukan?": {
+  "berkas": "kamu-3614dc85.mp3",
+  "durasi": 1.49
+ },
+ "kamu|“Turut prihatin. Transfernya sebelum jam berapa?”": {
+  "berkas": "kamu-25e84b3b.mp3",
+  "durasi": 3.7
+ },
+ "kamu|“Kalau begitu, tidak usah bayar dulu.”": {
+  "berkas": "kamu-7d93ee6f.mp3",
+  "durasi": 2.38
+ },
+ "kamu|“Saya cari toilet, Pak.”": {
+  "berkas": "kamu-b982c825.mp3",
+  "durasi": 1.25
+ },
+ "kamu|“Bukan saya, Pak. Orangnya ke sana.”": {
+  "berkas": "kamu-932dd580.mp3",
+  "durasi": 2.06
+ },
+ "kamu|“Bisa dibicarakan, Pak?”": {
+  "berkas": "kamu-82e29c81.mp3",
+  "durasi": 1.25
+ },
+ "kamu|“Anginnya baru mulai.”": {
+  "berkas": "kamu-128dc0be.mp3",
+  "durasi": 1.51
  }
 }
