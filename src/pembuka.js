@@ -42,7 +42,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const tampil = (...l) => { for (const p of Object.values(orang)) p.object.visible = l.includes(p); hero.object.visible = l.includes(hero); };
   function berdiri(p, x, z, h) { p.talk(0); p.express(null); p.move(0, 0); if (p.state !== 'free') p.state = 'free'; p.speed = 0; letak(p, x, z, h); maju(p, 14); letak(p, x, z, h); }
   function duduk(p, x, z, h) { berdiri(p, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 160 && p.state !== 'sitting'; i++) p.update(.05); maju(p, 6); }
-  const muatAdik = async () => { try { return location.protocol.startsWith('http') ? await muatKarakter('anak-kuncir-tanpa-tas', hero) : null; } catch (e) { console.warn('rupa lama dipakai: sari', e); return null; } };
+  const muatAdik = async () => { try { return location.protocol.startsWith('http') ? await muatKarakter('adik', hero) : null; } catch (e) { console.warn('rupa lama dipakai: sari', e); return null; } };
   let adikBaru = muatAdik(), sariBaru = null;
   let toge = null;      // toga yang disewa: dipasang sekali, lalu disembunyikan
 
@@ -65,7 +65,8 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   }
   /** Sari memakai anak dari character-3d. Diganti di antara dua adegan; kalau unduhannya gagal, rupa lama tetap dipakai. */
   function gantiSari() {
-    if (!sariBaru) return; gantiTubuh(orang.sari, sariBaru); sariBaru = null; potret();
+    if (!sariBaru) return; gantiTubuh(orang.sari, sariBaru); sariBaru = null; orang.sari.object.traverse((m) => { if (m.isSkinnedMesh) m.receiveShadow = false; });      // bayangan hidungnya sendiri membuat wajahnya kotor
+    potret();
   }
 
   // ---- adegan: siapa di mana, dan apa yang bergerak ----------------------------------------------------
