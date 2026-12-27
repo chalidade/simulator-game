@@ -16,10 +16,10 @@ test('bangunan tidak menembus rumah kotak yang tidak digantikan', () => {
 });
 test('yang dekat dimuat, yang ditinggal dilepas, dan tidak bolak-balik di batasnya', () => {
   const kosong = new Set(), g = GEDUNG.find((o) => o.nama === 'ruko-hook');
-  assert.ok(perluDetail(g.x, g.z, kosong).includes('ruko-hook')); assert.equal(perluDetail(...TEMPAT.gang.di, kosong)[0], 'toko-lama');
+  assert.ok(perluDetail(g.x, g.z, kosong).includes('ruko-hook')); assert.equal(perluDetail(...TEMPAT.gang.di, kosong)[0], 'warung-bu-tini');
   const tengah = [g.x + (MUAT + LEPAS) / 2, g.z]; assert.ok(!perluDetail(...tengah, kosong).includes('ruko-hook')); assert.ok(perluDetail(...tengah, new Set(['ruko-hook'])).includes('ruko-hook'));
   assert.ok(!perluDetail(g.x + LEPAS + 1, g.z, new Set(['ruko-hook'])).includes('ruko-hook'));
 });
 test('undakan toko naik selangkah demi selangkah', () => {
-  const g = GEDUNG[0]; assert.equal(teras(g.x, g.z - 5, 0), 0); const a = teras(g.x, g.z - 1.7, 0), b = teras(g.x, g.z - .5, a); assert.ok(a > .2 && a < .26); assert.ok(b > a && b < .5); assert.equal(teras(g.x, g.z - .5, 0), a);
+  const g = GEDUNG.find((o) => o.nama === 'toko-lama'); assert.equal(teras(g.x, g.z - 5, 0), 0); const a = teras(g.x, g.z - 1.7, 0), b = teras(g.x, g.z - .5, a); assert.ok(a > .2 && a < .26); assert.ok(b > a && b < .5); assert.equal(teras(g.x, g.z - .5, 0), a);
 });

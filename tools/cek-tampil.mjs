@@ -28,7 +28,7 @@ try {
     const p = H.position; return { gerak, baik: [p.x, p.y, p.z].every(Number.isFinite), segitiga: G.renderer.info.render.triangles };
   });
   // bangunan di dekat mulut gang harus sudah termuat
-  let gedung = []; for (let i = 0; i < 60 && gedung.length < 3; i++) { gedung = await p.evaluate(() => { game.gedung.update(1, 0, 3); return game.gedung.termuat; }); await p.waitForTimeout(250); } if (gedung.length < 3) salah.push(`bangunan tidak termuat: ${gedung}`);
+  let gedung = []; for (let i = 0; i < 60 && gedung.length < 3; i++) { gedung = await p.evaluate(() => { game.gedung.update(1, 0, 3); return game.gedung.termuat; }); await p.waitForTimeout(250); } if (!gedung.includes('warung-bu-tini') || gedung.length < 3) salah.push(`bangunan tidak termuat: ${gedung}`);
   const n = [...diambil].filter((f) => f.startsWith('/karakter/')).length; console.log(hasil, `karakter ${n}/${warga}`);
   if (n < warga) salah.push(`hanya ${n} dari ${warga} karakter yang diunduh`); if (!hasil.baik || hasil.segitiga < 1000 || Object.values(hasil.gerak).includes(false)) salah.push('pemain tidak bergerak semestinya');
 } finally { await browser.close(); server.close(); }

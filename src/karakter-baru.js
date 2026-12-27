@@ -7,7 +7,7 @@ import { glbLoader } from './loader.js';
 // sebelum sampai, atau kalau unduhannya gagal, warga tetap memakai rupa buatan people.js.
 /** id warga ke nama berkas di folder karakter/. Yang paling sering terlihat didahulukan. */
 export const RUPA_BARU = {
-  yanto: 'pengantar-makanan', sinta: 'karyawati', slamet: 'bapak-koko', wati: 'ibu-mukena', kantoran: 'karyawan', rt: 'bapak-rompi', lastri: 'mbak-hijab', heru: 'pegawai-negeri',
+  tini: 'bu-tini', yanto: 'pengantar-makanan', sinta: 'karyawati', slamet: 'bapak-koko', wati: 'ibu-mukena', kantoran: 'karyawan', rt: 'bapak-rompi', lastri: 'mbak-hijab', heru: 'pegawai-negeri',
   ucup: 'anak-sd-cepak', sum: 'mbak-bergo', wulan: 'mbak-kemeja', rini: 'mbak-pink', rani: 'mbak-rambut-panjang', cepat: 'pria-batik', codet: 'pria-bertato', gondrong: 'pria-topi',
   ida: 'ibu-kos',
 };

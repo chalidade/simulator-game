@@ -182,7 +182,7 @@ async function start(panas) {
   };
   const taruh = (id, x, z, h) => { const p = warga[id]; p.position.set(x, 0, z); p.heading = h; };
   const duduk = (id, x, z, h) => { const p = warga[id]; taruh(id, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); };
-  const BANGKU_YANTO = [-4.75, .75, 0]; taruh('tini', 3.62, -3.3, -Math.PI / 2); duduk('yanto', ...BANGKU_YANTO); duduk('kakek', 12.4, -16.6, Math.PI);
+  const BANGKU_YANTO = [-4.75, .75, 0]; taruh('tini', 3.75, -5, -Math.PI / 2); duduk('yanto', ...BANGKU_YANTO); duduk('kakek', 12.4, -16.6, Math.PI);
   /** Arah menjauhi jalan di titik berhenti. */
   const jalanRaya = (x, z) => { const y = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([a, b]) => tinggi(x + a * 2.6, z + b * 2.6) === 0 && !world.dekat(x + a * 2.6, z + b * 2.6).some((o) => x + a * 2.6 > o.x0 - .3 && x + a * 2.6 < o.x1 + .3 && z + b * 2.6 > o.z0 - .3 && z + b * 2.6 < o.z1 + .3)); return y ?? [0, 1]; };
   const gerobakTagih = gerobakKosong(); scene.add(gerobakTagih);
@@ -300,7 +300,7 @@ async function start(panas) {
   const luar = (id, n) => (diJadwal.has(id) && jadwal.cari(id).kini.kata ? { ...n, baris: [[id, jadwal.cari(id).kini.kata], ...n.baris] } : n);
   const dekatOrang = (id) => (warga[id].object.visible ? warga[id].position : null);
   const benda = [
-    { r: 1.5, di: () => (warga.tini.object.visible ? V(2.3, 0, -3.3) : null), kata: 'Bu Tini', siapa: 'tini', node: () => denganNasib(g, 'tini', DIALOG.tini(g)) },
+    { r: 1.5, di: () => (warga.tini.object.visible ? V(2.3, 0, -4.1) : null), kata: 'Bu Tini', siapa: 'tini', node: () => denganNasib(g, 'tini', DIALOG.tini(g)) },
     { r: 1.6, di: () => dekatOrang('yanto'), kata: 'Mas Yanto', siapa: 'yanto', node: () => denganNasib(g, 'yanto', DIALOG.yanto(g)) },
     { r: 1.5, di: () => dekatOrang('ida'), kata: 'Bu Ida', siapa: 'ida', berat: () => (g.s.sewa.status === 'jalan' && g.s.rumah.id === 1 && g.jam() >= ATUR.jamTagih ? -1 : 0), node: () => luar('ida', denganNasib(g, 'ida', DIALOG.ida(g))) },
     { r: 1.6, di: () => dekatOrang('kakek'), kata: 'Kakek Darmo', siapa: 'kakek', node: () => luar('kakek', DIALOG.kakek(g)) },
