@@ -58,6 +58,8 @@ export const ALAMAT = {
 export const lokasi = (id) => TEMPAT[id] ?? ALAMAT[id];
 
 /** Lubang di jalan: [x, z, jari-jari]. Motor harus pelan di sini. */
+/** Bis antarkota yang menunggu di terminal: [x, y, z, arah]. */
+export const BIS_TERMINAL = [[99, 0, 66, 0], [105, 0, 65, 0], [111, 0, 66.5, 0], [127, 0, 65.5, 0]];
 // Rute bis kota. jalur: nomor lingkaran di ramai.js; di: tempat orang menunggu, di sisi kiri arah jalannya bis.
 export const BIS = [
   { nama: 'A', lewat: 'Halte, Terminal, Warteg, SPBU', jalur: 1, halte: [['halte', [36, 3.6]], ['terminal', [108, 87.9]], ['warteg', [-20, 87.9]], ['spbu', [-104, 3.4]]] },
