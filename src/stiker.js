@@ -9,11 +9,11 @@ const S = 0, B = Math.PI / 2, T = -Math.PI / 2, U = Math.PI;      // muka stiker
 export const STIKER = [
   [0, 1.45, -35.97, S, 'Yang menempel ini dibayar dua ratus rupiah per lembar. Yang menyobek, gratis.'],
   [-20.34, 1.45, -37, B, 'Nomor ini pernah dihubungi istri saya. Sekarang nomor istri saya yang tidak bisa dihubungi.'],
-  [50.75, 1.45, -7.09, S, 'Cair lima menit. Lunasnya lima tahun.'],
+  [44.67, 1.45, -8, T, 'Cair lima menit. Lunasnya lima tahun.'],
   [68.5, 1.45, 1.77, S, 'Ditempel di kantor sendiri. Mungkin karyawannya juga butuh.'],
   [-84, 1.45, -19.97, S, 'Penuhi tangkimu. Kosongkan kontakmu.'],
-  [-73.97, 1.45, 30, B, 'Antre surat tiga minggu. Antre utang tidak ada.'],
-  [69.97, 1.45, -39, T, 'Di balik ini ada resep obat yang belum ditebus.'],
+  [-80.42, 1.45, 30, B, 'Antre surat tiga minggu. Antre utang tidak ada.'],
+  [79, 1.45, -23.07, S, 'Di balik ini ada resep obat yang belum ditebus.'],
   [-27.5, 1.45, 76.18, S, 'Bu, saya bayar makannya besok. Tertanda, yang menempel.'],
   [21.18, 1.45, 16.3, B, 'Kopi dua puluh dua ribu masih lebih murah daripada bunganya sehari.'],
   [-88.02, 1.45, -46, T, 'Ditempel setinggi mata orang dewasa. Yang membaca keras-keras anak kelas dua.'],
@@ -28,7 +28,7 @@ export const STIKER = [
   [64.47, 1.45, 30, T, 'Foto KTP saya ada di mereka. Fotonya bagus, sayang.'],
   [-118, 1.45, 14.7, U, 'Bunga nol persen. Biaya layanannya yang mekar.'],
   [40, 1.45, 80.48, S, 'Terdaftar dan diawasi. Tidak ditulis diawasi siapa.'],
-  [-100.25, 1.45, 23.97, U, 'Saya cuma pinjam buat ongkos melamar kerja. Kerjanya menagih.'],
+  [-95.73, 1.45, 31, T, 'Saya cuma pinjam buat ongkos melamar kerja. Kerjanya menagih.'],
   [-56.3, 1.45, 46.77, U, 'Harga cabai turun, stikernya tidak.'],
   [36, 1.45, .27, S, 'Bisnya lama datang. Cukup untuk mengisi formulirnya.'],
   [112, 1.45, 45.97, U, 'Selamat datang di kota. Kami sudah menunggu.'],
@@ -36,7 +36,7 @@ export const STIKER = [
   [30, 1.45, -105.39, U, 'Kalau kamu baca ini, kamu orang kedua yang menyobek di sini. Terima kasih, siapa pun.'],
   [-13.5, 1.45, 14.62, U, 'Toko ini tutup karena kreditnya lancar. Lancar keluarnya.'],
   [-135.53, 1.45, -90, T, 'Senyum dulu. Difoto soalnya.'],
-  [-100, 1.45, -32.97, S, 'Di sini jarang ada orang lewat. Tetap ada yang butuh.'],
+  [-100, 1.45, -33.97, S, 'Di sini jarang ada orang lewat. Tetap ada yang butuh.'],
 ];
 export const UPAH_TEMPEL = 120, KAS = 150;
 const layar = (t) => ['layar', t], isi = (g) => (g.s.stiker ??= { sobek: [], sikap: null });

@@ -30,6 +30,11 @@ export const DAFTAR = {
   warteg: { masuk: true, dekat: .006, jauh: .08 },
   'kedai-kopi': { masuk: true, dekat: .006, jauh: .08 },
   minimarket: { masuk: true, dekat: .01, jauh: .16 },
+  puskesmas: { masuk: true, dekat: .013, jauh: .14 },
+  'sekolah-sd': { masuk: true, dekat: .01, jauh: .16 },
+  'kantor-lurah': { masuk: true, dekat: .012, jauh: .14 },
+  'masjid-kampung': { masuk: true, dekat: .012, jauh: .12 },
+  'rental-mobil': { masuk: true, dekat: .008, jauh: .12 },
 };
 // pintu lipat berlipit tipis: kalau disederhanakan hilang. Yang dekat dibiarkan utuh, yang jauh jadi satu lembar rata
 const LIPIT = ['Gate'];
