@@ -7,6 +7,7 @@ import { gambarIklan } from './iklan.js';
 import { MOBIL_PARKIR } from './data.js';
 import { RUMAH } from './rumah.js';
 import { LAPAK } from './usaha.js';
+import { LAPAK_PASAR } from './usaha-besar.js';
 import { GEROBAK, MEJA_KAFE } from './keseharian.js';
 import { BIS, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
@@ -129,7 +130,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   { // pasar: atap seng besar, lapak di bawahnya
     const [x0, x1, , z1] = L('pasar'); T.box('ground', '#a39a8b', x0, x1, -.1, .005, 13, z1);
     const lapak = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) { if ((r * 7 + k * 3) % 11 === 4) continue; const x = x0 + 4.5 + k * 5.8, z = 20 + r * 7; lapak.push([x, 0, z, r % 2 ? Math.PI : 0]); block(x - 1.4, x + 1.4, z - 1.2, z + 1.2, 1.2); }
-    sebar(props.market_stall, lapak); sebar(props.goods_sack, lapak.filter((_, i) => i % 3 === 0).map(([x, , z]) => [x + 2, 0, z + .8, x])); sebar(props.market_umbrella, [[-52, 0, 15.6, 0], [-27, 0, 15.4, 1], [-22.5, 0, 16, 2]]);
+    sebar(props.market_stall, lapak); sebar(props.goods_sack, lapak.filter((_, i) => i % 3 === 0).map(([x, , z]) => [x + 2, 0, z + .8, x])); sebar(props.market_umbrella, [[-52, 0, 15.6, 0], [-27, 0, 15.4, 1]]);
     for (let x = x0 + 1.5; x < x1; x += 11.4) for (const z of [17, 31, 45]) { add(new THREE.CylinderGeometry(.09, .09, 5, 8), 'plain', '#5d6f6a', x, 2.5, z); block(x - .12, x + .12, z - .12, z + .12); }
     for (const [a, b] of [[16, 30], [32, 46]]) add(pelana(x1 - x0, b - a + 1, 1.8), 'zinc', '#8fa3a4', (x0 + x1) / 2, 5, (a + b) / 2);
     box('brick', '#b87f60', x0, x1, 0, 2.8, z1 - .2, z1); block(x0, x1, z1 - .2, z1); box('brick', '#b87f60', x1 - .2, x1, 0, 2.6, 18, z1); block(x1 - .2, x1, 18, z1);
@@ -225,6 +226,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
     const [x, z] = RUMAH[0].di; box('wood', '#8a6240', x - 1.1, x + 1.1, .42, .48, z - 1.1, z - .7); box('wood', '#8a6240', x - 1.1, x + 1.1, .7, .95, z - 1.12, z - 1.06); for (const e of [-.95, .95]) box('plain', '#4b4f52', x + e - .04, x + e + .04, 0, .95, z - 1.1, z - .72); block(x - 1.1, x + 1.1, z - 1.12, z - .7, 1);
     for (const [R, warna, teks] of [[RUMAH[2], '#6b5aa8', 'ada jendela'], [RUMAH[3], '#2f7d5b', 'tiga petak, dua kunci']]) { const [a, b] = R.di; box('plain', '#4b4f52', a - .54, a - .48, 0, 2.3, b - .03, b + .03); block(a - .56, a - .46, b - .06, b + .06, 2.3); sign(1.5, .8, a - .47, 1.95, b, Math.PI / 2, (g, w, h) => tulis(g, w, h, warna, '#fff', R.nama.toUpperCase(), teks)); }
   }
+  { const [x, z] = LAPAK_PASAR; block(x - 1.4, x + 1.4, z - 1.2, z + 1.2, 1.2); }
   for (const [id, { di: [x, z] }] of Object.entries(LAPAK)) { block(x - .8, x + .8, z - .4, z + .4, 2); solid.at(-1).lapak = id; }      // gerobak pemain; dinyalakan di usaha.js
   { // sekolah, menghadap utara
     const [x0, x1, , z1] = L('sekolah'); T.box('ground', '#b0a48f', x0, x1, -.1, .004, -54, z1); box('plaster', '#f0dca8', x0 + 1, x1 - 1, 0, 3.4, z1 - 8, z1); block(x0 + 1, x1 - 1, z1 - 8, z1, 3.4); add(pelana(x1 - x0 - 1, 10, 1.9), 'genteng', '#b5563a', (x0 + x1) / 2, 3.4, z1 - 4); box('plain', '#8a4a3a', x0 + 1, x1 - 1, 0, .9, z1 - 8.04, z1 - 8);

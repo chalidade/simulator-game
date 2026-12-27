@@ -1,3 +1,4 @@
+import { nilaiUsaha } from './usaha-besar.js';
 import { ATUR, rp } from './data.js';
 import { TEMPAT } from './peta.js';
 import { rumahku } from './rumah.js';
@@ -174,7 +175,7 @@ export const ENDING = {
   buronan: { judul: 'Buronan', teks: 'Fotomu ada di terminal, di sebelah lowongan kerja. Fotonya bagus. Itu masalahnya.', nasib: 'terkenal, dan itu masalahnya', lanjut: 'Kamu akan mulai tanpa alamat tetap, dan tidak berani memakai KTP.' },
 };
 /** Uang dan gerobak, dikurangi semua utang. */
-export const sisaBersih = (g) => g.s.uang + (g.s.usaha.jenis ? ATUR.usaha.modal / 2 : 0) - g.totalUtang();
+export const sisaBersih = (g) => g.s.uang + nilaiUsaha(g) - g.totalUtang();
 /** Diperiksa dari atas ke bawah. */
 export function tentukan(g) {
   const s = g.s, E = B.ending, u = g.totalUtang(), bersih = sisaBersih(g);
@@ -208,7 +209,7 @@ export const malamPenagihan = (g) => g.s.hari === 31 && g.jam() >= 19 && !q(g).p
 /** Koper: data yang dibawa ke season berikutnya. Yang terburuk pun tetap bisa dimainkan. */
 export function isiKoper(g) {
   const s = g.s, K = B.koper, u = g.totalUtang(); return { jenis: 'koper-gang-sempit', versi: 1, season: 1, ending: s.ending, judul: ENDING[s.ending].judul, rompalPergi: q(g).penagihan === 'bongkar', hari: s.hari,
-    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id };
+    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id };
 }
 
 // ---- Kalender -----------------------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 import { DAGANGAN, LAPAK } from './usaha.js';
+import { JUALAN_LAPAK } from './usaha-besar.js';
 import { KANTOR } from './kantor-data.js';
 import { ambilIjazah, izin, kapanGajian, lamar, lawanPalsu, lowongan, lowonganHari, takBisaIzin, takBisaLamar, undurDiri } from './kantor.js';
 import { ATUR, ORANG, rp } from './data.js';
@@ -68,7 +69,8 @@ export function buatPonsel({ hari, peta, foto, simpan }) {
   };
   function usaha(g, besar) {
     const u = g.s.usaha, ul = el('ul'), hari = Object.entries(u.buku).slice(-7).reverse(), total = hari.reduce((a, [, n]) => a + n, 0), bon = u.bon.reduce((a, [, n]) => a + n, 0);
-    if (!u.jenis) { if (!hari.length) return [el('p', '', `Belum punya usaha. Bang Udin di pasar menjual gerobak bekas, ${rp(ATUR.usaha.modal)}.`)]; ul.append(baris('Gerobakmu sudah dijual.', '')); } else for (const [k, v] of [[DAGANGAN[u.jenis].nama, LAPAK[u.tempat].nama], ['Izin usaha', u.izin === 'ada' ? 'ada' : u.izin ? 'sedang antre' : 'belum ada'], ['Bon pelanggan', bon ? rp(bon) : 'kosong']]) ul.append(baris(k, v));
+    const D = JUALAN_LAPAK[g.s.lapak.jenis], m = g.s.kredit; if (D) ul.append(baris(`Lapak ${D.nama.toLowerCase()}`, 'Pasar Kapuk')); if (m.ada) ul.append(baris('Motor kredit', m.rusak ? 'rusak, temui Mas Yanto' : m.diam ? 'belum jalan' : 'disewa Jaka'));
+    if (!u.jenis) { if (!hari.length && !D && !m.ada) return [el('p', '', `Belum punya usaha. Bang Udin di pasar menjual gerobak bekas, ${rp(ATUR.usaha.modal)}. Kalau modalnya sudah ${rp(ATUR.lapak.modal)}, ada lapak kosong di deretan depan.`)]; } else for (const [k, v] of [[DAGANGAN[u.jenis].nama, LAPAK[u.tempat].nama], ['Izin usaha', u.izin === 'ada' ? 'ada' : u.izin ? 'sedang antre' : 'belum ada'], ['Bon pelanggan', bon ? rp(bon) : 'kosong']]) ul.append(baris(k, v));
     const buku = el('ul'); for (const [h, n] of hari) buku.append(baris(`Hari ke-${h}`, `${n < 0 ? '−' : '+'}${rp(Math.abs(n))}`)); if (!hari.length) buku.append(baris('Belum pernah buka.', ''));
     return [besar(Math.abs(total), total < 0 && 'merah'), el('p', 'hp-kecil', `${total < 0 ? 'Rugi' : 'Hasil'} tujuh hari buka terakhir, sesudah bahan dan upah`), ul, el('h3', '', 'Buku hasil'), buku];
   }
