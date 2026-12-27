@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FONT, makeCanvas, texture } from './bahan.js';
+import { FONT, makeCanvas, smile, texture } from './bahan.js';
 import { SLOT, isiSlot } from './sponsor.js';
 
 export function gambarIklan(isi, w, h) {
@@ -19,6 +19,13 @@ export function gambarPoster() {
   g.fillStyle = '#c9c2b2'; g.fillRect(48, 76, 160, 176); g.fillStyle = '#c99a78'; g.beginPath(); g.ellipse(128, 156, 36, 46, 0, 0, 7); g.fill(); g.fillStyle = '#1b1613'; g.beginPath(); g.ellipse(128, 124, 42, 28, 0, Math.PI, 0); g.fill(); g.fillStyle = '#22242a'; g.fillRect(74, 208, 108, 44);
   g.fillStyle = '#1b1b2a'; g.font = `21px ${FONT}`; g.fillText('PENDATANG BARU', 128, 284); g.font = '700 16px Figtree, sans-serif'; g.fillText('Membawa koper, beroda tiga.', 128, 310); g.fillText('Imbalan: ucapan terima kasih', 128, 334);
   return new THREE.MeshStandardMaterial({ map: texture(c), roughness: .8 });
+}
+
+/** Stiker pinjol Senyum Rakyat yang ditempel di dinding kota, sama semua. */
+export function gambarStiker() {
+  const [c, g] = makeCanvas(336, 240); g.textAlign = 'center'; g.fillStyle = '#ffc914'; g.fillRect(0, 0, 336, 240); g.strokeStyle = '#c9302c'; g.lineWidth = 12; g.strokeRect(6, 6, 324, 228); smile(g, 168, 52, 92);
+  g.fillStyle = '#1b1b2a'; g.font = `50px ${FONT}`; g.fillText('BUTUH DANA?', 168, 142, 300); g.font = '700 25px Figtree, sans-serif'; g.fillText('Cair 5 menit. Tanpa tanya.', 168, 176, 300); g.fillStyle = '#c9302c'; g.font = `30px ${FONT}`; g.fillText('SENYUMCASH', 168, 214, 300);
+  return new THREE.MeshStandardMaterial({ map: texture(c), roughness: .7 });
 }
 
 /** Pasang semua slot sponsor di dunia. Mengembalikan tabrakan tiangnya. */

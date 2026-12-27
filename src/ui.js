@@ -1,4 +1,5 @@
 import { MAHIR, tingkatMahir } from './mahir.js';
+import { STIKER, jumlahStiker } from './stiker.js';
 import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BUKTI, ENDING, buktiku } from './babak.js';
@@ -147,6 +148,7 @@ export function diriku(g) {
   const sewa = s.sewa.status === 'jalan' ? g.sisaSewa() : 0, utang = g.totalUtang(), t = $('#total-utang'); t.textContent = sewa + utang ? rp(sewa + utang) : 'Lunas'; t.classList.toggle('utang', sewa + utang > 0);
   isi('#tagihan', [...(sewa ? [baris('Sewa kamar', rp(sewa), `Hari ini, jam ${ATUR.jamTagih}.00`)] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))], 'Tidak ada. Nikmati selagi bisa.');
   isi('#kenal', [...Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, titik(n))), baris('Nama baik di gang', `${s.nama}`)]);
+  { const n = jumlahStiker(g); isi('#temuan', [baris('Stiker SenyumCash disobek', `${n} dari ${STIKER.length}`, n ? n === STIKER.length ? 'Tembok kota bersih, untuk sementara' : 'Sisanya masih menempel di dinding kota' : 'Cari stiker kuning di dinding kota')]); }
   isi('#bukti', buktiku(g).map((id) => baris(BUKTI[id])), 'Belum ada.');
 }
 
