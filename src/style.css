@@ -15,6 +15,7 @@ kbd { font: 700 13px/1 Figtree, sans-serif; border: 1.5px solid currentColor; bo
 #hud { position: fixed; inset: 0; pointer-events: none; padding: 14px; }
 #waktu { position: absolute; left: 14px; top: calc(14px + env(safe-area-inset-top)); max-width: min(340px, 52vw); }
 #jam { display: inline-block; font: 38px/1 var(--spanduk); background: var(--merah); color: #fff; padding: 8px 14px 6px; border-radius: 8px 8px 8px 0; font-variant-numeric: tabular-nums; }
+#dicari { display: inline-flex; gap: 3px; vertical-align: top; margin-left: 6px; background: var(--tinta); padding: 7px 9px; border-radius: 8px; } #dicari[hidden] { display: none; } #dicari svg { height: 24px; fill: none; stroke: #8d8f98; stroke-width: 1.3; } #dicari .on { fill: var(--kuning); stroke: var(--kuning); } #dicari .tali { fill: none; stroke: #8d8f98; } #dicari .on .tali { stroke: var(--merah); stroke-width: 1.8; }
 #jam.telat { background: var(--tinta); }
 #tujuan { background: var(--kain); padding: 9px 14px; border-radius: 0 8px 8px 8px; font-weight: 700; }
 #status { position: absolute; right: 14px; top: calc(14px + env(safe-area-inset-top)); width: 212px; background: var(--kain); border-radius: 8px; padding: 10px 14px 12px; }
@@ -120,3 +121,5 @@ h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -we
 .touch #kabar p:nth-last-child(n+3), .touch #bawah:has(#pesanan:not([hidden])) #celetuk { display: none; }
 .touch #pesanan { padding: 9px 12px 11px; } .touch #pesanan p:first-child { font-size: 19px; } .touch #pesanan div { margin-top: 8px; }
 @media (orientation: landscape) { .touch #tujuan, .touch #kabar p { max-width: 236px; } .touch #kabar p:nth-last-child(n+2) { display: none; } .touch #bawah { left: 258px; right: 176px; } .touch #waktu { display: flex; flex-direction: column; align-items: flex-start; } }
+
+.touch #dicari { padding: 5px 7px; } .touch #dicari svg { height: 19px; }
