@@ -17,6 +17,21 @@ Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M`
 
 Setiap perubahan di `main` otomatis diuji dan diterbitkan ke GitHub Pages.
 
+## Catatan jumlah pemain
+
+`src/hitung.js` mengirim tonggak ke [GoatCounter](https://www.goatcounter.com), sekali untuk tiap browser, dan hanya dari halaman yang terbit:
+
+| Tonggak | Arti |
+|---|---|
+| `buka` | game selesai dimuat |
+| `mulai` | tombol main ditekan |
+| `main-harian` | pemain hari itu, paling banyak sekali sehari per browser |
+| `hari-01` sampai `hari-31` | sampai di hari itu |
+| `hari-01-selesai` dan seterusnya | hari itu dimainkan sampai tidur |
+| `ending-naik`, `ending-kabur`, ... | ending yang didapat |
+
+Yang berhenti di hari ke-3 adalah `hari-03` dikurangi `hari-04`. Game tidak mengirim nama, nomor pemain, atau isi permainan. GoatCounter tidak memasang cookie dan tidak menyimpan alamat IP; ia mencatat jenis browser, sistem, bahasa, dan negara sebagai jumlah, dan tiap jenis bisa dimatikan di setelannya. Pemain bisa menolak di Setelan. Selama `KODE` di file itu kosong, tidak ada yang dikirim.
+
 ## Mengubah isi
 
 Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih usulan. Uang awal Rp65 ribu sengaja kecil untuk contoh satu hari ini, lebih kecil daripada modal di rancangan 31 hari.
@@ -24,6 +39,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | File | Isi |
 |---|---|
 | `src/data.js` | cerita, angka, dialog |
+| `src/hitung.js` | catatan jumlah pemain |
 | `src/state.js` | aturan hari dan ngojek, tanpa tampilan |
 | `src/peta.js` | jalan, tempat, alamat, lubang, petak rumah, dan rute |
 | `src/sponsor.js` | semua nama merek, papan, dan produk |
