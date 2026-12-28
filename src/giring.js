@@ -11,24 +11,24 @@ const kenalan = (g) => {
   const s = g.s, pasar = s.misi.bukan && s.misi.bukan !== 'copet';
   return {
     baris: [
-      ...(pasar ? [['tini', 'Saya dengar soal dompet di pasar itu. Bukan kamu. Orang yang mencuri biasanya enggak pesan air putih.']] : []),
-      layar('Lelaki berkemeja bunga duduk tanpa memesan. Di depannya ada amplop cokelat, dan buku kecil.'),
-      ['rompal', `Orang baru, ya? Rompal. Titip amplop ini semalam saja, di kamarmu. ${rp(GIRING.amplop)}. Besok pagi Abang ambil.`],
-      ['tini', `(menaruh lap di depanmu) Atau piringnya cuci. ${rp(GIRING.cuci)}, sama makan. Enggak ada yang harus disembunyikan dari piring.`],
-      s.sewa.status === 'jalan' ? layar(`Sewa malam ini kurang ${rp(Math.max(0, g.sisaSewa() - s.uang))}. Dua-duanya tahu.`) : layar('Dua-duanya menunggu jawabanmu, dan tidak saling melihat.'),
+      ...(pasar ? [['tini', 'Saya dengar kamu dituduh mencopet di pasar. Saya percaya bukan kamu pelakunya.']] : []),
+      layar('Seorang lelaki berkemeja bunga duduk di warung. Namanya Bang Rompal. Dia memegang amplop cokelat dan buku kecil.'),
+      ['rompal', `Orang baru, ya? Abang mau titip amplop ini di kamarmu, semalam saja. Besok pagi Abang ambil. Upahnya ${rp(GIRING.amplop)}.`],
+      ['tini', `Atau bantu saya cuci piring. Upahnya ${rp(GIRING.cuci)}, dan kamu dapat makan. Lebih kecil, tapi pekerjaannya jelas.`],
+      s.sewa.status === 'jalan' ? layar(`Uangmu masih kurang ${rp(Math.max(0, g.sisaSewa() - s.uang))} untuk bayar sewa malam ini. Kamu bisa menerima salah satu tawaran.`) : layar('Bu Tini dan Bang Rompal menunggu jawabanmu. Kamu cuma bisa menerima satu tawaran.'),
     ],
     pilihan: [
-      { t: `Cuci piring Bu Tini, ${rp(GIRING.cuci)} dan makan`, jalur: 'baik', aksi: () => { jawab(g, 'piring'); g.lewat(50); g.makan(30, 1); g.lelah(6); g.dapat(GIRING.cuci, 'Cuci piring di warung'); g.dekat('tini', 1); g.namaBaik(1); return { baris: [layar('Empat puluh piring kemudian, tanganmu keriput dan perutmu penuh.'), ['tini', 'Kamu tinggal di kamar nomor tiga, ya. (berhenti mengelap) Ya sudah. Nanti saja.'], ['rompal', '(mencentang sesuatu) Piring. Boleh. Abang suka orang yang mulai dari bawah.']] }; } },
-      { t: `Titipan Bang Rompal, ${rp(GIRING.amplop)}`, jalur: 'gelap', aksi: () => { jawab(g, 'amplop'); g.dapat(GIRING.amplop, 'Titipan Bang Rompal'); g.dekat('tini', -1); g.namaBaik(-1); s.jejakKotor += 1; return { baris: [['rompal', 'Satu saja syaratnya. Jangan dibuka. Bukan rahasia, cuma Abang nanti sedih.'], layar('Amplopnya tipis, dan entah kenapa berat. Bu Tini mengangkat lapnya lagi.')] }; } },
-      { t: 'Dua-duanya enggak dulu', aksi: () => { jawab(g, 'tidak'); return { baris: [['rompal', 'Santai. Tawaran Abang enggak ada tanggalnya.'], ['tini', 'Piringnya juga masih ada besok. Piring selalu ada.']] }; } },
+      { t: `Cuci piring Bu Tini, ${rp(GIRING.cuci)} dan makan`, jalur: 'baik', aksi: () => { jawab(g, 'piring'); g.lewat(50); g.makan(30, 1); g.lelah(6); g.dapat(GIRING.cuci, 'Cuci piring di warung'); g.dekat('tini', 1); g.namaBaik(1); return { baris: [layar('Kamu mencuci empat puluh piring, lalu makan sampai kenyang.'), ['tini', 'Kamu tinggal di kamar nomor tiga, ya? Ada yang mau saya ceritakan soal kamar itu. Nanti malam saja.'], ['rompal', 'Enggak apa-apa kalau kamu tolak. Lain kali Abang tawari kerja lagi.']] }; } },
+      { t: `Simpan amplop Bang Rompal, ${rp(GIRING.amplop)}`, jalur: 'gelap', aksi: () => { jawab(g, 'amplop'); g.dapat(GIRING.amplop, 'Titipan Bang Rompal'); g.dekat('tini', -1); g.namaBaik(-1); s.jejakKotor += 1; return { baris: [['rompal', 'Syaratnya satu: amplopnya jangan kamu buka.'], layar('Kamu memasukkan amplop itu ke tas. Bu Tini kelihatan kecewa. Dia tahu Bang Rompal tukang tagih di gang ini.')] }; } },
+      { t: 'Tolak dua-duanya', aksi: () => { jawab(g, 'tidak'); return { baris: [['rompal', 'Santai. Kapan-kapan Abang tawari lagi.'], ['tini', 'Kalau berubah pikiran, warung saya selalu butuh bantuan.']] }; } },
     ],
   };
 };
-export const titikKenalan = (g) => { const s = g.s, j = g.jam(); return s.hari === 1 && s.sewa.status !== 'belum' && !s.cerita.q?.kenalan && j >= GIRING.sore[0] && j < (s.sewa.status === 'jalan' ? 18 : GIRING.sore[1]) ? [{ id: 'kenalan', nama: 'Dua orang menunggumu', di: WARUNG, r: 1.6, siapa: 'tini', node: kenalan, wajib: true, tujuan: 'Bu Tini dan lelaki berkemeja bunga mau bicara denganmu, di warung' }] : []; };
+export const titikKenalan = (g) => { const s = g.s, j = g.jam(); return s.hari === 1 && s.sewa.status !== 'belum' && !s.cerita.q?.kenalan && j >= GIRING.sore[0] && j < (s.sewa.status === 'jalan' ? 18 : GIRING.sore[1]) ? [{ id: 'kenalan', nama: 'Dua tawaran kerja', di: WARUNG, r: 1.6, siapa: 'tini', node: kenalan, wajib: true, tujuan: 'Bu Tini dan Bang Rompal mau menawarimu kerja. Datang ke warung' }] : []; };
 
 const AJAK = {
-  bukan: 'Ada keributan di depan pasar. Datangi tanda ★', copet: 'Copet aslinya pakai jaket bertudung hijau. Dekati pelan-pelan, di tanda ★',
-  dodi: 'Kamar Dodi terbuka dan kosong. Bu Tini tahu siapa yang membawanya', markas: 'Rani menunggu di depan ruko. Dia tahu jalan ke lantai 3', balap: 'Ada yang tidak beres di pangkalan. Temui Mas Yanto',
+  bukan: 'Ada keributan di depan pasar. Datangi tanda ★', copet: 'Pencopetnya memakai jaket hijau bertudung. Dekati dia pelan-pelan, di tanda ★',
+  dodi: 'Dodi dibawa penagih utang. Tanya Bu Tini ke mana mereka membawanya', markas: 'Rani menunggu di depan ruko. Dia tahu jalan masuk ke kantor penagih utang di lantai 3', balap: 'Mas Yanto butuh bantuanmu di pangkalan ojol. Temui dia',
 };
 /** Misi yang bisa dikerjakan sekarang, dan tidak sedang kalah penting dari sewa malam ini: { nama, di, teks } atau null. */
 export function ajakMisi(g) {

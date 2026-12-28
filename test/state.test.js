@@ -48,7 +48,7 @@ test('pinjam Rompal menutup sewa tapi meninggalkan utang', () => {
   const g = mulai(); g.lewat(13 * 60);
   bicara(g, DIALOG.rompal(g), 'Pinjam');
   bicara(g, DIALOG.ida(g), 'Bayar lunas');
-  assert.equal(g.totalUtang(), ATUR.rompalKembali); assert.equal(penutup(g)[0], 'Lunas pakai uang pinjaman');
+  assert.equal(g.totalUtang(), ATUR.rompalKembali); assert.equal(penutup(g)[0], 'Aman malam ini');
 });
 
 test('cicilan mengurangi sisa sewa, dan tempo minta kedekatan', () => {

@@ -31,7 +31,7 @@ test('Bang Rompal: nama naik sekali, dan utang kepadanya bertambah', () => {
 });
 
 test('dua kali membela warga punya penutup sendiri; simpanan lama tetap bisa dibuka', () => {
-  const g = mulai(); g.lawanPreman('pasar'); g.lawanPreman('halte'); assert.equal(penutup(g)[0], 'Warga berterima kasih');
+  const g = mulai(); g.lawanPreman('pasar'); g.lawanPreman('halte'); assert.equal(penutup(g)[0], 'Pahlawan gang');
   const s = structuredClone(g.s); delete s.preman; assert.deepEqual(new Hari(s).s.preman.selesai, {});
 });
 

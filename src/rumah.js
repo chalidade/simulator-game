@@ -39,5 +39,5 @@ export const jualBarang = (g) => {
   return { t: 'Jual barangku', aksi: () => ({ baris: [['udin', 'Separuh harga. Namanya juga barang bekas.']], pilihan: [...isi.map((id) => ({ t: `${id === 'kipas' ? 'Kipas angin' : BAJU[id].nama}, ${rp(harga(id))}`, aksi: () => { g.buang(id); g.dapat(harga(id), 'Jual barang'); return { baris: [['udin', 'Kalau nanti mau dibeli lagi, harganya baru, ya.']] }; } })), { t: 'Tidak jadi' }] }) };
 };
 export function ingatRumah(g) {
-  const R = g.s.rumah; return [R.usir === g.s.hari && 'Kunci kamarmu sudah diganti. Kamu tidak bisa masuk.', R.id === 0 && 'Petugas terminal mematikan lampu di atas bangkumu supaya kamu bisa tidur.', R.id > 1 && R.sejak === g.s.hari && 'Kamu punya alamat baru. Ibu minta difoto jendelanya.', g.s.rumah.nunggak === 1 && 'Satu minggu sewa belum dibayar. Kalau minggu depan belum dibayar juga, kuncinya diganti.'];
+  const R = g.s.rumah; return [R.usir === g.s.hari && 'Kamu diusir, karena dua minggu tidak membayar sewa.', R.id === 0 && 'Kamu tidur di bangku terminal, karena belum punya kamar.', R.id > 1 && R.sejak === g.s.hari && 'Kamu pindah ke tempat baru. Ibu minta dikirimi fotonya.', g.s.rumah.nunggak === 1 && 'Kamu belum membayar sewa seminggu. Kalau minggu depan belum lunas juga, kamu diusir.'];
 }

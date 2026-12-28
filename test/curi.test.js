@@ -15,7 +15,7 @@ test('tanpa saksi: dilaporkan setelah beberapa lama, dan sebelum itu bisa dikemb
 
 test('dijual tanpa ketahuan: jutaan, nama turun, korbannya diingat', () => {
   const g = mulai(), uang = g.s.uang; g.curi(1, di, 0); g.jualCurian(); assert.equal(g.s.uang, uang + PARKIRAN[1].harga); assert.ok(PARKIRAN[1].harga > 10 * ATUR.sewa); assert.deepEqual(g.s.maling.korban, [1]); assert.deepEqual(g.s.hilang, [1]);
-  g.lewat(15 * 60); assert.equal(g.s.buron, null); assert.equal(penutup(g)[0], 'Uang hasil curian');
+  g.lewat(15 * 60); assert.equal(g.s.buron, null); assert.equal(penutup(g)[0], 'Uang curian');
 });
 
 test('dikenali: harganya turun, lalu jadi buronan; tidur di kamar berakhir ditangkap dan uangnya disita', () => {
