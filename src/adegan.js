@@ -27,12 +27,12 @@ export function buatAdegan({ camera, pandang, orang = () => null }) {
   let kini = null, fokus = 3, langkah = 0, goyang = 0;      // kini: { daftar, n, t, lama, selesai, fov }
   const main = (p) => { if (p?.faces && !pemeran.has(p)) pemeran.add(p); return p; };
   function potong() {
-    const p = kini.daftar[kini.n]; kini.t = 0; kini.baru = true; kini.saat = 0; p.mulai?.(); const [siapa, kalimat] = p.teks ?? [];
+    const p = kini.daftar[kini.n]; kini.t = 0; kini.baru = true; kini.saat = 0; p.mulai?.(); const [penutur0, kalimat] = p.teks ?? [], siapa = penutur0 === 'layar' ? null : penutur0;      // 'layar': narasi tanpa nama
     for (const [o, rasa, kuat, ke] of p.rasa?.() ?? []) if (main(o)) { rasakan(o, rasa, kuat ?? 1); if (ke !== undefined) tatap(o, ke); }
     tulisan.hidden = !kalimat; if (kalimat) { const b = document.createElement('b'); if (siapa) { b.textContent = ORANG[siapa].nama; b.style.color = '#ffd23f'; } tulisan.replaceChildren(...siapa ? [b] : [], kalimat); }
     const suara = siapa ? ucapkan(siapa, kalimat) : (diamkan(), 0), penutur = siapa && (p.latar?.orang[siapa] ?? orang(siapa)); if (penutur?.object.visible) { main(penutur); penutur.talk(suara || 2); }
     suarakan(penutur, pemeran); kini.lama = Math.max(p.lama, suara ? suara + (p.hening ?? .5) : (kalimat?.length ?? 0) * .05 + .8);
-    siapkan(kini.daftar.slice(kini.n + 1, kini.n + 4).map((q) => q.teks).filter((q) => q?.[0]));
+    siapkan(kini.daftar.slice(kini.n + 1, kini.n + 4).map((q) => q.teks).filter((q) => q?.[0] && q[0] !== 'layar'));
     if (p.wajah) kepala(p.wajah[0], W);
   }
   function bersih() { for (const p of pemeran) { lupakan(p); p.talk(0); } pemeran.clear(); }

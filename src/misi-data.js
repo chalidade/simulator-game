@@ -2,11 +2,12 @@ import { rp } from './data.js';
 import { dapatBukti, dodiPergi } from './babak.js';
 import { balapTerbuka, ingatBalap, questBalap } from './balap-data.js';
 import { ingatMarkas, markasTerbuka, questMarkas } from './markas-data.js';
+import { ingatMakam } from './makam-data.js';
 import { TEMPAT } from './peta.js';
 
 // Misi seru: isi, syarat, dan akibatnya. Gerak orang-orangnya di misi.js. Tidak tahu apa-apa soal tampilan.
 // s.misi.bukan: null | copet (sudah lepas dari polisi, copetnya belum) | serah | lepas | bagi
-// s.misi.markas: lihat markas-data.js; s.misi.balap: lihat balap-data.js
+// s.misi.markas: lihat markas-data.js; s.misi.balap: lihat balap-data.js; s.misi.makam: lihat makam-data.js
 // s.misi.kabur: jelas | lolos | tertangkap | damai. s.misi.dodi: null | bebas | tebus | biar
 export const MISI = {
   uang: { imbalan: 40, bagi: 90, damai: 50, tebus: 150 }, periksa: 120, percaya: 4,
@@ -18,7 +19,7 @@ export const MISI = {
   panci: [[-49.6, 27], [-38, 34], [-32.2, 23.5]],
 };
 const M = MISI, layar = (t) => ['layar', t];
-export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, markas: null, markasLagi: 0, balap: null, balapLagi: 0, hari: {}, gagal: 0, tonton: {} });
+export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, markas: null, markasLagi: 0, balap: null, balapLagi: 0, makam: null, makamLagi: 0, hari: {}, gagal: 0, tonton: {} });
 const dalam = ([a, b], j) => j >= a && j < b;
 
 /** Misi yang bisa dimulai sekarang: bukan | copet | dodi | markas | balap, atau null. */
@@ -111,6 +112,7 @@ export function ingatMisi(g) {
     q.hari.dodi === h && { bebas: 'Dodi selamat, dan tidur di kamar sebelah.', tebus: 'Dodi pulang. Dia janji mengganti uangmu.', biar: 'Dodi pulang sendiri malam ini, dan tidak mau menyapamu.' }[q.dodi],
     ingatMarkas(g),
     ingatBalap(g),
+    ingatMakam(g),
   ].filter(Boolean);
 }
 export const tempatPasar = TEMPAT.pasar.lahan;
