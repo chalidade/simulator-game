@@ -121,7 +121,7 @@ export class Character extends THREE.EventDispatcher {
       action.setEffectiveWeight(clip.name === 'Idle' ? 1 : 0);
       this.actions[clip.name] = action;
     }
-    const own = this.info.SitIdle?.floor || this.info.Crawl; // cats and babies have their own pace
+    const own = this.info.SitIdle?.floor || this.info.Crawl || this.info.Walk?.own; // cats and babies have their own pace
     this.pace = own ? { walk: this.info.Walk.speed, run: this.info.Run.speed } : { walk: WALK_SPEED, run: RUN_SPEED };
     gltf.scene.updateMatrixWorld(true);
     this.height = gltf.scene.getObjectByName('Head')?.getWorldPosition(new THREE.Vector3()).y ?? 1.5; // of the head's joint, for cameras
@@ -513,7 +513,7 @@ export class Character extends THREE.EventDispatcher {
       goal.pucker = Math.max(0, Math.sin(t * 6.1)) * 0.35;
       goal.smile = (goal.smile ?? 0) * 0.6;
     }
-    for (const n in this.face) this.face[n] = damp(this.face[n], goal[n] ?? 0, this.talkLeft > 0 ? 22 : 9, dt);
+    for (const n in this.face) this.face[n] = damp(this.face[n], Math.max(goal[n] ?? 0, this.info.Idle?.face?.[n] ?? 0), this.talkLeft > 0 ? 22 : 9, dt);
 
     // blink every few seconds: 70 ms down, 110 ms up
     if (this.clock > this.nextBlink + 0.18) this.nextBlink = this.clock + 1.8 + Math.random() * 3.5;
