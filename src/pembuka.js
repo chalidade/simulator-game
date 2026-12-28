@@ -52,7 +52,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const muatBenda = async (n) => { const r = await fetch(`./perabot/${n}.glb`); if (!r.ok) throw new Error(`${n}: ${r.status}`); return (await glbLoader().parseAsync(await r.arrayBuffer(), '')).scene; };
   async function muatAset() {
     const out = { orang: {} }; if (!location.protocol.startsWith('http')) return out; const coba = (nama, janji, simpan) => janji.then(simpan).catch((e) => console.warn('rupa lama dipakai:', nama, e));
-    await Promise.all([...Object.entries(PEMERAN).map(([id, n]) => coba(n, id === 'ibu' ? muatKarakter(n, hero, 'pemeran').catch(() => muatKarakter(n, hero)) : muatKarakter(n, hero), (p) => { out.orang[id] = p; })), ...BENDA.map((n) => coba(n, muatBenda(n), (o) => { out[n] = o; })), coba('bus-kuning', muatBis('bus-kuning'), (b) => { out.bis = b; })]); return out;
+    await Promise.all([...Object.entries(PEMERAN).map(([id, n]) => coba(n, id === 'ibu' ? muatKarakter(n, hero, 'pemeran').catch(() => muatKarakter('mbak-bergo', hero)) : muatKarakter(n, hero), (p) => { out.orang[id] = p; })), ...BENDA.map((n) => coba(n, muatBenda(n), (o) => { out[n] = o; })), coba('bus-kuning', muatBis('bus-kuning'), (b) => { out.bis = b; })]); return out;
   }
   let janjiAset = muatAset(), aset = { orang: {} };
   let toge = null;      // toga yang disewa: dipasang sekali, lalu disembunyikan
