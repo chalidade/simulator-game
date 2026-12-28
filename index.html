@@ -98,24 +98,29 @@
 <div id="judul"><div>
   <h1>Disuruh Sabar</h1>
   <p id="season">Season 1: Gang Sempit</p>
-  <p>Kamu lulus kuliah, lalu dapat kerja di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam, dan kamarnya belum dibayar.</p>
+  <p class="hanya-baru">Kamu lulus kuliah, lalu dapat kerja di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam, dan kamarnya belum dibayar.</p>
   <p id="muat">Membangun gang…</p>
-  <div id="mulai" hidden><button id="lanjutkan" hidden>Lanjutkan</button><button id="baru">Mulai dari kampung</button><button id="langsung">Langsung ke hari pertama</button><button id="muat-arsip" hidden>Muat simpanan</button><button id="tonton" hidden>Tonton pembukanya</button></div>
+  <div id="mulai" hidden>
+    <div id="m-lanjut" hidden><button id="lanjutkan" class="besar"><b>Lanjutkan</b><small></small></button><button id="main-baru">Main baru</button></div>
+    <div id="m-baru"><p id="m-ganti" hidden></p><button id="baru" class="besar"><b>Main</b><small>Mulai dari kampung, dengan video pembuka</small></button><button id="langsung"><b>Lewati video pembuka</b></button><button id="tonton" hidden><b>Tonton videonya saja</b></button><button id="m-kembali" hidden>Kembali</button></div>
+    <button id="muat-arsip" hidden>Muat simpanan</button>
+  </div>
   <button id="jemput" hidden>Pernah main di alamat lama? Ambil simpananmu</button>
   <button data-pasang hidden></button>
   <p id="pasang-cara" hidden>Ketuk tombol Bagikan di browser, lalu pilih “Tambahkan ke Layar Utama”. Pasang dulu sebelum mulai main, karena simpanan di browser tidak ikut pindah.</p>
   <p id="dukung-mulai" hidden></p>
-  <small>Satu hari di game sekitar 22 menit, dan tersimpan otomatis. Paling enak di laptop.</small>
+  <small class="hanya-baru">Satu hari di game sekitar 22 menit, dan tersimpan otomatis. Paling enak di laptop.</small>
 </div></div>
 
 <div class="layar" id="akhir" hidden><div class="isi">
-  <div class="a-kepala"><p id="a-hari"></p><h2 id="a-judul"></h2><p id="a-teks"></p></div>
+  <div class="a-kepala"><p id="a-hari"></p><div id="a-jejak" aria-hidden="true"></div><h2 id="a-judul"></h2><p id="a-teks"></p></div>
   <div id="a-besok" hidden></div>
   <img id="a-poster" alt="" hidden>
-  <div id="a-angka"></div>
-  <div id="a-kolom"><section><h3 id="a-uang-judul">Uang hari ini</h3><ul id="a-uang"></ul></section><section><h3 id="a-ingat-judul">Yang ikut ke besok</h3><ul id="a-ingat"></ul></section></div>
-  <p id="dukung-akhir" hidden></p><small id="a-nanti"></small>
-  <footer><button id="besok"></button><button id="a-kartu"></button><button id="a-arsip">Simpan atau ulangi hari</button><button id="unduh-koper" hidden>Unduh koper untuk Season 2</button><button id="lagi" class="bahaya"></button></footer></div></div>
+  <div id="a-rinci"><div id="a-angka"></div>
+  <div id="a-kolom"><section><h3 id="a-uang-judul">Uang hari ini</h3><ul id="a-uang"></ul></section><section><h3 id="a-ingat-judul">Yang ikut ke besok</h3><ul id="a-ingat"></ul></section></div></div>
+  <p id="dukung-akhir" hidden></p>
+  <footer><button id="besok"></button><button id="a-kartu"></button><button id="a-arsip">Simpan atau ulangi</button><button id="unduh-koper" hidden>Unduh koper untuk Season 2</button><button id="lagi" class="bahaya"></button></footer>
+  <small id="a-nanti"></small></div></div>
 <div class="layar" id="arsip" role="dialog" aria-label="Simpan dan muat" hidden><header><h2>Simpan dan muat</h2><button id="arsip-tutup">Tutup</button></header><div id="arsip-isi" class="arsip"></div></div>
 <section id="film" aria-label="Video pembuka" hidden>
   <div id="f-hitam"></div><div id="f-kilat"></div>

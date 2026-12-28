@@ -71,6 +71,8 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/people.js` | penampilan warga |
 | `src/main.js` | kamera, kontrol, jadwal warga |
 | `src/pasang.js`, `src/sw.js` | memasang game di HP, berkas yang disimpan di perangkat |
+| `src/menu-awal.js` | tombol di layar judul |
+| `src/tanda.js` | tanda tujuan di layar: quest utama, sampingan, dan tempat biasa |
 | `src/ui.js`, `src/style.css` | layar, dialog, koper |
 
 ## Dipasang di HP dan berkas yang disimpan
