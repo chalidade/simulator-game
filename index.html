@@ -68,6 +68,7 @@
     <section><h3>Kemampuan</h3><ul id="mahir"></ul></section>
     <section><h3>Utang dan tagihan</h3><p class="besar" id="total-utang"></p><ul id="tagihan"></ul><h3 id="jejak-judul"></h3><ul id="jejak"></ul></section>
     <section><h3>Jalan hidupmu</h3><ul id="jalan"></ul><h3>Orang yang kenal kamu</h3><ul id="kenal"></ul><h3>Bukti</h3><ul id="bukti"></ul><h3>Temuan</h3><ul id="temuan"></ul></section></section>
+  <section class="panel gulir arsip" id="simpanan" hidden></section>
   <section class="panel gulir" id="setelan" hidden>
     <label class="saklar">Suara<input type="checkbox" id="suara" checked></label>
     <label>Suara tokoh<input type="range" id="volume" min="0" max="100" step="5"></label>
@@ -93,7 +94,7 @@
   <p id="season">Season 1: Gang Sempit</p>
   <p>Kamu lulus kuliah, lalu dapat kerja di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam, dan kamarnya belum dibayar.</p>
   <p id="muat">Membangun gang…</p>
-  <div id="mulai" hidden><button id="lanjutkan" hidden>Lanjutkan</button><button id="baru">Mulai dari kampung</button><button id="langsung">Langsung ke hari pertama</button><button id="tonton" hidden>Tonton pembukanya</button></div>
+  <div id="mulai" hidden><button id="lanjutkan" hidden>Lanjutkan</button><button id="baru">Mulai dari kampung</button><button id="langsung">Langsung ke hari pertama</button><button id="muat-arsip" hidden>Muat simpanan</button><button id="tonton" hidden>Tonton pembukanya</button></div>
   <button id="jemput" hidden>Pernah main di alamat lama? Ambil simpananmu</button>
   <p id="dukung-mulai" hidden></p>
   <small>Satu hari di game sekitar 22 menit, dan tersimpan otomatis. Paling enak di laptop.</small>
@@ -106,7 +107,8 @@
   <div id="a-angka"></div>
   <div id="a-kolom"><section><h3 id="a-uang-judul">Uang hari ini</h3><ul id="a-uang"></ul></section><section><h3 id="a-ingat-judul">Yang ikut ke besok</h3><ul id="a-ingat"></ul></section></div>
   <p id="dukung-akhir" hidden></p><small id="a-nanti"></small>
-  <footer><button id="besok"></button><button id="a-kartu"></button><button id="unduh-koper" hidden>Unduh koper untuk Season 2</button><button id="lagi" class="bahaya"></button></footer></div></div>
+  <footer><button id="besok"></button><button id="a-kartu"></button><button id="a-arsip">Simpan atau ulangi hari</button><button id="unduh-koper" hidden>Unduh koper untuk Season 2</button><button id="lagi" class="bahaya"></button></footer></div></div>
+<div class="layar" id="arsip" role="dialog" aria-label="Simpan dan muat" hidden><header><h2>Simpan dan muat</h2><button id="arsip-tutup">Tutup</button></header><div id="arsip-isi" class="arsip"></div></div>
 <section id="film" aria-label="Video pembuka" hidden>
   <div id="f-hitam"></div><div id="f-kilat"></div>
   <p id="f-judul" aria-hidden="true">Disuruh Sabar</p>

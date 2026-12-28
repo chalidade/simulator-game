@@ -71,6 +71,8 @@ import { pagi, titikCerita } from './cerita.js';
 import { buatRadio } from './radio.js';
 import { buatLensa } from './lensa.js';
 import { hitungDiBrowser } from './hitung.js';
+import { buatSimpanan } from './simpanan.js';
+import { isiSimpanan } from './layar-simpanan.js';
 import { air, ambience, mesin, play, setSound, startSound } from './sound.js';
 
 const SIMPAN = 'gang-sempit-hari-1', bolehKasar = () => { try { return localStorage.getItem('gang-sempit-kasar') !== '0'; } catch { return true; } };
@@ -103,6 +105,7 @@ function ringankan() {
 if (mutu === 'auto') try { const [d, t] = JSON.parse(localStorage.getItem(SIMPAN_TURUN)); if (d >= .7 && d <= 2) detail = Math.min(detail, d); if (t === 0 || t === 1) { lensa.tingkat = t; aturCuaca(t > 0); } resize(); } catch { /* belum pernah turun */ }
 
 const penghitung = hitungDiBrowser();      // jumlah pemain, lihat hitung.js
+const arsip = buatSimpanan({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: (k) => localStorage.removeItem(k) }, VERSI);      // slot dan pagi tiap hari, lihat simpanan.js
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
 
 async function start(panas) {
@@ -158,7 +161,7 @@ async function start(panas) {
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
     h.addEventListener('buron', () => play.peluit()); h.addEventListener('dikejar', () => { jejak.length = 0; mulaiKejar(); });
     h.addEventListener('ojek', () => { const o = h.s.ojek; tawaran(o?.tahap === 'tawar' ? h : null); if (o?.tahap === 'tawar') play.bunyi(); cerita = { n: 0, t: 5 }; });
-    h.addEventListener('tamat', () => { simpan(); penghitung.selesai(h.s.hari, h.s.ending && idPoster(h.s)); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); }); });
+    h.addEventListener('tamat', () => { simpan(); penghitung.selesai(h.s.hari, h.s.ending && idPoster(h.s)); if (h.s.ending) arsip.temukan(idPoster(h.s)); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); }); });
   };
   let kejar = null, dekatOrangLain = 0; const jejak = [];   // jejak: titik yang dilewati motor curian, dipakai para pengejar
   let larut = false, cerita = { n: 0, t: 5 }, lawan = 0;
@@ -194,13 +197,13 @@ async function start(panas) {
     cam.yaw = hero.heading + Math.PI; $('#judul').hidden = true; $('#akhir').hidden = true; $('#hud').hidden = false; $('#hantu').checked = g.s.hantu; main = true; jeda = false;
     world.hariKe(g.s.hari); for (const id in jalur) jalur[id].i = 0; jadwal.reset(); menitJadwal = g.s.menit;
     aturWarga(true); if (g.s.tamat) { main = false; $('#hud').hidden = true; layarAkhir(); }
-    else { penghitung.hari(g.s.hari); petunjuk.hari(g.s.hari); if (!d) ajak(DIALOG.pembuka(g)); }
+    else { penghitung.hari(g.s.hari); petunjuk.hari(g.s.hari); if (!d) { arsip.catatAwal(data()); ajak(DIALOG.pembuka(g)); } }
   }
 
   /** Bangun di hari berikutnya: di kamar, atau di depan kantor polisi kalau semalam ditahan. */
   function hariBerikut() {
     if (!g.besok()) return; const [x, z] = g.s.kemarin.sel ? TEMPAT.layanan.di : g.s.rumah.id === 1 ? [bangun.x, bangun.z] : rumahku(g).di;
-    gelap(`Hari ke-${g.s.hari}`, 900, () => { mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }); simpan(); }).then(() => ajak(pagi(g)));
+    gelap(`Hari ke-${g.s.hari}`, 900, () => { mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }); simpan(); arsip.catatAwal(data()); }).then(() => ajak(pagi(g)));
   }
 
   // ---- where everybody is ------------------------------------------------------------------------
@@ -496,12 +499,12 @@ async function start(panas) {
 
   // ---- input -------------------------------------------------------------------------------------------
   const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: Math.PI, pitch: .2, dist: 3.1, now: 3.1, look: V(0, 1.4, 0), pos: V(0, 2, 0), dari: V(0, 0, 0), bebas: 0, kamar: 0 };
-  // menu jeda: satu layar, empat tab. Ponsel layarnya sendiri.
-  const TAB = { peta: 'Peta', koper: 'Tas', diri: 'Diriku', setelan: 'Setelan' }; let tabMenu = 'peta';
+  // menu jeda: satu layar, lima tab. Ponsel layarnya sendiri.
+  const TAB = { peta: 'Peta', koper: 'Tas', diri: 'Diriku', simpanan: 'Simpan', setelan: 'Setelan' }; let tabMenu = 'peta';
   function bukaTab(id) {
     tabMenu = id; petaBesar.tutup(); petunjuk.sudah({ koper: 'tas', diri: 'tas' }[id] ?? id); for (const k in TAB) $(`#${k}`).hidden = k !== id;
     $('#menu-tab').replaceChildren(...Object.entries(TAB).map(([k, nama]) => { const b = document.createElement('button'); b.textContent = nama; b.setAttribute('aria-pressed', k === id); b.onclick = () => bukaTab(k); return b; }));
-    if (id === 'peta') bukaPeta(); if (id === 'koper') koper(g); if (id === 'diri') diriku(g); $('#menu').focus({ preventScroll: true });
+    if (id === 'peta') bukaPeta(); if (id === 'koper') koper(g); if (id === 'diri') diriku(g); if (id === 'simpanan') isiArsip($('#simpanan')); $('#menu').focus({ preventScroll: true });
   }
   const buka = (id) => {
     if (!main || bicara.aktif || tiba) return; jeda = true; keys.clear(); if (id === 'ponsel') { petunjuk.sudah('ponsel'); ponsel.buka(); $('#ponsel').hidden = false; $('#ponsel [data-tutup]').focus(); return; }
@@ -518,6 +521,7 @@ async function start(panas) {
     if (adegan.di) { e.preventDefault(); if (['Escape', 'Enter', 'Space', 'KeyE'].includes(e.code) && !e.repeat) adegan.lewati(); return; }
     const f = film.tombol(e); if (f) { if (f !== 'biarkan') e.preventDefault(); return; }
     if (main && tombolDialog(e)) return;
+    if (!$('#arsip').hidden) { if (e.code === 'Escape') { e.preventDefault(); $('#arsip').hidden = true; } return; }
     if (!$('#kartu-bagi').hidden) { if (e.code === 'Escape') { e.preventDefault(); tutupKartu(); } return; }
     if (jeda) return tombolMenu(e);
     if (!main) return;
@@ -609,7 +613,16 @@ async function start(panas) {
   let lariKunci = false; $('#lari').onclick = (e) => { lariKunci = !lariKunci; e.currentTarget.setAttribute('aria-pressed', lariKunci); };
   $('#suara').onchange = (e) => { setSound(e.target.checked); if (!e.target.checked) diamkan(); }; $('#volume').value = volumeSuara() * 100; $('#volume').oninput = (e) => aturVolume(e.target.value / 100); $('#kualitas').value = mutu; $('#kualitas').onchange = (e) => aturMutu(e.target.value); $('#hantu').onchange = (e) => { g.s.hantu = e.target.checked; };
   /** Menghapus kemajuan butuh dua kali tekan. */
-  const yakin = (b, teks, lakukan) => { let siap = 0; b.textContent = teks; b.onclick = () => { if (performance.now() - siap < 4000) { siap = 0; b.textContent = teks; lakukan(); return; } siap = performance.now(); b.textContent = 'Semua hari akan hilang. Tekan lagi'; setTimeout(() => { b.textContent = teks; }, 4000); }; };
+  // ---- simpan dan muat: tab di menu, dan layar sendiri di layar awal dan akhir hari ----
+  const larangSimpan = () => (misi.kini ? 'Selesaikan misinya dulu. Sesudah itu kamu bisa menyimpan.' : kejar || laga.panas ? 'Kamu belum aman. Kamu bisa menyimpan sesudah tidak dikejar.' : null);
+  /** d: simpanan. pagiHari: mulai dari bangun tidur, jadi obrolan paginya diputar lagi. */
+  async function muatArsip(d, pagiHari) {
+    if (sibuk) return; sibuk = true; startSound(); penghitung.mulai(); await posterAkhir; tutup(); $('#arsip').hidden = true;
+    await gelap(`Hari ke-${d.s.hari}`, 700, () => { mulai(d); simpan(); }); if (pagiHari) await ajak(d.s.hari === 1 ? DIALOG.pembuka(g) : pagi(g));
+  }
+  const isiArsip = (wadah) => isiSimpanan(wadah, { arsip, data: g && !tiba ? data : null, bermain: !!g || !!bukaSimpanan(), larang: main ? larangSimpan() : null, muat: (d) => muatArsip(d, false), ulangi: (d) => muatArsip(d, true) });
+  const bukaArsip = () => { isiArsip($('#arsip-isi')); $('#arsip').hidden = false; $('#arsip-tutup').focus(); }; $('#a-arsip').onclick = $('#muat-arsip').onclick = bukaArsip; $('#arsip-tutup').onclick = () => { $('#arsip').hidden = true; };
+  const yakin = (b, teks, lakukan) => { let siap = 0; b.textContent = teks; b.onclick = () => { if (performance.now() - siap < 4000) { siap = 0; b.textContent = teks; lakukan(); return; } siap = performance.now(); b.textContent = 'Yang tidak ada di slot akan hilang. Tekan lagi'; setTimeout(() => { b.textContent = teks; }, 4000); }; };
   yakin($('#ulang'), 'Mulai ulang dari hari pertama', () => { tutup(); mulai(null, g.s.asal); }); yakin($('#lagi'), 'Mulai ulang dari hari pertama', () => { startSound(); mulai(null, g.s.asal); }); $('#besok').onclick = () => { startSound(); hariBerikut(); }; $('#sudahi').onclick = () => { if (!sibuk && !bicara.aktif) hariPertama(); };
   document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
   const pad = $('#stick'), setStick = (e) => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const l = Math.max(Math.hypot(x, y), 1); stick.x = x / l; stick.y = y / l; $('#knob').style.transform = `translate(${stick.x * 38}px, ${stick.y * 38}px)`; };
@@ -912,7 +925,7 @@ async function start(panas) {
   let last = performance.now();
   renderer.setAnimationLoop(frame);
 
-  let d = bukaSimpanan(); if (d?.s?.versi !== VERSI) d = null; /* simpanan versi lama tidak cocok lagi */ $('#muat').hidden = true; $('#mulai').hidden = false; penghitung.buka();
+  let d = bukaSimpanan(); if (d?.s?.versi !== VERSI) d = null; /* simpanan versi lama tidak cocok lagi */ $('#muat').hidden = true; $('#mulai').hidden = false; $('#muat-arsip').hidden = !arsip.ada(); penghitung.buka();
   if (d?.s) { const h = new Hari(d.s), besok = h.bisaLanjut(); if (!d.s.tamat || besok) { $('#lanjutkan').hidden = false; $('#lanjutkan').textContent = besok ? `Lanjut ke hari ke-${h.s.hari + 1}` : `Lanjutkan hari ke-${h.s.hari}, jam ${h.jamTeks()}`; $('#lanjutkan').onclick = () => { startSound(); penghitung.mulai(); if (besok) { g = h; hariBerikut(); } else mulai(d); }; $('#baru').textContent = 'Mulai lagi dari kampung'; $('#langsung').textContent = 'Ulang dari hari pertama'; } }
   const putarFilm = (b, lagi) => async () => { startSound(); if (!lagi) penghitung.mulai(); const kata = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan…'; await film.siapkan(); b.disabled = false; b.textContent = kata; if ($('#judul').hidden) return; $('#judul').hidden = true; film.putar(lagi?.()); }; $('#baru').onclick = putarFilm($('#baru')); $('#langsung').onclick = () => { startSound(); penghitung.mulai(); mulai(null, film.ingat()); };
   if (!d && bisaJemput(location.href)) { const b = $('#jemput'); b.hidden = false; b.onclick = () => { b.disabled = true; b.textContent = 'Mengambil simpanan…'; jemputSimpanan().then((ada) => { if (ada) return location.reload(); b.textContent = 'Tidak ada simpanan di alamat lama'; }).catch(() => { b.disabled = false; b.textContent = 'Belum berhasil. Izinkan jendela baru, lalu coba lagi'; }); }; }
