@@ -35,6 +35,8 @@ export const DAFTAR = {
   'kantor-lurah': { masuk: true, dekat: .012, jauh: .14 },
   'masjid-kampung': { masuk: true, dekat: .012, jauh: .12 },
   'rental-mobil': { masuk: true, dekat: .008, jauh: .12 },
+  // hanya untuk video pembuka: dilihat dari luar. Isi ruang tamunya dibuang karena dapur dan perabotnya sudah ada di panggung.js
+  'rumah-ibu': { masuk: true, hanyaDekat: true, dekat: .006, buang: (x, y, z) => y > .3 && y < 3.12 && x > -3.42 && x < 5.62 && z > -5.52 && z < (x > 3.5 ? -2.46 : -.16) || y > 3 && y < 3.2 && z < -.2 && z > -5.5 && x > -3.4 && x < 3.4 || z < -5.7 && y < 3 },
 };
 // pintu lipat berlipit tipis: kalau disederhanakan hilang. Yang dekat dibiarkan utuh, yang jauh jadi satu lembar rata
 const LIPIT = ['Gate'];
@@ -67,7 +69,7 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
   const pintu = [info.shut ?? []].flat(info.shut?.[0]?.length ? 1 : 0).filter((b) => b.length); blok[nama] = [...info.blocks, ...(aturan.masuk ? [] : pintu)].filter((b) => !(b[5] > 1.6)).map((b) => b.slice(0, 5).map((v) => +v.toFixed(2)));      // [x0, x1, z0, z1, tinggi]
   lantai[nama] = (info.floors ?? []).filter((b) => b[4] > .02 && b[5] === undefined).map((b) => b.map((v) => +v.toFixed(2)));
   if (aturan.masuk) kursi[nama] = info.seats.map((b) => b.map((v) => +v.toFixed(2)));
-  for (const jauh of aturan.hanyaJauh ? [true] : [false, true]) {
+  for (const jauh of aturan.hanyaJauh ? [true] : aturan.hanyaDekat ? [false] : [false, true]) {
     const isi = new Map(), salah = jauh ? aturan.jauh : aturan.dekat;
     const telusur = (i, M) => {
       const n = j.nodes[i], m = new Matrix4().multiplyMatrices(M, new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), aturan.masuk && n.extras?.openAngle ? new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), n.extras.openAngle) : new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))));
@@ -79,7 +81,7 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
         const kasar = Math.round(R * 5) / 5, logam = M_ > .5 ? .8 : 0, sendiri = !jauh && (malam || tembus) || jauh && bawa, k = sendiri ? `${b.name}` : jauh ? 'jauh' : `${pic?.sidik ?? ''}|${kasar}|${logam}|${dua || ''}`;
         const P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = p.attributes.COLOR_0 === undefined ? null : baca(p.attributes.COLOR_0), v = new Vector3(), pos = [], nor = [], war = [];
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push((C ? C.d[q * C.u + w] : 1) * f[w]); }
-        const titik = p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d], idx = seng ? kulitAtas(titik, pos) : titik;
+        const titik = p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d], semua = seng ? kulitAtas(titik, pos) : titik, idx = aturan.buang ? semua.filter((_, q) => { const k = q - q % 3, t = (s) => (pos[semua[k] * 3 + s] + pos[semua[k + 1] * 3 + s] + pos[semua[k + 2] * 3 + s]) / 3; return !aturan.buang(t(0), t(1), t(2)); }) : semua; if (!idx.length) continue;
         const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas({ pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx }, lipit ? 0 : salah);
         const lama = isi.get(k); if (lama) { const g = lama.b.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv']) for (const x of r[a] ?? []) lama.b[a].push(x); for (const x of r.idx) lama.b.idx.push(x + g); continue; }
         const mat = { name: sendiri ? b.name : k === 'jauh' ? 'Jauh' : pic ? 'Gambar' : 'Polos', pbrMetallicRoughness: { roughnessFactor: jauh ? .85 : kasar, metallicFactor: jauh ? 0 : logam } }; if (dua || jauh) mat.doubleSided = true;
