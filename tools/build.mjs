@@ -24,5 +24,6 @@ await cp(at('karakter/'), at('dist/karakter/'), { recursive: true });      // be
 await cp(at('bis/'), at('dist/bis/'), { recursive: true });
 await cp(at('perabot/'), at('dist/perabot/'), { recursive: true });      // koper dan isi kamar di video pembuka
 await cp(at('gedung/'), at('dist/gedung/'), { recursive: true });      // bangunan, diambil saat pemain mendekat
+await cp(at('permukaan/'), at('dist/permukaan/'), { recursive: true });      // foto aspal, semen, tembok
 await cp(at('musik/'), at('dist/musik/'), { recursive: true });      // lagu radio, mengalir saat diputar
 console.log('dist/index.html', (html.length / 1e6).toFixed(1), 'MB');

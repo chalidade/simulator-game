@@ -83,7 +83,9 @@ const SCATTER = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
   'vec3 irradiance = dotNL * directLight.color;',
   `const vec3 bleed = vec3(0.22, 0.09, 0.05);
    float facing = dot(geometryNormal, directLight.direction);
-   vec3 irradiance = pow(saturate((facing + bleed) / (1.0 + bleed)), 1.0 + bleed) * directLight.color;`);
+   vec3 irradiance = pow(saturate((facing + bleed) / (1.0 + bleed)), 1.0 + bleed) * directLight.color;`)
+  // the gloss on top does not scatter: without this it blows up into red sparks past the shadow line
+  .replace('reflectedLight.directSpecular += irradiance * specularBRDF', 'reflectedLight.directSpecular += dotNL * directLight.color * specularBRDF');
 
 // Hair shines in bands across the strands (Kajiya-Kay): a sharp one the colour of the light and a
 // broad one tinted by the hair. Strands run along V in the model's hair texture.

@@ -254,7 +254,7 @@ export function buildWorld(scene, props, photo) {
     const lembar = [[-180, 118, 180, 118], [180, -150, -180, -150], [-172, 118, -172, -150], [172, -150, 172, 118]].map(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), q = new THREE.PlaneGeometry(l, 15); for (let i = 0; i < 4; i++) q.attributes.uv.setX(i, q.attributes.uv.getX(i) * Math.round(l / 90)); return q.rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, 6.5, (z0 + z1) / 2); });
     const pohon = new THREE.Mesh(mergeGeometries(lembar), new THREE.ShaderMaterial({ fog: false, side: THREE.DoubleSide, uniforms: { peta: { value: texture(c, true) }, kabut, terang }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D peta;uniform vec3 kabut;uniform vec3 terang;varying vec2 u;void main(){vec4 c=texture2D(peta,u);if(c.a<.5)discard;gl_FragColor=vec4(mix(c.rgb*terang,kabut,.5),1.);\n#include <colorspace_fragment>\n}' })); pohon.frustumCulled = false; scene.add(pohon); }
   // rumah lampu: [x, y, z, jangkauan, warna, kuat]. Hanya yang terdekat yang benar-benar menyala.
-  const suasana = { padam: false, air: 0 }, GANG = 6;      // padam: listrik gang mati; air: tinggi banjir dalam meter
+  const suasana = { padam: false, air: 0, mendung: 0 }, GANG = 6;      // padam: listrik gang mati; air: tinggi banjir dalam meter
   const air = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: '#8a6a3c', roughness: .3, transparent: true, opacity: .88 }); for (const [x0, x1, z0, z1] of [[-1.72, 1.72, -36, .1], [1.7, 14, -18.4, -16], [9.6, 14, -21, -18.4], [-4.75, -1.7, -26.9, -24.3]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), m); p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); p.receiveShadow = true; air.add(p); } air.visible = false; scene.add(air); }
   const lampu = [[2.9, 2.3, -3.2, 9, '#ffd9a0'], [-.2, 3.0, -12.5, 7, '#ffcf8a'], [-.9, 2.4, -25.0, 7, '#ffcf8a'], [11, 2.5, -17.4, 7, '#ffd9a0'], [-5, 2.1, 1.6, 8, '#fff0d0'], [-3.2, 2.1, -25.6, 5, '#ffe2b0']];
   const bola = new THREE.MeshBasicMaterial();
@@ -270,8 +270,8 @@ export function buildWorld(scene, props, photo) {
 
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 });
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 4.5;
+  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
   scene.add(hemi, sun, sun.target);
   // lima lampu titik untuk seluruh kota: empat mengikuti lampu terdekat, satu untuk lampu motor
   const titik = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#fff', 0, 10, 1.6); scene.add(l); return l; }), sorot = titik[4];
@@ -282,6 +282,7 @@ export function buildWorld(scene, props, photo) {
   //          jam   atas       cakrawala  matahari   kuat hemi env  lampu
   const SKY = [[5, '#2b3a63', '#e89a70', '#ffb27a', .5, .35, .45, 1], [6.3, '#6f9fcb', '#f7cfa0', '#ffd0a0', 1.9, .65, 1.35, .25], [8, '#5793cf', '#e3e0d6', '#ffe6c8', 3.0, .42, 1.45, 0], [12, '#4585c9', '#d3dbdc', '#fff0dc', 3.4, .5, 1.6, 0], [15.5, '#5490c8', '#ecd6b4', '#ffdfb4', 3.1, .45, 1.45, 0],
     [17.4, '#5a6fa8', '#f5a45f', '#ff9a4d', 2.0, .8, 1.1, .35], [18.3, '#2a2f5c', '#c4604f', '#ff7a4a', .5, .75, .6, .9], [19.2, '#0e1432', '#2b3157', '#8fa8e0', .45, .75, .55, 1], [24, '#080c20', '#1a2040', '#8fa8e0', .4, .6, .4, 1]];
+  const abu = new THREE.Color(), langit = { get atas() { return dome.material.uniforms.a.value; }, get bawah() { return dome.material.uniforms.b.value; }, get siang() { return dome.material.uniforms.siang.value; }, matahari: sun, hemi };
   const C = (i, k) => (SKY[i].c ??= {})[k] ??= new THREE.Color(SKY[i][k]);
   const semuaLampu = (v) => { for (const l of titik) l.visible = v; };
   function light(hour, focus, motor = null, main = true) {
@@ -289,9 +290,10 @@ export function buildWorld(scene, props, photo) {
     const A = SKY[i], Z = SKY[i + 1], t = THREE.MathUtils.clamp((hour - A[0]) / (Z[0] - A[0]), 0, 1), mix = (k) => A[k] + (Z[k] - A[k]) * t;
     dome.material.uniforms.a.value.lerpColors(C(i, 1), C(i + 1, 1), t); dome.material.uniforms.b.value.lerpColors(C(i, 2), C(i + 1, 2), t); scene.fog.color.copy(dome.material.uniforms.b.value);
     sun.color.lerpColors(C(i, 3), C(i + 1, 3), t); sun.intensity = mix(4); hemi.intensity = mix(5); hemi.groundColor.set('#8b8068'); hemi.color.lerpColors(C(i, 1), C(i + 1, 2), .6); scene.environmentIntensity = mix(6);
+    const m = suasana.mendung; if (m > 0) { const U = dome.material.uniforms, k = 1 - mix(7) * .75; abu.set('#8d99a3').multiplyScalar(k); U.a.value.lerp(abu, m * .85); abu.set('#b4bcc1').multiplyScalar(k); U.b.value.lerp(abu, m * .85); scene.fog.color.copy(U.b.value); sun.intensity *= 1 - .82 * m; hemi.intensity *= 1 + .5 * m; } scene.fog.near = 35 - 22 * m; scene.fog.far = 235 - 95 * m;
     const day = THREE.MathUtils.clamp((hour - 6) / 12, 0, 1), a = hour > 18.7 ? 1.1 : (day - .5) * 2.5;      // east is +x, where the sun rises
     sun.position.set(-Math.sin(a) * 26, 6 + Math.cos(a) * 24, 9).add(focus); sun.target.position.copy(focus);
-    dome.material.uniforms.siang.value = THREE.MathUtils.smoothstep(hour, 5.8, 7.5) * (1 - THREE.MathUtils.smoothstep(hour, 16, 17.8));
+    dome.material.uniforms.siang.value = THREE.MathUtils.smoothstep(hour, 5.8, 7.5) * (1 - THREE.MathUtils.smoothstep(hour, 16, 17.8)) * (1 - m);
     const n = mix(7), dekat = lampu.map((l, k) => [Math.hypot(l[0] - focus.x, l[2] - focus.z), l, k]).sort((p, q) => p[0] - q[0]);
     for (let i = 0; i < 4; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 || l[6] ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = suasana.padam && k < GANG ? 0 : on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[4][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1); }
     if (diMarkas(focus.x)) { sun.intensity = 0; hemi.intensity = .75; hemi.color.set('#f1f3f0'); hemi.groundColor.set('#d5d0c4'); scene.environmentIntensity = .75; }      // di dalam: hanya lampu ruangan
@@ -313,5 +315,5 @@ export function buildWorld(scene, props, photo) {
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { suasana, markas, cadangan: kota.cadangan, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { suasana, langit, lampu, markas, cadangan: kota.cadangan, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }
