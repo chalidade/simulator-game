@@ -1,5 +1,6 @@
 import { ingatBabak, judulBabak, malamBabak, menungguBabak, pagiBabak, sambung, titikBabak } from './babak.js';
 import { malamGantung, pagiGantung } from './gantung.js';
+import { pagiJejak, tanyaTeori, titikJejak } from './bapak.js';
 import { titikKenalan } from './giring.js';
 import { titikBos } from './jalan.js';
 import { ingatNasib } from './nasib-warga.js';
@@ -89,7 +90,7 @@ function upah(g) {
 const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
 /** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. */
 export function titikCerita(g) {
-  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g));
+  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g));
   if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Loket nomor 9', di: di('layanan'), r: 3.2, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
   if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [2.3, -3.3], r: 1.5, siapa: 'tini', node: kerjaPertama, wajib: !s.kantor.kerja });
   if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], node: upah, wajib: s.hari === 6 });
@@ -113,7 +114,7 @@ export function tujuanCerita(g) {
 export function pagi(g) {
   const s = g.s, c = s.cerita, k = s.kemarin, awal = k.sel ? [['polisi', 'Boleh pulang. Tanda tangan di sini. Bukan, itu daftar tamu.'], ['layar', 'Kopermu dikembalikan. Isinya lengkap, urutannya beda.']] : c.begadang === s.hari - 1 ? [['layar', 'Kamu pulang waktu orang lain berangkat. Tidurmu dua jam.']] : s.sehat <= 1 ? [['layar', 'Kamu baru bisa berdiri jam sembilan. Badanmu yang memutuskan, bukan kamu.']] : [];
   if (s.rumah.usir === s.hari) awal.push(['layar', 'Kuncimu tidak masuk ke lubangnya. Bukan kuncinya yang salah.'], ['layar', 'Kopermu sudah di luar, ditutup rapi. Di atasnya ada kertas: “Maaf. Dua minggu.”'], ['layar', 'Terminal buka dua puluh empat jam. Kamu ingat bangku panjangnya, dari hari pertama.']); if (s.rumah.hilang?.[0] === s.hari) awal.push(['layar', `Waktu kamu tidur, seseorang mengambil ${rp(s.rumah.hilang[1])} dari saku kopermu. Dia menutup lagi ritsletingnya.`]);
-  awal.push(...pagiGantung(g)); const babak = pagiBabak(g); if (babak) return { ...babak, baris: [...awal, ...babak.baris, ...tagihanPagi(g)] };
+  awal.push(...pagiGantung(g), ...pagiJejak(g)); const babak = pagiBabak(g), teori = tanyaTeori(g); if (babak) { const n = { ...babak, baris: [...awal, ...babak.baris, ...tagihanPagi(g)] }; return teori ? sambung(g, n, () => teori) : n; }
   const isi = {
     2: [['layar', 'Hari kedua. Ada ketukan di pintu, pelan sekali, seperti minta maaf.'], ['rt', 'Warga baru, ya? Surat domisilinya diurus. Di Layanan warga, jam delapan sampai jam tiga. Kalau ditanya siapa yang menyuruh, jangan bilang saya.']],
     3: [['layar', 'Hari ketiga. Di dinding ada bekas kalender yang dicabut. Pakunya masih ada, barangkali harinya juga.'], ['dodi', '(dari balik tembok) Bro, sore ke warung. Katanya ada yang nyari orang. Bukan nagih, nyari beneran.']],

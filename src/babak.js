@@ -2,6 +2,7 @@ import { nilaiUsaha } from './usaha-besar.js';
 import { ATUR, rp } from './data.js';
 import { TEMPAT } from './peta.js';
 import { rumahku } from './rumah.js';
+import { akhirBapak, jejakku } from './bapak.js';
 import { JUDUL_JALAN, PAGI_JALAN, QUEST_JALAN, ingatJalan, kabarArah, tutupBos } from './jalan.js';
 
 // Babak 2 (Terjepit) dan Babak 3 (Penagihan), dari Naskah Season 1. Uang dalam ribuan rupiah.
@@ -201,7 +202,7 @@ function epilog(g, awal) {
     baris: [...(pergi ? [layar('Rompal pergi. Gang ribut seperti biasa, tetapi lebih keras. Kaleng biskuit kas gang dibuka di tengah meja, tanpa ditutup-tutupi.'), ...(a.slot === 'temani' && a.dodi !== 'biar' ? [layar('Dodi sudah berdiri di depan warung, menyapu.')] : [])] : [layar('Gang sepi. Buku kecil itu kembali mencentang pintu. Kamar Dodi kosong, kuncinya masih menggantung.')]), ...TUTUP[e],
       ...(e === 'pas' && sisaBersih(g) >= B.ending.naik && !g.punya('domisili') ? [layar('Uangnya sebenarnya cukup untuk pindah ke kios di pasar. Yang tidak cukup suratnya.')] : [])],
     pilihan: [{ t: 'Kemasi koper', aksi: () => ({
-      baris: [layar(`${barang.join(', ')}. Sisanya baju, dan sisa uang ${rp(s.uang)}.`), ...(pergi ? [layar('Roda keempat koper sudah terpasang. Tidak ada yang mengaku memasangnya.')] : []), layar('Di mulut gang, seorang petugas menempel pengumuman di atas spanduk lama. “Mulai bulan depan semua warga wajib memiliki Kartu Warga Tertib. Syarat pembuatan: Kartu Warga Tertib.”'), layar('Kamu berjalan ke jalan raya. Suara pasar dan terminal makin dekat.'), layar('Season 1 tamat. Kopermu disimpan.')],
+      baris: [layar(`${barang.join(', ')}. Sisanya baju, dan sisa uang ${rp(s.uang)}.`), ...(pergi ? [layar('Roda keempat koper sudah terpasang. Tidak ada yang mengaku memasangnya.')] : []), layar('Di mulut gang, seorang petugas menempel pengumuman di atas spanduk lama. “Mulai bulan depan semua warga wajib memiliki Kartu Warga Tertib. Syarat pembuatan: Kartu Warga Tertib.”'), layar('Kamu berjalan ke jalan raya. Suara pasar dan terminal makin dekat.'), ...akhirBapak(g), layar('Season 1 tamat. Kopermu disimpan.')],
       selesai: () => g.tamat() }) }] }) }] };
 }
 /** Dodi sedang tidak di kamarnya. */
@@ -211,7 +212,7 @@ export const malamPenagihan = (g) => g.s.hari === 31 && g.jam() >= 19 && !q(g).p
 /** Koper: data yang dibawa ke season berikutnya. Yang terburuk pun tetap bisa dimainkan. */
 export function isiKoper(g) {
   const s = g.s, K = B.koper, u = g.totalUtang(); return { jenis: 'koper-gang-sempit', versi: 1, season: 1, asal: s.asal, ending: s.ending, judul: ENDING[s.ending].judul, rompalPergi: q(g).penagihan === 'bongkar', hari: s.hari,
-    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id };
+    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), jejakBapak: jejakku(g), teori: s.cerita.teori ?? null, keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id };
 }
 
 // ---- Kalender -----------------------------------------------------------------------------------------
