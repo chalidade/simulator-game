@@ -1,19 +1,7 @@
 {
- "tini|Kamar bawah, ya? Kemarin ada yang tinggal di situ juga. Pindah.": {
-  "berkas": "tini-f03ecb26.mp3",
-  "durasi": 4.15
- },
- "tini|Lantai dua. Habis hujan besar.": {
-  "berkas": "tini-0300ab7c.mp3",
-  "durasi": 2.09
- },
  "tini|Kakek Darmo kalau diantari galon jangan ditinggal di depan pintu. Dia enggak kuat angkat, tapi enggak akan bilang.": {
   "berkas": "tini-0e6330e2.mp3",
   "durasi": 5.98
- },
- "tini|Kalau malam ada yang ramah sekali, pakai kemeja bunga, jangan dibalas ramah sekali.": {
-  "berkas": "tini-01f6b82f.mp3",
-  "durasi": 4.82
  },
  "tini|Gelasnya balikin.": {
   "berkas": "tini-dac53570.mp3",
@@ -23,41 +11,9 @@
   "berkas": "tini-a9d6e845.mp3",
   "durasi": 1.97
  },
- "tini|Heh, jangan berdiri di situ, menghalangi rezeki.": {
-  "berkas": "tini-67b2d57f.mp3",
-  "durasi": 3.1
- },
  "tini|Sudah makan belum? (menyodorkan teh tanpa menunggu jawaban) Tehnya gratis. Hari ini saja.": {
   "berkas": "tini-18ede800.mp3",
   "durasi": 3.53
- },
- "tini|Galonnya masih di depan pintu Kakek. Saya lewat, dia lagi dorong pakai kaki.": {
-  "berkas": "tini-91d0d2f9.mp3",
-  "durasi": 4.22
- },
- "tini|Saya kan sudah bilang.": {
-  "berkas": "tini-32a7242a.mp3",
-  "durasi": 1.15
- },
- "tini|Kata Kakek kamu masukin sampai dapur. (menuang teh) Ini bukan upah, ini kebanyakan.": {
-  "berkas": "tini-f52bfcb4.mp3",
-  "durasi": 4.32
- },
- "tini|Malam-malam. Beli, neduh, apa mikir?": {
-  "berkas": "tini-b3e686bd.mp3",
-  "durasi": 2.78
- },
- "tini|Berdiri terus. Beli, atau mau bantu?": {
-  "berkas": "tini-cfa815a6.mp3",
-  "durasi": 2.62
- },
- "tini|Besok itu hari apa? Di kalender saya enggak ada.": {
-  "berkas": "tini-1b3054d7.mp3",
-  "durasi": 2.74
- },
- "tini|Saya catat. Pakai pensil, biar bisa dihapus.": {
-  "berkas": "tini-2bfe604d.mp3",
-  "durasi": 3.12
  },
  "tini|Antar galon ke rumah Kakek Darmo, belok di gang samping. Rp10 ribu.": {
   "berkas": "tini-a7b1c90f.mp3",
@@ -67,22 +23,6 @@
   "berkas": "tini-4de72adb.mp3",
   "durasi": 2.88
  },
- "tini|Pelan-pelan. Bukan khawatir kamu, itu galon pinjaman.": {
-  "berkas": "tini-08d6dc9e.mp3",
-  "durasi": 4.06
- },
- "tini|Hati-hati. Kalau lapar jangan ditahan, ditahan itu bayarnya di puskesmas.": {
-  "berkas": "tini-73ba241b.mp3",
-  "durasi": 5.52
- },
- "yanto|Aplikasinya bilang dekat. Aplikasinya enggak pernah naik motor.": {
-  "berkas": "yanto-36e40af7.mp3",
-  "durasi": 3.91
- },
- "yanto|Sehari bisa dapat dua ratus. Itu sebelum bensin, cicilan, sama tilang. Sesudahnya ya dapat pengalaman.": {
-  "berkas": "yanto-53592043.mp3",
-  "durasi": 7.1
- },
  "yanto|Motor enggak bisa masuk gang kalau Pak Lurah lagi tidur di tengah.": {
   "berkas": "yanto-d95ee326.mp3",
   "durasi": 3.1
@@ -90,26 +30,6 @@
  "yanto|Kucing.": {
   "berkas": "yanto-e8454753.mp3",
   "durasi": 1.1
- },
- "yanto|Rumah No. 7. Jangan ditunggu, aplikasinya sudah nangis.": {
-  "berkas": "yanto-47073d71.mp3",
-  "durasi": 3.74
- },
- "yanto|Rumah No. 12, pagar biru. Jangan ditunggu, aplikasinya sudah nangis.": {
-  "berkas": "yanto-187940b1.mp3",
-  "durasi": 4.54
- },
- "yanto|Rumah No. 6. Jangan ditunggu, aplikasinya sudah nangis.": {
-  "berkas": "yanto-04d566c0.mp3",
-  "durasi": 3.26
- },
- "yanto|Kos No. 9, kamar bawah. Jangan ditunggu, aplikasinya sudah nangis.": {
-  "berkas": "yanto-d875fb8d.mp3",
-  "durasi": 4.06
- },
- "yanto|Rumah No. 8. Jangan ditunggu, aplikasinya sudah nangis.": {
-  "berkas": "yanto-66092d4a.mp3",
-  "durasi": 3.58
  },
  "yanto|Es kopi, satu gelas. Rumah No. 7.": {
   "berkas": "yanto-2ebba983.mp3",
@@ -131,62 +51,6 @@
   "berkas": "yanto-9cfefe2d.mp3",
   "durasi": 2.78
  },
- "yanto|Yang ini bayar di tempat. Tagih Rp12 ribu, setor ke saya.": {
-  "berkas": "yanto-a1f82a38.mp3",
-  "durasi": 3.94
- },
- "yanto|Loh, pesanannya masih jalan. Antar dulu, baru cerita.": {
-  "berkas": "yanto-a1079b15.mp3",
-  "durasi": 3.91
- },
- "yanto|Motor saya masih utuh? Setorannya Rp30 ribu, paling malam jam sembilan.": {
-  "berkas": "yanto-c7e03883.mp3",
-  "durasi": 4.39
- },
- "yanto|Pas. (mengelus jok) Dia kangen, kelihatannya.": {
-  "berkas": "yanto-3ba74cba.mp3",
-  "durasi": 2.95
- },
- "yanto|Orang baru? Yanto. Pinggang saya lagi enggak bisa diajak kerja.": {
-  "berkas": "yanto-1d697d65.mp3",
-  "durasi": 4.54
- },
- "yanto|Pesanan yang masuk gang, kamu antar jalan kaki, Rp14 ribu. Kalau bisa bawa motor, pakai motor saya. Setoran Rp30 ribu, bensin sendiri.": {
-  "berkas": "yanto-a232d0e6.mp3",
-  "durasi": 9.5
- },
- "yanto|Nomor rumahnya jangan dipercaya. Yang kasih nomor sudah pindah.": {
-  "berkas": "yanto-e3fc5c7e.mp3",
-  "durasi": 3.43
- },
- "yanto|Aplikasinya bilang: “Anda sudah hebat hari ini. Pesanan diberikan kepada mitra yang lebih hebat.”": {
-  "berkas": "yanto-2fce4878.mp3",
-  "durasi": 5.16
- },
- "yanto|Belum bunyi. Tunggu sebentar.": {
-  "berkas": "yanto-914531b6.mp3",
-  "durasi": 2.95
- },
- "yanto|Pas. Ada yang masuk.": {
-  "berkas": "yanto-aacef47a.mp3",
-  "durasi": 1.82
- },
- "yanto|Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.": {
-  "berkas": "yanto-69f23e18.mp3",
-  "durasi": 5.5
- },
- "yanto|Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.": {
-  "berkas": "yanto-6a8596aa.mp3",
-  "durasi": 5.18
- },
- "yanto|Jam sembilan malam motornya pulang ke sini. Setorannya Rp30 ribu.": {
-  "berkas": "yanto-f2afea2e.mp3",
-  "durasi": 5.02
- },
- "ida|Garis cokelat di tembok kamarmu itu bukan hiasan. Tapi harganya sudah termasuk.": {
-  "berkas": "ida-36af0d9e.mp3",
-  "durasi": 7.39
- },
  "ida|Saya tidak nagih. Saya cuma berdiri di sini sampai dibayar.": {
   "berkas": "ida-5daf4393.mp3",
   "durasi": 4.18
@@ -199,101 +63,33 @@
   "berkas": "ida-0e324336.mp3",
   "durasi": 6.12
  },
- "ida|Saya balik jam delapan malam. Orang sini kalau butuh uang ya jalan ke depan: warung Bu Tini, atau pangkalan ojol.": {
-  "berkas": "ida-a0162926.mp3",
-  "durasi": 9.19
- },
  "ida|Sudah lunas. Tidur sana, dindingnya jangan disender. Lembap.": {
   "berkas": "ida-2e7595d6.mp3",
   "durasi": 7.39
- },
- "ida|Lunas. Saya sampai bingung mau berdiri di mana.": {
-  "berkas": "ida-f1251af8.mp3",
-  "durasi": 4.22
- },
- "ida|Jam delapan. Rp125 ribu.": {
-  "berkas": "ida-030ed2af.mp3",
-  "durasi": 4.06
- },
- "ida|Sewanya kurang Rp125 ribu. Saya enggak buru-buru. Jam delapan yang buru-buru.": {
-  "berkas": "ida-afc1661c.mp3",
-  "durasi": 7.75
  },
  "ida|Pas. (menghitung lagi) Pas.": {
   "berkas": "ida-8b2d8f55.mp3",
   "durasi": 2.11
  },
- "ida|Ini kuitansinya. Jarang ada yang minta, jarang ada yang bisa.": {
-  "berkas": "ida-a69924aa.mp3",
-  "durasi": 5.3
- },
  "ida|Lima ribunya buat apa?": {
   "berkas": "ida-2161ffe6.mp3",
   "durasi": 1.82
- },
- "ida|Tiga hari. Saya bukan baik, saya malas cari penghuni baru.": {
-  "berkas": "ida-3a8364f9.mp3",
-  "durasi": 5.14
  },
  "ida|Ya sudah. Saya tulis sebagai utang.": {
   "berkas": "ida-a88e7c0e.mp3",
   "durasi": 3.24
  },
- "ida|Tulisannya saya tempel di pintu, biar sama-sama ingat.": {
-  "berkas": "ida-faa30f7c.mp3",
-  "durasi": 3.89
- },
- "ida|Keran belakang netes. Bisa?": {
-  "berkas": "ida-c8b11914.mp3",
-  "durasi": 2.47
- },
- "ida|Hm. Penghuni yang dulu cuma bisa mematahkan.": {
-  "berkas": "ida-bb6aeede.mp3",
-  "durasi": 3.74
- },
  "kakek|Dulu dari sini kelihatan laut.": {
   "berkas": "kakek-552e7245.mp3",
   "durasi": 1.82
- },
- "kakek|Sekarang kelihatan brosurnya.": {
-  "berkas": "kakek-c35d653a.mp3",
-  "durasi": 1.94
- },
- "kakek|Duduk itu gratis. Belum ada yang kepikiran saja.": {
-  "berkas": "kakek-deb061c9.mp3",
-  "durasi": 3.41
- },
- "kakek|Oh, galonnya Tini. Taruh saja di situ, Nak. Nanti saya urus.": {
-  "berkas": "kakek-695d0b83.mp3",
-  "durasi": 4.66
- },
- "kakek|Yang satu itu punya tetangga lama. Orang rantau, seperti kamu.": {
-  "berkas": "kakek-d65d6e0f.mp3",
-  "durasi": 4.54
- },
- "kakek|Dia bawa koper. Hampir semua orang bawa koper, waktu baru datang.": {
-  "berkas": "kakek-a3164c53.mp3",
-  "durasi": 4.32
  },
  "kakek|Iya, di situ saja. Makasih, ya.": {
   "berkas": "kakek-acffd689.mp3",
   "durasi": 2.45
  },
- "kakek|Airnya enak. Dibawa sampai dapur, rasanya beda.": {
-  "berkas": "kakek-8ffd88ec.mp3",
-  "durasi": 3.26
- },
- "kakek|Baru, ya. Yang lama jalannya enggak nengok-nengok.": {
-  "berkas": "kakek-1a869f47.mp3",
-  "durasi": 2.9
- },
  "kakek|Kamu sendiri sudah makan?": {
   "berkas": "kakek-c1e796ef.mp3",
   "durasi": 1.44
- },
- "kakek|Bohongnya bagus. (membagi dua) Duduk.": {
-  "berkas": "kakek-f03cdd2b.mp3",
-  "durasi": 1.97
  },
  "dodi|(dari balik tembok) Woi, orang baru! Udah bangun? Gue Dodi, kamar sebelah.": {
   "berkas": "dodi-ffa94fdf.mp3",
@@ -307,53 +103,17 @@
   "berkas": "dodi-076dd73d.mp3",
   "durasi": 3.1
  },
- "dodi|Nah. Besok gue bayar. Sumpah. Besok nasib gue berubah.": {
-  "berkas": "dodi-fce7cbe8.mp3",
-  "durasi": 6.14
- },
- "dodi|Lu baik banget. Bahaya itu, di sini.": {
-  "berkas": "dodi-783356f5.mp3",
-  "durasi": 3.74
- },
  "dodi|Yah. Baunya boleh ditinggal?": {
   "berkas": "dodi-61c2f7e8.mp3",
-  "durasi": 3.43
- },
- "dodi|(dari balik pintu, musik riang sekali) Bentar, bentar, ini mesinnya lagi baik sama gue.": {
-  "berkas": "dodi-c246f835.mp3",
   "durasi": 3.43
  },
  "dodi|(dari balik pintu) Belum bangun. Ini gue ngomongnya sambil tidur.": {
   "berkas": "dodi-b139e09f.mp3",
   "durasi": 3.1
  },
- "rompal|Santai. Abang ingat, kok. Abang selalu ingat.": {
-  "berkas": "rompal-708193ee.mp3",
-  "durasi": 3.53
- },
- "rompal|Orang baru, ya? Santai, enggak usah takut. Yang takut biasanya yang punya salah.": {
-  "berkas": "rompal-e9d05f9d.mp3",
-  "durasi": 5.5
- },
- "rompal|Bu Ida galak soal sewa. Abang enggak. Butuh berapa?": {
-  "berkas": "rompal-cfc87560.mp3",
-  "durasi": 3.26
- },
- "rompal|Enggak usah kuitansi. Kita kan keluarga.": {
-  "berkas": "rompal-9ee26cfc.mp3",
-  "durasi": 2.62
- },
- "rompal|Bagus. (mencentang sesuatu) Abang suka yang hati-hati.": {
-  "berkas": "rompal-794aa296.mp3",
-  "durasi": 2.47
- },
  "ibu|Bagaimana kerjanya, Nak?": {
   "berkas": "ibu-4c879cf4.mp3",
   "durasi": 1.3
- },
- "ibu|Suaramu capek. Tapi baik, ya. Ya sudah, baik.": {
-  "berkas": "ibu-ca84ccee.mp3",
-  "durasi": 4.18
  },
  "ibu|(batuk) Debu. Di sini debunya banyak.": {
   "berkas": "ibu-d6f9aa02-r2.mp3",
@@ -503,10 +263,6 @@
   "berkas": "sari-9d620a51-r2.mp3",
   "durasi": 2.78
  },
- "ibu|Diganti pakai kabar saja.": {
-  "berkas": "ibu-ef842455-r2.mp3",
-  "durasi": 2.47
- },
  "tetangga|Boleh. Enggak usah buru-buru dikembalikan.": {
   "berkas": "tetangga-23315eaa-r2.mp3",
   "durasi": 2.45
@@ -514,10 +270,6 @@
  "teman|Sarjana, ya? Angkatnya pakai ilmu, dong.": {
   "berkas": "teman-85b014b1-r2.mp3",
   "durasi": 2.74
- },
- "ibu|Punya Bapakmu. Dulu dia juga pernah ke Jakarta.": {
-  "berkas": "ibu-020cd373-r2.mp3",
-  "durasi": 4.87
  },
  "kernet|Rodanya lepas satu. Nih, kenang-kenangan.": {
   "berkas": "kernet-84f4bf33-r2.mp3",
@@ -575,14 +327,6 @@
   "berkas": "jek-27144033.mp3",
   "durasi": 2.62
  },
- "jek|Makanya murah. Kalau diminta, tiga puluh.": {
-  "berkas": "jek-15c522b0.mp3",
-  "durasi": 2.47
- },
- "jek|Selamat datang di Jakarta, Bos. Yang berikutnya lebih mahal.": {
-  "berkas": "jek-7fed0777.mp3",
-  "durasi": 3.58
- },
  "jek|(tertawa) Boleh. Mukamu saya ingat, ya.": {
   "berkas": "jek-41a5ec0b.mp3",
   "durasi": 2.38
@@ -611,10 +355,6 @@
   "berkas": "polisi-f6cebed8.mp3",
   "durasi": 1.18
  },
- "polisi|Tidak terbukti. Tapi juga belum terbukti tidak.": {
-  "berkas": "polisi-3f3fa0a3.mp3",
-  "durasi": 3.31
- },
  "wati|Terus kenapa minta maaf?": {
   "berkas": "wati-d6ee9171.mp3",
   "durasi": 1.94
@@ -622,14 +362,6 @@
  "polisi|(terengah) Kalau tidak salah... kenapa lari?": {
   "berkas": "polisi-86374b66.mp3",
   "durasi": 2.16
- },
- "polisi|Ciri-ciri pelakunya cocok dengan orang lain. Tapi larimu tetap saya catat.": {
-  "berkas": "polisi-a8824460.mp3",
-  "durasi": 4.92
- },
- "polisi|(melihat kiri, lalu kanan) Bicaranya sudah jelas.": {
-  "berkas": "polisi-f8323ae3.mp3",
-  "durasi": 1.56
  },
  "polisi|Semua juga bilang begitu.": {
   "berkas": "polisi-085470f2.mp3",
@@ -639,81 +371,25 @@
   "berkas": "warga-8f4856aa.mp3",
   "durasi": 3.58
  },
- "udin|Sudah saya tandai di petamu. Jangan bilang dari saya. Bilang dari peta.": {
-  "berkas": "udin-04a300e5.mp3",
-  "durasi": 3.43
- },
- "copet|Yang lari pasti yang dikejar. Saya cuma butuh ada yang lari.": {
-  "berkas": "copet-94af0d66.mp3",
-  "durasi": 3.1
- },
  "polisi|Yang ini baru betul. Yang tadi... salah paham, ya, Mas.": {
   "berkas": "polisi-4c437bbc.mp3",
   "durasi": 4.51
- },
- "polisi|Kalau butuh apa-apa, saya jaga di pasar tiap malam. Saya berutang satu.": {
-  "berkas": "polisi-849b6659.mp3",
-  "durasi": 4.75
- },
- "copet|Tiga bulan saya angkut barang di ruko. Upahnya “bulan depan” terus. Kontrakan tidak bisa dibayar pakai bulan depan.": {
-  "berkas": "copet-5b6ef48f.mp3",
-  "durasi": 5.81
  },
  "copet|Isinya masih utuh. Sumpah, belum sempat saya hitung.": {
   "berkas": "copet-f27676df.mp3",
   "durasi": 3.1
  },
- "copet|Nama saya Cepot, Bang. Saya hafal semua lorong pasar. Kalau nanti Abang butuh lorong, bilang.": {
-  "berkas": "copet-ec76e3fb.mp3",
-  "durasi": 5.62
- },
  "copet|Iya, Bang. Memang salah saya.": {
   "berkas": "copet-7fb1584c.mp3",
   "durasi": 1.82
- },
- "polisi|Upahnya yang tiga bulan itu bukan urusan kami, ya. Yang ini baru urusan kami.": {
-  "berkas": "polisi-291ad0f7.mp3",
-  "durasi": 4.7
- },
- "copet|(menghitung cepat) Nah. Ternyata kita satu kantor.": {
-  "berkas": "copet-068b806a.mp3",
-  "durasi": 2.45
  },
  "tini|Mas! Dodi dibawa orang. Dua. Yang satu bertato, yang satu bertopi.": {
   "berkas": "tini-d39c9f98.mp3",
   "durasi": 5.66
  },
- "tini|Katanya cuma mau bicara soal utang. Tapi kursinya ikut dibawa.": {
-  "berkas": "tini-c42b3ac5.mp3",
-  "durasi": 3.98
- },
- "tini|Jalan pelan, jangan lari. Lapak-lapak itu tinggi, orang di baliknya tidak kelihatan.": {
-  "berkas": "tini-239fd1af.mp3",
-  "durasi": 4.63
- },
- "polisi|(telepon) Saya belum boleh masuk tanpa laporan. Tapi kalau saya dengar ribut-ribut, itu sudah laporan.": {
-  "berkas": "polisi-862c0e76.mp3",
-  "durasi": 6.02
- },
- "preman|Lunas. Yang ini. Bunganya beda buku.": {
-  "berkas": "preman-97cbdf30.mp3",
-  "durasi": 3.1
- },
- "dodi|Gue ganti, Bro. Gue tidak tahu kapan, tapi gue tahu jumlahnya.": {
-  "berkas": "dodi-e91bcbc1.mp3",
-  "durasi": 4.54
- },
- "tini|(melipat lapnya, lama) Iya. Bukan urusan siapa-siapa. Makanya mereka berani.": {
-  "berkas": "tini-8769f414.mp3",
-  "durasi": 3.72
- },
  "tini|Saya di sini sampai malam.": {
   "berkas": "tini-f7d1f585.mp3",
   "durasi": 1.32
- },
- "copet|(telepon) Pasar belakang? Itu rumah saya, Bang. Yang bertato saya ajak jalan-jalan.": {
-  "berkas": "copet-04688898.mp3",
-  "durasi": 3.98
  },
  "tini|Dan hati-hati. Sejak urusan dompet itu, mereka tanya-tanya soal Mas.": {
   "berkas": "tini-f52129b5.mp3",
@@ -723,10 +399,6 @@
   "berkas": "dodi-7b22cc3a.mp3",
   "durasi": 3.55
  },
- "dodi|Kaki gue diikat pakai tali rafia. Mereka bahkan hemat di situ.": {
-  "berkas": "dodi-592f6c6d.mp3",
-  "durasi": 3.72
- },
  "dodi|Gue di belakang lu.": {
   "berkas": "dodi-071b6e7b.mp3",
   "durasi": 1.18
@@ -734,26 +406,6 @@
  "preman|HEI!": {
   "berkas": "preman-7c94c072.mp3",
   "durasi": 0.79
- },
- "preman|Utangnya satu orang, yang bonyok dua. Ini namanya bonus.": {
-  "berkas": "preman-ace4a576.mp3",
-  "durasi": 3.43
- },
- "tini|Ya Allah. Duduk. Dua-duanya. Tehnya tidak usah dihitung.": {
-  "berkas": "tini-abe53405.mp3",
-  "durasi": 4.22
- },
- "dodi|Mereka tanya siapa yang bisa dihubungi. Gue cuma kepikiran tembok sebelah.": {
-  "berkas": "dodi-6038bb09.mp3",
-  "durasi": 4.06
- },
- "dodi|Buku itu isinya bukan cuma nama gue. Hampir satu gang ada di situ.": {
-  "berkas": "dodi-41cc6022.mp3",
-  "durasi": 3.91
- },
- "dodi|Mereka punya buku, Bro. Nama satu gang ada di situ.": {
-  "berkas": "dodi-c04c0b00.mp3",
-  "durasi": 3.74
  },
  "tini|Mereka pasti mencari Mas. Besok jangan jalan sendirian.": {
   "berkas": "tini-dcc33dfe.mp3",
@@ -859,10 +511,6 @@
   "berkas": "dodi-b06e188c.mp3",
   "durasi": 2.95
  },
- "dodi|Aduh, ponsel gue. Itu SenyumCash. Mereka selalu tahu waktu yang tepat.": {
-  "berkas": "dodi-b1de3c12.mp3",
-  "durasi": 6.31
- },
  "dodi|Lu punya motor dari tadi?!": {
   "berkas": "dodi-cc6abb27.mp3",
   "durasi": 1.46
@@ -939,10 +587,6 @@
   "berkas": "ratna-7e4ba822.mp3",
   "durasi": 6.22
  },
- "rani|Iya. Saya juga dulu bilang begitu.": {
-  "berkas": "rani-1378a3bc.mp3",
-  "durasi": 2.74
- },
  "rani|Saya tidak ke mana-mana.": {
   "berkas": "rani-88c456ab.mp3",
   "durasi": 1.44
@@ -955,29 +599,9 @@
   "berkas": "pengawas-6dcdfd76.mp3",
   "durasi": 1.94
  },
- "pengawas|Toilet jam dua belas. Sekarang jam telepon.": {
-  "berkas": "pengawas-4dbdb346.mp3",
-  "durasi": 2.78
- },
  "pengawas|Tuh, kan. Semua bisa dibicarakan.": {
   "berkas": "pengawas-cf349d5e.mp3",
   "durasi": 3.05
- },
- "pengawas|Pulang. Besok sandinya ganti.": {
-  "berkas": "pengawas-049c9dbf.mp3",
-  "durasi": 1.97
- },
- "rani|(di seberang jalan) Besok mereka lupa lagi. Mereka selalu lupa.": {
-  "berkas": "rani-39507fd4.mp3",
-  "durasi": 3.96
- },
- "preman|Yang di sakumu itu punya kantor, Bos.": {
-  "berkas": "preman-ace7ae8c.mp3",
-  "durasi": 1.99
- },
- "preman|Uangnya, Bos. Itu uang kantor.": {
-  "berkas": "preman-fef5fde1.mp3",
-  "durasi": 2.28
  },
  "rani|Semuanya? Empat puluh satu ribu?": {
   "berkas": "rani-05347ad4.mp3",
@@ -998,10 +622,6 @@
  "tini|Ponsel saya kok sepi, ya? Enak juga.": {
   "berkas": "tini-ce06c065.mp3",
   "durasi": 2.86
- },
- "staf|Saya mengerti, Pak. Saya cuma tidak peduli secara resmi.": {
-  "berkas": "staf-ae6b5cdf.mp3",
-  "durasi": 2.74
  },
  "preman|Itu orangnya! Yang bajunya kerapian!": {
   "berkas": "preman-b2d4cffb.mp3",
@@ -1143,17 +763,9 @@
   "berkas": "kamu-4c8ba4c4.mp3",
   "durasi": 1.08
  },
- "kamu|Baru datang, Bu.": {
-  "berkas": "kamu-c8e9ad2d.mp3",
-  "durasi": 0.94
- },
  "kamu|Koper itu baru, ya?": {
   "berkas": "kamu-f9ae721a.mp3",
   "durasi": 1.34
- },
- "kamu|Pindah ke mana, Bu?": {
-  "berkas": "kamu-223838de.mp3",
-  "durasi": 1.18
  },
  "kamu|Pak Lurah?": {
   "berkas": "kamu-6fbfe398.mp3",
@@ -1195,10 +807,6 @@
   "berkas": "kamu-9dcb8912.mp3",
   "durasi": 1.61
  },
- "kamu|Jangan bayar seragamnya, Mas. Saya kemarin bayar.": {
-  "berkas": "kamu-d770d080.mp3",
-  "durasi": 2.93
- },
  "kamu|Lurus, di atas toko galon.": {
   "berkas": "kamu-dbc79f0a.mp3",
   "durasi": 1.99
@@ -1214,10 +822,6 @@
  "kamu|Tidak sempat dua-duanya.": {
   "berkas": "kamu-7d4763ce.mp3",
   "durasi": 1.25
- },
- "kamu|Sudah... dipindahkan.": {
-  "berkas": "kamu-3ebb751a.mp3",
-  "durasi": 1.32
  },
  "kamu|Selamat siang. Iya, Bu. Saya juga sedih.": {
   "berkas": "kamu-fc2603c0.mp3",
@@ -1551,89 +1155,9 @@
   "berkas": "rani-9b73a00f.mp3",
   "durasi": 5.28
  },
- "rani|Orang yang menahan dia tidak kerja sendiri. Mereka dapat daftar nama. Daftarnya dari sini.": {
-  "berkas": "rani-234779c3.mp3",
-  "durasi": 6.12
- },
- "rani|Lowongannya palsu, kantornya asli. SenyumCash menelepon dari situ. Saya dulu kerja di sana. Dua minggu.": {
-  "berkas": "rani-a619135d.mp3",
-  "durasi": 8.33
- },
- "rani|Ini kartu saya yang lama. Fotonya sudah pudar. Di sana tidak ada yang melihat wajah.": {
-  "berkas": "rani-227670dc.mp3",
-  "durasi": 6.72
- },
- "rani|Komputer pengawas minta dua hal: sandi dan nomor staf. Sandinya tertulis di papan naskah. Nomornya di lemari arsip.": {
-  "berkas": "rani-cdb66b16.mp3",
-  "durasi": 8.3
- },
- "rani|Jalan biasa saja. Yang lari pasti karyawan baru, yang diam pasti mau berhenti.": {
-  "berkas": "rani-674e3faa.mp3",
-  "durasi": 5.26
- },
- "rani|Kalau dicurigai, duduk di kursi kosong. Angkat teleponnya. Pura-pura sedih.": {
-  "berkas": "rani-d115fc28.mp3",
-  "durasi": 6.55
- },
- "rani|Saya di sini sampai jam empat. Sesudah itu mereka pulang, dan datanya ikut.": {
-  "berkas": "rani-7cfd6f27.mp3",
-  "durasi": 4.73
- },
- "rani|Mas punya kuitansi seragam? Nah. Akhirnya ada gunanya. Tunjukkan itu, mereka pikir Mas karyawan baru.": {
-  "berkas": "rani-dbdbadda.mp3",
-  "durasi": 8.78
- },
- "rani|Orang yang menagih dia dapat daftar nama. Daftarnya dari sini.": {
-  "berkas": "rani-6334a650.mp3",
-  "durasi": 4.15
- },
- "pengawas|Kamu. Baru, ya? Nasabah bilang anaknya sakit. Jawabanmu apa?": {
-  "berkas": "pengawas-b7bd6055.mp3",
-  "durasi": 4.34
- },
- "pengawas|Namamu tidak ada di daftar karyawan. Tapi ada di daftar yang satunya.": {
-  "berkas": "pengawas-a20dae39.mp3",
-  "durasi": 4.03
- },
- "rani|(telepon) Mas tidak apa-apa? Besok kita coba lagi. Sandinya paling jadi senyum124.": {
-  "berkas": "rani-5e6794fc.mp3",
-  "durasi": 5.3
- },
  "tini|(membaca layar dari belakang) Itu nama saya. Itu nomor adik saya. Saya tidak pernah pinjam apa-apa.": {
   "berkas": "tini-aadcdbc0.mp3",
   "durasi": 4.87
- },
- "rani|Simpan. Jangan diunggah dulu. Sekali keluar, semua orang di situ ikut keluar.": {
-  "berkas": "rani-8c55da89.mp3",
-  "durasi": 5.5
- },
- "rani|Buktinya ikut hilang. Tapi malam ini banyak yang bisa tidur.": {
-  "berkas": "rani-809158d1.mp3",
-  "durasi": 4.3
- },
- "rani|(lama) Ke siapa?": {
-  "berkas": "rani-df2e7029.mp3",
-  "durasi": 0.91
- },
- "rani|Dua minggu saya kerja di sana. Baru hari ini ada hasilnya.": {
-  "berkas": "rani-f8e84bba.mp3",
-  "durasi": 3.58
- },
- "staf|Selamat siang, Ibu. Ini anaknya, ya? Oh, neneknya. Lebih bagus.": {
-  "berkas": "staf-d9e7a15f.mp3",
-  "durasi": 5.3
- },
- "staf|Kami bukan mengancam, Kak. Kami mengingatkan sambil menyebut alamat.": {
-  "berkas": "staf-d39e0d3e.mp3",
-  "durasi": 3.38
- },
- "staf|Halo? Halo? Jangan pura-pura jadi mesin, Kak. Yang mesin itu saya.": {
-  "berkas": "staf-fd5e6063.mp3",
-  "durasi": 3.96
- },
- "staf|Kalau hari ini tidak bisa, besok saya telepon bosnya. Bosnya yang mana? Semua.": {
-  "berkas": "staf-9814f4c7.mp3",
-  "durasi": 3.7
  },
  "ratna|Sebuah kantor di lantai tiga ruko melaporkan kebocoran data. Pelapor menolak menjelaskan mengapa data itu ada di sana sejak awal.": {
   "berkas": "ratna-90feaa4b.mp3",
@@ -1675,49 +1199,9 @@
   "berkas": "kamu-7a11dbf9.mp3",
   "durasi": 1.1
  },
- "yanto|STNK saya ditahan, Mas. Katanya uang keamanan pangkalan naik. Sekarang ada dua: uang aman, dan uang keamanan.": {
-  "berkas": "yanto-48f490d5.mp3",
-  "durasi": 6.62
- },
- "yanto|Mereka bilang bisa kembali kalau ada yang menang balapan. Satu putaran: Kenanga, Pasar Lama, Melati, balik ke sini.": {
-  "berkas": "yanto-561897dc.mp3",
-  "durasi": 7.58
- },
- "yanto|Pinggang saya kalau diajak balapan minta uang muka.": {
-  "berkas": "yanto-aedeae5e.mp3",
-  "durasi": 2.47
- },
- "yanto|Dan jangan sampai kena orang. Surat bisa dibuat lagi.": {
-  "berkas": "yanto-4f05636b.mp3",
-  "durasi": 2.95
- },
- "yanto|Dua puluh satu orang, Mas. Saya kira yang kenal saya cuma aplikasi.": {
-  "berkas": "yanto-53b6a7eb.mp3",
-  "durasi": 3.91
- },
- "preman|Lunas untuk bulan ini. Bulan depan kami ingatkan, gratis.": {
-  "berkas": "preman-13a6f397.mp3",
-  "durasi": 4.37
- },
- "yanto|Saya ganti, Mas. Pelan-pelan, kayak motor saya.": {
-  "berkas": "yanto-69012d9e.mp3",
-  "durasi": 4.22
- },
- "yanto|Tidak apa-apa. Jalan kaki juga sehat, kata orang yang punya motor.": {
-  "berkas": "yanto-bff44631.mp3",
-  "durasi": 4.54
- },
  "yanto|Saya di sini sampai setengah sembilan lewat.": {
   "berkas": "yanto-00a15f2c.mp3",
   "durasi": 1.99
- },
- "preman|(melepas helm, lama) Motor itu diapakan?": {
-  "berkas": "preman-8a0de40a.mp3",
-  "durasi": 1.34
- },
- "yanto|Diservis, Mas. Coba sekali-sekali.": {
-  "berkas": "yanto-6fcaa47f.mp3",
-  "durasi": 2.47
  },
  "preman|Ya sudah. Mau apa?": {
   "berkas": "preman-e279487b.mp3",
@@ -1727,33 +1211,9 @@
   "berkas": "yanto-b360fa12.mp3",
   "durasi": 3.1
  },
- "preman|(menghitung pelan, supaya kamu ikut merasa) Uang ini punya orang banyak, lho.": {
-  "berkas": "preman-c34bd61a.mp3",
-  "durasi": 1.66
- },
- "yanto|Iya, Mas. Punya kami. Setoran minggu lalu.": {
-  "berkas": "yanto-02667570.mp3",
-  "durasi": 3.26
- },
- "preman|...Sebulan. Kita lihat sebulan.": {
-  "berkas": "preman-8125cfc0.mp3",
-  "durasi": 4.87
- },
- "yanto|Mas, tadi itu bukan motornya yang menang.": {
-  "berkas": "yanto-3459c60b.mp3",
-  "durasi": 2.14
- },
  "preman|(tertawa) Sama siapa? Kamu sendirian, Mas.": {
   "berkas": "preman-aa6fe9a0.mp3",
   "durasi": 2.62
- },
- "yanto|Belum waktunya, Mas. Orang harus kenal dulu, baru ikut berdiri.": {
-  "berkas": "yanto-7a4bae31.mp3",
-  "durasi": 3.72
- },
- "yanto|Sudah, Mas. Besok malam mereka di sini lagi. Mereka selalu di sini lagi.": {
-  "berkas": "yanto-ca1caaec.mp3",
-  "durasi": 3.58
  },
  "kamu|Bu? Batuknya kambuh lagi?": {
   "berkas": "kamu-95dcf83b-r2.mp3",
@@ -1827,10 +1287,6 @@
   "berkas": "ibu-a28f3b23.mp3",
   "durasi": 5.76
  },
- "ibu|Geser embernya, Ri. Biar kedengarannya bocor sedikit.": {
-  "berkas": "ibu-ff432a18.mp3",
-  "durasi": 3.89
- },
  "ibu|Kebanyakan ini. Dia makan apa, ya, hari ini?": {
   "berkas": "ibu-f05b92dc.mp3",
   "durasi": 4.06
@@ -1842,10 +1298,6 @@
  "sari|Ibu percaya?": {
   "berkas": "sari-70f1e0ba.mp3",
   "durasi": 1.13
- },
- "ibu|Percaya itu pekerjaan Ibu.": {
-  "berkas": "ibu-b58bdc94.mp3",
-  "durasi": 1.66
  },
  "ibu|Kalau lapar, makan. Kalau capek, duduk. Kalau malu pulang, telepon.": {
   "berkas": "ibu-ce8b8017.mp3",
@@ -1859,10 +1311,6 @@
   "berkas": "kamu-0b681db2.mp3",
   "durasi": 1.08
  },
- "copet|Lewat belakang saja, Pak. Anak saya sekolahnya di depan.": {
-  "berkas": "copet-369c371a.mp3",
-  "durasi": 2.95
- },
  "wati|Maaf, ya, Mas. Tadi saya teriaknya ke Mas.": {
   "berkas": "wati-0cc6a4f6.mp3",
   "durasi": 3.5
@@ -1870,10 +1318,6 @@
  "wati|Fotonya masih ada. Uang bisa dicari. Foto ini cuma satu.": {
   "berkas": "wati-a5dd8ee1.mp3",
   "durasi": 5.35
- },
- "wati|Fotonya masih ada. Yang buat sekolahnya yang tidak ada.": {
-  "berkas": "wati-c11f6414.mp3",
-  "durasi": 3.22
  },
  "dodi|Nyokap gue kira gue kerja di bank.": {
   "berkas": "dodi-31546905.mp3",
@@ -1891,14 +1335,6 @@
   "berkas": "dodi-651cfae3.mp3",
   "durasi": 2.78
  },
- "rani|Itu Mama. Setiap habis ditelepon mereka, Mama menelepon saya.": {
-  "berkas": "rani-e411286f.mp3",
-  "durasi": 5.09
- },
- "rani|Dulu saya yang duduk di sana. Saya yang menelepon mamanya orang.": {
-  "berkas": "rani-e9c61ce4.mp3",
-  "durasi": 5.16
- },
  "rani|Halo, Ma? Enggak, enggak ada apa-apa. Cuma mau menelepon duluan.": {
   "berkas": "rani-29340203.mp3",
   "durasi": 4.39
@@ -1906,10 +1342,6 @@
  "rani|Sepuluh menit. Enggak bunyi sama sekali.": {
   "berkas": "rani-11f14340.mp3",
   "durasi": 2.47
- },
- "yanto|Anak saya lahir diantar motor ini. Lampu merahnya dua, saya terobos satu.": {
-  "berkas": "yanto-15aad73d.mp3",
-  "durasi": 4.2
  },
  "yanto|Besok dia ujian. Saya sudah janji mengantar.": {
   "berkas": "yanto-a5f09a1e.mp3",
@@ -1922,14 +1354,6 @@
  "yanto|Jalan kaki juga bisa, Nak. Kita berangkat jam lima.": {
   "berkas": "yanto-4ce3904c.mp3",
   "durasi": 2.45
- },
- "polisi|(menurunkan tangannya) Tudung hijau, ya? Yang itu memang langganan kami.": {
-  "berkas": "polisi-44ee24d0.mp3",
-  "durasi": 3.91
- },
- "udin|(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Tudung Hijau. Dia selalu sembunyi di tempat yang sama, karena belum pernah dicari.": {
-  "berkas": "udin-af395e22.mp3",
-  "durasi": 7.1
  },
  "l2|Pak, kapan sih hidup mulai enak?": {
   "berkas": "l2-36ce1160.mp3",
@@ -2618,5 +2042,317 @@
  "p2|Yang di bawahnya baru nomor telepon.": {
   "berkas": "p2-bbaaa4ce.mp3",
   "durasi": 1.99
+ },
+ "ibu|Ibu harus percaya sama anak sendiri.": {
+  "berkas": "ibu-792ee3e2.mp3",
+  "durasi": 2.23
+ },
+ "jek|Makasih, Bos. Lain kali jaga kopernya, ya.": {
+  "berkas": "jek-0d3bc916.mp3",
+  "durasi": 2.93
+ },
+ "dodi|Aduh, ponsel gue bunyi! Itu penagih SenyumCash!": {
+  "berkas": "dodi-ddf5fe13.mp3",
+  "durasi": 3.91
+ },
+ "ibu|Ini koper Bapakmu. Dulu dia juga pergi ke Jakarta.": {
+  "berkas": "ibu-77f7360c.mp3",
+  "durasi": 4.63
+ },
+ "jek|Sudah telanjur saya angkat, Bos. Tetap harus bayar.": {
+  "berkas": "jek-b8fa3ed3.mp3",
+  "durasi": 3.24
+ },
+ "ibu|Enggak usah diganti. Yang penting sering kasih kabar.": {
+  "berkas": "ibu-fc29106f.mp3",
+  "durasi": 2.88
+ },
+ "wati|Fotonya masih ada. Tapi uang sekolah anak saya kurang.": {
+  "berkas": "wati-bd87b75a.mp3",
+  "durasi": 3.74
+ },
+ "rani|Itu Mama. Tiap habis ditagih pinjol, Mama menelepon saya.": {
+  "berkas": "rani-07af2e60.mp3",
+  "durasi": 4.92
+ },
+ "rani|Dulu saya kerja di sana. Saya yang menagih mamanya orang lain.": {
+  "berkas": "rani-0a182f41.mp3",
+  "durasi": 3.72
+ },
+ "ibu|Geser embernya, Ri. Jangan sampai Kakak dengar rumah kita bocor.": {
+  "berkas": "ibu-496c9612.mp3",
+  "durasi": 4.22
+ },
+ "copet|Lewat belakang saja, Pak. Di depan sekolah anak saya. Saya malu.": {
+  "berkas": "copet-647bd5dc.mp3",
+  "durasi": 3.41
+ },
+ "yanto|Waktu anak saya mau lahir, istri saya diantar ke rumah sakit pakai motor ini.": {
+  "berkas": "yanto-b50fdbfa.mp3",
+  "durasi": 3.74
+ },
+ "kamu|Baru datang lagi, Bu.": {
+  "berkas": "kamu-040a1612.mp3",
+  "durasi": 1.18
+ },
+ "kakek|Sekarang ketutup gedung.": {
+  "berkas": "kakek-606cf2a6.mp3",
+  "durasi": 1.66
+ },
+ "yanto|Pas sekali. Ada pesanan masuk.": {
+  "berkas": "yanto-76effb26.mp3",
+  "durasi": 2.3
+ },
+ "ida|Ini kuitansinya. Disimpan, ya.": {
+  "berkas": "ida-7040a875.mp3",
+  "durasi": 2.47
+ },
+ "kamu|Terus saya harus bagaimana, Bu?": {
+  "berkas": "kamu-a27246ba.mp3",
+  "durasi": 1.75
+ },
+ "ida|Sewamu sudah lunas. Makasih, ya.": {
+  "berkas": "ida-2b8d70ec.mp3",
+  "durasi": 3.74
+ },
+ "ida|Sudah jam delapan. Sewanya Rp125 ribu.": {
+  "berkas": "ida-f7888f8d.mp3",
+  "durasi": 4.99
+ },
+ "yanto|Rumah No. 7. Cepat, ya, sudah ditunggu.": {
+  "berkas": "yanto-dc9cc973.mp3",
+  "durasi": 3.43
+ },
+ "yanto|Rumah No. 6. Cepat, ya, sudah ditunggu.": {
+  "berkas": "yanto-ddbb16d2.mp3",
+  "durasi": 4.2
+ },
+ "yanto|Rumah No. 8. Cepat, ya, sudah ditunggu.": {
+  "berkas": "yanto-9b332478.mp3",
+  "durasi": 3.43
+ },
+ "yanto|Uangnya pas. Motornya juga aman. Makasih.": {
+  "berkas": "yanto-8a0e13a0.mp3",
+  "durasi": 4.06
+ },
+ "yanto|Belum ada pesanan masuk. Tunggu sebentar.": {
+  "berkas": "yanto-341825cd.mp3",
+  "durasi": 2.95
+ },
+ "rompal|Santai. Kalau butuh uang, bilang Abang saja.": {
+  "berkas": "rompal-00e3d580.mp3",
+  "durasi": 3.1
+ },
+ "ida|Keran di belakang bocor. Kamu bisa betulkan?": {
+  "berkas": "ida-9e20a375.mp3",
+  "durasi": 3.89
+ },
+ "kakek|Dia juga datang ke sini cuma bawa satu koper.": {
+  "berkas": "kakek-448977f8.mp3",
+  "durasi": 2.33
+ },
+ "kakek|Makasih, ya, galonnya kamu bawa sampai dapur.": {
+  "berkas": "kakek-0389397b.mp3",
+  "durasi": 3.1
+ },
+ "tini|Saya kan sudah bilang, dia enggak kuat angkat.": {
+  "berkas": "tini-bb20a0af.mp3",
+  "durasi": 2.04
+ },
+ "yanto|Pesanan hari ini sudah habis. Besok ke sini lagi.": {
+  "berkas": "yanto-d862f465.mp3",
+  "durasi": 2.9
+ },
+ "yanto|Kos No. 9, kamar bawah. Cepat, ya, sudah ditunggu.": {
+  "berkas": "yanto-b1af89bf.mp3",
+  "durasi": 4.54
+ },
+ "rompal|Enggak apa-apa. Kalau berubah pikiran, cari Abang.": {
+  "berkas": "rompal-90891115.mp3",
+  "durasi": 3.55
+ },
+ "tini|Malam-malam ke sini. Mau makan, atau cuma mau duduk?": {
+  "berkas": "tini-549e309c.mp3",
+  "durasi": 3.1
+ },
+ "yanto|Rumah No. 12, pagar biru. Cepat, ya, sudah ditunggu.": {
+  "berkas": "yanto-07b77eb8.mp3",
+  "durasi": 4.54
+ },
+ "tini|Jangan berdiri saja. Mau beli, atau mau cari kerjaan?": {
+  "berkas": "tini-28059598.mp3",
+  "durasi": 3.36
+ },
+ "tini|Pelan-pelan. Jangan sampai jatuh, itu galon pinjaman.": {
+  "berkas": "tini-bf9816c2.mp3",
+  "durasi": 3.22
+ },
+ "yanto|Loh, pesanannya belum sampai. Antar dulu, baru ke sini.": {
+  "berkas": "yanto-a5505ada.mp3",
+  "durasi": 4.2
+ },
+ "tini|Hati-hati. Kalau lapar jangan ditahan, nanti kamu sakit.": {
+  "berkas": "tini-0d9e4918.mp3",
+  "durasi": 3.58
+ },
+ "tini|Barang-barangmu taruh di tempat tinggi. Jangan di lantai.": {
+  "berkas": "tini-80f7f01a.mp3",
+  "durasi": 2.95
+ },
+ "ida|Tagihannya saya tempel di pintu kamarmu, biar kamu ingat.": {
+  "berkas": "ida-7dd85e37.mp3",
+  "durasi": 3.91
+ },
+ "ida|Rapi juga. Tukang yang kemarin malah bikin kerannya patah.": {
+  "berkas": "ida-2d47aa71.mp3",
+  "durasi": 4.34
+ },
+ "rompal|Santai. Utangmu Abang ingat, kok. Minggu depan Abang tagih.": {
+  "berkas": "rompal-1b4f39db.mp3",
+  "durasi": 4.18
+ },
+ "tini|Heh, jangan berdiri di situ, nanti pembeli enggak bisa masuk.": {
+  "berkas": "tini-f25241ba.mp3",
+  "durasi": 3.48
+ },
+ "tini|Belum bisa. Saya belum kenal kamu. Sering-sering mampir dulu.": {
+  "berkas": "tini-7c0530df.mp3",
+  "durasi": 4.06
+ },
+ "kakek|Duduk di sini masih gratis. Belum ada yang kepikiran menagih.": {
+  "berkas": "kakek-55377fd4.mp3",
+  "durasi": 3.58
+ },
+ "kakek|Kamu orang baru, ya? Kelihatan. Jalannya masih nengok-nengok.": {
+  "berkas": "kakek-289db60d.mp3",
+  "durasi": 3.38
+ },
+ "ibu|Suaramu kedengaran capek. Tapi syukurlah kalau kerjanya baik.": {
+  "berkas": "ibu-965d2539.mp3",
+  "durasi": 4.97
+ },
+ "dodi|Gue belum ada duit. Talangin dulu, ya? Besok gue ganti, sumpah.": {
+  "berkas": "dodi-546b7ad9.mp3",
+  "durasi": 4.3
+ },
+ "ida|Sewanya kurang Rp125 ribu. Saya tunggu sampai jam delapan malam.": {
+  "berkas": "ida-9f087819.mp3",
+  "durasi": 5.98
+ },
+ "dodi|Lu baik banget. Hati-hati, di sini orang baik gampang dimanfaatin.": {
+  "berkas": "dodi-6890811b.mp3",
+  "durasi": 5.02
+ },
+ "yanto|Kata aplikasi jaraknya dekat. Aplikasinya enggak pernah kena macet.": {
+  "berkas": "yanto-65715d78.mp3",
+  "durasi": 3.72
+ },
+ "ida|Ya sudah, saya kasih waktu tiga hari. Saya malas cari penghuni baru.": {
+  "berkas": "ida-f0c9dcb5.mp3",
+  "durasi": 5.74
+ },
+ "kamu|Jangan bayar seragamnya, Mas. Itu penipuan. Saya kemarin sudah kena.": {
+  "berkas": "kamu-cfd4546f.mp3",
+  "durasi": 3.67
+ },
+ "tini|Kamarmu di bawah, ya? Kalau hujan besar, kamar bawah suka kebanjiran.": {
+  "berkas": "tini-819ba4e6.mp3",
+  "durasi": 4.7
+ },
+ "rompal|Minggu depan Abang tagih, ya. Kembalinya lebih, namanya juga pinjaman.": {
+  "berkas": "rompal-8ba907f3.mp3",
+  "durasi": 5.18
+ },
+ "yanto|Nomor rumah di sini berantakan. Baca petunjuknya dulu sebelum mengetuk.": {
+  "berkas": "yanto-553e68ba.mp3",
+  "durasi": 3.91
+ },
+ "rompal|Sewamu ke Bu Ida belum lunas, kan? Abang bisa pinjamkan uangnya sekarang.": {
+  "berkas": "rompal-969c22a2.mp3",
+  "durasi": 4.27
+ },
+ "yanto|Yang ini belum dibayar. Minta Rp12 ribu ke pemesannya, lalu kasih ke saya.": {
+  "berkas": "yanto-d2f19232.mp3",
+  "durasi": 5.5
+ },
+ "kakek|Oh, galon dari Bu Tini. Taruh saja di situ, Nak. Nanti saya angkat sendiri.": {
+  "berkas": "kakek-4f5c65df.mp3",
+  "durasi": 5.98
+ },
+ "rompal|Orang baru, ya? Saya Bang Rompal. Kalau butuh uang cepat, bilang Abang, ya.": {
+  "berkas": "rompal-3eb836d0.mp3",
+  "durasi": 6.79
+ },
+ "kakek|Gelas yang berdebu itu punya tetangga saya dulu. Orang rantau, seperti kamu.": {
+  "berkas": "kakek-67a7e8a7.mp3",
+  "durasi": 5.81
+ },
+ "kakek|Kamu pasti belum makan. (membagi nasinya jadi dua) Duduk, kita makan bareng.": {
+  "berkas": "kakek-84db706c.mp3",
+  "durasi": 3.89
+ },
+ "yanto|Jalan di lajur kiri, dan hindari lubang. Kalau bawa penumpang, jangan ngebut.": {
+  "berkas": "yanto-bbb24b73.mp3",
+  "durasi": 5.5
+ },
+ "tini|Saya catat jadi utang, ya. Pakai pensil, biar gampang dihapus kalau sudah dibayar.": {
+  "berkas": "tini-07048b51.mp3",
+  "durasi": 4.37
+ },
+ "kamu|Sudah... saya jual.": {
+  "berkas": "kamu-3fa9e54e.mp3",
+  "durasi": 2.11
+ },
+ "yanto|Rajin diservis, Mas.": {
+  "berkas": "yanto-703f1980.mp3",
+  "durasi": 1.51
+ },
+ "pengawas|Pulang sana. Jangan ke sini lagi.": {
+  "berkas": "pengawas-e8104ad8.mp3",
+  "durasi": 1.97
+ },
+ "rani|(diam lama) Saya percaya sama Mas.": {
+  "berkas": "rani-1efd1e24.mp3",
+  "durasi": 1.54
+ },
+ "preman|Serahkan uangnya. Itu uang kantor kami.": {
+  "berkas": "preman-db9fd7da.mp3",
+  "durasi": 3.05
+ },
+ "preman|Serahkan datanya. Itu punya kantor kami.": {
+  "berkas": "preman-9e81a685.mp3",
+  "durasi": 3.22
+ },
+ "yanto|Itu uang kami, Mas. Setoran minggu lalu.": {
+  "berkas": "yanto-3c572223.mp3",
+  "durasi": 2.78
+ },
+ "preman|Utang ini lunas. Tapi bunganya belum, ya.": {
+  "berkas": "preman-eac203c9.mp3",
+  "durasi": 2.62
+ },
+ "preman|Ini STNK-nya. Bulan depan bayar lagi, ya.": {
+  "berkas": "preman-3f47ac45.mp3",
+  "durasi": 3.1
+ },
+ "yanto|Enggak apa-apa, Mas. Saya cari cara lain.": {
+  "berkas": "yanto-a3774f16.mp3",
+  "durasi": 2.28
+ },
+ "tini|Ya Allah. Duduk. Dua-duanya. Tehnya gratis.": {
+  "berkas": "tini-a8f93ce1.mp3",
+  "durasi": 3.02
+ },
+ "preman|...Ya sudah. Kalian enggak usah setor lagi.": {
+  "berkas": "preman-115e8d69.mp3",
+  "durasi": 2.9
+ },
+ "preman|(melepas helm) Kok motormu bisa kencang begitu?": {
+  "berkas": "preman-bed49eb8.mp3",
+  "durasi": 1.99
+ },
+ "staf|Halo? Halo? Jangan pura-pura enggak dengar, Kak!": {
+  "berkas": "staf-91b69651.mp3",
+  "durasi": 3.46
  }
 }
