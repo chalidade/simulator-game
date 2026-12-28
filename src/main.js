@@ -38,7 +38,7 @@ import { IKUT_LEWAT, ORANG_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UC
 import { isiSlot } from './sponsor.js';
 import { bekukan, buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loadProps, muatBis } from './props.js';
+import { loadProps, MOTOR_BARU, muatBis, muatMotor } from './props.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, helm, makePerson, gerakLaga, pose } from './people.js';
@@ -136,7 +136,8 @@ async function start(panas) {
   const kardus = new THREE.Mesh(new THREE.BoxGeometry(.38, .32, .36), gambarIklan(isiSlot('paket-antaran'), 256, 216)); kardus.position.set(0, 1.09, -.6); kardus.castShadow = true; kardus.visible = false; motorYanto.badan.add(kardus); const muatan = new THREE.Mesh(new THREE.BoxGeometry(.62, .5, .5), kardus.material); muatan.position.set(0, .66, .24); muatan.castShadow = true; muatan.visible = false;
   // orang di kendaraan memutar klip; tempatnya diatur dari luar, jadi mereka tetap anak dari benda diam ini
   const diam = new THREE.Group(), pelana = new THREE.Group(); diam.visible = false; scene.add(diam, pelana);      // diam: tempat mencetak pose, tidak ikut tampil. pelana: induk orang yang benar-benar naik kendaraan
-  const naikkan = (p, klip, induk = pelana) => { if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(induk, klip); for (let i = 0; i < 6; i++) p.update(.05); };
+  const naikkan = (p, naik, induk = pelana) => { const motor = naik.model && naik, klip = motor ? motor.model.klip : naik;      // naik: nama klip, atau Motor; tangan dan kaki lalu menempel di setang dan pijakannya
+    if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(motor?.object ?? induk, klip); if (motor) induk.add(p.object); for (let i = 0; i < 6; i++) p.update(.05); };
   const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k, diam); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
   const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'gun', 'hansip', 'polisi']; const digantiNanti = HP && location.protocol.startsWith('http') && !navigator.connection?.saveData;      // di HP warga yang belum digambar sampai tubuh barunya datang tidak perlu dicetak dulu
@@ -311,6 +312,12 @@ async function start(panas) {
     for (const { material } of [...kota.dekat, ...antar.dekat]) if (material.map) renderer.initTexture(material.map);
     const lama = []; scene.traverse((o) => { if (o.isInstancedMesh && o.geometry.name === 'city_bus') lama.push(o); }); ramai.gantiBis(kota, isi, antar, BIS_TERMINAL); for (const o of lama) o.removeFromParent();
   }
+  /** Model motor yang menyusul: untuk lalu lintas, parkiran, kurir, dan motor yang sedang dipegang pemain. */
+  async function motorMenyusul() {
+    if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return;
+    const ada = []; for (const n of MOTOR_BARU) { try { await muatMotor(props, n); ramai.tambahMotor(n); ada.push(n); } catch (e) { console.warn('motor lama dipakai:', n, e); } await new Promise((r) => setTimeout(r, 60)); }
+    ramai.bagiMotor(HP ? ada.slice(0, 3) : ada); ramai.motorSiap = true; for (const m of [...semuaMotor, kurir.motor]) m.segarkan();
+  }
   /** Warga yang tubuh barunya masih diunduh. Mereka belum digambar, supaya tidak berganti wajah di depan pemain. */
   async function rupaBaru() {
     if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return;
@@ -386,7 +393,7 @@ async function start(panas) {
   }
   // ---- naik motor ---------------------------------------------------------------------------------
   const kiri = () => [Math.cos(motor.h), -Math.sin(motor.h)];
-  function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; naik = true; naikkan(hero, motor.model.klip); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
+  function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; naik = true; naikkan(hero, motor); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
   /** Kendaraan yang dipakai bekerja: motor Mas Yanto atau yang disewa. */
   /** Seragam ojol dipakai selama narik: di atas motornya, dan waktu turun sebentar menjemput atau mengantar. */
   const sedangNgojek = () => g.s.motor.ada && !g.s.pakaiCuri && !g.s.pakaiSewa && (naik ? motor === motorYanto : ['jemput', 'antar'].includes(g.s.ojek?.tahap));
@@ -815,7 +822,7 @@ async function start(panas) {
       const lari = (lariKunci || down('ShiftLeft', 'ShiftRight') === 1) && g.s.tenaga > 0 && !berat, k = berat ? .82 : g.s.tenaga <= 0 ? .75 : 1;
       if (laga.jatuh || laga.sedang || bis) hero.move(0, 0); else if (!naik && (waktu || hero.state === 'free')) hero.move((x * c + y * s) * k, (y * c - x * s) * k, lari);
       if (!jeda) {
-        hero.update(dt); seragam(sedangNgojek()); for (const m of semuaMotor) m.pakai(naik && motor === m); if (naik) dudukkan(); const memanjat = !naik && !bis && panjat.update(hero.position, dt, world.dekat(hero.position.x, hero.position.z)); if (naik || bis) panjat.batal(); if (!memanjat && !bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
+        for (const m of semuaMotor) m.pakai(naik && motor === m); if (naik) dudukkan(); hero.update(dt); seragam(sedangNgojek()); const memanjat = !naik && !bis && panjat.update(hero.position, dt, world.dekat(hero.position.x, hero.position.z)); if (naik || bis) panjat.batal(); if (!memanjat && !bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
         galon.visible = berat; paket.visible = g.punya('paket') || !!g.s.jualan; if (berat || paket.visible) pose(hero, 'bawa');
         if (waktu && !tiba) { laga.update(dt); if (!misi.kini) preman.update(dt); jagaKorban(dt); kejadian.update(dt); } else laga.diam(dt); if (!waktu) misi.diam(dt); laga.poseHero(); gerakWarga(dt); gerakJadwal(dt); $('#laga').hidden = naik || !!bis || !bolehLaga();
       }
@@ -936,7 +943,7 @@ async function start(panas) {
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
-  rupaBaru().catch(console.warn); deret.mulai();
+  rupaBaru().catch(console.warn); deret.mulai(); motorMenyusul().catch(console.warn);
   window.game = { petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 

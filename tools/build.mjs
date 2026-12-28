@@ -12,7 +12,7 @@ const js = await build({ entryPoints: [at('src/main.js').pathname], bundle: true
 const kode = js.outputFiles[0].text, namaKode = `main.js?v=${createHash('sha256').update(kode).digest('hex').slice(0, 10)}`; await tulis('main.js', kode);      // namanya tetap, supaya halaman yang masih tersimpan di browser tidak kehilangan kodenya sesudah terbit baru
 
 // aset: [folder, sisi gambar terpanjang di HP]
-const ASET = [['karakter', 1024], ['pemeran', 1024], ['bis', 1024], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['deret', 256], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512]], ukuran = { penuh: 0, hp: 0 }, antre = [];
+const ASET = [['karakter', 1024], ['pemeran', 1024], ['bis', 1024], ['motor', 512], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['deret', 256], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512]], ukuran = { penuh: 0, hp: 0 }, antre = [];
 for (const [d, sisi] of ASET) for (const f of await readdir(at(`${d}/`))) {
   const p = `${d}/${f}`, jenis = f.split('.').at(-1); if (!['glb', 'webp', 'jpg'].includes(jenis)) continue;
   antre.push(async () => {

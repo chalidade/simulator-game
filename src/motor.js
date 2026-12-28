@@ -8,6 +8,8 @@ import { tinggi } from './peta.js';
 const RODA2 = { jenis: 'motor', tamu: ['RidePillion', null], titik: [.55, -.5], r: .32, panjang: 2, dekat: 1.5, samping: .75 };
 export const MODEL = {
   'motor-matic': { ...RODA2, klip: 'RideScooter' }, 'motor-trail': { ...RODA2, klip: 'RideTrail' },
+  // menyusul sesudah game bisa dimainkan; sebelum itu digambar sebagai motor-matic. kursi: pakai kursi motornya sendiri
+  'motor-matic-ramping': { ...RODA2, klip: 'RideScooter', kursi: true }, ...Object.fromEntries(['bebek-standar', 'bebek-pedagang', 'bebek-harian', 'anti-banjir', 'ojek-paket'].map((n) => [`motor-${n}`, { ...RODA2, klip: 'RideTrail', kursi: true }])),
   'mobil-hatchback': { jenis: 'mobil', klip: 'Drive', tamu: ['SitIdle', 1], titik: [1.12, 0, -1.12], r: .84, panjang: 3.9, dekat: 2.3, samping: -1.45 },
   'mobil-keluarga': { jenis: 'mobil', klip: 'Drive', tamu: ['SitIdle', 1], titik: [1.32, 0, -1.32], r: .88, panjang: 4.4, dekat: 2.4, samping: -1.5 },
   becak: { jenis: 'becak', klip: 'Pedal', tamu: ['SitIdle', 0], titik: [.62, -.65], r: .5, panjang: 2.5, dekat: 1.8, samping: 1 },
@@ -23,6 +25,7 @@ export class Motor {
     this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = this.lajuBelok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0;
   }
   rupa([nama, warna]) {
+    this.ingin = [nama, warna]; if (!this.props.rakitan[nama]) nama = 'motor-matic';
     if (this.nama !== nama) {
       if (this.bentuk) { this.badan.remove(this.bentuk.g); this.bentuk.cat.dispose(); } this.nama = nama; this.model = MODEL[nama]; this.bentuk = rakit(this.props, nama, warna); this.badan.add(this.bentuk.g);
       const cari = (...n) => n.map((k) => this.bentuk.g.getObjectByName(k)).filter(Boolean); this.info = cari('Vehicle')[0].userData; const [a, b] = [this.info.wheelRadius].flat();
@@ -31,7 +34,9 @@ export class Motor {
     this.bentuk.cat.color.set(warna);
   }
   /** Standar dilipat saat dinaiki, diturunkan saat ditinggal. */
-  pakai(ya) { if (ya === this.dipakai) return; this.dipakai = ya; standar(this.bentuk.g, !ya); }
+  pakai(ya) { if (ya === this.dipakai) return; this.dipakai = ya; standar(this.bentuk.g, !ya); this.segarkan(); }
+  /** Ganti ke model yang diminta kalau sudah terunduh dan sedang tidak dinaiki. */
+  segarkan() { if (!this.dipakai && this.ingin[0] !== this.nama && this.props.rakitan[this.ingin[0]]) this.rupa(this.ingin); }
   taruh(x, z, h) { Object.assign(this, { x, z, h, v: 0, belok: 0, lajuBelok: 0, miring: 0, y: tinggi(x, z) }); this.#pasang(0); }
   /** Titik-titik tengah lingkaran tabrakannya. */
   badanDi() { return this.model.titik.map((e) => ({ x: this.x + Math.sin(this.h) * e, z: this.z + Math.cos(this.h) * e })); }
@@ -64,7 +69,7 @@ export class Motor {
   }
   /** Letakkan orang yang sedang memutar klip naik kendaraan. Klipnya dibuat untuk tinggi 1, jadi kursinya disamakan dulu. tamu: duduk di kursi penumpang. */
   dudukkan(orang, tamu = false) {
-    const klip = orang.info[orang.current], asal = Array.isArray(klip.seat) ? klip.seat : [0, klip.seat, klip.back], s = orang.look?.height ?? 1, kursi = (tamu ? this.model.tamu[1] === null ? null : this.info.passengers[this.model.tamu[1]] : this.nama === 'mobil-keluarga' ? this.info.seat : null) ?? asal, o = orang.object;
+    const klip = orang.info[orang.current], asal = Array.isArray(klip.seat) ? klip.seat : [0, klip.seat, klip.back], s = orang.look?.height ?? 1, kursi = (this.model.kursi ? this.info[tamu ? 'pillion' : 'seat'] : tamu ? this.model.tamu[1] === null ? null : this.info.passengers[this.model.tamu[1]] : this.nama === 'mobil-keluarga' ? this.info.seat : null) ?? asal, o = orang.object;
     if (this.pedal && !tamu) { const a = orang.actions.Pedal; a.timeScale = 0; a.time = this.kayuh * orang.info.Pedal.duration; }
     const depan = tamu && this.model.jenis === 'becak'; PUTAR.set((depan ? 0 : kursi[0]) - asal[0] * s, kursi[1] - asal[1] * s, kursi[2] - asal[2] * s); let h = this.h;
     if (depan) { const p = this.setang[0].getWorldPosition(new THREE.Vector3()), c = Math.cos(this.h), d = Math.sin(this.h), lx = (p.x - this.x) * c - (p.z - this.z) * d, lz = (p.x - this.x) * d + (p.z - this.z) * c; PUTAR.x -= lx; PUTAR.z -= lz; PUTAR.applyAxisAngle(o.up, this.sudut); PUTAR.x += lx; PUTAR.z += lz; h += this.sudut; }      // kabin depan ikut berbelok

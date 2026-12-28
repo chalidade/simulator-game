@@ -28,7 +28,7 @@ export function buatBalap({ adegan, sekitar, kini, mulai, bubar, usai, taruh, aj
       const x0 = [0, -6, 6, -12, 12].map((d) => BALAP.garis + d).find((x) => !ramai.kendaraan.some((c) => hypot(c.x - x, c.z - 6) < 6)) ?? BALAP.garis, s0 = cariJarak(x0, 5.9), p = diJalur(LINTASAN, s0);
       if (!g.s.motor.ada) g.titipMotor(p.x, p.z, p.h); const M = motor(); M.taruh(p.x, p.z, p.h); g.s.bensin = max(g.s.bensin, 40); naikMotor(M); arahKamera(p.h + PI);
       const m = mulai({ id: 'balap', tahap: 'hitung', t: 0, orang: BALAP.lawan.map((l) => l.id), jejak: [], s0, s: s0, akhir: s0 + LINTASAN.panjang, posisi: 1, hitung: 3, turun: 0, bicara: 6, garis: p });
-      m.lawan = BALAP.lawan.map((l, i) => { const o = armada[i], w = taruh(l.id, p.x, p.z, p.h); o.taruh(p.x + sin(p.h) * .8 - cos(p.h) * l.sisi, p.z + cos(p.h) * .8 + sin(p.h) * l.sisi, p.h); o.object.visible = true; o.pakai(true); naikkan(w, o.model.klip); o.dudukkan(w); return { ...l, o, w, s: s0, geser: l.sisi, macet: 0 }; });
+      m.lawan = BALAP.lawan.map((l, i) => { const o = armada[i], w = taruh(l.id, p.x, p.z, p.h); o.taruh(p.x + sin(p.h) * .8 - cos(p.h) * l.sisi, p.z + cos(p.h) * .8 + sin(p.h) * l.sisi, p.h); o.object.visible = true; o.pakai(true); naikkan(w, o); o.dudukkan(w); return { ...l, o, w, s: s0, geser: l.sisi, macet: 0 }; });
     });
     if (kini()?.id === 'balap') spanduk(BALAP.nama, 'Kenanga, Pasar Lama, Melati, kembali ke gang', true);
   }
@@ -39,7 +39,7 @@ export function buatBalap({ adegan, sekitar, kini, mulai, bubar, usai, taruh, aj
     o.update(dt, gas, b, false, (p, r) => { tembok(p, r); ramai.senggol(p, r); if (naik()) for (const q of saya.badanDi()) { const dx = p.x - q.x, dz = p.z - q.z, d = hypot(dx, dz), J = r + .36; if (d < J && d > 1e-4) { p.x += dx / d * (J - d); p.z += dz / d * (J - d); } } });
     l.s = maju(l.s, o.x, o.z); l.macet = hypot(o.x - x, o.z - z) < .6 * dt ? l.macet + dt : 0; if (l.macet > 1.6) { l.macet = 0; l.s += 3; const p = diJalur(LINTASAN, l.s); if (!ramai.kendaraan.some((c) => hypot(c.x - p.x, c.z - p.z) < 4)) o.taruh(p.x, p.z, p.h); else l.s -= 3; }
   }
-  const pasang = (l, dt) => { l.w.update(dt); l.o.dudukkan(l.w); };
+  const pasang = (l, dt) => { l.o.dudukkan(l.w); l.w.update(dt); };
   /** Semua kembali ke depan pangkalan, tempat suratnya ditaruhkan. */
   async function selesai(m, menang, berhenti) {
     m.tahap = 'pulang'; const g = hari(), saya = motor(), p = m.garis; if (menang) play.masuk(); else play.bentur(); saya.v = 0; for (const l of m.lawan) l.o.v = 0;

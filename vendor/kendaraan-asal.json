@@ -5,5 +5,11 @@
  "mobil-hatchback": "fd3f5204f679d441bf9de92e941142b4f776a0c0",
  "mobil-keluarga": "b72757d081213f1a9b68f97105fcc95cca4636a7",
  "bus-putih": "81de442dea01027391d98202e6a7e4782547681a",
- "bus-kuning": "29dbb7aff33069444c463fda2b58b273b937c015"
+ "bus-kuning": "29dbb7aff33069444c463fda2b58b273b937c015",
+ "motor-bebek-standar": "b993a7a5f4c5057b3cd4d6dca04431ee6df73ac9",
+ "motor-bebek-pedagang": "725e294ebbce4e4edddf3f090fc2a79e284850e4",
+ "motor-bebek-harian": "321c6240fc3ba4cb38c7dfdc66d3ffaaa66c7526",
+ "motor-matic-ramping": "cf876007acec0bfabcf626d1810e201998f27c9c",
+ "motor-anti-banjir": "cbec995398ae560e1d3ada245a9e8d6f3ef1eadc",
+ "motor-ojek-paket": "c51bd5522b33299fad3c5fa602e5d225d2e062db"
 }

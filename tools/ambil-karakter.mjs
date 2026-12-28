@@ -2,7 +2,7 @@
 //   node tools/ambil-karakter.mjs [branch] [alamat atau folder repo]
 // Berkas yang rusak atau kehilangan tulang, gerakan, atau bagian yang dipakai game tidak diambil: yang lama tetap dipakai.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,7 @@ try {
   const catatan = join(akar, 'vendor/kendaraan-asal.json'), asal = JSON.parse(readFileSync(catatan));
   for (const nama of Object.keys(asal)) {
     const sidik = execFileSync('git', ['-C', dir, 'hash-object', `assets/${nama}.glb`]).toString().trim(); if (sidik === asal[nama]) continue;
-    const tempat = join(akar, nama.startsWith('bus-') ? 'bis' : 'vendor/kendaraan'), dua = [`${nama}.glb`, `${nama}_jauh.glb`], lama = dua.map((f) => readFileSync(join(tempat, f))); let salah = null;
+    const tempat = join(akar, nama.startsWith('bus-') ? 'bis' : existsSync(join(akar, 'motor', `${nama}.glb`)) ? 'motor' : 'vendor/kendaraan'), dua = [`${nama}.glb`, `${nama}_jauh.glb`], lama = dua.map((f) => readFileSync(join(tempat, f))); let salah = null;
     try { execFileSync(process.execPath, [join(akar, 'tools/ambil-kendaraan.mjs'), join(dir, 'assets'), nama], { stdio: 'pipe' }); dua.forEach((f, i) => { salah ??= kurang(lama[i], readFileSync(join(tempat, f)), 4e6); }); } catch (e) { salah = e.message.split('\n')[0]; }
     if (salah) { dua.forEach((f, i) => writeFileSync(join(tempat, f), lama[i])); ditolak.push(`${nama}: ${salah}`); } else { asal[nama] = sidik; berubah.push(nama); }
   }

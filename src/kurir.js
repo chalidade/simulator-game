@@ -12,7 +12,7 @@ export function cariTempat([px, pz], bebas, belakang = () => false) {
 }
 /** alat: { scene, props, muat(): Promise<Character>, bebas(x, z, r), belakang(x, z), kabar, play } */
 export function buatKurir({ scene, props, muat, bebas, belakang, kabar, play }) {
-  const motor = new Motor(props, ['motor-matic', '#1d7d4c']); scene.add(motor.object); let orang = null, minta = null, tunggu = 0, bilang = false;
+  const motor = new Motor(props, ['motor-ojek-paket', '#1d7d4c']); scene.add(motor.object); let orang = null, minta = null, tunggu = 0, bilang = false;
   const siap = () => (minta ??= muat().then((p) => { orang = p; p.state = 'free'; p.object.visible = false; scene.add(p.object); }).catch((e) => { console.warn('kurir belum terunduh:', e); minta = null; }));
   const sembunyi = () => { motor.object.visible = false; if (orang) orang.object.visible = false; };
   function pasang(t, hero) {
@@ -22,7 +22,7 @@ export function buatKurir({ scene, props, muat, bebas, belakang, kabar, play }) 
     for (const [dx, dz] of [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3], [1.7, 1.2], [-1.7, 1.2], [1.7, -1.2], [-1.7, -1.2]]) if (Math.hypot(x + dx - hero.x, z + dz - hero.z) > 2 && [-.7, 0, .7].every((q) => !jalanDi(x + dx + Math.sin(a) * q, z + dz + Math.cos(a) * q) && bebas(x + dx + Math.sin(a) * q, z + dz + Math.cos(a) * q, .42))) { motor.taruh(x + dx, z + dz, a); ada = true; break; } motor.object.visible = ada; return true;
   }
   return {
-    lama: (di) => { siap(); return lamaTitip(di); },
+    motor, lama: (di) => { siap(); return lamaTitip(di); },
     /** Letaknya kalau sudah menunggu di dekat pemain. */
     di: (g) => (g?.s.titip?.datang && g.s.titip.di) || null,
     /** laju: kecepatan pemain. boleh: pemain ada di jalan dan tidak sedang sibuk. */

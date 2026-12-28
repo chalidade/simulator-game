@@ -12,6 +12,32 @@ const WALK_SPEED = 1.45;
 const TURN_RATE = 9; // rad/s while moving
 const SPIN_RATE = 2.6; // rad/s when turning on the spot
 
+const LIMBS = [['Arm', 'ForeArm', 'Hand'], ['UpLeg', 'Leg', 'Foot']];
+
+/** Move the end of an arm or leg to a point (world space). It keeps bending the way it does, and the hand or foot keeps its direction. */
+function reach(root, mid, end, goal) {
+  const at = (o) => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
+  const facing = (o) => o.getWorldQuaternion(new THREE.Quaternion());
+  const turn = (o, from, to) => { // by the angle between two world directions
+    const q = new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize()).multiply(facing(o));
+    o.quaternion.copy(facing(o.parent).invert().multiply(q));
+    o.updateWorldMatrix(false, true);
+  };
+  root.updateWorldMatrix(true, true);
+  const [a, b, c] = [root, mid, end].map(at), kept = facing(end);
+  const upper = a.distanceTo(b), lower = b.distanceTo(c);
+  const way = goal.clone().sub(a), far = Math.min(way.length(), (upper + lower) * 0.998);
+  way.normalize();
+  const along = (upper ** 2 + far ** 2 - lower ** 2) / (2 * far);
+  const side = b.clone().sub(a);
+  side.addScaledVector(way, -side.dot(way)).normalize();
+  const bend = a.clone().addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(upper ** 2 - along ** 2, 0)));
+  turn(root, b.clone().sub(a), bend.clone().sub(a));
+  turn(mid, at(end).sub(at(mid)), a.clone().addScaledVector(way, far).sub(at(mid)));
+  end.quaternion.copy(facing(end.parent).invert().multiply(kept));
+  end.updateWorldMatrix(false, true);
+}
+
 /** Weights of the face shapes in the model for each named expression. */
 export const EXPRESSIONS = {
   neutral: { smile: 0.05, browInnerUp: 0.05 },
@@ -21,7 +47,8 @@ export const EXPRESSIONS = {
   surprised: { browUp: 1, eyesWide: 1, mouthOpen: 0.7 },
   thinking: { browDown: 0.35, browInnerUp: 0.3, pucker: 0.35, squint: 0.3 },
 };
-const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised', Scold: 'angry', Cheer: 'happy', Offer: 'happy' };
+const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised', Scold: 'angry', Cheer: 'happy', Offer: 'happy', Selfie: 'happy', Peace: 'happy' };
+const HANDS = /^(Ride|Drive|Pedal|HandsUp)/; // no hand left for a bag
 const ROUGH = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/; // not lent to children
 
 /**
@@ -60,7 +87,8 @@ export class Character extends THREE.EventDispatcher {
     });
     refineMaterials(gltf.scene);
     this.props = []; // things held only during some clips
-    gltf.scene.traverse((o) => { if (o.name.startsWith('Prop_')) { o.visible = false; this.props.push(o); } });
+    this.bags = []; // things carried all the time, put away while both hands are needed
+    gltf.scene.traverse((o) => { if (o.name.startsWith('Prop_')) { o.visible = false; this.props.push(o); } if (o.name.startsWith('Bawaan_')) this.bags.push(o); });
     this.faces = []; // meshes that carry face shapes
     gltf.scene.traverse((o) => o.morphTargetDictionary && this.faces.push(o));
     this.face = {}; // current weight of every face shape
@@ -174,7 +202,7 @@ export class Character extends THREE.EventDispatcher {
   wave() { return this.#play('Wave'); }
   dance() { return this.#play('Dance'); }
   /**
-   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone', 'Count' or 'Offer'.
+   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone', 'Count', 'Offer', 'Greet', 'Selfie', 'Peace', 'Sweep', 'Hoe' or 'Smoke'.
    * What it needs in the hand (`info[name].prop`) shows up while it lasts.
    */
   act(name) { return this.#play(name); }
@@ -248,7 +276,8 @@ export class Character extends THREE.EventDispatcher {
   }
 
   /**
-   * Get on a vehicle at once. He becomes a child of it and moves along.
+   * Get on a vehicle at once. He becomes a child of it and moves along. On a motorbike his hands and feet go
+   * to its own grips and foot rests, whatever bike the clip was made for, and the hands follow the handlebar.
    * @param {THREE.Object3D} vehicle a model from the vehicle builder, or `Vehicle.object`
    * @param {string} clip RideScooter, RideTrail, RidePillion, Pedal or Drive
    * @param {number[]} [seat] where he sits, in the vehicle's space; default: the seat the clip was made for
@@ -262,6 +291,19 @@ export class Character extends THREE.EventDispatcher {
     this.speed = this.spinLeft = 0;
     this.#start(clip);
     this.state = 'riding';
+    this.holds = [];
+    const { kind, grips, feet } = vehicle.getObjectByName('Vehicle')?.userData ?? {};
+    if (kind === 'motorbike' && clip !== 'RidePillion' && grips && feet) {
+      const steer = vehicle.getObjectByName('Steer'), angle = steer.rotation.y;
+      steer.rotation.y = 0; // the grips are given for a straight handlebar
+      vehicle.updateWorldMatrix(true, true);
+      [[grips, steer, [0, 0.045, -0.085]], [feet, vehicle, [0, 0.095, -0.05]]].forEach(([points, on, wrist], limb) => points.forEach((p, i) => {
+        const bones = LIMBS[limb].map((n) => this.object.getObjectByName((i ? 'Right' : 'Left') + n));
+        const at = on.worldToLocal(vehicle.localToWorld(new THREE.Vector3().fromArray(p).add(new THREE.Vector3().fromArray(wrist)))); // of the wrist or ankle
+        if (bones.every(Boolean)) this.holds.push({ bones, on, at });
+      }));
+      steer.rotation.y = angle;
+    }
     return true;
   }
 
@@ -424,12 +466,14 @@ export class Character extends THREE.EventDispatcher {
       else this.striking.setEffectiveWeight(30 * THREE.MathUtils.smoothstep(Math.min(this.striking.time / 0.12, left / 0.25), 0, 1) ** 3);
     }
     this.mixer.update(dt);
+    if (this.state === 'riding') for (const { bones, on, at } of this.holds) reach(...bones, on.localToWorld(at.clone()));
     this.#animateFace(dt);
     const activity = this.activity;
     if (activity !== this.reported) {
       this.reported = activity;
       const prop = (this.info[activity] ?? this.info.Idle)?.prop; // turning on the spot has no clip of its own
       for (const o of this.props) o.visible = !!prop && o.name.startsWith(`Prop_${prop}`);
+      for (const o of this.bags) o.visible = !HANDS.test(activity);
       this.dispatchEvent({ type: 'activity', activity });
     }
   }
