@@ -1,7 +1,7 @@
 {
   "name": "simulator-game",
   "version": "0.1.0",
-  "description": "Season 1: Gang Sempit. Hari pertama, bisa dimainkan di browser.",
+  "description": "Disuruh Sabar, Season 1: Gang Sempit. Dimainkan di browser.",
   "type": "module",
   "private": true,
   "scripts": {

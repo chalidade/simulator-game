@@ -132,7 +132,7 @@ export function gambarPoster({ id, foto, orang, gambar, teks, angka, pemeran, te
   const P = POSTER[id], w = P.warna, [c, g] = makeCanvas(LEBAR, TINGGI); g.fillStyle = w[0]; g.fillRect(0, 0, LEBAR, TINGGI);
   if (gambar) pasangGambar(g, gambar, P.turun ?? 0); else { g.drawImage(cetakWarna(foto, w), 0, 0); P.belakang?.(g, w); }
   const atas = g.createLinearGradient(0, 0, 0, 620); atas.addColorStop(0, w[0]); atas.addColorStop(1, `${w[0]}00`); g.fillStyle = atas; g.fillRect(0, 0, LEBAR, 620);
-  g.fillStyle = w[3]; g.textBaseline = 'alphabetic'; g.font = `34px ${FONT}`; g.textAlign = 'left'; g.fillText('Gang Sempit', M, 84); g.textAlign = 'right'; g.fillText('Season 1 tamat', LEBAR - M, 84);
+  g.fillStyle = w[3]; g.textBaseline = 'alphabetic'; g.font = `34px ${FONT}`; g.textAlign = 'left'; g.fillText('Disuruh Sabar', M, 84); g.textAlign = 'right'; g.fillText('Season 1 tamat', LEBAR - M, 84);
   judulBesar(g, P.judul, 122, w[3], P.judul.length === 1 ? 1.45 : 1);
   if (!gambar) { g.drawImage(orang, 0, 0); P.depan?.(g, w); }
   g.textAlign = 'left'; g.font = '700 38px Figtree, sans-serif'; const baris = bungkus(g, teks, ISI), y = 1404 - (baris.length - 1) * 50;
