@@ -75,11 +75,12 @@ export function tawaran(g) {
 let langkah = null;
 export const bicara = { aktif: false, siapa: null };
 /** Play a dialogue node and everything it leads to. Resolves when the talk is over. */
-export async function dialog(g, node, { ucap = () => {} } = {}) {
+export async function dialog(g, node, { ucap = () => {}, adegan = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
+  const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
   while (node) {
-    const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
+    await putar(node.adegan); const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
     for (let i = 0; i < node.baris.length; i++) {
       const [siapa, teks] = node.baris[i], akhir = i === node.baris.length - 1;
       const o = ORANG[siapa];
@@ -93,7 +94,7 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
       pilih.replaceChildren(); lanjut.hidden = pilihDiSini;
       if (!pilihDiSini) { lanjut.focus({ preventScroll: true }); await new Promise((r) => { langkah = { lanjut: r }; }); }
     }
-    node.selesai?.();
+    await putar(node.sesudah); node.selesai?.();
     if (!opsi.length) break;
     const o = await new Promise((r) => {
       const daftar = opsi.map((x, i) => {

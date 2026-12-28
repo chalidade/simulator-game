@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { BAPAK } from './adegan-teks.js';
+import { rasakan, tatap } from './peran.js';
 import { BALAP, TERIAK_BALAP, balapTerbuka, diajakBalap, kalahBalap, menangBalap } from './balap-data.js';
 import { diJalur, lingkar } from './lalu-lintas.js';
 
@@ -15,7 +17,7 @@ export function kemudi(o, s, laju, sisi = 0) {
 }
 
 /** Misi "Balapan setoran": satu putaran melawan dua preman. Dipanggil dari misi.js, dan memakai alat-alatnya. */
-export function buatBalap({ kini, mulai, bubar, usai, taruh, ajakMisi, hero, warga, ramai, hari, celetuk, kabar, play, spanduk, gelap, naik, turun, motor, naikMotor, motorBaru, naikkan, tembok, arahKamera }) {
+export function buatBalap({ adegan, sekitar, kini, mulai, bubar, usai, taruh, ajakMisi, hero, warga, ramai, hari, celetuk, kabar, play, spanduk, gelap, naik, turun, motor, naikMotor, motorBaru, naikkan, tembok, arahKamera }) {
   const H = hero.position, undi = (l) => l[Math.floor(Math.random() * l.length)], menunggu = () => balapTerbuka(hari()) && hypot(H.x - BALAP.di[0], H.z - BALAP.di[1]) < 60; let armada = null;
   const sembunyikan = () => { if (armada) for (const a of armada) a.object.visible = false; };
 
@@ -44,14 +46,34 @@ export function buatBalap({ kini, mulai, bubar, usai, taruh, ajakMisi, hero, war
     await gelap('', 500, () => {
       if (naik()) turun(); saya.taruh(p.x - 3, p.z - .9, p.h); m.lawan.forEach((l, i) => { l.o.taruh(BALAP.di[0] + 3.4 + i * 1.9, 4.6 + i * .5, PI * 1.15); pasang(l, 0); }); H.set(BALAP.di[0] + .5, 0, BALAP.di[1] + .35); hero.heading = PI * .75; arahKamera(-PI * .3);
     });
-    if (kini() === m) ajakMisi(menang ? menangBalap(g, (isi) => { m.isi = isi; }) : kalahBalap(g, berhenti), 'yanto', () => { if (kini() !== m) return; if (menang) usai(`Misi selesai: ${BALAP.nama}`, m.isi, []); else { bubar(); spanduk('Kalah balapan', 'Mas Yanto masih di pangkalan. Coba lagi besok malam', false); } });
+    if (kini() === m) ajakMisi(menang ? menangBalap(g, (isi) => { m.isi = isi; }) : kalahBalap(g, berhenti), 'yanto', () => { if (kini() !== m) return; if (menang) usai(`Misi selesai: ${BALAP.nama}`, m.isi, penutup(hari().s.misi.balap)); else { bubar(); spanduk('Kalah balapan', 'Mas Yanto masih di pangkalan. Coba lagi besok malam', false); } });
+  }
+
+  // ---- adegan ----------------------------------------------------------------------------------------------
+  const Y = () => warga.yanto, luas = (maju, kiri, y) => sekitar(Y(), maju, kiri, y), dekat = (teks, lama, rasa, lain) => ({ cahaya: .8, lama, teks, lagu: .7, hening: 1.2, get wajah() { return [Y(), [.36, .02, 1.0], [.27, .02, .78]]; }, rasa: () => rasa(Y()), ...lain });
+  /** Kenapa STNK selembar itu penting. */
+  function buka() {
+    Y().object.visible = true; const T = BAPAK.buka, motorku = () => new THREE.Vector3(motor().x, .7, motor().z); return [
+      { lama: 4.6, teks: T[0], cahaya: 1.15, lagu: .6, hitam: .5, dari: luas(3.2, 1.7, 1.7), ke: luas(2.5, 1.3, 1.5), lihat: luas(0, 0, 1.0), rasa: () => [[Y(), 'tahan', .9, motorku()]] },
+      dekat(T[1], 6, (y) => [[y, 'senyum', .8, motorku()]], { saat: [[2.8, () => tatap(Y(), hero)]] }),
+      dekat(T[2], 5, (y) => [[y, 'sedih', .9, hero]], { hening: 1.6, saat: [[2.2, () => { rasakan(Y(), 'tahan'); tatap(Y(), null); }]] }),
+    ];
+  }
+  /** Telepon ke anaknya malam itu, menurut nasib STNK-nya. */
+  function penutup(hasil) {
+    Y().object.visible = true; const T = BAPAK[hasil === 'biar' ? 'biar' : hasil === 'uang' ? 'uang' : 'antar'], sedih = hasil === 'biar'; return [
+      dekat(T[0], 5, (y) => [[y, sedih ? 'tahan' : 'haru', 1, null]], { hitam: .5, saat: sedih ? [[2.4, () => rasakan(Y(), 'haru')]] : [[2.4, () => rasakan(Y(), 'senang')]] }),
+      hasil === 'uang' ? { lama: 4.6, teks: T[1], lagu: .6, pudar: 1, get wajah() { return [hero, [.34, .02, 1.0], [.25, .02, .8]]; }, rasa: () => [[hero, 'kecut', 1, Y()]], saat: [[2.4, () => { rasakan(hero, 'tahan'); tatap(hero, null); }]] }
+        : { lama: 4.6, teks: T[1], cahaya: 1.15, lagu: .7, pudar: 1, dari: luas(2.3, 1.1, 1.5), ke: luas(3.4, 1.7, 2.0), lihat: luas(0, 0, 1.05), rasa: () => [[Y(), sedih ? 'sedih' : 'senang', .9, null], [hero, sedih ? 'kecut' : 'senyum', .8, Y()]] },
+    ];
   }
 
   return {
     /** Mas Yanto tetap di bangkunya selama masih ada yang perlu dibantu. */
     napas() { if (menunggu()) warga.yanto.object.visible = true; },
-    tawaran() { let hasil = null; return menunggu() && hypot(H.x - BALAP.di[0], H.z - BALAP.di[1]) < BALAP.jauh ? { aksi: 'Tanya Mas Yanto', siapa: 'yanto', node: () => diajakBalap(hari(), (c) => { hasil = c; }), beres: () => { if (hasil === 'balap') siap(); } } : null; },
+    tawaran() { let hasil = null; return menunggu() && hypot(H.x - BALAP.di[0], H.z - BALAP.di[1]) < BALAP.jauh ? { aksi: 'Tanya Mas Yanto', siapa: 'yanto', node: () => diajakBalap(hari(), (c) => { hasil = c; }), adegan: hari().s.misi.tonton.balap ? null : () => { hari().s.misi.tonton.balap = true; return adegan(buka()); }, beres: () => { if (hasil === 'balap') siap(); else if (hasil) adegan(penutup(hasil)); } } : null; },
     mulai: siap,
+    coba: (hasil) => adegan(hasil ? penutup(hasil) : buka()),
     update(m, dt) {
       warga.yanto.object.visible = true; if (m.tahap === 'pulang') return void m.lawan.forEach((l) => pasang(l, dt));
       if (m.tahap === 'hitung') { const lama = m.hitung; m.hitung -= dt; motor().v = 0; for (const l of m.lawan) pasang(l, dt); if (Math.ceil(lama) !== Math.ceil(m.hitung)) play.peluit(); if (m.hitung <= 0) { m.tahap = 'lomba'; m.t = 0; celetuk('preman', TERIAK_BALAP.mulai); } return; }

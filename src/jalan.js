@@ -173,9 +173,10 @@ export function bosKalah(g) {
 export const bosMencari = (g) => { const b = g.s.cerita.bos; if (!b || b.tahap !== 'lawan' && b.tahap !== 'dikejar') return false; if (++b.coba > J.bos.coba) { b.tahap = 'usai'; b.hasil = 'bosan'; return false; } return true; };
 
 const undangan = (g) => ({
+  adegan: 'gun-undang',
   baris: [layar('Lelaki itu memakai kemeja yang disetrika dua kali dan sepatu yang tidak pernah menginjak genangan. Di mejanya ada segelas susu.'), ['gun', 'Anak buah saya pulang pincang. Dua hari ini saya tanya terus, siapa orangnya. (tersenyum) Ternyata kurus.'], ['gun', 'Rompal itu cabang. Saya yang punya terminal. Orang yang berani mukul itu banyak. Yang tahu kapan berhenti, jarang.'], ['kamu', 'Bapak mau apa?'], ['gun', 'Panggil Om. Saya mau kamu, sebelum ada orang lain yang mau.']],
   pilihan: [
-    { t: '“Tidak, Om. Yang dipalak itu tetangga saya.”', jalur: 'baik', aksi: () => { pilih(g, 'bos', 'tolak'); g.namaBaik(1); musuhi(g, 'lawan'); return { baris: [['gun', '(menghabiskan susunya) Sayang. Berarti kita ketemu lagi, tapi bukan saya yang datang.'], layar('Kalahkan orang-orangnya, dan terminal ini bebas dari dia.')] }; } },
+    { t: '“Tidak, Om. Yang dipalak itu tetangga saya.”', jalur: 'baik', aksi: () => { pilih(g, 'bos', 'tolak'); g.namaBaik(1); musuhi(g, 'lawan'); return { sesudah: 'gun-tolak', baris: [['gun', '(menghabiskan susunya) Sayang. Berarti kita ketemu lagi, tapi bukan saya yang datang.'], layar('Kalahkan orang-orangnya, dan terminal ini bebas dari dia.')] }; } },
     { t: 'Pura-pura mau, supaya tahu isinya', jalur: 'baik', aksi: () => { q(g).bos = 'mata'; g.s.cerita.bos.tahap = 'tas'; return { baris: [['kamu', 'Boleh, Om.'], ['gun', 'Cepat sekali. Biasanya orang mikir dulu. (menatapmu lama) Ambil tas saya di depan ruko. Antar ke Tepi kali.']] }; } },
     { t: `Terima, uang muka ${rp(J.bos.muka)}`, jalur: 'gelap', aksi: () => { pilih(g, 'bos', 'kerja'); g.s.cerita.bos.tahap = 'tas'; g.dapat(J.bos.muka, 'Uang muka Om Gun'); kotor(g); return { baris: [['gun', 'Bagus. Yang pertama gampang. Tas, dari depan ruko ke Tepi kali. Jangan dibuka. Bukan karena rahasia, karena nanti kamu susah tidur.']] }; } },
     { t: 'Minta waktu', aksi: () => ({ baris: [['gun', 'Waktu itu mahal. Tapi yang pertama saya kasih gratis.']] }) }],
@@ -189,8 +190,8 @@ const bukaTas = (g) => ({ baris: [layar('Loker terminal, dua ribu sehari. Tidak 
 const pegangTerminal = (g) => ({
   baris: [['gun', 'Duduk. Kamu tidak buka tasnya. Kamu juga tidak kabur. Dua-duanya sudah saya siapkan orangnya.'], ['gun', `Terminal ini kamu yang pegang. ${rp(J.terminal)} sehari, kamu cukup kelihatan.`], layar('Seorang penjual tisu lewat, dan memindahkan jalannya supaya tidak dekat meja itu.')],
   pilihan: [
-    { t: `Pegang terminal, ${rp(J.terminal)} sehari`, jalur: 'gelap', aksi: () => { pilih(g, 'bos', 'pegang'); g.s.cerita.bos.tahap = 'usai'; g.s.cerita.bos.hasil = 'pegang'; tetap(g, 'terminal'); g.namaBaik(-2); kotor(g, 2); return { baris: [['gun', 'Selamat. Mulai besok semua orang akan ramah sama kamu. Jangan dibalas, nanti mereka bingung.']] }; } },
-    { t: 'Keluar sekarang', jalur: 'baik', aksi: () => { pilih(g, 'bos', 'keluar'); g.namaBaik(1); musuhi(g, 'lawan'); return { baris: [['kamu', 'Sampai sini saja, Om.'], ['gun', 'Pintu keluarnya sama dengan pintu masuk. Bedanya, yang jaga sekarang menghadap ke dalam.']] }; } }],
+    { t: `Pegang terminal, ${rp(J.terminal)} sehari`, jalur: 'gelap', aksi: () => { pilih(g, 'bos', 'pegang'); g.s.cerita.bos.tahap = 'usai'; g.s.cerita.bos.hasil = 'pegang'; tetap(g, 'terminal'); g.namaBaik(-2); kotor(g, 2); return { sesudah: 'gun-pegang', baris: [['gun', 'Selamat. Mulai besok semua orang akan ramah sama kamu. Jangan dibalas, nanti mereka bingung.']] }; } },
+    { t: 'Keluar sekarang', jalur: 'baik', aksi: () => { pilih(g, 'bos', 'keluar'); g.namaBaik(1); musuhi(g, 'lawan'); return { sesudah: 'gun-tolak', baris: [['kamu', 'Sampai sini saja, Om.'], ['gun', 'Pintu keluarnya sama dengan pintu masuk. Bedanya, yang jaga sekarang menghadap ke dalam.']] }; } }],
 });
 /** Titik cerita bos. Tidak mendahului cerita utama, kecuali waktu tasnya sedang dibawa. */
 export function titikBos(g) {

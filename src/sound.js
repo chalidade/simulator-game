@@ -77,3 +77,5 @@ export function air(n) {
 }
 /** Mesin bis dari dalam: 0 mati. */
 export const dengungBis = (n) => { if (ctx) bed.gain.setTargetAtTime(n * 1.3, ctx.currentTime, .3); };
+/** Tetes air jatuh ke ember yang mulai berisi. */
+export const tetes = () => { tone(760 + Math.random() * 240, 0, .09, .03, 'sine'); tone(1500, .05, .05, .012, 'sine'); };

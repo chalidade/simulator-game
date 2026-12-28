@@ -143,7 +143,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
    * @param titik letak pemain
    * @param rintangan { x, z, h, l, w }[] yang tidak boleh ditabrak lalu lintas: pemain, kendaraannya, orang menyeberang
    * @param tokoh { x, z }[] orang utuh di luar daftar `orang`, termasuk pemain; orang lewat menyingkir untuk mereka
-   * @param sepi { x, z, r } jalan yang sedang tidak dilewati kendaraan, untuk adegan
+   * @param sepi { x, z, r, dari, ke, rupa } untuk adegan: jalan yang sedang tidak dilewati kendaraan, garis dari kamera ke wajah yang harus bebas orang, dan rupa yang sedang dipakai pemeran
    * @param kosong { x, z, r } tempat yang tidak boleh ada kendaraan atau orang lewat di fotonya
    */
   const pandangan = buatPandangan(dekat), tampak = pandangan.terlihat, UKURAN = { motor: [1, 2], becak: [1.5, 2.2], hatchback: [2, 1.8], keluarga: [2.2, 1.9], angkot: [2.2, 2.3], pickup: [2.2, 2.3], bus: [4.6, 3.4] };
@@ -162,14 +162,15 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const J of [...Object.values(JENIS), ...Object.values(MOTOR)]) for (const k of ['dekat', 'parkir', 'jauh', 'sopir', 'sopirHalus', 'isi']) J[k]?.tutup(); for (const l of Object.values(penunggang)) for (const r of l) for (const k of [...r.kasar, ...r.halus ?? []]) k.tutup();
     kerumunan.isi(orang.filter((o) => !o.jauh && !o.ambil && Math.abs(o.x - pusat.x) < 50 && Math.abs(o.z - pusat.z) < 50)); for (const o of tokoh) kerumunan.taruh(o);
     const kasar = (o, y) => pasang(langkah[o.rupa][o.diam ? o.gaya ?? 8 : o.jalan ? Math.floor(o.fase) % 8 : 8], o, y, o.skala);
+    const gx = sepi ? sepi.ke.x - sepi.dari.x : 0, gz = sepi ? sepi.ke.z - sepi.dari.z : 0, gg = gx * gx + gz * gz || 1, ganggu = (o) => { if (!sepi) return false; if (sepi.rupa.includes(o.rupa)) return true; const x = o.x - sepi.dari.x, z = o.z - sepi.dari.z, k = Math.max(0, Math.min(1, (x * gx + z * gz) / gg)); return Math.hypot(x - gx * k, z - gz * k) < .55; };
     orang.forEach((o, i) => {
-      if (o.nama) { const d = o.hadir && !o.ambil && lihat(o, 75); o.jauh = !d; if (d && !o.utuh) { if (o.v) o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt / o.skala) % 8; if (tampak(o)) pasang(langkah[o.rupa][o.v ? Math.floor(o.fase) % 8 : 8], o.sx || o.sz ? { x: o.x + o.sx, z: o.z + o.sz, h: o.h } : o, o.y ?? tinggi(o.x, o.z), 1); } return; }
+      if (o.nama) { const d = o.hadir && !o.ambil && lihat(o, 75); o.jauh = !d; if (d && !o.utuh) { if (o.v) o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt / o.skala) % 8; if (tampak(o) && !ganggu(o)) pasang(langkah[o.rupa][o.v ? Math.floor(o.fase) % 8 : 8], o.sx || o.sz ? { x: o.x + o.sx, z: o.z + o.sz, h: o.h } : o, o.y ?? tinggi(o.x, o.z), 1); } return; }
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
       if (o.jam && !o.jam.some(([a, b]) => jam >= a && jam < b)) { o.jauh = true; return; }
       if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
       if (o.henti > 0) o.henti -= dt; if (o.rekam > 0) o.rekam -= dt; const berhenti = o.henti > 0; if (berhenti) o.h = o.hadap;
       if (!o.diam && !berhenti && dt) melangkah(o, dt, kerumunan, tembok, pusat);
-      const d = lihat(o, 75); o.jauh = !d; if (!d || halangi(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o)) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
+      const d = lihat(o, 75); o.jauh = !d; if (!d || halangi(o) || ganggu(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o)) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
       if (o.bawa) { const [k, a, naik, b] = BAWA[o.bawa]; pasang(k, { x: o.x + Math.cos(o.h) * a + Math.sin(o.h) * b, z: o.z - Math.sin(o.h) * a + Math.cos(o.h) * b, h: o.h }, y + naik * o.skala, o.skala); }
     });
     dekatnya.selesai(dt, kasar); for (const r of langkah) for (const k of r) k.tutup(); for (const [k] of Object.values(BAWA)) k.tutup();

@@ -141,10 +141,11 @@ export function malam(g) {
   if (s.hari !== 7) return penutupMalam(g);
   const jujur = s.ibu === 'jujur', tutup = [['ibu', '(batuk, lebih lama dari yang pertama) Debu. Di sini debunya banyak.'], ['layar', 'Telepon ditutup. Dari luar terdengar Dodi bersorak, lalu mengumpat.'], ['layar', 'Di seberang gang, seseorang mengganti spanduk pudar itu dengan yang baru. Logonya sama, senyumnya lebih lebar. Tulisannya: “Segera hadir: hunian impian Anda.”'], ['layar', 'Kata “Anda” di spanduk itu jelas bukan untuk warga gang ini.']];
   return {
+    adegan: 'rumah-7',
     baris: [['layar', 'Malam. Kamu menyusun uang di lantai: untuk tempat tidur, makan, ongkos. Tumpukan terakhir tidak kebagian nama.'], ['layar', { ojol: 'Minggu ini kamu keliling kota. Yang kaya jaraknya.', pasar: 'Punggungmu sakit. Tapi ada yang memanggil namamu waktu pulang.', parkir: 'Uangnya paling banyak malam ini. Bu Tini tidak menawarkan teh.' }[c.kerja] ?? (s.kantor.kerja ? 'Seminggu, dan kamu punya meja. Lacinya terkunci sejak pegawai sebelumnya.' : 'Seminggu, dan belum ada yang menyebutmu pegawai. Ada yang menyebutmu “yang kamar tiga itu”.')], ['ibu', jujur ? 'Masih mau bertahan di sana, Nak?' : 'Tetangga tanya, gedungmu lantai berapa.']],
     pilihan: jujur
-      ? [{ t: '“Masih, Bu.”', aksi: () => { g.dekat('ibu', 1); return { baris: [['ibu', 'Ya sudah. Ibu juga bertahan. Kita lomba.'], ...tutup], selesai }; } }, { t: '“Tidak tahu, Bu.”', aksi: () => { g.dekat('ibu', 1); return { baris: [['ibu', 'Tidak tahu itu juga jawaban. Bapakmu dulu pakai yang itu terus.'], ...tutup], selesai }; } }]
-      : [{ t: '“Lantai bawah, Bu.”', aksi: () => { s.ibu = 'baik'; return { baris: [['ibu', 'Bagus. Kalau banjir gampang keluar.'], ...tutup], selesai }; } }, { t: '“Kantornya bohong, Bu.”', aksi: () => { s.ibu = 'jujur'; g.dekat('ibu', 1); return { baris: [['ibu', 'Ibu tahu dari hari pertama. Kamu kalau bohong suaranya rapi.'], ...tutup], selesai }; } }],
+      ? [{ t: '“Masih, Bu.”', aksi: () => { g.dekat('ibu', 1); return { baris: [['ibu', 'Ya sudah. Ibu juga bertahan. Kita lomba.'], ...tutup], sesudah: 'rumah-7-tutup', selesai }; } }, { t: '“Tidak tahu, Bu.”', aksi: () => { g.dekat('ibu', 1); return { baris: [['ibu', 'Tidak tahu itu juga jawaban. Bapakmu dulu pakai yang itu terus.'], ...tutup], sesudah: 'rumah-7-tutup', selesai }; } }]
+      : [{ t: '“Lantai bawah, Bu.”', aksi: () => { s.ibu = 'baik'; return { baris: [['ibu', 'Bagus. Kalau banjir gampang keluar.'], ...tutup], sesudah: 'rumah-7-tutup', selesai }; } }, { t: '“Kantornya bohong, Bu.”', aksi: () => { s.ibu = 'jujur'; g.dekat('ibu', 1); return { baris: [['ibu', 'Ibu tahu dari hari pertama. Kamu kalau bohong suaranya rapi.'], ...tutup], sesudah: 'rumah-7-tutup', selesai }; } }],
   };
 }
 
