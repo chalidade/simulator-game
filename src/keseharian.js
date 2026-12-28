@@ -33,7 +33,7 @@ export const BERDIAM = [
 /** [syarat, kalimat pertama, jawaban]. Syarat: (g, tempat, jam). tempat: kunci TEMPAT terdekat. */
 const DI = (id) => (g, t) => t === id, PUKUL = (a, b) => (g, t, j) => j >= a && j < b, HASIL = (id, i) => (g) => g.s.acak.hasil[id] === i;
 export const OBROLAN = [
-  [DI('pasar'), 'Cabai berapa?', 'Tanya yang lain dulu, biar kagetnya pelan-pelan.'],
+  [DI('pasar'), 'Cabai sekilo berapa?', 'Tanya yang lain dulu, biar kagetnya pelan-pelan.'],
   [DI('pasar'), 'Telurnya kok kecil?', 'Harganya yang besar. Telurnya menyesuaikan.'],
   [DI('pasar'), 'Bawa seratus ribu dapat apa?', 'Dapat plastiknya dua.'],
   [DI('halte'), 'Bisnya jam berapa?', 'Tadi. Atau nanti.'],

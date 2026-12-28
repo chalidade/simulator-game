@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { BERDIAM } from '../src/keseharian.js';
 import { CERITA_JALAN, SUARA_JALAN, TERIAKAN } from '../src/obrolan-data.js';
 import { jalanDi } from '../src/peta.js';
@@ -11,3 +12,7 @@ test('obrolan di jalan: pembicaranya sesuai, muat di gelembung, dan tidak kosong
 });
 test('yang berdiri mengobrol tidak di badan jalan', () => { for (const [x, z] of BERDIAM[0].di) assert.equal(jalanDi(x, z), undefined, `${x}, ${z}`); });
 test('teriakan selalu ada pilihannya walau kata kasar dimatikan', () => { for (const [apa, l] of Object.entries(TERIAKAN)) for (const j of apa === 'jalan' ? ['l'] : ['l', 'p']) assert.ok(l.some(([s, , k]) => !k && s[0] === j), `${apa} ${j}`); });
+test('obrolan panjang dan teriakan ada rekamannya', () => {
+  const D = JSON.parse(readFileSync(new URL('../suara/daftar.json', import.meta.url))), bisa = (t) => t.replace(/\([^)]*\)/g, '').trim(), semua = [...CERITA_JALAN.flatMap((c) => c.baris.map(([i, t]) => [c.siapa[i], t])), ...Object.values(TERIAKAN).flat()].filter(([, t]) => bisa(t));
+  const hilang = semua.filter(([s, t]) => !D[`${s}|${t}`]).map(([s, t]) => `${s}|${t}`); assert.deepEqual(hilang, []); for (const [s, t] of semua) assert.ok(existsSync(new URL(`../suara/${D[`${s}|${t}`].berkas}`, import.meta.url)));
+});
