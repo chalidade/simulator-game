@@ -45,6 +45,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | File | Isi |
 |---|---|
 | `src/data.js` | cerita, angka, dialog |
+| `src/petunjuk.js` | petunjuk tombol untuk pemain baru, versi laptop dan HP |
 | `src/hitung.js` | catatan jumlah pemain |
 | `src/state.js` | aturan hari dan ngojek, tanpa tampilan |
 | `src/peta.js` | jalan, tempat, alamat, lubang, petak rumah, dan rute |
