@@ -706,20 +706,20 @@ export const KEJADIAN = [
 /** Judul dan kalimat penutup hari. */
 export function penutup(g) {
   const s = g.s; if (s.ending && !s.tanda.kabur) return [ENDING[s.ending].judul, ENDING[s.ending].teks];
-  if (s.tanda.kabur) return ['Kaya, dan tidak bisa pulang', `${rp(s.uang)} di dalam jaket. Di setiap kota nanti, kamu duduk menghadap pintu.`];
-  if (s.tanda.serah) return ['Tidur nyenyak', 'Lantainya ubin dan lampunya tidak pernah mati. Anehnya, malam ini kamu tidur.'];
-  if (s.tanda.sel) return ['Kamar gratis', 'Lantainya ubin, lampunya tidak pernah mati. Bu Ida sudah menurunkan kopermu ke depan pintu.'];
-  if (s.tabrak.lari) return ['Suara benturannya', 'Kamu sudah mandi dua kali. Bunyinya tetap ada, pendek, dari arah bemper depan.'];
-  if (s.jahat.rampas || s.jahat.hasil) return ['Tanganmu masih sakit', 'Uangnya cukup untuk makan. Kamu makan pelan-pelan, karena buku jarimu lecet.'];
-  if (s.maling.dijual) return ['Uang siapa ini', 'Tumpukannya tidak muat di telapak tangan. Di suatu rumah, seseorang masih berdiri di tempat kendaraannya tadi.'];
-  if (s.preman.menang > 1) return ['Namamu disebut orang', 'Ada yang menaruh gorengan di depan pintumu, tanpa nama. Buku jarimu perih waktu memegang yang masih panas.'];
-  if (s.shift.laku >= 15) return ['Suaramu habis', 'Seharian kamu menyebut dua kata, tisu dan air. Waktu mau berdoa, yang keluar juga itu.'];
-  if (s.shift.toko && s.sewa.status === 'lunas') return ['Kembaliannya pas', 'Kamu tidur sambil menghitung kembalian orang. Punyamu sendiri belum ketemu.'];
-  if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewanya lunas dengan uang orang lain. Di luar, sebuah buku kecil punya satu nama baru.'];
+  if (s.tanda.kabur) return ['Kaya, dan tidak bisa pulang', `${rp(s.uang)} kamu bawa kabur. Tapi polisi mencarimu, jadi kamu tidak bisa pulang lagi.`];
+  if (s.tanda.serah) return ['Tidur nyenyak', 'Kamu menyerahkan diri ke polisi. Malam ini kamu tidur di sel, tapi hatimu lebih tenang.'];
+  if (s.tanda.sel) return ['Tidur di sel', 'Kamu ditangkap polisi, dan malam ini tidur di kantor polisi.'];
+  if (s.tabrak.lari) return ['Tabrak lari', 'Kamu menabrak orang, lalu kabur. Malam ini kamu susah tidur.'];
+  if (s.jahat.rampas || s.jahat.hasil) return ['Tanganmu masih sakit', 'Kamu merampas uang orang hari ini. Uangnya cukup untuk makan, tapi kamu merasa bersalah.'];
+  if (s.maling.dijual) return ['Uang curian', 'Kamu dapat banyak uang dari menjual kendaraan curian. Pemiliknya masih mencari.'];
+  if (s.preman.menang > 1) return ['Pahlawan gang', 'Kamu mengalahkan preman dan menolong orang. Ada warga yang menaruh gorengan di depan pintumu.'];
+  if (s.shift.laku >= 15) return ['Suaramu habis', 'Seharian kamu berteriak menawarkan tisu dan air. Jualanmu laku banyak.'];
+  if (s.shift.toko && s.sewa.status === 'lunas') return ['Kembaliannya pas', 'Seharian kamu jaga toko, dan uangnya cukup untuk membayar sewa.'];
+  if (s.tanda.rompal === 'pinjam') return ['Aman malam ini', 'Sewamu lunas pakai uang pinjaman Bang Rompal. Sekarang kamu berutang kepadanya.'];
   if (s.hari > 1 && (g.totalUtang() < 400 || s.hari >= 7)) return judulHari(g);
-  if (g.totalUtang() >= 400) return ['Berutang, dan masih bangun besok', `Yang mencatat namamu lebih banyak daripada yang mengingatnya. Jumlahnya ${rp(g.totalUtang())}. Hidup tidak bertanya dulu.`];
-  if (s.sewa.status === 'utang') return ['Masih berutang', 'Kertas kecil di pintumu bergerak kena angin. Angkanya jelas dibaca dari gang.'];
-  if (s.sewa.status === 'tempo') return ['Dikasih tiga hari', 'Belum lunas, tapi ada yang mau menunggu. Itu juga semacam uang.'];
-  if (s.uang >= 40) return ['Ada sisanya', 'Kamu menyusun uang di lantai. Tumpukan terakhir akhirnya punya nama: besok.'];
-  return ['Pas-pasan', 'Uangnya nyaris habis sebelum sampai tempat tidur. Tumpukan untuk besok belum kebagian nama.'];
+  if (g.totalUtang() >= 400) return ['Utangmu menumpuk', `Total utangmu sekarang ${rp(g.totalUtang())}. Cicil sedikit-sedikit sebelum bunganya bertambah.`];
+  if (s.sewa.status === 'utang') return ['Masih berutang', 'Kamu belum membayar sewa malam ini. Bu Ida menempel kertas tagihan di pintumu.'];
+  if (s.sewa.status === 'tempo') return ['Dikasih tiga hari', 'Sewamu belum lunas. Bu Ida memberimu waktu tiga hari lagi.'];
+  if (s.uang >= 40) return ['Ada sisanya', 'Sewa malam ini sudah lunas, dan kamu masih punya uang untuk besok.'];
+  return ['Pas-pasan', 'Sewa malam ini sudah lunas, tapi uangmu hampir habis. Besok kamu harus cari uang lagi.'];
 }

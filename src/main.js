@@ -354,7 +354,7 @@ async function start(panas) {
     { r: .75, di: () => V(world.spots.radio.x, 0, world.spots.radio.z), aksi: 'Dengarkan radio', node: () => DIALOG.radio(g), berat: .4 },
     { r: 1.1, di: () => V(world.spots.spanduk.x, 0, world.spots.spanduk.z), aksi: 'Baca spanduk', node: () => DIALOG.spanduk(g), berat: .6 },
     { r: 1.4, di: () => V(world.spots.jemuran.x, 0, world.spots.jemuran.z), aksi: 'Lihat jemuran', node: () => DIALOG.jemuran(g) },
-    { r: 1.25, di: () => V(-3.6, 0, -25.6), aksi: () => (g.s.rumah.id === 1 ? 'Kasur' : 'Kamar lamamu'), node: () => (g.s.rumah.id === 1 ? DIALOG.kasur(g) : { baris: [['layar', 'Sudah ada sandal orang lain di sini. Penyok kasurnya sedang menyesuaikan diri.']] }) },
+    { r: 1.25, di: () => V(-3.6, 0, -25.6), aksi: () => (g.s.rumah.id === 1 ? 'Kasur' : 'Kamar lamamu'), node: () => (g.s.rumah.id === 1 ? DIALOG.kasur(g) : { baris: [['layar', 'Kamar ini sudah disewa orang lain. Kamu tidak bisa tidur di sini lagi.']] }) },
     ...world.doors.map((d) => ({ r: .95, berat: () => (g.s.antar ? -1 : .2), di: () => V(d.x, 0, d.z), aksi: () => `Ketuk pintu No. ${d.no}`, ketuk: true, siapa: d.no === '9' ? 'dodi' : 'pintu', node: () => (d.no === '9' && !g.s.antar ? misi.pakai('dodi') || misiTerbuka(g) === 'dodi' ? kamarKosong : DIALOG.dodi(g) : DIALOG.pintu(g, d.no)) })),
     ...world.seats.map((s) => ({ r: 1.0, berat: .5, kursi: s, di: () => (warga.yanto.object.visible && s.position.x === -4.75 ? null : s.position.x > 12 ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) })),
   ];

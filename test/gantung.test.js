@@ -28,7 +28,7 @@ test('yang ditanyakan malam ini tampil di layar akhir hari, lalu dijawab paginya
 });
 test('sore pertama: dua tawaran, dan malamnya mengikuti pilihan', () => {
   const g = hari(1, GIRING.sore[0] + .1), t = titikCerita(g); assert.equal(t[0].id, 'kenalan'); assert.match(g.tujuan(), /Bang Rompal/);
-  const u = g.s.uang; opsi(t[0].node(g), 'Titipan').aksi(); assert.equal(g.s.uang, u + GIRING.amplop); assert.equal(titikCerita(g).length, 0);
+  const u = g.s.uang; opsi(t[0].node(g), 'Simpan amplop').aksi(); assert.equal(g.s.uang, u + GIRING.amplop); assert.equal(titikCerita(g).length, 0);
   const n = DIALOG.telepon(g).pilihan[0].aksi(); assert.ok(n.baris.some(([, x]) => /namamu, lengkap/.test(x))); g.tamat(); g.besok(); assert.ok(pagi(g).baris.some(([, x]) => /Baru satu/.test(x)));
   const b = hari(1, 16); opsi(titikCerita(b)[0].node(b), 'Cuci').aksi(); assert.ok(DIALOG.telepon(b).pilihan[1].aksi().baris.some(([s]) => s === 'tini'));
   const x = hari(1, 18.5); x.s.sewa.status = 'jalan'; assert.equal(titikCerita(x).length, 0, 'sewa lebih dulu');
