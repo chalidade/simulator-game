@@ -8,7 +8,7 @@ import { rumahku } from './rumah.js';
 export const BABAK = {
   aman: 25, perantara: 50, pintu: 100, banjir: 150, gerobak: 100, slot: { pinjam: 200, menang: 300, kalah: 700, utang: 200 }, kampung: 500, dodi: 300,
   atap: 400, jual: 200, iuran: 100, pengumpul: 500, jatah: 200, kabar: 250, bukti: 4, nama: 8, jejak: 3,
-  tamat: { bongkar: [300, 500], damai: [500, 750], ikut: [500, 750] },      // [uang, utang yang hilang]
+  tamat: { bongkar: [300, 500], damai: [500, 750], ikut: [2500, 750] },      // [uang, utang yang hilang]
   ending: { terusir: 1250, sisa: 200, nama: 2, utang: 500, naik: 500, sehat: 3 }, koper: { sehat: 4, utang: 2000, uang: 1500 },
 };
 const B = BABAK, layar = (t) => ['layar', t], q = (g) => (g.s.cerita.q ??= {});
@@ -160,7 +160,7 @@ const penagihan = (g) => {
         return epilog(g, [layar('Kamu naik ke bangku warung dan membacakan catatannya. Nama, jumlah, tanggal. Lalu nama yang sama, jumlah yang sama, tanggal yang lain.'), ['warga', 'Itu utang saya. Itu sudah saya bayar.'], ['sum', 'Saya juga.'], layar('Pintu yang kemarin tidak dibuka, sekarang terbuka. Senter Pak RT menyala.'), ['rt', 'Saya ketua RT di sini. Kalau ada yang tanya siapa yang melapor, bilang saja saya.'], layar('Rompal melihat sekeliling. Untuk pertama kalinya dia tidak tersenyum.'), ['rompal', 'Abang cuma pegawai.'], layar(`Barang-barang diturunkan dari gerobak. Uang di dalam tas dibagikan kembali, ${rp(T.bongkar[0])} untukmu.${h ? ` Di bukunya, ${rp(h)} utangmu ternyata tidak pernah ada.` : ''}`), layar('Ponsel Rompal berdering terus dan dia tidak berani mengangkatnya.')]);
       } },
       { t: 'Bayar jalan damai', harga: T.damai[0], aksi: () => { pilih(g, 'penagihan', 'damai'); g.bayar(T.damai[0], 'Jalan damai'); hapusUtang(g, T.damai[1]); return epilog(g, [layar('Kamu menyerahkan amplop. Rompal mencoret namamu dan mempersilakanmu lewat, seperti penerima tamu.'), layar('Kasur Dodi tetap diangkat. Kalian berpapasan. Dia yang menunduk duluan.')]); } },
-      { t: 'Ikut Bang Rompal', kunci: s.jejakKotor < B.jejak && 'Dia belum percaya padamu', aksi: () => { pilih(g, 'penagihan', 'ikut'); g.dapat(T.ikut[0], 'Dari Bang Rompal'); hapusUtang(g, T.ikut[1]); g.namaBaik(-3); s.jejakKotor += 2; return epilog(g, [['rompal', 'Nah. Pegang ini.'], layar('Kamu memegang ujung gerobak. Bu Tini melihatmu, lalu mengambil gelas teh yang biasa kamu pakai dan memasukkannya ke gerobak.'), ['tini', 'Bawa sekalian.']]); } },
+      { t: 'Ikut Bang Rompal', kunci: s.jejakKotor < B.jejak && 'Dia belum percaya padamu', aksi: () => { pilih(g, 'penagihan', 'ikut'); g.dapat(T.ikut[0], 'Dari Bang Rompal'); hapusUtang(g, T.ikut[1]); g.namaBaik(-3); s.jejakKotor += 2; return epilog(g, [['rompal', 'Nah. Pegang ini.'], layar(`Amplopnya tebal, ${rp(T.ikut[0])}. Kamu tidak bertanya itu uang siapa.`), layar('Kamu memegang ujung gerobak. Bu Tini melihatmu, lalu mengambil gelas teh yang biasa kamu pakai dan memasukkannya ke gerobak.'), ['tini', 'Bawa sekalian.']]); } },
       { t: 'Pergi sebelum subuh', aksi: () => { pilih(g, 'penagihan', 'pergi'); g.namaBaik(-2); return epilog(g, [layar('Kamu menunggu sampai semua sibuk, lalu menarik koper lewat belakang. Rodanya berbunyi di tiap sambungan ubin.'), layar('Satu lampu menyala. Lalu dimatikan lagi, pura-pura tidak mendengar.')]); } }],
   };
 };
