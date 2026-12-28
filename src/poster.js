@@ -127,8 +127,8 @@ function butir(g) {
   g.save(); g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(c, 'repeat'); g.fillRect(0, 0, LEBAR, TINGGI); g.restore();
 }
 
-/** @param isi { id, foto, orang, gambar, teks, angka: [[nama, nilai]...], pemeran, laman } gambar: buatan sendiri, menggantikan foto dan orang. */
-export function gambarPoster({ id, foto, orang, gambar, teks, angka, pemeran, laman }) {
+/** @param isi { id, foto, orang, gambar, teks, angka: [[nama, nilai]...], pemeran, teori, laman } gambar: buatan sendiri, menggantikan foto dan orang. */
+export function gambarPoster({ id, foto, orang, gambar, teks, angka, pemeran, teori, laman }) {
   const P = POSTER[id], w = P.warna, [c, g] = makeCanvas(LEBAR, TINGGI); g.fillStyle = w[0]; g.fillRect(0, 0, LEBAR, TINGGI);
   if (gambar) pasangGambar(g, gambar, P.turun ?? 0); else { g.drawImage(cetakWarna(foto, w), 0, 0); P.belakang?.(g, w); }
   const atas = g.createLinearGradient(0, 0, 0, 620); atas.addColorStop(0, w[0]); atas.addColorStop(1, `${w[0]}00`); g.fillStyle = atas; g.fillRect(0, 0, LEBAR, 620);
@@ -138,7 +138,7 @@ export function gambarPoster({ id, foto, orang, gambar, teks, angka, pemeran, la
   g.textAlign = 'left'; g.font = '700 38px Figtree, sans-serif'; const baris = bungkus(g, teks, ISI), y = 1404 - (baris.length - 1) * 50;
   const bawah = g.createLinearGradient(0, y - 330, 0, y + 20); bawah.addColorStop(0, `${w[0]}00`); bawah.addColorStop(.75, `${w[0]}e0`); bawah.addColorStop(1, w[0]); g.fillStyle = bawah; g.fillRect(0, y - 330, LEBAR, TINGGI); g.fillStyle = '#fff'; baris.forEach((b, i) => g.fillText(b, M, y + i * 50));
   const l = ISI / angka.length; angka.forEach(([n, v], i) => { const x = M + i * l; g.fillStyle = w[3]; let q = 58; do g.font = `${q}px ${FONT}`; while (g.measureText(v).width > l - 24 && (q -= 2)); g.fillText(v, x, 1496); g.fillStyle = '#fff'; g.font = '700 26px Figtree, sans-serif'; g.fillText(n, x, 1532); });
-  g.fillStyle = 'rgba(255, 255, 255, .78)'; g.font = '500 23px Figtree, sans-serif'; g.fillText(pemeran, M, 1586); g.textAlign = 'right'; g.fillText(laman, LEBAR - M, 1586); butir(g); return c;
+  g.fillStyle = 'rgba(255, 255, 255, .78)'; g.font = '500 23px Figtree, sans-serif'; if (teori) { g.fillStyle = w[3]; g.font = '700 25px Figtree, sans-serif'; } g.fillText(teori ?? pemeran, M, 1586); g.fillStyle = 'rgba(255, 255, 255, .78)'; g.font = '500 23px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText(laman, LEBAR - M, 1586); butir(g); return c;
 }
 
 /** Gambar buatan sendiri untuk ending ini, atau null. Daftarnya ditulis tools/build.mjs. */
