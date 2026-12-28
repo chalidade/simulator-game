@@ -1,3 +1,4 @@
+import { petiTanah, siapkanAtap } from './atap.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, FONT, acak, benihkan, board, kakiDinding, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
@@ -327,6 +328,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
     ghost.position.z = -19.2 + Math.sin(clock * .9) * .04;
   }
   // tabrakan dicari per petak 8 meter, bukan ke seluruh kota
+  solid.push(...petiTanah()); siapkanAtap(solid);
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;

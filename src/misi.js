@@ -145,7 +145,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     return adegan([
       { lama: 3.4, teks: TALI[0], cahaya: 4, hitam: .3, dari: sekitar(d, 2.0, 1.0, .8), ke: sekitar(d, 1.8, .9, .72), lihat: () => [kaki.x, .42, kaki.z], fov: [42, 39], tiap: jalan(true), saat: [[2.7, () => { lepas = .01; }]] },
       { lama: 3, teks: TALI[1], cahaya: 4, dari: sekitar(d, 2.3, 1.5, 1.2), ke: sekitar(d, 2.1, 1.3, 1.45), lihat: () => [d.position.x, 1.0 + .2 * (1 - k), d.position.z], fov: [48, 42], rasa: () => [[d, 'senyum', .8, hero]], tiap: jalan(false), saat: [[.9, () => d.stand()]] },
-    ]).then(() => { scene.remove(tali); for (const o of [...lilit, simpul, ...ekor]) o.geometry.dispose(); bahan.dispose(); d.stand(); });
+    ]).then(() => { scene.remove(tali); for (const o of [...lilit, simpul, ...ekor]) o.geometry.dispose(); bahan.dispose(); bungkuk(d, 0); d.stand(); });
   }
   /** Om Gun di terminal: sebelum tawarannya, dan sesudah jawabanmu. */
   function adeganGun(nama) {

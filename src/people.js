@@ -393,8 +393,11 @@ export function genggam(person, sisi, jari, telapak, lentur, rapat = 0) {
 }
 /** Bungkukkan badan ke depan sesudah animasinya jalan: k 0 tegak, 1 tangan sampai ke mata kaki. */
 export function bungkuk(person, k) {
-  if (k <= 0) return; siapkan(person); const B = person.bones, rantai = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].filter((n) => B[n]);
+  // tulang yang tidak digerakkan animasi tidak kembali sendiri, jadi bungkukan sebelumnya dilepas dulu
+  for (const [b, asal, hasil] of person.tekuk ?? []) if (Math.abs(b.quaternion.dot(hasil)) > .999999) b.quaternion.copy(asal); person.tekuk = null;
+  if (k <= 0) return; siapkan(person); const B = person.bones, rantai = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].filter((n) => B[n]); const awal = rantai.map((n) => [B[n], B[n].quaternion.clone()]);
   for (let i = 0; i + 1 < rantai.length; i++) { const a = [.62, .95, 1.15, 1.0][i]; point(person, rantai[i], rantai[i + 1], [0, Math.cos(a), Math.sin(a)], k); }
+  person.tekuk = awal.map(([b, q]) => [b, q, b.quaternion.clone()]);
 }
 
 /** Letakkan benda pipih di telapak, mukanya menghadap pemegangnya: tegak searah jari, atau diputar `miring` radian dari situ. */
