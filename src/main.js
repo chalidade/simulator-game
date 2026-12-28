@@ -76,7 +76,7 @@ import { denganNasib, warungTutup } from './nasib-warga.js';
 import { adeganAkhir } from './adegan-akhir.js';
 import { atapDekat, buatAtap, burungKakek, questAtap } from './atap.js';
 import { buatCegat } from './cegat.js';
-import { buatKegiatan, jenisKegiatan } from './kegiatan.js';
+import { buatKegiatan, jenisKegiatan, kegiatanPendek } from './kegiatan.js';
 import { ENDING, isiKoper, malamPenagihan } from './babak.js';
 import { pagi, titikCerita } from './cerita.js';
 import { buatRadio } from './radio.js';
@@ -84,7 +84,7 @@ import { buatLensa } from './lensa.js';
 import { hitungDiBrowser } from './hitung.js';
 import { buatSimpanan } from './simpanan.js';
 import { isiSimpanan } from './layar-simpanan.js';
-import { air, ambience, mesin, play, setSound, startSound } from './sound.js';
+import { air, ambience, mesin, play, setSound, startSound, tetes } from './sound.js';
 
 const SIMPAN = 'gang-sempit-hari-1', bolehKasar = () => { try { return localStorage.getItem('gang-sempit-kasar') !== '0'; } catch { return true; } };
 const PENUMPANG = ['sinta', 'wati', 'slamet', 'raka'];
@@ -545,7 +545,7 @@ async function start(panas) {
   async function ajak(node, siapa = null) {
     if (!node || bicara.aktif) return;
     bicara.siapa = bicara.sorot = siapa; $('#ajak').hidden = true;
-    await dialog(g, node, { ucap: (id, lama, teks) => { if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (nama === 'cegat-turun' ? cegat.adegan() : nama === 'atap-tangkap' ? adeganTangkap() : /^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa }) });
+    await dialog(g, node, { ucap: (id, lama, teks) => { if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (nama === 'cegat-turun' ? cegat.adegan() : nama === 'atap-tangkap' ? adeganTangkap() : /^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke, pendek) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa, pendek }) });
     bicara.siapa = bicara.sorot = null; hadir.selesai(); simpan();
     if (larut && !g.s.tamat) { larut = false; if (naik) turun(); if (bis) { bis.c.isi = false; bis = null; } await gelap('24.00', 700, () => { hero.position.copy(bangun); }); await ajak(DIALOG.telepon(g)); }
   }
@@ -726,10 +726,10 @@ async function start(panas) {
     boleh: () => !misi.kini && !naik && !bis && !kejar && !g.s.buron && hero.state === 'free' && !g.penuh() && !(hero.position.x < world.room.x1 && hero.position.x > world.room.x0 && hero.position.z > world.room.z0 && hero.position.z < world.room.z1) });
   const terangnya = renderer.toneMappingExposure, adegan = buatAdegan({ camera, pandang, orang: (id) => (id === 'kamu' ? hero : warga[id]) }), musikTegang = buatMusikTegang(), jejakMisi = buatJejakMisi(scene);
   let jamSemu = null; const jamTampak = () => (jamSemu === null ? g.jam() : jamSemu / 60);
-  const kegiatan = buatKegiatan({ scene, props, hero, warga, pandang, naikkan, putar: async (d) => { const s = sibuk; sibuk = true; await adegan.putar(d); sibuk = s; }, jamLihat: (m) => { jamSemu = m; }, lingkungan: () => scene.environment, adeganKe: () => adegan.shot?.[0] ?? 0 });
+  const kegiatan = buatKegiatan({ scene, props, hero, warga, pandang, naikkan, putar: async (d) => { const s = sibuk; sibuk = true; await adegan.putar(d); sibuk = s; }, jamLihat: (m) => { jamSemu = m; }, gemercik: tetes, lingkungan: () => scene.environment, adeganKe: () => adegan.shot?.[0] ?? 0 });
   /** Jam dilompati: perlihatkan yang dikerjakan. Mengembalikan false kalau harus memakai layar gelap biasa. */
   async function lompatWaktu(teks, dari, ke, lain) {
-    if (naik || bis || laga.panas || kejar || g.s.tamat) return false; const j = jenisKegiatan(teks, lain), n = (g.s.tonton ??= {})[j] ?? 0; if (!await kegiatan.putar(j, { dari, ke, kali: n })) return false; g.s.tonton[j] = n + 1; return true;
+    if (naik || bis || laga.panas || kejar || g.s.tamat) return false; const j = lain?.pendek ? lain.ada === undefined ? kegiatanPendek(teks) : lain.ada : jenisKegiatan(teks, lain); if (!j) return false; const n = (g.s.tonton ??= {})[j] ?? 0; if (!await kegiatan.putar(j, { dari, ke, kali: n })) return false; g.s.tonton[j] = n + 1; return true;
   }
   const mainkan = Object.assign(async (daftar) => { const s = sibuk; sibuk = true; keys.clear(); hero.move(0, 0); await adegan.putar(daftar); sibuk = s; }, { di: () => adegan.di });
   const teleponRumah = buatTeleponRumah({ mainkan, hero, props, cahayaLangit: sky.light });
