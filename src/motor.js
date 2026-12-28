@@ -15,7 +15,9 @@ export const MODEL = {
   'mobil-keluarga': { jenis: 'mobil', klip: 'Drive', tamu: ['SitIdle', 1], titik: [1.32, 0, -1.32], r: .88, panjang: 4.4, dekat: 2.4, samping: -1.5 },
   becak: { jenis: 'becak', klip: 'Pedal', tamu: ['SitIdle', 0], titik: [.62, -.65], r: .5, panjang: 2.5, dekat: 1.8, samping: 1 },
 };
-const PUTAR = new THREE.Vector3();
+const PUTAR = new THREE.Vector3(), TAPAK = new THREE.Vector3(), ATAS = new THREE.Vector3(0, 1, 0), DEPAN = new THREE.Vector3(0, 0, 1);
+const PEGAS = { angguk: [10, .42], ayun: [13, .32], miring: [7.5, .8] };      // [kekakuan, redaman]: redaman di bawah 1 membuatnya berayun sedikit lalu diam
+const REBAH = 1.32;       // rad; motor tergeletak di sisi kanannya
 const LAMA_BELOK = { motor: .17, mobil: .2, becak: .24 };      // detik; setang mengikuti tombol dengan awal dan akhir yang lembut
 
 /** Kendaraan yang dikendarai pemain: motor, mobil, atau becak. Tidak tahu soal uang atau pesanan. */
@@ -23,8 +25,10 @@ export class Motor {
   /** rupa: [nama model, warna cat] */
   constructor(props, rupa) {
     this.object = new THREE.Group(); this.badan = new THREE.Group(); this.object.add(this.badan); this.object.visible = false; this.props = props; this.dipakai = false; this.rupa(rupa);
-    this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = this.lajuBelok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0;
+    this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = this.lajuBelok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0; this.gas = 0; this.jalan = 0; this.rebah = 0; this.tenang();
   }
+  /** Suspensi dan badan pengendara kembali diam. */
+  tenang() { this.gerak = { angguk: [0, 0], ayun: [0, 0], miring: [0, 0] }; this.dorong = 0; this.vLama = this.v; this.napak = this.dipakai && this.model?.jenis === 'motor' ? 1 : 0; }
   rupa([nama, warna]) {
     this.ingin = [nama, warna]; if (!this.props.rakitan[nama]) nama = 'motor-matic';
     if (this.nama !== nama) {
@@ -35,16 +39,16 @@ export class Motor {
     this.bentuk.cat.color.set(warna);
   }
   /** Standar dilipat saat dinaiki, diturunkan saat ditinggal. */
-  pakai(ya) { if (ya === this.dipakai) return; this.dipakai = ya; standar(this.bentuk.g, !ya); this.segarkan(); }
+  pakai(ya) { if (ya === this.dipakai) return; this.dipakai = ya; standar(this.bentuk.g, !ya); if (ya) this.jatuh = false, this.rebah = 0; this.tenang(); this.segarkan(); }
   /** Ganti ke model yang diminta kalau sudah terunduh dan sedang tidak dinaiki. */
   segarkan() { if (!this.dipakai && this.ingin[0] !== this.nama && this.props.rakitan[this.ingin[0]]) this.rupa(this.ingin); }
-  taruh(x, z, h) { Object.assign(this, { x, z, h, v: 0, belok: 0, lajuBelok: 0, miring: 0, y: tinggi(x, z) }); this.#pasang(0); }
+  taruh(x, z, h) { Object.assign(this, { x, z, h, v: 0, belok: 0, lajuBelok: 0, miring: 0, gas: 0, rebah: 0, jatuh: false, y: tinggi(x, z) }); this.tenang(); this.#pasang(0); }
   /** Titik-titik tengah lingkaran tabrakannya. */
   badanDi() { return this.model.titik.map((e) => ({ x: this.x + Math.sin(this.h) * e, z: this.z + Math.cos(this.h) * e })); }
 
   /** gas -1..1, belok -1..1 (positif ke kanan). geser(p, r) mendorong titik keluar dari tembok. Mengembalikan keras benturan. */
   update(dt, gas, belok, kosong, geser, lincah = 1) {
-    const roda2 = this.model.jenis === 'motor', M = roda2 ? ATUR.motor : ATUR.setir[this.model.jenis], maks = kosong ? M.dorong : M.maks, v0 = this.v;
+    const roda2 = this.model.jenis === 'motor', M = roda2 ? ATUR.motor : ATUR.setir[this.model.jenis], maks = kosong ? M.dorong : M.maks, v0 = this.v; if (roda2) gas = this.gas += (gas - this.gas) * (1 - Math.exp(-dt * (Math.abs(gas) < Math.abs(this.gas) ? 14 : 7)));      // putaran gas dan tarikan rem tidak langsung penuh
     if (gas > 0) this.v += (this.v < 0 ? M.rem : M.gas * (1 - this.v / (maks + .01))) * gas * dt; else if (gas < 0) this.v = this.v > .2 ? Math.max(0, this.v + M.rem * gas * dt) : Math.max(-M.mundur, this.v + 3 * gas * dt); else this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 1.6 * dt);
     if (this.v > maks) this.v = Math.max(maks, this.v - 6 * dt);
     // pegas teredam: tombol yang hanya bisa penuh atau lepas tetap terasa seperti setang yang diputar pelan
@@ -57,13 +61,28 @@ export class Motor {
     for (const e of this.model.titik) { const p = { x: this.x + dx + sx * e, z: this.z + dz + sz * e }, a = p.x, b = p.z; geser(p, this.model.r); dx += p.x - a; dz += p.z - b; }
     this.x += dx; this.z += dz;
     let benturan = 0;
-    if (dx || dz) { const maju = ((this.x - x0) * sx + (this.z - z0) * sz) / Math.max(dt, .001); if (Math.abs(maju) < Math.abs(this.v)) { this.v = Math.abs(maju) < .3 ? 0 : maju; benturan = Math.abs(v0) - Math.abs(this.v); } }
+    if (dx || dz) { const maju = ((this.x - x0) * sx + (this.z - z0) * sz) / Math.max(dt, .001); if (Math.abs(maju) < Math.abs(this.v)) { this.v = Math.abs(maju) < .3 ? 0 : maju; benturan = Math.abs(v0) - Math.abs(this.v); this.gerak.angguk[1] += Math.min(1.1, benturan * .13); } }
     this.#pasang(dt); return benturan;
   }
+  /** Tidak sedang dikendarai: rebah setelah jatuh, atau diam di standarnya. */
+  diamkan(dt) { const t = this.jatuh ? 1 : 0; if (this.dipakai || this.rebah === t) return; this.rebah = t ? Math.min(1, this.rebah + dt * 2.6) : 0; this.#pasang(dt); }
+  /** Sentakan dari jalan: lubang, polisi tidur, trotoar. kuat: 0..1 */
+  sentak(kuat) { this.gerak.ayun[1] -= kuat * .9; this.gerak.angguk[1] += kuat * .5; }
+  #pegas(nama, tuju, dt) { const p = this.gerak[nama], [w, z] = PEGAS[nama]; for (let sisa = Math.min(dt, .1); sisa > 0; sisa -= .008) { const h = Math.min(sisa, .008); p[1] += (w * w * (tuju - p[0]) - 2 * z * w * p[1]) * h; p[0] += p[1] * h; } return p[0]; }
   #pasang(dt) {
-    const roda2 = this.model.jenis === 'motor', setang = roda2 ? -this.belok * .5 / (1 + Math.abs(this.v) * .35) : this.sudut ?? 0;
-    this.y += (tinggi(this.x, this.z) - this.y) * Math.min(1, dt * 14); this.miring += ((roda2 ? this.belok * Math.min(1, Math.abs(this.v) / 7) * .42 : 0) - this.miring) * (1 - Math.exp(-dt * 9));
-    this.object.position.set(this.x, this.y, this.z); this.object.rotation.set(0, this.h, 0); this.badan.rotation.z = this.miring;
+    const roda2 = this.model.jenis === 'motor', laju = Math.abs(this.v), setang = roda2 ? -this.belok * .5 / (1 + laju * .35) : this.sudut ?? 0, y0 = this.y;
+    this.y += (tinggi(this.x, this.z) - this.y) * Math.min(1, dt * 14); this.jalan += laju * dt;
+    if (roda2 && dt) {
+      // percepatan yang dihaluskan: mengerem membuat depan menunduk, menarik gas membuatnya mendongak
+      this.dorong += ((this.v - this.vLama) / dt - this.dorong) * (1 - Math.exp(-dt * 12)); this.vLama = this.v; if (Math.abs(this.y - y0) / dt > .5) this.sentak(Math.min(.35, Math.abs(this.y - y0) * 1.6));
+      this.napak += ((laju < .9 ? 1 : 0) - this.napak) * (1 - Math.exp(-dt * (laju < .9 ? 6 : 9)));      // berhenti: kaki kiri turun menahan motor
+      const kasar = Math.min(1, laju / 8) * (Math.sin(this.jalan * 2.9) * .5 + Math.sin(this.jalan * 7.3 + 1) * .3), goyah = laju > .3 && laju < 2.5 ? Math.sin(this.jalan * 3.1) * .02 : 0;
+      this.#pegas('angguk', THREE.MathUtils.clamp(-this.dorong * .0042, -.03, .045) + kasar * .0025, dt); this.#pegas('ayun', kasar * .008 - Math.min(.012, Math.abs(this.miring) * .03), dt);
+      // semakin kencang dan semakin tajam beloknya, semakin rebah, seperti menahan gaya keluar
+      this.miring = this.#pegas('miring', this.dipakai ? this.belok * Math.min(1, laju / 6.5) * .56 + goyah - this.napak * .055 : 0, dt);
+    } else if (!roda2) this.miring += -this.miring * (1 - Math.exp(-dt * 9));
+    this.object.position.set(this.x, this.y, this.z); this.object.rotation.set(0, this.h, 0);
+    this.badan.rotation.set(roda2 ? this.gerak.angguk[0] : 0, 0, this.miring + this.rebah * REBAH); this.badan.position.y = (roda2 ? Math.max(-.03, Math.min(.03, this.gerak.ayun[0])) : 0) + this.rebah * .16;
     for (const s of this.setang) s.rotation.y = setang; if (this.setir) this.setir.rotation.z = -setang * 3;
     for (const [r, jari] of this.roda) r.rotation.x = (r.rotation.x + this.v * dt / jari) % (Math.PI * 2);
     if (this.pedal) { this.kayuh = (this.kayuh + this.v * dt / this.info.wheelRadius[1] / 2.35 / (Math.PI * 2) + 1) % 1; this.pedal.rotation.x = -4.169 + this.kayuh * Math.PI * 2; }
@@ -73,7 +92,15 @@ export class Motor {
     const klip = orang.info[orang.current], asal = Array.isArray(klip.seat) ? klip.seat : [0, klip.seat, klip.back], s = orang.look?.height ?? 1, kursi = (this.model.kursi ? this.info[tamu ? 'pillion' : 'seat'] : tamu ? this.model.tamu[1] === null ? null : this.info.passengers[this.model.tamu[1]] : this.nama === 'mobil-keluarga' ? this.info.seat : null) ?? asal, o = orang.object;
     if (this.pedal && !tamu) { const a = orang.actions.Pedal; a.timeScale = 0; a.time = this.kayuh * orang.info.Pedal.duration; }
     const depan = tamu && this.model.jenis === 'becak'; PUTAR.set((depan ? 0 : kursi[0]) - asal[0] * s, kursi[1] - asal[1] * s, kursi[2] - asal[2] * s - (tamu && this.model.jenis === 'motor' ? MUNDUR : 0)); let h = this.h;
-    if (depan) { const p = this.setang[0].getWorldPosition(new THREE.Vector3()), c = Math.cos(this.h), d = Math.sin(this.h), lx = (p.x - this.x) * c - (p.z - this.z) * d, lz = (p.x - this.x) * d + (p.z - this.z) * c; PUTAR.x -= lx; PUTAR.z -= lz; PUTAR.applyAxisAngle(o.up, this.sudut); PUTAR.x += lx; PUTAR.z += lz; h += this.sudut; }      // kabin depan ikut berbelok
-    const sx = Math.sin(this.h), sz = Math.cos(this.h); o.position.set(this.x + PUTAR.x * sz + PUTAR.z * sx, this.y + PUTAR.y, this.z - PUTAR.x * sx + PUTAR.z * sz); o.rotation.set(0, h, this.miring);
+    if (depan) { const p = this.setang[0].getWorldPosition(new THREE.Vector3()), c = Math.cos(this.h), d = Math.sin(this.h), lx = (p.x - this.x) * c - (p.z - this.z) * d, lz = (p.x - this.x) * d + (p.z - this.z) * c; PUTAR.x -= lx; PUTAR.z -= lz; PUTAR.applyAxisAngle(ATAS, this.sudut); PUTAR.x += lx; PUTAR.z += lz; h += this.sudut; }      // kabin depan ikut berbelok
+    // ikut badan motornya: miring, menunduk, dan mengayun
+    o.position.copy(PUTAR).applyQuaternion(this.badan.quaternion).add(this.badan.position).applyAxisAngle(ATAS, this.h); o.position.x += this.x; o.position.y += this.y; o.position.z += this.z; o.quaternion.setFromAxisAngle(ATAS, h).multiply(this.badan.quaternion);
+    if (this.model.jenis === 'motor') this.#lenturkan(orang, tamu);
+  }
+  /** Badan pengendara tidak menempel kaku: condong saat ngebut, terdorong saat mengerem, tegak lagi melawan miringnya motor. */
+  #lenturkan(orang, tamu) {
+    const g = orang.sway; if (!g) return; const laju = Math.min(1, Math.abs(this.v) / 9), a = THREE.MathUtils.clamp(this.dorong, -9, 6);
+    g.pitch = laju * (tamu ? .05 : .13) - a * (tamu ? .014 : .011) - this.gerak.ayun[1] * .12; g.roll = -this.miring * .38;
+    const kiri = !tamu && orang.holds?.[2]; if (!kiri) return; kiri.asal ??= kiri.at.clone(); TAPAK.set(.33, .1 - this.badan.position.y, .02).applyAxisAngle(DEPAN, -this.miring); kiri.at.copy(kiri.asal).lerp(TAPAK, this.napak); kiri.at.y += Math.sin(this.napak * Math.PI) * .05;
   }
 }
