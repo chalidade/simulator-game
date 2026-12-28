@@ -32,7 +32,7 @@ function poreTexture() {
   return heightTexture((x, y) => {
     let a = 1e9, b = 1e9;
     for (const [px, py] of dots) {
-      const d = Math.hypot(wrap(x - px), wrap(y - py));
+      const u = wrap(x - px), v = wrap(y - py), d = Math.sqrt(u * u + v * v);
       if (d < a) { b = a; a = d; } else if (d < b) b = d;
     }
     return Math.min((b - a) / 5, 1) * 0.7 + 0.3 * Math.min(a / 3, 1);
@@ -112,20 +112,20 @@ function addShine(shader) {
 }
 
 const refined = new WeakSet();
+const textures = {}; // drawn once and shared by every character on the page
 
 /**
  * Upgrade the materials of a loaded character.glb in place. Safe to call again, for example after
  * cloning materials to recolour them: three.js does not copy shader changes to a clone.
  */
 export function refineMaterials(root) {
-  const textures = {};
   root.traverse((o) => {
     if (!o.isMesh) return;
-    for (const m of [o.material].flat()) refine(m, textures);
+    for (const m of [o.material].flat()) refine(m);
   });
 }
 
-function refine(m, textures) {
+function refine(m) {
   if (refined.has(m)) return;
   if (m.map) m.map.anisotropy = 8;
   if (m.name === 'Skin') {

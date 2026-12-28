@@ -6,7 +6,7 @@ let daftar = {}, kini = null, mulaiKini = 0, giliran = 0, volume = 1, pintu = tr
 /** Dodi biasanya bicara dari balik pintu kamarnya; di misi dia di depanmu. */
 export const dodiDiLuar = (ya) => { pintu = !ya; };
 try { volume = Number(localStorage.getItem(SIMPAN) ?? 1); } catch { /* private window */ }
-if (DARI) fetch(`${DARI}daftar.json`).then((r) => (r.ok ? r.json() : {})).then((d) => { daftar = d; }).catch(() => { /* dibuka dari berkas: tanpa suara tokoh */ });
+if (DARI) fetch(`${DARI}daftar.json${globalThis.ASET ? `?v=${ASET.suara}` : ''}`).then((r) => (r.ok ? r.json() : {})).then((d) => { daftar = d; }).catch(() => { /* dibuka dari berkas: tanpa suara tokoh */ });
 
 const ambil = (berkas, ctx) => { if (!isi.has(berkas)) isi.set(berkas, fetch(DARI + berkas).then((r) => { if (!r.ok) throw new Error(berkas); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { isi.delete(berkas); return null; })); return isi.get(berkas); };
 const cari = (siapa, teks) => daftar[`${siapa}|${teks}`];

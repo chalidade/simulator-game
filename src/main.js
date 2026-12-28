@@ -61,6 +61,7 @@ import { aturCuaca, jalan, pasangFoto } from './bahan.js';
 import { cuacaPada } from './cuaca.js';
 import { buatPartikel } from './partikel.js';
 import { aturVolume, diamkan, dodiDiLuar, ngomong, volumeSuara } from './suara.js';
+import { sesudahSiap, siapkanPasang } from './pasang.js';
 import { LAMAN, bisaJemput, jemputSimpanan } from './laman.js';
 import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
 import { LEBAR, POSTER, TINGGI, angkaPoster, gambarPoster as gambarPosterEnding, gambarSendiri, idPoster, namaPoster, potretPemain } from './poster.js';
@@ -112,6 +113,7 @@ const arsip = buatSimpanan({ getItem: (k) => localStorage.getItem(k), setItem: (
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
 
 async function start(panas) {
+  siapkanPasang();
   const maju = (b) => { $('#muat').textContent = b < 1 ? `Mengunduh gang… ${Math.round(b * 100)}%` : 'Membangun gang…'; }; maju(0);
   const tubuh = ambilGlb('vendor/character-3d/character.glb'), barang = loadProps((b) => maju(b * .99)), langitnya = loadSky(); for (const p of [barang, langitnya]) p.catch(() => {});      // semuanya diunduh bersamaan
   const gltf = await tubuh;
@@ -946,7 +948,7 @@ async function start(panas) {
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
-  rupaBaru().catch(console.warn); deret.mulai(); motorMenyusul().catch(console.warn);
+  rupaBaru().catch(console.warn); deret.mulai(); motorMenyusul().catch(console.warn); sesudahSiap();
   window.game = { petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 

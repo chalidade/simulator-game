@@ -28,11 +28,14 @@ function pembaca(map) {
   return (u, v) => { u = u * map.repeat.x + map.offset.x; v = v * map.repeat.y + map.offset.y; u -= Math.floor(u); v -= Math.floor(v); if (map.flipY) v = 1 - v; const i = (Math.min(n - 1, Math.floor(v * n)) * n + Math.min(n - 1, Math.floor(u * n))) * 4; return warna.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace); };
 }
 
+/** Satu angka untuk satu kotak kecil di ruang, jauh lebih cepat daripada kunci berupa teks. s: sisi kotaknya, n: banyak kotak per sumbu. */
+const kunciTitik = (x, y, z, s, n) => ((Math.round(x / s) + n / 2) * n + Math.round(y / s) + n / 2) * n + Math.round(z / s) + n / 2;
+
 /** Nomor lapisan tiap titik: baju, kulit, dan rambut yang tidak menyambung tidak boleh ikut melebur jadi satu. */
 function lapisan(g) {
   const p = g.attributes.position, induk = Int32Array.from({ length: p.count }, (_, i) => i), sama = new Map();
   const akar = (i) => { while (induk[i] !== i) i = induk[i] = induk[induk[i]]; return i; };
-  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; if (sama.has(k)) induk[akar(i)] = akar(sama.get(k)); else sama.set(k, i); }
+  for (let i = 0; i < p.count; i++) { const k = kunciTitik(p.getX(i), p.getY(i), p.getZ(i), 1e-4, 131072); if (sama.has(k)) induk[akar(i)] = akar(sama.get(k)); else sama.set(k, i); }
   for (let t = 0; t < g.index.count; t += 3) { const a = akar(g.index.getX(t)); for (const q of [1, 2]) induk[akar(g.index.getX(t + q))] = a; }
   return akar;
 }
@@ -49,9 +52,9 @@ export function cetak(orang, gaya, halus) {
     for (const k of kelompok) {
       const mat = mats[k.materialIndex]; if (!mat || (mat.transparent && mat.opacity < .5)) continue;
       const baca = pembaca(mat.map), wakil = new Map(), ke = new Map();
-      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.36 * tinggiBadan ? kepala : .05, kunci = `${lapis(i)},${Math.round(V.x / s)},${Math.round(V.y / s)},${Math.round(V.z / s)}`; if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
+      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.36 * tinggiBadan ? kepala : .05, kunci = lapis(i) * 2 ** 33 + kunciTitik(V.x, V.y, V.z, s, 2048); if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
       const pernah = new Set();
-      for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const [a, b, c] = [0, 1, 2].map((q) => cari(g.index.getX(t + q))); if (a === b || b === c || a === c) continue; const id = [a, b, c].sort((x, y) => x - y).join(); if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
+      for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const [a, b, c] = [0, 1, 2].map((q) => cari(g.index.getX(t + q))); if (a === b || b === c || a === c) continue; const p = Math.min(a, b, c), r = Math.max(a, b, c), id = (p * 131072 + (a + b + c - p - r)) * 131072 + r; if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
     }
   });
   const bentuk = gaya.map((siap, n) => {
