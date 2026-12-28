@@ -89,6 +89,7 @@ export const dodiDibawa = (g, pilih) => ({
   ],
 });
 export const lepaskanDodi = (g, pilih) => ({
+  sesudah: 'misi-tali',
   baris: [['dodi', 'Bro? Gila lu. Lu beneran datang.'], ['kamu', 'Pelan. Bisa jalan?'], ['dodi', 'Kaki gue diikat pakai tali rafia. Bentar, gue lepasin dulu.']],
   pilihan: [
     { t: 'Pergi sekarang', aksi: () => ({ baris: [['dodi', 'Gue di belakang lu.']], selesai: () => pilih(false) }) },

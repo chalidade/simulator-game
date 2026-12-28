@@ -3,12 +3,13 @@ import { MISI, copetKena, dituduh, dodiDibawa, dodiKalah, dodiPulang, lepasPolis
 import { BUKA, CEPOT, DODI, PANIK, SEMBUNYI, TERIAK, TUTUP, YANTO, kejutan, sikapWarga, tiniMau } from './misi-suasana.js';
 import { buatBalap } from './balap.js';
 import { buatMarkas } from './markas.js';
+import { bungkuk, pose } from './people.js';
 import { rasakan, tatap } from './peran.js';
-import { GUN } from './adegan-teks.js';
+import { GUN, TALI } from './adegan-teks.js';
 import { TEMPAT, diGang, rute, tinggi } from './peta.js';
 
 const GUN_DI = [TEMPAT.terminal.di[0] + 1.1, TEMPAT.terminal.di[1] + .2];      // sama dengan letak orangnya di jalan.js
-const { hypot, atan2, sin, cos, min, max, PI } = Math, jepit = (x, a, b) => min(b, max(a, x)), belok = (a, b) => atan2(sin(b - a), cos(b - a));
+const { hypot, atan2, sin, cos, min, max, abs, PI } = Math, jepit = (x, a, b) => min(b, max(a, x)), belok = (a, b) => atan2(sin(b - a), cos(b - a));
 // lorong di antara lapak pasar: selalu bisa dilalui, lihat kota.js
 const LX = [-55, -49.6, -43.8, -38, -32.2, -26.4, -20.6], LZ = [16.2, 23.5, 30.5, 37.5, 44.4], dekatnya = (l, v) => l.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 const LUBANG = [-38, 24];      // jalan masuk pasar, tempat copetnya menghilang
@@ -133,8 +134,22 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     ];
   }
 
+  /** Dodi membungkuk, membuka simpul di kakinya, lalu berdiri. */
+  function lepasTali() {
+    const d = m?.dodi; if (!d) return; const tali = new THREE.Group(), bahan = new THREE.MeshStandardMaterial({ color: '#d8436f', roughness: .55 }), lilit = [0, 1, 2, 3].map((i) => { const l = new THREE.Mesh(new THREE.TorusGeometry(.215, .008, 6, 40).rotateX(PI / 2), bahan); l.scale.x = 1.16; l.position.y = i * .02; l.rotation.set((i % 2 - .5) * .1, 0, (i - 1.5) * .06); tali.add(l); return l; });
+    const simpul = new THREE.Mesh(new THREE.TorusKnotGeometry(.022, .008, 48, 6), bahan), ekor = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(.005, .004, .13, 6), bahan); e.position.set(s * .04, -.03, .235); e.rotation.set(-.5, 0, s * .7); return e; }); simpul.position.set(0, .03, .222); tali.add(simpul, ...ekor); scene.add(tali);
+    const kaki = new THREE.Vector3(), satu = new THREE.Vector3(); let T = 0, lepas = 0, k = 0; const mata = () => { d.object.updateMatrixWorld(true); d.bones.LeftFoot.getWorldPosition(kaki); d.bones.RightFoot.getWorldPosition(satu); return kaki.add(satu).multiplyScalar(.5); };
+    const jalan = (turun) => (t, dt) => { T += dt; d.update(dt); hero.move(0, 0); k = jepit(k + (turun ? dt : -dt) * 1.7, 0, 1); const s = k * k * (3 - 2 * k), g = sin(T * 13) * .035 * (lepas ? 0 : 1); bungkuk(d, min(1, s * (.97 + g))); pose(d, 'ikatan', s);
+      if (!lepas) { const a = mata(); tali.position.set(a.x, a.y + .13, a.z); tali.rotation.set(g * 1.4, d.heading, g * 2); simpul.scale.setScalar(1 + abs(g) * 9); } else { lepas = min(1, lepas + dt * 2.4); const u = lepas * lepas; tali.position.y = kaki.y + .13 - (kaki.y + .12) * u; lilit.forEach((l, i) => { l.scale.set(1.16 + u * (.12 + i * .07), 1, 1 + u * (.12 + i * .09)); l.position.y = i * .02 * (1 - u * .7); l.position.x = u * (i - 1.5) * .03; }); simpul.visible = false; ekor.forEach((e, i) => { e.rotation.x = -.5 - u; e.position.y = -.03 * (1 - u); e.position.x = (i ? 1 : -1) * (.03 + u * .1); }); } };
+    d.update(0); pose(d, 'ikatan', .001); mata();
+    return adegan([
+      { lama: 3.4, teks: TALI[0], cahaya: 4, hitam: .3, dari: sekitar(d, 2.0, 1.0, .8), ke: sekitar(d, 1.8, .9, .72), lihat: () => [kaki.x, .42, kaki.z], fov: [42, 39], tiap: jalan(true), saat: [[2.7, () => { lepas = .01; }]] },
+      { lama: 3, teks: TALI[1], cahaya: 4, dari: sekitar(d, 2.3, 1.5, 1.2), ke: sekitar(d, 2.1, 1.3, 1.45), lihat: () => [d.position.x, 1.0 + .2 * (1 - k), d.position.z], fov: [48, 42], rasa: () => [[d, 'senyum', .8, hero]], tiap: jalan(false), saat: [[.9, () => d.stand()]] },
+    ]).then(() => { scene.remove(tali); for (const o of [...lilit, simpul, ...ekor]) o.geometry.dispose(); bahan.dispose(); d.stand(); });
+  }
   /** Om Gun di terminal: sebelum tawarannya, dan sesudah jawabanmu. */
   function adeganGun(nama) {
+    if (nama === 'misi-tali') return lepasTali();
     const g = hari(), T = GUN[nama], buka = nama === 'gun-undang'; if (buka && g.s.misi.tonton.gun) return; const p = panggil('gun', ...GUN_DI, 0), diam = (t, dt) => gerak(p, 0, 0, 0, dt); p.heading = atan2(H.x - p.position.x, H.z - p.position.z); hero.heading = p.heading + PI;
     const kamu = (teks, rasa, lalu) => ({ lama: 5, teks, pudar: buka ? 0 : 1, get wajah() { return [hero, [-.36, .02, 1.05], [-.26, .02, .78]]; }, rasa: () => [[hero, rasa, .9, p]], saat: [[2.6, () => { rasakan(hero, lalu); if (!buka) tatap(hero, null); }]], tiap: diam });
     if (buka) g.s.misi.tonton.gun = true;
