@@ -4,6 +4,7 @@ import { MOBIL_PARKIR, PARKIRAN } from './data.js';
 import { bisaDicat } from './props.js';
 import { teras } from './gedung-data.js';
 import { BERDIAM, PEJALAN } from './keseharian.js';
+import { BAKUL } from './jajanan.js';
 import { buatDekat } from './dekat.js';
 import { LaluLintas, lingkar } from './lalu-lintas.js';
 import { Kerumunan, melangkah, titik } from './pejalan.js';
@@ -114,7 +115,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   for (const [x, z, h] of [[-40, 18, 0], [-46.5, 23.6, 3], [-34, 23.4, 3], [-28.5, 24, 2], [-41, 30.6, 0], [-30, 31, 1], [-52, 24, 3], [-36, 37.5, 3], [33, 1.4, 0], [38.6, 1.2, 0], [102, 72, 1], [108, 75, 4], [116, 60, 0], [121, 77, 2], [-91, 17.5, 0], [-90, 18.7, 0], [-89.2, 19.9, 0], [68.8, -34, -1.6], [68.8, -30, -1.6], [-25.2, 80.6, 3], [-79, 1.4, 2], [-10, -84, 1], [-4.5, -78, 3], [-1, -90, 5], [-24, -60, 0], [50, -6.1, 0], [-55.8, 23.9, -1.2]]) orang.push({ diam: true, x, z, h, rupa: orang.length % umum, skala: rnd(.93, 1.04), fase: 0 });
   for (const k of PEJALAN) { const l = tepi.filter(k.t); for (let i = 0; i < k.jumlah; i++) { const t = l[i % l.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(1.1, 1.5), rupa: (i * 3 + 1) % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05), jam: k.jam, bawa: k.bawa[i % k.bawa.length] }); } }
   for (const o of orang) if (o.t) { [o.x, o.z] = titik(o.t, o.s, o.o); o.h = o.t.datar ? o.arah * Math.PI / 2 : o.arah > 0 ? 0 : Math.PI; }      // jangan mulai bertumpuk di mulut gang
-  for (const k of BERDIAM) k.di.forEach(([x, z, h, gaya], i) => orang.push({ diam: true, tetap: true, x, z, h, gaya, lantai: teras(x, z, 1) || undefined, rupa: orang.length % umum, skala: 1, fase: 0, jam: k.jam, bawa: gaya === 10 ? null : k.bawa }));
+  for (const k of [...BERDIAM, ...BAKUL]) k.di.forEach(([x, z, h, gaya], i) => orang.push({ diam: true, tetap: true, x, z, h, gaya, lantai: teras(x, z, 1) || undefined, rupa: orang.length % umum, skala: 1, fase: 0, jam: k.jam, bawa: gaya === 10 ? null : k.bawa }));
   /** Barang bawaan: [bentuk, geser ke kiri, naik, maju] dari kaki orangnya. */
   const warnaBawa = (g, w) => { const c = new THREE.Color(w), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return satu(g); };
   const BAWA = { kresek: [K(warnaBawa(new THREE.SphereGeometry(.15, 10, 7).scale(1, 1.25, .75), '#e9e4da'), 14), -.27, .52, .04], karung: [K(warnaBawa(new THREE.SphereGeometry(.17, 10, 7).scale(1, 1.3, .8), '#c9302c'), 10), -.28, .5, .04], ransel: [K(warnaBawa(new THREE.BoxGeometry(.3, .42, .16), '#23304a'), 24), 0, 1.2, -.2], map: [K(warnaBawa(new THREE.BoxGeometry(.05, .26, .34), '#7a5230'), 14), -.27, .62, .02] };

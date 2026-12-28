@@ -55,7 +55,9 @@ export function toko(g) {
     });
   };
   return { baris: [['bos', 'Penjaga saya izin. Neneknya meninggal lagi, yang keempat. Kamu bisa menghitung kembalian?'], ['bos', `Delapan jam ${rp(T.upah)}, setengah hari ${rp(T.upah / 2)}. Salah kembalian, potong ${rp(T.potong)}.`]], pilihan: [
-    { t: 'Jaga delapan jam', kunci: tidakBisa(g, g.jam() + 8, 'toko'), aksi: mulai(8) }, { t: 'Jaga empat jam', kunci: tidakBisa(g, g.jam() + 4, 'toko'), aksi: mulai(4) }, { t: 'Belanja saja, tidak jadi' }] };
+    { t: 'Jaga delapan jam', kunci: tidakBisa(g, g.jam() + 8, 'toko'), aksi: mulai(8) }, { t: 'Jaga empat jam', kunci: tidakBisa(g, g.jam() + 4, 'toko'), aksi: mulai(4) },
+    ...[['Roti cokelat', 6, 'roti', 'Sensornya berbunyi waktu kamu lewat. Kamu sudah bayar, tapi tetap merasa bersalah.'], ['Nasi kepal, dimakan di teras', 9, null, 'Isinya ayam, kata bungkusnya. Bungkusnya dibuat jauh dari ayam.']].map(([t, harga, bawa, kata]) => ({ t, harga, pokok: true, kunci: bawa && g.s.koper.length >= 12 && 'Tasmu penuh', aksi: () => { g.bayar(harga, 'Minimarket', 'pokok'); if (bawa) g.ambil(bawa); else { g.lewat(5); g.makan(20); } return { baris: [['layar', kata]] }; } })),
+    { t: 'Lihat-lihat saja' }] };
 }
 
 // ---- jaga stand es teh ---------------------------------------------------------------
@@ -82,7 +84,8 @@ export function stand(g) {
     return rangkai(g, menit, isi.map((f) => (lanjut) => f(g, k, lanjut)), () => { g.lelah(T.lelah); const uang = T.pokok + T.perGelas * k.gelas; g.dapat(uang, 'Jaga stand es teh'); return { baris: [['bos', `${k.gelas} gelas. Pokoknya ${rp(T.pokok)}, komisinya ${rp(T.perGelas * k.gelas)}. ${k.gelas > 30 ? 'Besok datang lagi. Yang biasa jaga di sini malah minum sendiri.' : 'Lumayan. Kemarin yang jaga malah jual gelasnya.'}`]] }; });
   };
   return { baris: [['bos', `Jaga stand es teh, ${T.jam} jam. Pokoknya ${rp(T.pokok)}, tambah ${rp(T.perGelas)} tiap gelas.`], ['bos', 'Yang penting ingat pesanan orang. Mereka sendiri suka lupa.']], pilihan: [
-    { t: 'Jaga stand', kunci: tidakBisa(g, g.jam() + T.jam, 'stand'), aksi: mulai }, { t: 'Tidak dulu' }] };
+    { t: 'Jaga stand', kunci: tidakBisa(g, g.jam() + T.jam, 'stand'), aksi: mulai },
+    { t: 'Beli es teh', harga: 4, pokok: true, aksi: () => { g.bayar(4, 'Es teh', 'pokok'); g.lewat(3); g.makan(9); return { baris: [['bos', 'Manis, kan? Gulanya yang mahal. Tehnya cuma saksi.']] }; } }, { t: 'Tidak dulu' }] };
 }
 
 // ---- jualan keliling -----------------------------------------------------------------
