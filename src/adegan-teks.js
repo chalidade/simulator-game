@@ -38,6 +38,7 @@ export const BAPAK = {
 };
 
 /** Bos preman terminal. Kuncinya nama adegan di jalan.js. */
+export const TALI = [[null, 'Kaki Dodi diikat ke kursi dengan tali rafia. Simpulnya dua kali.'], [null, 'Talinya lepas. Kakinya kesemutan, tapi dia bisa berdiri.']];
 export const GUN = {
   'gun-undang': [[null, 'Semua orang di terminal menunduk waktu lewat di depan Om Gun, bos preman di sini.'], [null, 'Om Gun tahu namamu. Dia juga tahu nama ibumu.']],
   'gun-pegang': [[null, 'Sekarang orang-orang di terminal takut padamu. Mereka minggir waktu kamu lewat.']],

@@ -368,6 +368,8 @@ const POSES = {
   usap: [['Arm', 'ForeArm', [.22, -.5, .85], 'Right'], ['ForeArm', 'Hand', [-.32, 1, -.12], 'Right']],
   kerah: [['Arm', 'ForeArm', [.16, -.45, .9]], ['ForeArm', 'Hand', [-.14, .34, 1]]],
   tumpu: [['Arm', 'ForeArm', [.3, -1, .4], 'Left'], ['ForeArm', 'Hand', [-.05, -.85, 1], 'Left']],
+  // dua tangan di mata kaki, dipakai bersama `bungkuk`
+  ikatan: [['Arm', 'ForeArm', [.2, -.75, .75]], ['ForeArm', 'Hand', [-.42, -1, .22]]],
   tarik: [['Arm', 'ForeArm', [.22, -1, -.35], 'Right'], ['ForeArm', 'Hand', [.05, -1, -.3], 'Right']],
   // telentang di kasur: kaki lurus, tangan di samping badan (kepalanya di belakang arah hadap)
   baring: [['UpLeg', 'Leg', [.1, .02, 1]], ['Leg', 'Foot', [.04, -.03, 1]], ['Arm', 'ForeArm', [.42, .02, 1]], ['ForeArm', 'Hand', [-.1, .06, 1]]],
@@ -389,6 +391,12 @@ export function genggam(person, sisi, jari, telapak, lentur, rapat = 0) {
   if (lentur[3] !== undefined) for (let i = 1; i < 3; i++) B[`${t}Thumb${i}`]?.quaternion.setFromAxisAngle(sumbu, lentur[3]);
   b.updateMatrixWorld(true);
 }
+/** Bungkukkan badan ke depan sesudah animasinya jalan: k 0 tegak, 1 tangan sampai ke mata kaki. */
+export function bungkuk(person, k) {
+  if (k <= 0) return; siapkan(person); const B = person.bones, rantai = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].filter((n) => B[n]);
+  for (let i = 0; i + 1 < rantai.length; i++) { const a = [.62, .95, 1.15, 1.0][i]; point(person, rantai[i], rantai[i + 1], [0, Math.cos(a), Math.sin(a)], k); }
+}
+
 /** Letakkan benda pipih di telapak, mukanya menghadap pemegangnya: tegak searah jari, atau diputar `miring` radian dari situ. */
 export function pegangPipih(person, sisi, benda, tebal = .02, naik = .1, miring = 0) {
   const b = person.bones[`${sisi}Hand`], m = person.bones[`${sisi}HandMiddle1`], i = person.bones[`${sisi}HandIndex1`], k = person.bones[`${sisi}HandPinky1`]; person.object.updateMatrixWorld(true);

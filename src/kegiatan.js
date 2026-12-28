@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Character } from '../vendor/character-3d/character.js';
+import { buatAkhir } from './adegan-akhir.js';
 import { bahanFoto, makeCanvas, papanFoto, texture, FONT } from './bahan.js';
 import { Motor } from './motor.js';
 import { pegangPipih, pose } from './people.js';
@@ -44,7 +45,7 @@ const langitJam = (j, c) => { j = ((j % 24) + 24) % 24; const i = LANGIT.findInd
 /**
  * @param alat { scene, props, hero, warga, putar(daftar), pandang(a, d, max), jamLihat(menit | null), naikkan(orang, motor), lingkungan() }
  */
-export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan }) {
+export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, adeganKe = () => 0 }) {
   let L = null; const jarum = document.createElement('b'); jarum.className = 'jam'; jarum.hidden = true; document.querySelector('#adegan').append(jarum);
   const alat = (nama, s = 1) => { const g = new THREE.Group(); for (const { geometry, material } of props[nama] ?? []) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; m.userData.pinjam = true; g.add(m); } g.scale.setScalar(s); return g; };
   /** Salinan orang yang bisa digerakkan sendiri. */
@@ -181,6 +182,7 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
   const karung = () => alat('goods_sack'), dus = () => { const g = new THREE.Group(); kotak(g, .4, .28, .32, cat('#b98a55'), 0, .14, 0); kotak(g, .06, .284, .324, cat('#d8bd8d'), 0, .14, 0); return g; };
   const NASKAH = {
     tidur, emper, kantor, surat: mengantre, parkir, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, tulis: menulis, cuci: mencuci, makan: () => menyantap(false), kopi: () => menyantap(true), duduk: () => bersila(null, 'biasa'),
+    ...buatAkhir({ L: () => L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }),
     angkat: () => angkut(() => (L.acak % 2 && props.goods_sack?.length ? karung() : dus()), 5), galon: () => angkut(() => alat('water_gallon'), 1, 1),
   };
   function bubarkan() {
@@ -191,11 +193,11 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
     get kini() { return L?.jenis ?? null; },
     /** jenis dari jenisKegiatan; dari, ke: menit sejak tengah malam; kali: sudah berapa kali ditonton; tambah: potongan sendiri di akhir. */
     async putar(jenis, { dari, ke: sampai, kali = 0 } = {}) {
-      if (L || !NASKAH[jenis]) return false; const p = hero.position, tampak = hero.object.visible; L = { jenis, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir' };
+      if (L || !NASKAH[jenis]) return false; const p = hero.position, tampak = hero.object.visible; L = { jenis, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir', emper };
       try {
         let daftar = NASKAH[jenis](); if (kali) daftar = [{ ...daftar[0], lama: 2.4, pudar: daftar.length > 1 ? daftar.at(-1).pudar : daftar[0].pudar }]; const total = daftar.reduce((n, q) => n + q.lama, 0); let jalan = 0;
-        const tiap = (t, dt) => { hero.object.visible = false; jalan += dt; const m = dari + (sampai - dari) * THREE.MathUtils.smoothstep(min(1, jalan / total), 0, 1); jarum.textContent = `${String(floor(m / 60) % 24).padStart(2, '0')}.${String(floor(m % 60)).padStart(2, '0')}`; if (L.cahaya) L.cahaya(m / 60); else jamLihat(m); L.gerak?.(dt); }, latar = L.latar;
-        hero.object.visible = false; jarum.hidden = false; tiap(0, 0); await putar(daftar.map((q) => ({ lagu: .45, cahaya: 1.1, ...q, ...latar && { latar }, tiap, sesudah: () => L?.pasca?.() }))); return true;
+        const akhir = jenis.startsWith('akhir-'), latarnya = (q) => (latar && !q.luar ? latar : undefined); const tiap = (t, dt) => { hero.object.visible = false; jalan += dt; const m = dari + (sampai - dari) * THREE.MathUtils.smoothstep(min(1, jalan / total), 0, 1); jarum.textContent = `${String(floor(m / 60) % 24).padStart(2, '0')}.${String(floor(m % 60)).padStart(2, '0')}`; if (akhir) { L.cahaya?.(L.jam ?? 22); jamLihat((daftar[adeganKe()]?.jam ?? L.jam ?? 22) * 60); } else if (L.cahaya) L.cahaya(m / 60); else jamLihat(m); L.gerak?.(dt); }, latar = L.latar;
+        hero.object.visible = false; jarum.hidden = akhir; tiap(0, 0); await putar(daftar.map((q) => ({ lagu: .45, cahaya: 1.1, ...q, ...latarnya(q) && { latar }, ...q.luar && { pusat: [0, 0, -3], cahaya: undefined }, tiap, sesudah: () => L?.pasca?.() }))); return true;
       } catch (e) { console.warn('adegan kegiatan:', jenis, e); return false; } finally { hero.object.visible = tampak; bubarkan(); }
     },
   };

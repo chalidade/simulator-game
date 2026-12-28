@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-globalThis.document ??= { querySelector: () => null };
+globalThis.document ??= { querySelector: () => null, baseURI: 'http://localhost/' };
 const { jenisKegiatan, JENIS_KEGIATAN } = await import('../src/kegiatan.js');
 
 test('tulisan pilihan cocok dengan kegiatan yang diperlihatkan', () => {
