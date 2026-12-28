@@ -268,17 +268,6 @@ const PAGI = {
 };
 /** Percakapan pagi dari Babak 2 dan 3, atau null. Banjir dimainkan di pagi hari. */
 export function pagiBabak(g) { const h = g.s.hari, k = hariIni(g); if (k?.pagi) return k.node(g); if (h === 27) return menagih(g); return PAGI[h] ? { baris: PAGI[h](g) } : null; }
-export const MALAM = {
-  8: [layar('Dari jauh, tiga ketukan. Pelan. Bukan pintumu. Belum.')],
-  9: [layar('Tiga ketukan di pintu seberang, pelan dan sopan. Besok tanggal 10.')],
-  12: [layar('Hujan sejak magrib. Selokan mulai bersuara seperti orang yang mau mengatakan sesuatu.')],
-  15: [layar('Dari kamar Dodi terdengar musik riang, lalu sunyi, lalu musik riang lagi.')],
-  18: [layar('Bu Tini mencoret angka di papan harga. Kapurnya patah.')],
-  22: [layar('Bang Rompal minum kopi di warung sampai larut. Dia bicara pelan. Yang mendengar banyak.')],
-  25: [layar('Di luar, Bang Rompal berjalan pelan sambil menulis di buku kecil. Di depan tiap pintu dia berhenti sebentar, lalu mencentang.')],
-  26: [layar('Kamu mendengar langkah berhenti di depan pintumu. Lebih lama dari di pintu lain.'), layar('Babak 2 selesai. Tagihan berikutnya: semuanya.')],
-  29: [layar('Ucup melihat Bang Rompal mengukur lebar gang dengan langkah kaki. Lebar gangnya satu gerobak.')],
-};
 export const JUDUL = {
   ...JUDUL_JALAN,
   10: { bayar: ['Aman', 'Rasanya seperti sebelum bayar, dikurangi dua puluh lima ribu.'], tolak: ['Belum ada yang dijaga', 'Di buku kecil itu, namamu sekarang punya keterangan.'], perantara: ['Muka baru', 'Uangnya receh semua. Bunyinya ikut sampai kamar.'] },

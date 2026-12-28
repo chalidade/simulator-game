@@ -1,6 +1,7 @@
 import { ATUR, ORANG, rp } from './data.js';
 import { ceritaBerikut } from './babak.js';
 import { CERITA, titikCerita, tujuanCerita } from './cerita.js';
+import { tanyaBesok } from './gantung.js';
 import { BANTU } from './jadwal-data.js';
 import { tujuanKantor } from './kantor.js';
 import { questMisi } from './misi-data.js';
@@ -17,8 +18,8 @@ const KET = { loket: 'Surat domisili, di Layanan warga. Tutup jam 15.00.', kerja
 
 /** Apa yang ditunggu besok: { cerita, tagihan }, untuk layar tutup hari dan hari yang kosong. */
 export function besok(g) {
-  const s = g.s, n = s.hari + 1, k = ceritaBerikut(s.hari); if (s.tamat && !g.bisaLanjut()) return null;
-  return { cerita: n < 8 ? 'Ada cerita baru besok pagi.' : k ? k.hari === n ? 'Ada cerita besok.' : `Cerita berikutnya hari ke-${k.hari}. Sampai itu, harimu bebas.` : null, tagihan: n % 7 === 0 && s.rumah.id ? `Besok malam sewa minggu berikutnya, ${rp(RUMAH[s.rumah.id].sewa)}.` : null };
+  const s = g.s, n = s.hari + 1, k = ceritaBerikut(s.hari); if (s.tamat && !g.bisaLanjut()) return null; const t = tanyaBesok(g);
+  return { kata: t?.kata, tanya: t?.tanya, cerita: t ? null : n < 8 ? 'Ada cerita baru besok pagi.' : k ? k.hari === n ? 'Ada cerita besok.' : `Cerita berikutnya hari ke-${k.hari}. Sampai itu, harimu bebas.` : null, tagihan: n % 7 === 0 && s.rumah.id ? `Besok malam sewa minggu berikutnya, ${rp(RUMAH[s.rumah.id].sewa)}.` : null };
 }
 
 /**

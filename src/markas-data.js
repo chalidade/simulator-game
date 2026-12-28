@@ -28,7 +28,7 @@ const layar = (t) => ['layar', t], q = (g) => g.s.misi;
 export const markasTerbuka = (g) => !q(g).markas && !!q(g).dodi && g.s.hari >= Math.max(MARKAS.hari, q(g).markasLagi ?? 0) && g.jam() >= MARKAS.jam[0] && g.jam() < MARKAS.jam[1] && !g.s.antar;
 export function questMarkas(g) {
   if (q(g).markas || !q(g).dodi || g.s.hari < Math.max(MARKAS.hari, q(g).markasLagi ?? 0) || g.jam() >= MARKAS.jam[1]) return null;
-  const nanti = !markasTerbuka(g); return { nama: MARKAS.nama, ket: nanti ? 'Rani tahu jalan ke lantai 3 ruko. Temui dia mulai jam 09.00.' : 'Rani menunggu di depan ruko. Dia pernah bekerja di lantai 3.', di: MARKAS.di, nanti };
+  const nanti = !markasTerbuka(g); return { id: 'markas', nama: MARKAS.nama, ket: nanti ? 'Rani tahu jalan ke lantai 3 ruko. Temui dia mulai jam 09.00.' : 'Rani menunggu di depan ruko. Dia pernah bekerja di lantai 3.', di: MARKAS.di, nanti };
 }
 
 /** @param pilih('masuk' | 'biar') */
