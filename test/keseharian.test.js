@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ORANG } from '../src/data.js';
 import { KEJADIAN_WNI } from '../src/kejadian-wni.js';
-import { OBROLAN, SAPAAN, kafe, nasiGoreng, warteg } from '../src/keseharian.js';
+import { BERDIAM, OBROLAN, SAPAAN, kafe, nasiGoreng, warteg } from '../src/keseharian.js';
+import { ORANG_GEDUNG } from '../src/isi-gedung.js';
+import { BAKUL } from '../src/jajanan.js';
 import { Hari } from '../src/state.js';
 
 const mulai = (jam = 12) => { const g = new Hari(); g.s.menit = jam * 60; g.acak = () => .1; return g; };
@@ -23,4 +25,8 @@ test('obrolan warga menyesuaikan tempat, jam, dan kabar pemain', () => {
   const g = mulai(), ada = (teks, t, j) => OBROLAN.some(([s, a]) => a.includes(teks) && (!s || s(g, t, j)));
   assert.ok(ada('Cabai', 'pasar', 8)); assert.ok(!ada('Cabai', 'halte', 8)); assert.ok(!ada('dorong motor', null, 12)); g.s.acak.hasil.mogok = 0; assert.ok(ada('dorong motor', null, 12));
   for (const [s] of SAPAAN) assert.equal(typeof s(g, null, 12), 'boolean');
+});
+test('tidak ada dua orang yang berdiri atau duduk di tempat yang sama pada jam yang sama', () => {
+  const orang = [...[...BERDIAM, ...BAKUL].flatMap((k) => k.di.map(([x, z]) => ({ x, z, jam: k.jam }))), ...ORANG_GEDUNG], bareng = (a, b) => a.jam.some(([m, n]) => b.jam.some(([p, q]) => m < q && p < n));
+  orang.forEach((a, i) => { for (const b of orang.slice(0, i)) if (Math.hypot(a.x - b.x, a.z - b.z) < .5) assert.ok(!bareng(a, b), `bertumpuk di ${a.x.toFixed(1)}, ${a.z.toFixed(1)}`); });
 });
