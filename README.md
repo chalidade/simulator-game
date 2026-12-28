@@ -66,7 +66,16 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/world.js` | bentuk gang dan cahaya |
 | `src/people.js` | penampilan warga |
 | `src/main.js` | kamera, kontrol, jadwal warga |
+| `src/pasang.js`, `src/sw.js` | memasang game di HP, berkas yang disimpan di perangkat |
 | `src/ui.js`, `src/style.css` | layar, dialog, koper |
+
+## Dipasang di HP dan berkas yang disimpan
+
+Game bisa dipasang dari browser ke layar utama. `tools/build.mjs` membuat ikon (dari `ikon/ikon.svg`), `app.webmanifest`, dan `sw.js`.
+
+- Tiap aset dan rekaman suara diminta dengan sidik isinya (`?v=…`), lalu disimpan di perangkat. Sesudah terbit baru, pemain hanya mengunduh berkas yang isinya berubah. Pakai `alamat()` di `src/perangkat.js`; aset yang diminta tanpa itu tidak ikut disimpan.
+- Halamannya selalu diambil dari internet dulu, jadi game yang terpasang ikut versi terbaru saat dibuka. Tanpa internet, versi terakhir yang dipakai.
+- Musik radio tidak disimpan karena diputar sambil mengalir.
 
 ## Memasang sponsor
 

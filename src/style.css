@@ -1,3 +1,5 @@
+@font-face { font-family: Figtree; font-weight: 500 800; font-display: swap; src: url(../huruf/figtree.woff2) format('woff2'); }
+@font-face { font-family: 'Lilita One'; font-display: swap; src: url(../huruf/lilita-one.woff2) format('woff2'); }
 :root { color-scheme: light; --kain: #fff; --tinta: #1b1b2a; --merah: #d7263d; --kuning: #ffc914; --biru: #1762a8; --redup: #5c5c6b;
   --spanduk: "Lilita One", "Arial Rounded MT Bold", "Arial Black", sans-serif; }
 * { box-sizing: border-box; min-width: 0; }
@@ -111,6 +113,7 @@ details { border-bottom: 1px solid var(--garis); } summary { min-height: 58px; f
 #judul > div { max-width: 640px; display: grid; gap: 14px; justify-items: start; }
 h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -webkit-text-stroke: clamp(8px, 1.3vw, 16px) var(--kuning); paint-order: stroke fill; }
 #judul p { font-size: 19px; } #mulai { display: flex; gap: 10px; flex-wrap: wrap; } #mulai button { font: 24px/1 var(--spanduk); padding: 16px 24px 14px; background: var(--kuning); } #mulai button:hover { background: #fff; } #lanjutkan + #baru:not(:first-child) { }
+#judul [data-pasang] { background: var(--kain); padding: 11px 18px; } #pasang-cara { max-width: 460px; } #judul #pasang-cara { font-size: 16px; } #s-unduh { display: grid; gap: 6px; justify-items: start; } #unduh-ket { margin: 0; font-size: 14px; }
 #judul #season { font: 26px/1 var(--spanduk); color: var(--kuning); } #jemput { padding: 0; background: none; color: #fff; font-size: 15px; text-decoration: underline; }
 #judul small, #akhir small { font-size: 14px; } #judul small { opacity: .85; }
 #akhir { place-items: start center; } #akhir .isi { width: min(880px, 100%); margin: auto; padding: 0; } #akhir .isi > :not(.a-kepala, footer) { margin-inline: 26px; }
