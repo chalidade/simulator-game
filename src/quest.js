@@ -14,7 +14,7 @@ import { RUMAH, rumahku } from './rumah.js';
 // Semua yang bisa dikerjakan sekarang, untuk peta dan daftar quest. Tidak mengubah apa pun; hanya membaca keadaan hari ini.
 const BANTUAN = 4, jarak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const WARUNG = [2.6, -3.3], PANGKALAN = [-4.7, 1.2], jamTeks = (j) => `${String(Math.floor(j)).padStart(2, '0')}.${String(Math.round(j % 1 * 60)).padStart(2, '0')}`;
-export const JENIS = { utama: { nama: 'Cerita utama', tanda: '!', warna: '#d7263d' }, misi: { nama: 'Misi seru', tanda: '★', warna: '#d9650b' }, sampingan: { nama: 'Quest sampingan', tanda: '?', warna: '#1762a8' }, kerja: { nama: 'Cari uang', tanda: 'Rp', warna: '#1d7d4c' } };
+export const JENIS = { utama: { nama: 'Quest utama', tanda: '!', warna: '#d7263d' }, misi: { nama: 'Quest sampingan', tanda: '★', warna: '#1762a8' }, sampingan: { nama: 'Quest sampingan', tanda: '?', warna: '#1762a8' }, kerja: { nama: 'Cari uang', tanda: 'Rp', warna: '#1d7d4c' } };
 
 const KET = { loket: 'Surat domisili, di Layanan warga. Tutup jam 15.00.', kerja: 'Ada yang mencari pekerja di warung Bu Tini.', upah: 'Bayaranmu menunggu di tempat kerja, sampai jam 21.00.' };
 

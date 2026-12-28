@@ -34,5 +34,5 @@ const AJAK = {
 export function ajakMisi(g) {
   const s = g.s, m = questMisi(g); if (!m || m.nanti || s.antar || s.sewa.status === 'jalan' && g.jam() >= ATUR.jamTagih - 2) return null;
   if (s.hari === 1 && !s.misi.bukan) return s.tanda.kenalTini ? { nama: 'Kerja angkut di pasar', di: m.di, teks: 'Bu Tini bilang ada kerja angkut di pasar. Ikuti tandanya' } : null;
-  return { nama: `★ ${m.nama}`, di: m.di, teks: AJAK[m.id] ?? m.ket };
+  return { nama: m.nama, di: m.di, teks: AJAK[m.id] ?? m.ket };
 }
