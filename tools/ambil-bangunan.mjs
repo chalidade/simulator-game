@@ -10,6 +10,7 @@ import { POTONGAN, dalamPotongan } from '../src/perabot-markas.js';
 import { buka, ringkas, tulis } from './glb-ringan.mjs';
 
 // dekat, jauh: penyimpangan bentuk yang boleh, dalam meter. gambarJauh: bahan yang gambarnya tetap dibawa di versi jauh.
+// utuh: bahan yang tidak disederhanakan, karena lembarnya terlalu tipis dan akan hilang.
 // masuk: pintunya dibuka supaya pemain bisa masuk, dan kursinya ikut dicatat.
 export const DAFTAR = {
   'warung-bu-tini': { dekat: .004, jauh: .06 },
@@ -28,6 +29,7 @@ export const DAFTAR = {
   'gerobak-es': { dekat: .005, jauh: .05 },
   'gerobak-bakso': { dekat: .004, jauh: .05 },
   'gerobak-nasi-goreng': { dekat: .004, jauh: .05 },
+  'halte-bis': { masuk: true, utuh: /Roof/, dekat: .004, jauh: .05 },
   warteg: { masuk: true, dekat: .006, jauh: .08 },
   'kedai-kopi': { masuk: true, dekat: .006, jauh: .08 },
   minimarket: { masuk: true, dekat: .01, jauh: .16 },
@@ -85,7 +87,7 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
         const P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = p.attributes.COLOR_0 === undefined ? null : baca(p.attributes.COLOR_0), v = new Vector3(), pos = [], nor = [], war = [];
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push((C ? C.d[q * C.u + w] : 1) * f[w]); }
         const titik = p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d], semua = seng ? kulitAtas(titik, pos) : titik, idx = aturan.buang ? semua.filter((_, q) => { const k = q - q % 3, t = (s) => (pos[semua[k] * 3 + s] + pos[semua[k + 1] * 3 + s] + pos[semua[k + 2] * 3 + s]) / 3; return !aturan.buang(t(0), t(1), t(2), b.name); }) : semua; if (!idx.length) continue;
-        const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas({ pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx }, lipit ? 0 : salah);
+        const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas({ pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx }, lipit || aturan.utuh?.test(b.name) ? 0 : salah);
         const lama = isi.get(k); if (lama) { const g = lama.b.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv']) for (const x of r[a] ?? []) lama.b[a].push(x); for (const x of r.idx) lama.b.idx.push(x + g); continue; }
         const mat = { name: sendiri ? b.name : k === 'jauh' ? 'Jauh' : pic ? 'Gambar' : 'Polos', pbrMetallicRoughness: { roughnessFactor: jauh ? .85 : kasar, metallicFactor: jauh ? 0 : logam } }; if (dua || jauh) mat.doubleSided = true;
         if (!jauh && tembus) { mat.alphaMode = 'BLEND'; mat.pbrMetallicRoughness.baseColorFactor = [1, 1, 1, f[3]]; }

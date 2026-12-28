@@ -1,0 +1,80 @@
+import * as THREE from 'three';
+import { bahanFoto, makeCanvas, texture, FONT } from './bahan.js';
+import { condongkan, genggam, raih } from './people.js';
+
+// Dua adegan di dalam ruangan: makan atau minum di meja warung, dan mengantar galon sampai dapur Kakek Darmo.
+const { sin, cos, PI, min, max, floor } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), halus = (a, b, t) => THREE.MathUtils.smoothstep(t, a, b), campur = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const KUAH = /bakso|soto|\bmi[e]?\b|kuah|bubur|sop|es (campur|lilin)/i;
+
+export function buatMakan({ L, salin, letak, duduk, ruang, taruh, kotak, papan, cat, alat, tamu, hero, warga }) {
+  const putih = () => cat('#f4f1e8', { roughness: .35, side: THREE.DoubleSide }), logam = () => cat('#c9ced2', { roughness: .25, metalness: .8 }), bening = () => cat('#e6f1f2', { roughness: .08, transparent: true, opacity: .2, side: THREE.DoubleSide });
+  function gelas(isi) { const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.036, .029, .11, 24, 1, true), bening(), 0, .055, 0); const air = taruh(g, new THREE.CylinderGeometry(.033, .028, .08, 24), cat(isi, { roughness: .15 }), 0, .044, 0); g.userData.air = air; return g; }
+  function piring() {
+    const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.125, .075, .022, 36), putih(), 0, .011, 0); const nasi = taruh(g, new THREE.SphereGeometry(.07, 24, 12, 0, 7, 0, 1.5), cat('#fffbec'), -.02, .018, 0); nasi.scale.y = .62;
+    taruh(g, new THREE.SphereGeometry(.036, 18, 10, 0, 7, 0, 1.5), cat('#fff6dd', { roughness: .4 }), .066, .02, .03).scale.y = .4; taruh(g, new THREE.SphereGeometry(.017, 14, 8), cat('#f0a21c', { roughness: .4 }), .066, .032, .03).scale.y = .6; for (const [x, z, r] of [[.05, -.045, .3], [.075, -.02, .9]]) kotak(g, .05, .012, .034, cat('#a4682a'), x, .034, z, r); taruh(g, new THREE.SphereGeometry(.02, 12, 8), cat('#b3261a', { roughness: .3 }), -.01, .026, .078).scale.y = .4; g.userData.nasi = nasi; return g;
+  }
+  function mangkuk() {
+    const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.095, .048, .07, 36, 1, true), cat('#e9efe9', { roughness: .3, side: THREE.DoubleSide }), 0, .037, 0); taruh(g, new THREE.TorusGeometry(.094, .003, 8, 36).rotateX(PI / 2), cat('#c8322a'), 0, .068, 0); const nasi = taruh(g, new THREE.CylinderGeometry(.086, .07, .02, 30), cat('#c98f45', { roughness: .15 }), 0, .048, 0);
+    for (const [x, z, r] of [[-.03, .02, .021], [.03, -.012, .024], [.005, .045, .019], [-.012, -.04, .02]]) taruh(g, new THREE.SphereGeometry(r, 16, 12), cat('#9b7760'), x, .055, z); for (let i = 0; i < 9; i++) kotak(g, .012, .003, .006, cat('#4d8a3a'), cos(i * 2.4) * .06, .0595, sin(i * 2.4) * .055, i); g.userData.nasi = nasi; return g;
+  }
+  /** Satu meja warung, jendela, dan papan menu di belakangnya. minum: kopi atau teh, tanpa makanan. */
+  function santap(minum) {
+    const l = L(), [s, g] = ruang(4.6, 4.4, '#cfd9c2', '#b9a58c', 1.25), kayu = bahanFoto('wood', '#a9713f'), teh = /teh/i.test(l.teks) ? '#a4521c' : minum ? '#2b1710' : '#a4521c', es = /^es|es teh/i.test(l.teks);
+    kotak(g, 2.5, .045, .6, kayu, .2, .737, .74); for (const [x, z] of [[-.95, .5], [1.35, .5], [-.95, .98], [1.35, .98]]) kotak(g, .06, .715, .06, kayu, x, .357, z); kotak(g, 2.3, .045, .3, kayu, .2, .435, -.02); for (const x of [-.8, 1.2]) kotak(g, .06, .41, .24, kayu, x, .205, -.02);
+    kotak(g, 2.7, .95, .5, bahanFoto('wood', '#8a5f38'), -.75, .475, -1.45); kotak(g, 2.8, .04, .58, cat('#e6dcc6'), -.75, .965, -1.45); for (let i = 0; i < 4; i++) { const b = i % 2 ? mangkuk() : piring(); b.position.set(-1.75 + i * .42, .985, -1.36); b.scale.setScalar(1.3); g.add(b); }
+    const [c, x] = makeCanvas(384, 240), menu = texture(c); x.fillStyle = '#1f4a38'; x.fillRect(0, 0, 384, 240); x.fillStyle = '#ffe9b0'; x.textAlign = 'center'; x.font = `40px ${FONT}`; x.fillText('MENU HARI INI', 192, 52, 340); x.fillStyle = '#fff'; x.font = `28px ${FONT}`; ['Nasi, telur, tempe', 'Mi rebus', 'Kopi dan teh'].forEach((t, i) => x.fillText(t, 192, 108 + i * 44, 340)); menu.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .72), new THREE.MeshStandardMaterial({ map: menu, roughness: .8 })); m.position.set(-.85, 1.95, -2.19); g.add(m);
+    const toples = taruh(g, new THREE.CylinderGeometry(.075, .075, .2, 24, 1, true), bening(), -.66, .86, .86); taruh(toples, new THREE.CylinderGeometry(.078, .078, .03, 24), cat('#c8322a'), 0, .11, 0); for (let i = 0; i < 7; i++) taruh(toples, new THREE.CylinderGeometry(.045, .045, .008, 12), cat('#f2d6a0'), cos(i * 2.2) * .02, -.08 + i * .024, sin(i * 2.2) * .02, i).rotation.x = .5; const kecap = taruh(g, new THREE.CylinderGeometry(.026, .03, .17, 18), cat('#2a1512', { roughness: .2 }), -.52, .845, .93); taruh(kecap, new THREE.CylinderGeometry(.01, .02, .05, 12), cat('#c8322a'), 0, .108, 0);
+    const p = salin(hero, s), l0 = tamu(1, s), penjual = warga.tini?.clips && Math.hypot(l.asal.x - 2.6, l.asal.z + 4.1) < 4 ? salin(warga.tini, s) : null; if (penjual) letak(penjual, -.95, -1.85, .25); for (const o of l0) duduk(o, 1.0, -.02, 0);
+    const Z = -.02; if (l.kali) duduk(p, 0, Z, 0); else { letak(p, 0, Z + .3, 0); p.sit({ position: V(0, 0, Z), heading: 0 }); }
+    const wadah = minum ? null : KUAH.test(l.teks) ? mangkuk() : piring(), D = [0, .76, .56]; if (wadah) { wadah.position.set(...D); g.add(wadah); if (l0.length) { const w = piring(); w.position.set(1.0, .76, .56); g.add(w); } } const cangkir = gelas(teh), G = minum ? [-.13, .76, .56] : [-.24, .76, .66]; cangkir.position.set(...G); g.add(cangkir); if (es) for (const a of [0, 2, 4]) kotak(cangkir, .018, .018, .018, bening(), cos(a) * .014, .085, sin(a) * .014, a);
+    const sendok = new THREE.Group(); taruh(sendok, new THREE.SphereGeometry(.019, 16, 10), logam(), 0, 0, 0).scale.set(.8, .28, 1.2); kotak(sendok, .008, .003, .13, logam(), 0, .003, .085); const suapan = taruh(sendok, new THREE.SphereGeometry(.013, 12, 8), cat(KUAH.test(l.teks) ? '#9b7760' : '#fffbec'), 0, .008, 0); if (!minum) g.add(sendok);
+    // satu putaran: menyendok, mengangkat, masuk mulut, turun lagi sambil mengunyah
+    const LAMA = minum ? 3.4 : 2.3, mulut = V(), T = V(), H = V(); let t = l.kali ? .4 : -.5, kunyah = 0;
+    l.gerak = (dt) => { condongkan(p, 0); for (const o of [p, penjual, ...l0]) { if (!o) continue; if (o === penjual) o.move(0, 0); o.update(dt); } if (p.state === 'sitting') t += dt; };
+    l.pasca = () => {
+      const siap = p.state === 'sitting' ? halus(-.5, .1, t) : 0, u = t < 0 ? 0 : (t % LAMA) / LAMA, naik = minum ? halus(.12, .36, u) - halus(.66, .9, u) : halus(.26, .5, u) - halus(.64, .92, u), masuk = minum ? naik > .97 : u > .5 && u < .66; if (!siap) { sendok.position.set(-.16, .765, .5); sendok.rotation.set(0, .2, 0); return; }
+      condongkan(p, siap * (minum ? .08 : .3 + .06 * naik)); const kep = p.bones.Head; p.object.updateMatrixWorld(true); p.object.worldToLocal(kep.localToWorld(mulut.set(0, .02, .115)));
+      const o = p.position, lokal = (q) => [q[0] - o.x, q[1] - o.y, q[2] - o.z], mu = [mulut.x, mulut.y, mulut.z];
+      if (minum) {
+        const pegang = halus(0, .1, u) , bibir = [mu[0], mu[1] - .1, mu[2] + .045], di = campur(lokal(G), bibir, naik); if (pegang < 1) di.splice(0, 3, ...lokal(G)); const miring = naik > .8 ? halus(.8, 1, naik) * .75 : 0; cangkir.position.set(di[0] + o.x, di[1] + o.y, di[2] + o.z); cangkir.rotation.set(-miring, 0, 0);
+        raih(p, 'Right', [di[0] - .075, di[1] + .045, di[2] - .055], [-.8, -1, -.1]); genggam(p, 'Right', [.62, .05, .8], [.85, 0, -.5], [.75, .7, .4, .25], .5);
+      } else {
+        const aduk = u < .26 ? sin(u / .26 * PI) : 0, piringnya = lokal([D[0] - .02 + aduk * .03, D[1] + (KUAH.test(l.teks) ? .062 : .05) - aduk * .012, D[2] - .02 + aduk * .03]), ujung = campur(piringnya, mu, naik); ujung[1] += sin(naik * PI) * .015; const arah = campur([-.5, .62, -.45], [-.6, -.5, .62], naik), n = Math.hypot(...arah), a = arah.map((v) => v / n);
+        sendok.position.set(ujung[0] + o.x, ujung[1] + o.y, ujung[2] + o.z); sendok.lookAt(T.set(...a).add(sendok.position)); suapan.visible = u > .2 && u < .6; const J = a.map((v, i) => ujung[i] + v * .15);
+        raih(p, 'Right', [J[0] - .045, J[1] - .005, J[2] - .055 + .03 * naik], [-.9, -.9, -.2]); genggam(p, 'Right', [.62, .1, .75], campur([.45, -.85, -.2], [.55, -.3, -.75], naik), [.95, 1.1, .7, .35], .6);
+      }
+      raih(p, 'Left', lokal([.17, .785, .42]), [.8, -1, -.2]); genggam(p, 'Left', [-.55, 0, .8], [0, -1, 0], [.15, .15, .1, .1], .5);
+      // mulut membuka waktu sendoknya datang, lalu mengunyah
+      kunyah = !minum && (u > .68 || u < .3) && t > LAMA * .6 ? .5 + sin(t * 13) * .5 : 0; const buka = minum ? (masuk ? .14 : 0) : max(halus(.4, .5, u) * (1 - halus(.6, .66, u)) * .62, kunyah * .2);
+      for (const f of p.faces) { const d = f.morphTargetDictionary, isi = f.morphTargetInfluences; if (d.mouthOpen !== undefined) isi[d.mouthOpen] = buka; if (d.pucker !== undefined && kunyah) isi[d.pucker] = .35; }
+    };
+    const pandangan = V(...D), teman = l0[0]; return [
+      { lama: 3.6, dari: [1.35, 1.6, 2.1], ke: [.95, 1.45, 1.9], lihat: [.05, .92, .1], fov: [48, 44], tunggu: () => t > .3, rasa: () => [[p, 'senyum', .7, null], ...(teman ? [[teman, 'biasa', 1, p]] : []), ...(penjual ? [[penjual, 'senyum', 1, p]] : [])] },
+      { lama: minum ? 3.4 : 4.4, dari: [.82, 1.36, 1.5], ke: [.68, 1.3, 1.36], lihat: [-.03, 1.0, .25], fov: [38, 35], fokus: p, ulang: true, rasa: () => [[p, 'senyum', .6, minum ? null : pandangan]] },
+      { lama: 2.4, dari: [.3, 1.36, 1.3], ke: [.24, 1.32, 1.18], lihat: [0, 1.1, .15], fov: [36, 33], fokus: p, rasa: () => [[p, 'senyum', .9, null]] }];
+  }
+  /** Masuk dapur Kakek, galon diangkat ke atas dudukannya, lalu Kakek berterima kasih. Lurus saja, tidak bolak-balik. */
+  function galon() {
+    const l = L(), [s, g] = ruang(4.4, 3.8, '#c5d3c6', '#b8a690', 1.35), kayu = bahanFoto('wood', '#8d6237'), p = salin(hero, s), kakek = warga.kakek?.clips ? salin(warga.kakek, s) : null;
+    // dudukan galon, meja dapur, kompor, dan rak dengan dua gelas
+    const M = [1.0, -1.05]; kotak(g, .44, .5, .44, kayu, M[0], .25, M[1]); kotak(g, .5, .03, .5, cat('#e6dcc6'), M[0], .515, M[1]); kotak(g, 1.9, .78, .55, kayu, -1.05, .39, -1.6); kotak(g, 2, .04, .6, cat('#d8d2c4'), -1.05, .8, -1.59);
+    kotak(g, .62, .1, .36, cat('#4f565c', { roughness: .4, metalness: .4 }), -.72, .87, -1.6); for (const x of [-.87, -.57]) taruh(g, new THREE.TorusGeometry(.07, .009, 8, 24).rotateX(PI / 2), cat('#1d2023'), x, .93, -1.6); taruh(g, new THREE.CylinderGeometry(.095, .085, .11, 28), logam(), -.87, .99, -1.6); taruh(g, new THREE.TorusGeometry(.03, .006, 8, 18), cat('#1d2023'), -.87, 1.07, -1.6);
+    kotak(g, 1.1, .03, .22, kayu, -.35, 1.55, -1.78); for (const [x, w] of [[-.5, '#dfeef0'], [-.25, '#a79a80']]) taruh(g, new THREE.CylinderGeometry(.036, .03, .11, 24, 1, true), cat(w, { roughness: x < -.4 ? .08 : .9, transparent: true, opacity: x < -.4 ? .45 : .8, side: THREE.DoubleSide }), x, 1.62, -1.78);
+    const b = alat('water_gallon'); if (!b.children.length) taruh(b, new THREE.CylinderGeometry(.14, .14, .42, 24), cat('#5aa7d6', { transparent: true, opacity: .8 }), 0, .21, 0); g.add(b);
+    const A = [-1.55, .75], B = [M[0] - .1, M[1] + .5], dx = B[0] - A[0], dz = B[1] - A[1], jauh = Math.hypot(dx, dz), H = Math.atan2(dx, dz), akhir = PI - .12; letak(p, A[0], A[1], H); if (kakek) letak(kakek, -.55, -.95, 1.0); let t = l.kali ? 1.2 : 0; const TIBA = 3.4;
+    const maju = () => { const u = min(1, t / TIBA); return u < .9 ? u / .95 : min(1, .9 / .95 + (u - .9) * .53); };
+    l.gerak = (dt) => {
+      condongkan(p, 0); t += dt; const k = maju(), jalan = t < TIBA; p.move(jalan ? dx / jauh * .8 : 0, jalan ? dz / jauh * .8 : 0); p.update(dt); p.position.set(A[0] + dx * k, 0, A[1] + dz * k); const belok = halus(TIBA - .3, TIBA + .5, t); p.heading = H + Math.atan2(sin(akhir - H), cos(akhir - H)) * belok; if (kakek) { kakek.move(0, 0); kakek.update(dt); }
+    };
+    l.pasca = () => {
+      p.object.updateMatrixWorld(true); const taruhnya = halus(TIBA + .6, TIBA + 1.7, t), lepas = halus(TIBA + 1.75, TIBA + 2.2, t), h = p.heading, dada = V(p.position.x + sin(h) * .36, .8, p.position.z + cos(h) * .36), rak = V(M[0], .53, M[1]); b.position.copy(dada).lerp(rak, taruhnya); b.position.y += sin(taruhnya * PI) * .1; b.rotation.y = h;
+      condongkan(p, .04 + .3 * sin(min(1, taruhnya) * PI / 2) * (1 - lepas)); if (lepas < 1) for (const [sisi, a] of [['Right', -1], ['Left', 1]]) { const q = p.object.worldToLocal(V(b.position.x + cos(h) * a * .15, b.position.y + .17, b.position.z - sin(h) * a * .15)); const turun = campur([q.x, q.y, q.z - .04], [a * .24, .82, .06], lepas); raih(p, sisi, turun, [a * .9, -.8, -.4]); genggam(p, sisi, [-a * .2, .1, 1], [-a, .1, 0], [.35, .35, .25, .2], .5); }
+    };
+    return [
+      { lama: 3.5, dari: [1.75, 1.6, 1.55], ke: [1.6, 1.5, 1.35], lihat: [-1.0, .95, .2], lihatKe: [.75, .9, -.7], fov: [50, 46], fokus: p, rasa: () => [[p, 'tahan', .9, null], ...(kakek ? [[kakek, 'cemas', .7, p]] : [])] },
+      { lama: 2.4, dari: [2.05, 1.5, .85], ke: [2.02, 1.42, .7], lihat: [.7, .92, -.75], fov: [54, 50], fokus: p, ulang: true, rasa: () => [[p, 'tahan', 1, V(M[0], .7, M[1])], ...(kakek ? [[kakek, 'haru', .5, p]] : [])] },
+      ...(kakek ? [{ lama: 2.4, wajah: [kakek, [.32, .03, 1.1], [.24, .02, .95]], rasa: () => [[kakek, 'senyum', 1, p], [p, 'senyum', 1, kakek]] }] : [])];
+  }
+  return { makan: () => santap(false), kopi: () => santap(true), galon };
+}

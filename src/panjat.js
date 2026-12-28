@@ -58,10 +58,9 @@ export class Panjat {
 
 /** Kursi dan bangku di luar gang yang bisa diduduki: [x, z, arah hadap]. */
 export const KURSI = [
-  ...['warung-bu-tini', 'kedai-kopi', 'warteg', 'minimarket', 'puskesmas', 'sekolah-sd', 'kantor-lurah', 'rental-mobil'].flatMap(kursiGedung), ...KURSI_GANG,
+  ...['warung-bu-tini', 'halte-bis', 'kedai-kopi', 'warteg', 'minimarket', 'puskesmas', 'sekolah-sd', 'kantor-lurah', 'rental-mobil'].flatMap(kursiGedung), ...KURSI_GANG,
   [6.75, 1.0, .3], [7.6, 1.2, 1], [7.4, 2.2, 2], [-3.35, .72, .35], [11, -16.55, Math.PI], [1.35, -23, -1.7],      // kursi dan bangku plastik di gang
   [69, -36, -Math.PI / 2], [69, -35.2, -Math.PI / 2], [69, -28.5, -Math.PI / 2],      // puskesmas
-  [33.8, .62, 0], [34.8, .62, 0], [35.8, .62, 0],      // halte
   [105.9, 78.1, 0], [106.6, 78.1, 0], [107.2, 78.1, 0],      // terminal
 ];
 

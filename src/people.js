@@ -381,6 +381,15 @@ const POSES = {
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
 };
 
+const S0 = new THREE.Vector3(), E0 = new THREE.Vector3(), H0 = new THREE.Vector3(), A0 = new THREE.Vector3();
+/** Tempatkan pergelangan tangan di satu titik di ruang orangnya. siku: arah siku menekuk. Yang terlalu jauh dijangkau sejauh lengannya. */
+export function raih(person, sisi, titik, siku = [sisi === 'Right' ? -.5 : .5, -1, -.35]) {
+  siapkan(person); const B = person.bones; person.object.updateMatrixWorld(true); const di = (n, v) => person.object.worldToLocal(B[sisi + n].getWorldPosition(v));
+  di('Arm', S0); di('ForeArm', E0); di('Hand', H0); const a = E0.distanceTo(S0), b = H0.distanceTo(E0); A0.set(...titik).sub(S0); const d = Math.min(A0.length(), (a + b) * .985); A0.normalize();
+  E0.set(...siku); E0.addScaledVector(A0, -E0.dot(A0)).normalize(); const m = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), n = Math.sqrt(1 - m * m), arah = [0, 1, 2].map((q) => A0.getComponent(q) * m + E0.getComponent(q) * n), ujung = [0, 1, 2].map((q) => A0.getComponent(q) * d - arah[q] * a);
+  point(person, `${sisi}Arm`, `${sisi}ForeArm`, arah); point(person, `${sisi}ForeArm`, `${sisi}Hand`, ujung);
+}
+
 const GA = new THREE.Matrix4(), GB = new THREE.Matrix4(), U0 = new THREE.Vector3(), N0 = new THREE.Vector3(), W0 = new THREE.Vector3();
 /**
  * Putar telapak tangan dan tekuk jarinya, sesudah lengannya ditempatkan oleh `pose`.
@@ -402,6 +411,12 @@ export function bungkuk(person, k) {
   if (k <= 0) return; siapkan(person); const B = person.bones, rantai = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].filter((n) => B[n]); const awal = rantai.map((n) => [B[n], B[n].quaternion.clone()]);
   for (let i = 0; i + 1 < rantai.length; i++) { const a = [.62, .95, 1.15, 1.0][i]; point(person, rantai[i], rantai[i + 1], [0, Math.cos(a), Math.sin(a)], k); }
   person.tekuk = awal.map(([b, q]) => [b, q, b.quaternion.clone()]);
+}
+
+/** Condongkan badan ke depan sekian radian dari pinggang, kepalanya tetap agak tegak. Panggil dengan 0 sebelum animasinya jalan supaya tidak menumpuk. */
+export function condongkan(person, rad) {
+  siapkan(person); for (const [b, q] of person.condongnya ?? []) b.quaternion.copy(q); person.condongnya = null; if (!rad) return; person.condongnya = [];
+  for (const [n, a] of [['Spine', rad], ['Head', -rad * .45]]) { const b = person.bones[n]; person.condongnya.push([b, b.quaternion.clone()]); P.identity(); for (let o = b.parent; o && o !== person.object; o = o.parent) P.premultiply(o.quaternion); Q.setFromAxisAngle(D.set(1, 0, 0), a); b.quaternion.premultiply(Q.multiply(P)).premultiply(P.clone().invert()); b.updateMatrixWorld(true); }
 }
 
 /** Letakkan benda pipih di telapak, mukanya menghadap pemegangnya: tegak searah jari, atau diputar `miring` radian dari situ. */

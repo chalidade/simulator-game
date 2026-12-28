@@ -169,7 +169,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   bench(-5.4, .75, 2.6, false); block(-7.3, -7.1, .4, .6); block(-7.3, -7.1, 2.4, 2.6); block(-2.9, -2.7, 2.4, 2.6); block(-2.9, -2.7, .4, .6);
   seats.push({ position: new THREE.Vector3(-5.9, 0, .75), heading: 0 });
   sign(3.6, .55, -5.0, 2.12, 2.72, 0, (g, w, h) => { stripes(g, w, h, ['#22262b', '#22262b']); g.fillStyle = '#ffc914'; g.font = `${h * .5}px ${FONT}`; g.fillText('PANGKALAN OJOL', w / 2, h * .4); g.fillStyle = '#fff'; g.font = `${h * .24}px ${FONT}`; g.fillText('yang penting sampai', w / 2, h * .8); });
-  b.box('brick', '#c9a98a', -26, -1.7, 0, 3.4, -.5, -.02);  block(-26, -1.7, -5, 0, 4); block(5.5, 26, -6.6, 0, 4);
+  b.box('brick', '#c9a98a', -26, -1.72, 0, 3.4, -.5, -.02);  block(-26, -1.7, -5, 0, 4); block(5.5, 26, -6.6, 0, 4);
   // ruko di sebelah warung: dari aset character-3d (src/deret.js). Sampai asetnya datang, tembok dengan pintu gulung yang tampil
   const rukoLama = new Builder({ dari: b, kosong: adaDeret }), rukoGrup = new THREE.Group(), rukoBaru = [];
   rukoLama.box('plaster', '#e3cfae', 5.7, 26, 0, 3.6, -6.6, -.2);
@@ -196,7 +196,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   // ---- side alley and the old man's house ----------------------------------------------
   rumahLama.box('plaster', '#cfd8c4', 6.7, 13.2, 0, 2.8, -15.99, -11.2); b.box('plaster', '#cfd8c4', 13.2, 14.3, 0, 2.8, -15.99, -11.2); block(6.7, 14.3, -16, -11, 2.8); rumahLama.box('zinc', '#94897c', 6.4, 13.2, 2.8, 2.9, -16.4, -11.2); b.box('zinc', '#94897c', 13.2, 14.4, 2.8, 2.9, -16.4, -11.2);
   b.box('plaster', '#cdbb98', 9.2, 9.6, 0, 2.6, -24, -18.4); block(9.2, 9.6, -24, -18.4, 2.6);
-  b.box('brick', '#b87f60', 14, 14.3, 0, 2.6, -21.3, -11); block(14, 14.6, -21.3, -11, 2.6); b.box('brick', '#a8755a', 9.6, 14.3, 0, 2.4, -21.3, -21); block(9.4, 14.6, -21.6, -21, 2.4);
+  b.box('brick', '#b87f60', 14, 14.33, 0, 2.6, -21.3, -11); block(14, 14.6, -21.3, -11, 2.6); b.box('brick', '#a8755a', 9.6, 14.3, 0, 2.4, -21.3, -21); block(9.4, 14.6, -21.6, -21, 2.4);
   rumahLama.box('wood', '#5c4430', 10.1, 10.95, .02, 2.0, -16.03, -15.98); for (const x of [10.02, 10.95]) rumahLama.box('plain', '#ded8cb', x, x + .08, 0, 2.08, -16.05, -15.97);
   rumahLama.box('plain', '#ece6d8', 11.9, 13.0, .95, 1.95, -16.05, -15.98); rumahLama.box('window', '#4c606a', 11.96, 12.94, 1.01, 1.89, -16.07, -16.0);
   bench(12.4, -16.6, 1.3, false, '#9b7448'); seats.push({ position: new THREE.Vector3(12.4, 0, -16.6), heading: Math.PI });
