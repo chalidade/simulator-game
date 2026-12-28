@@ -8,6 +8,7 @@ import { ATUR, ORANG, rp } from './data.js';
 import { ingatRumah, rumahku } from './rumah.js';
 import { titikKantor, ingatKantor } from './kantor.js';
 import { TEMPAT } from './peta.js';
+import { MEJA } from './isi-gedung.js';
 
 // Cerita hari ke-2 sampai ke-7, dari Naskah Season 1 Babak 1. Hari ke-8 dan seterusnya ada di babak.js. Uang dalam ribuan rupiah.
 // Keadaannya di s.cerita: { surat: antre | calo, kerja: ojol | pasar | parkir, giliran: hari terakhir masuk, kali, upah: terima | protes | malam, cicilan }
@@ -91,7 +92,7 @@ const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
 /** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. */
 export function titikCerita(g) {
   const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g));
-  if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Urus surat domisili', di: di('layanan'), r: 3.2, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
+  if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Urus surat domisili', di: MEJA.kelurahan, r: 1.9, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
   if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [2.3, -3.3], r: 1.5, siapa: 'tini', node: kerjaPertama, wajib: !s.kantor.kerja });
   if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], node: upah, wajib: s.hari === 6 });
   const K = C.giliran[c.kerja]; if (K && s.hari >= 4 && c.giliran !== s.hari && j >= K.jam[0] && j <= K.jam[1]) l.push({ id: 'giliran', nama: c.kerja === 'pasar' ? 'Angkut karung' : 'Jaga parkir', di: bosDi[c.kerja], r: 3.2, siapa: c.kerja === 'pasar' ? 'gino' : 'rompal', node: (h) => giliran(h, c.kerja), wajib: true });
