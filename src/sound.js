@@ -61,6 +61,13 @@ export function ambience(dt, nearRoad, night) {
 /** Petikan pelan untuk musik kampung; langkah menghitung naik terus. */
 const LAGU = [0, 4, 7, 4, 9, 7, 4, 2, 0, 4, 7, 12, 11, 7, 4, 7, 5, 9, 12, 9, 4, 7, 11, 7, 2, 5, 9, 5, 7, 5, 4, 2];
 export const petik = (langkah, keras = 1) => { const n = LAGU[langkah % LAGU.length], f = 261.6 * 2 ** (n / 12); tone(f, 0, 1.7, .075 * keras, 'triangle'); if (langkah % 4 === 0) tone(f / 2, 0, 2.6, .06 * keras, 'sine'); };
+/** Alunan panjang di bawah petikannya, satu nada paduan tiap delapan petikan. */
+const PADUAN = [[-12, -5, 4], [-15, -8, 0], [-19, -7, -3], [-17, -10, -1]];
+export function alunan(n, keras = 1) {
+  if (!ctx) return; const t = ctx.currentTime, f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 * keras, t + 1.3); g.gain.setValueAtTime(.05 * keras, t + 2.9); g.gain.linearRampToValueAtTime(0, t + 5.2); f.connect(g).connect(out);
+  for (const q of PADUAN[n % 4]) for (const s of [-5, 6]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 261.6 * 2 ** (q / 12); o.detune.value = s; o.connect(f); o.start(t); o.stop(t + 5.3); }
+}
+export const jangkrik = () => { for (let i = 0; i < 4; i++) tone(4200, i * .055, .035, .012, 'sine'); };
 export const tepukTangan = () => hit(1300 + Math.random() * 1500, .35, .05);
 let keran;
 /** Suara air keran, atau hujan: 0 sampai 1. */

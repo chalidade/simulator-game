@@ -339,14 +339,14 @@ export function rompiJuru(orang, warna, lukis) {
 
 const Q = new THREE.Quaternion(), P = new THREE.Quaternion(), D = new THREE.Vector3(), R = new THREE.Vector3();
 
-/** Turn a bone so that it points along `dir`, given in the character's own space (z forward). */
-function point(person, bone, child, dir) {
-  const b = person.bones[bone];
+/** Turn a bone so that it points along `dir`, given in the character's own space (z forward). k: 0 leaves the clip alone, 1 follows the pose. */
+function point(person, bone, child, dir, k = 1) {
+  const b = person.bones[bone], lama = k < 1 ? b.quaternion.clone() : null;
   R.copy(person.bones[child].position).normalize();          // rest axes line up with the character's
   Q.setFromUnitVectors(R, D.set(...dir).normalize());
   P.identity();
   for (let o = b.parent; o && o !== person.object; o = o.parent) P.premultiply(o.quaternion);
-  b.quaternion.copy(P.invert().multiply(Q));
+  b.quaternion.copy(P.invert().multiply(Q)); if (lama) b.quaternion.copy(lama.slerp(b.quaternion, k));
   b.updateMatrixWorld(true);
 }
 
@@ -361,6 +361,12 @@ const POSES = {
   batuk: [['Arm', 'ForeArm', [.1, -.75, .7], 'Right'], ['ForeArm', 'Hand', [-.42, 1, .22], 'Right']],
   panggul: [['Arm', 'ForeArm', [.75, .12, .75], 'Right'], ['ForeArm', 'Hand', [-.05, 1, -.25], 'Right']],
   ulur: [['Arm', 'ForeArm', [.05, -.75, .75], 'Right'], ['ForeArm', 'Hand', [-.15, -.12, 1], 'Right']],
+  // dua tangan mendorong sesuatu di atas meja; tangan di dada; mengusap mata; merapikan kerah orang di depannya; tangan bertumpu di pinggir bak
+  dorong: [['Arm', 'ForeArm', [.14, -.8, .72]], ['ForeArm', 'Hand', [-.26, -.02, 1]]],
+  dada: [['Arm', 'ForeArm', [.28, -1, .42], 'Right'], ['ForeArm', 'Hand', [-.72, .52, .5], 'Right']],
+  usap: [['Arm', 'ForeArm', [.22, -.5, .85], 'Right'], ['ForeArm', 'Hand', [-.32, 1, -.12], 'Right']],
+  kerah: [['Arm', 'ForeArm', [.16, -.45, .9]], ['ForeArm', 'Hand', [-.14, .34, 1]]],
+  tumpu: [['Arm', 'ForeArm', [.3, -1, .4], 'Left'], ['ForeArm', 'Hand', [-.05, -.85, 1], 'Left']],
   tarik: [['Arm', 'ForeArm', [.22, -1, -.35], 'Right'], ['ForeArm', 'Hand', [.05, -1, -.3], 'Right']],
   // hold a note book against the body
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
@@ -399,12 +405,12 @@ export function gerakLaga(person, name, k) {
 }
 const siapkan = (person) => { if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] = o; }); } };
 
-/** Overlay an arm pose after the animation ran. Call once per frame, after `update`. */
-export function pose(person, name) {
-  if (!name) return;
+/** Overlay an arm pose after the animation ran. Call once per frame, after `update`. k: how far the arm has moved into the pose. */
+export function pose(person, name, k = 1) {
+  if (!name || k <= 0) return;
   siapkan(person);
   for (const [bone, child, dir, only] of POSES[name]) for (const s of only ? [only] : ['Left', 'Right']) {
-    point(person, s + bone, s + child, [s === 'Left' ? dir[0] : -dir[0], dir[1], dir[2]]);
+    point(person, s + bone, s + child, [s === 'Left' ? dir[0] : -dir[0], dir[1], dir[2]], k);
   }
 }
 

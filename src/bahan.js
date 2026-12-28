@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { titipBasah } from './lensa.js';
+import { GAMBAR } from './muka-rumah.js';
 
 // Bahan bangunan bersama: permukaan yang digambar sendiri, penggabung bentuk, dan papan tulisan.
 
@@ -81,7 +82,8 @@ const DRAW = {
     g.strokeStyle = 'rgba(100,95,90,.8)'; g.lineWidth = 3; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 512); g.moveTo(0, i * 64); g.lineTo(512, i * 64); g.stroke(); }
   },
 };
-const GRAIN = { ground: .17, paving: .16, aspal: .2, plaster: .1, tile: .03, zinc: .06 }, BUMP = { ground: 1.4, paving: 1.6, aspal: 1.6, rumput: 2.5, plaster: 1.2, brick: 3, zinc: 4, wood: 1.5, tile: 1 };
+Object.assign(DRAW, GAMBAR);
+const GRAIN = { rolling: .06, gelombang: .06, bukaan: .03, jendela: .03, isi: .03, ground: .17, paving: .16, aspal: .2, plaster: .1, tile: .03, zinc: .06 }, BUMP = { rolling: 4, gelombang: 5, bukaan: 1, ground: 1.4, paving: 1.6, aspal: 1.6, rumput: 2.5, plaster: 1.2, brick: 3, zinc: 4, wood: 1.5, tile: 1 };
 /** Fine sand in the surface, so it holds up when the camera is close. */
 function grain(g, amount) {
   const im = g.getImageData(0, 0, 1024, 1024), d = im.data;
@@ -168,18 +170,23 @@ export class Builder {
   constructor({ ringan = false, dari = null } = {}) { semuaBuilder.add(this); this.parts = {}; this.mats = {}; this.ringan = ringan; this.dari = dari; }
   material(key) {
     if (this.mats[key]) return this.mats[key];
+    if (key === 'jendela') { // jendela yang malamnya menyala: gambarnya sama, cahayanya dari gambar kedua
+      const m = this.mats[key] = this.material('bukaan').clone(), [c, g] = makeCanvas(1024); g.scale(2, 2); DRAW.jendelaNyala(g); m.emissiveMap = texture(c, true); m.emissive = new THREE.Color('#fff'); m.emissiveIntensity = 0; m.ringan = this.ringan; return m;
+    }
     const o = { vertexColors: true, roughness: .92, side: THREE.FrontSide };
     if (this.ringan && this.dari?.mats[key]?.map) o.map = this.dari.mats[key].map;
     else if (DRAW[key]) {
       const [c, g] = makeCanvas(1024); g.scale(2, 2); DRAW[key](g); grain(g, GRAIN[key] ?? .1);
       o.map = texture(c, true); if (!this.ringan) { o.bumpMap = o.map; o.bumpScale = BUMP[key] ?? 1; }
     }
-    if (key === 'zinc' || key === 'tile') o.roughness = .55; if (key === 'kaca' || key === 'window') Object.assign(o, { roughness: .14, metalness: .5 });
+    if (key === 'zinc' || key === 'tile') o.roughness = .55; if (key === 'gelombang' || key === 'rolling') Object.assign(o, { roughness: .6, metalness: .15 }); if (key === 'bukaan') o.roughness = .35; if (key === 'kaca' || key === 'window') Object.assign(o, { roughness: .14, metalness: .5 });
     if (key === 'shiny') o.roughness = .3;
-    if (key === 'cloth' || key === 'leaf') o.side = THREE.DoubleSide;
+    if (key === 'cloth' || key === 'leaf' || key === 'gelombang') o.side = THREE.DoubleSide;
     const m = this.mats[key] = new THREE.MeshStandardMaterial(o);
     if (key === 'window') { m.emissive = new THREE.Color('#ffc36b'); m.emissiveIntensity = 0; }
-    if (CUACA[key]) cuaca(m, key); if (o.side === THREE.DoubleSide) tembusCahaya(m, key === 'leaf' ? .8 : .5); m.ringan = this.ringan;
+    if (key === 'isi') { m.emissive = new THREE.Color('#fff'); m.emissiveMap = m.map; m.emissiveIntensity = .3; }
+    if (key === 'lampuToko') { m.emissive = new THREE.Color('#fff3d6'); m.emissiveIntensity = .5; }
+    if (CUACA[key]) cuaca(m, key); if (o.side === THREE.DoubleSide && key !== 'gelombang') tembusCahaya(m, key === 'leaf' ? .8 : .5); m.ringan = this.ringan;
     if (key === 'lamp') { m.emissive = new THREE.Color('#fff0c8'); m.emissiveIntensity = 0; }
     return m;
   }
@@ -202,7 +209,7 @@ export class Builder {
     const g = new THREE.Group();
     for (const [k, list] of Object.entries(this.parts)) {
       const m = new THREE.Mesh(mergeGeometries(list), shared ? shared.material(k) : this.material(k));
-      m.castShadow = !['window', 'kaca', 'ground', 'paving', 'aspal', 'rumput', 'lamp'].includes(k); m.receiveShadow = true;
+      m.castShadow = !['window', 'kaca', 'bukaan', 'jendela', 'isi', 'lampuToko', 'ground', 'paving', 'aspal', 'rumput', 'lamp'].includes(k); m.receiveShadow = true;
       g.add(m);
     }
     parent.add(g);
@@ -211,19 +218,24 @@ export class Builder {
 }
 
 // Foto permukaan asli dari folder permukaan/, dipasang di atas gambar tangan begitu selesai diunduh. Angkanya lebar satu foto dalam meter dan kuatnya relief.
-const FOTO = { aspal: [2.6, 1], ground: [3, .9], paving: [1.35, 1], plaster: [2.4, .8], brick: [1.7, 1], zinc: [1.5, 1], genteng: [1.9, 1], wood: [1.6, .8], rumput: [2.8, 1], tile: [2.4, .6] };
+export const fotoSiap = {};      // jenis: { map, normalMap, roughnessMap } begitu terpasang; dipakai juga oleh panggung video
+const FOTO = { aspal: [2.6, 1], ground: [3, .9], paving: [1.35, 1], plaster: [2.4, .8], brick: [1.7, 1], genteng: [1.9, 1], wood: [1.6, .8], rumput: [2.8, 1], tile: [2.4, .6] };
 /** Mengganti gambar tangan di semua Builder dengan foto: warna, relief, celah, dan kasar. `siap(tekstur)` dipanggil sebelum dipasang. */
 export async function pasangFoto(siap = async () => {}) {
   const ambil = async (n, warna) => { const r = await fetch(`./permukaan/${n}.webp`); if (!r.ok) throw new Error(`${n}: ${r.status}`); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none' })); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (warna) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
   for (const [k, [lebar, relief]] of Object.entries(FOTO)) {
     const m = [...semuaBuilder].map((b) => b.mats[k]).filter(Boolean); if (!m.length) continue;
     const gambar = await Promise.all([ambil(`${k}-warna`, true), ambil(`${k}-relief`), ambil(`${k}-kasar`)]); for (const t of gambar) { t.repeat.setScalar(SCALE[k] / lebar); await siap(t); }
-    const [map, normalMap, roughnessMap] = gambar, lama = new Set();
+    const [map, normalMap, roughnessMap] = gambar, lama = new Set(); fotoSiap[k] = { map, normalMap, roughnessMap, relief };
     for (const q of m) { if (q.map) lama.add(q.map); Object.assign(q, { map, bumpMap: null, roughness: 1, roughnessMap, ...(q.ringan ? {} : { normalMap, aoMap: roughnessMap }) }); if (!q.ringan) q.normalScale.setScalar(relief); q.needsUpdate = true; }
     for (const t of lama) t.dispose();
   }
 }
 
+/** Balok yang gambarnya mengikuti ukuran sebenarnya. */
+export const papanFoto = (jenis, l, t, d) => { const g = new THREE.BoxGeometry(l, t, d), p = g.attributes.position, n = g.attributes.normal, s = SCALE[jenis]; for (let i = 0; i < p.count; i++) { const x = Math.abs(n.getX(i)) > .5, y = Math.abs(n.getY(i)) > .5; g.attributes.uv.setXY(i, (x ? p.getZ(i) : p.getX(i)) / s, (y ? p.getZ(i) : p.getY(i)) / s); } return g; };
+/** Bahan dari foto permukaan, diberi warna. Kalau fotonya belum ada, warnanya saja. */
+export const bahanFoto = (jenis, warna, lain = {}) => { const f = fotoSiap[jenis]; return new THREE.MeshStandardMaterial({ color: warna, roughness: f ? 1 : .85, ...(f ? { map: f.map, normalMap: f.normalMap, roughnessMap: f.roughnessMap, normalScale: new THREE.Vector2(1, 1).multiplyScalar(f.relief * (jenis === 'plaster' ? .35 : 1)) } : {}), ...lain }); };
 /** Text on a flat board. */
 export function board(w, h, draw, res = 256) {
   const [c, g] = makeCanvas(Math.round(w * res), Math.round(h * res));

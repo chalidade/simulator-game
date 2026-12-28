@@ -27,9 +27,12 @@ export const RUPA_LAIN = { ojolLain: 'pengemudi-ojol', polisi: 'polisi-lalu-lint
 const KASAR = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/;
 const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong'];
 
-/** @param {Character} pemain yang gerakannya dipinjam oleh karakter manusia */
-export async function muatKarakter(nama, pemain) {
-  const r = await fetch(`./karakter/${nama}.glb`); if (!r.ok) throw new Error(`${nama}: ${r.status}`);
+/**
+ * @param {Character} pemain yang gerakannya dipinjam oleh karakter manusia
+ * @param folder 'karakter' untuk salinan ringan, 'pemeran' untuk yang dilihat dari dekat di video
+ */
+export async function muatKarakter(nama, pemain, folder = 'karakter') {
+  const r = await fetch(`./${folder}/${nama}.glb`); if (!r.ok) throw new Error(`${nama}: ${r.status}`);
   const gltf = await glbLoader().parseAsync(await r.arrayBuffer(), '');
   const anak = gltf.animations.some((c) => c.userData?.peaceful);
   if (!PUNYA_TULANG_SENDIRI.includes(nama)) gltf.animations.push(...pemain.lend(gltf.scene).filter((c) => !gltf.animations.some((q) => q.name === c.name) && !(anak && KASAR.test(c.name))));

@@ -28,6 +28,11 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/peta.js` | jalan, tempat, alamat, lubang, petak rumah, dan rute |
 | `src/sponsor.js` | semua nama merek, papan, dan produk |
 | `src/kota.js` | bangunan di sekitar gang |
+| `src/muka-rumah.js` | muka toko dan rumah: isi toko, jendela, rolling door, kanopi, jemuran |
+| `src/tanaman.js` | pohon, pot, dan tiang listrik |
+| `src/pembuka.js`, `src/pembuka-data.js` | video pembuka: kamera, cahaya, dialog |
+| `src/peran.js` | akting tokoh di video: ekspresi, tatapan, gerak mulut |
+| `src/isi-rumah.js` | meja makan, kaleng biskuit, dan isi rumah di video |
 | `src/ramai.js` | orang lewat dan lalu lintas |
 | `src/motor.js` | cara motor bergerak |
 | `src/laga.js` | berkelahi, saksi, dan keroyokan |
@@ -43,6 +48,8 @@ Toko dan produk memakai nama parodi sampai ada kerja sama. Semuanya ada di `src/
 ## Memperbarui karakter dan properti
 
 - Bangunan dan lapak dari `character-3d` dibuat salinan ringannya oleh `tools/ambil-bangunan.mjs` ke folder `gedung/`. Letaknya di `src/gedung-data.js`. Bentuk jauhnya selalu ada; yang detail diunduh saat pemain mendekat (70 m) dan dihapus dari memori saat sudah jauh (100 m), lihat `src/gedung.js`. Ikut disamakan setiap jam.
+- Pohon, pot tanaman, dan tiang listrik di `tanaman/` dibuat `tools/ambil-tanaman.mjs` dari aset `character-3d`.
+- `pemeran/` berisi salinan tokoh untuk adegan jarak dekat, dari `assets/film` di `character-3d`.
 - `npm run karakter` mengambil versi terbaru dari repo `character-3d`. Versi yang dipakai tercatat di `vendor/character-3d/VERSI`. Cahaya dan langitnya juga diambil dari demo karakter (`src/sky.js`). Warga dibuat dari model yang sama saat game dibuka, jadi ikut berubah. Ini berjalan sendiri setiap jam (`.github/workflows/sinkron.yml`): perubahan di `character-3d` diperiksa, diuji di browser, lalu diterbitkan. Berkas yang rusak tidak diambil. Untuk mempercepat, jalankan "Samakan karakter" di tab Actions. Karakter yang benar-benar baru tetap harus dipasangkan ke seorang warga di `src/karakter-baru.js`.
 - Folder `karakter/` berisi salinan ringan karakter lain dari repo itu. Diunduh sesudah game bisa dimainkan, lalu menggantikan rupa sementara warga. Siapa memakai yang mana diatur di `src/karakter-baru.js`; berkas baru cukup ditaruh di folder itu.
 - `python3 tools/ambil-properti.py <folder asia-3d-assets>` mengambil ulang properti jalan.
@@ -54,6 +61,7 @@ Bukan open source. Kode boleh dilihat, tapi pemakaian apa pun butuh izin tertuli
 
 ## Kredit
 
+- Batuk Ibu: "Middle-aged woman coughing and sniffing" oleh SpliceSound di Freesound (CC0), dari kumpulan FSD50K. Suara lainnya dibuat dengan AI (VoxCPM2).
 - Foto aspal, semen, tembok, bata, dan kawan-kawannya di `permukaan/` dari [ambientCG](https://ambientcg.com) (CC0), diolah oleh `tools/siapkan-permukaan.py`.
 - "Asia 3D Assets" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahannya dicatat di [CREDITS.md](vendor/asia-3d-assets/CREDITS.md).
 - Karakter 3D oleh chalidade, https://github.com/chalidade/character-3d, dengan [lisensinya sendiri](vendor/character-3d/LICENSE.md). Bahan dasar dan gerakannya: lihat [CREDITS.md](vendor/character-3d/CREDITS.md).

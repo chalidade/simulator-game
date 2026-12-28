@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buatGedung } from './gedung.js';
+import { muatTanaman } from './tanaman.js';
 import { glbLoader, tertanam } from './loader.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { buatCahayaLangit, loadSky, softSpot } from './sky.js';
@@ -102,6 +103,7 @@ async function start(panas) {
   const [props, sky] = await Promise.all([loadProps(), loadSky()]);
   scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
   const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan);
+  let hijau = null; muatTanaman(scene, world.tanaman, (o) => hemat.tambah(o)).then((t) => { hijau = t; }).catch((e) => console.warn('tanaman lama dipakai:', e));
   await nextFrame();
   const warga = {};
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP, ...LOOKS_MISI }, BERJADWAL = Object.keys(LOOKS_JADWAL);
@@ -754,7 +756,7 @@ async function start(panas) {
     cuacaKini(jeda ? 0 : dt); const hour = g ? g.jam() : 6.6, night = malamKini = world.light(hour, look.set(...adegan.pusat ?? [main ? hero.position.x : 0, 0, main ? hero.position.z : -8]), naik ? motor : null, main);
     cahayaLangit(dt, world.langit.atas, world.langit.bawah, world.langit.siang); butiran(jeda ? 0 : dt, hour, night);
     renderer.toneMappingExposure = terangnya * (adegan.di ? 1 + .9 * night : 1);
-    gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
+    hijau?.update(waktu); gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
     hemat.update(camera); camera.updateMatrixWorld(); gambarTanda(waktu);
   }
 
@@ -833,7 +835,7 @@ async function start(panas) {
     lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1 });
   }
   const frame = (now) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = (genap = !genap); if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar
+    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = (genap = !genap); if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar
     if (main && document.visibilityState === 'visible') { hitung++; if (dt > .024) lambat++; if (hitung === 90) { if (lambat > 55 && detail > .7) ringankan(); hitung = lambat = 0; } }
   };
   // siang hari lampu-lampunya dimatikan penuh; siapkan juga versi malamnya supaya sore nanti tidak tersendat
