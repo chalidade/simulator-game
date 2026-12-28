@@ -11,4 +11,4 @@ test('barang curian menunjukkan bengkel dan tempat asalnya', () => {
   const g = hari(2); g.s.curian = { i: 0, x: 0, z: 0, h: 0, asal: [10, 20], bensin: 50 }; const l = daftarQuest(g).map((q) => q.nama); assert.ok(l.some((n) => n.startsWith('Jual'))); assert.ok(l.some((n) => n.startsWith('Kembalikan')));
 });
 test('buronan hanya diberi jalan keluar, tidak ditawari kerja', () => { const g = hari(5); g.s.buron = { curiga: 0 }; const l = daftarQuest(g); assert.ok(!l.some((q) => q.jenis === 'kerja')); assert.equal(l.filter((q) => q.jenis === 'utama').length, 2); });
-test('layar tutup hari menyebut cerita dan sewa berikutnya', () => { assert.match(besok(hari(10)).cerita, /hari ke-13/); assert.match(besok(hari(6)).tagihan, /sewa/); });
+test('layar tutup hari menyebut cerita dan sewa berikutnya', () => { assert.match(besok(hari(26)).cerita, /hari ke-28/); assert.match(besok(hari(6)).tagihan, /sewa/); });

@@ -2,8 +2,9 @@ import { MAHIR, tingkatMahir } from './mahir.js';
 import { STIKER, jumlahStiker } from './stiker.js';
 import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
-import { BUKTI, ENDING, buktiku } from './babak.js';
+import { BABAK, BUKTI, ENDING, buktiku, ceritaBerikut } from './babak.js';
 import { ingatCerita } from './cerita.js';
+import { NAMA_JALAN, arahan } from './jalan.js';
 import { BANTU } from './jadwal-data.js';
 import { cariKejadian } from './kejadian.js';
 import { besok } from './quest.js';
@@ -97,7 +98,7 @@ export async function dialog(g, node, { ucap = () => {} } = {}) {
     const o = await new Promise((r) => {
       const daftar = opsi.map((x, i) => {
         const kurang = !!x.harga && !g.mampu(x.harga, x.pokok ? 'pokok' : 'biasa'), catat = !kurang && x.harga > g.s.uang, b = el('button'); b.disabled = !!x.kunci || kurang;
-        b.append(el('kbd', '', String(i + 1)), el('span', '', x.t)); const ket = x.kunci || (x.harga ? `${rp(x.harga)}${kurang ? x.pokok ? ', tidak ada yang mau memberi kasbon lagi' : ', uangmu kurang' : catat ? `, ${rp(x.harga - g.s.uang)} jadi kasbon` : ''}` : ''); if (ket) b.append(el('em', '', ket));
+        const teks = el('span', '', x.t); if (x.jalur) teks.append(el('small', `jalur ${x.jalur}`, NAMA_JALAN[x.jalur])); b.append(el('kbd', '', String(i + 1)), teks); const ket = x.kunci || (x.harga ? `${rp(x.harga)}${kurang ? x.pokok ? ', tidak ada yang mau memberi kasbon lagi' : ', uangmu kurang' : catat ? `, ${rp(x.harga - g.s.uang)} jadi kasbon` : ''}` : ''); if (ket) b.append(el('em', '', ket));
         b.onclick = () => r(x); return b;
       });
       pilih.replaceChildren(...daftar); langkah = { nomor: (n) => daftar[n] && !daftar[n].disabled && daftar[n].click(), geser: (d) => { const bisa = daftar.filter((b) => !b.disabled), i = bisa.indexOf(document.activeElement); bisa[(i + d + bisa.length) % bisa.length]?.focus(); } };
@@ -148,6 +149,8 @@ export function koper(g, pilihan = 0) {
   if (!b) return rinci.replaceChildren(el('p', '', 'Tasmu kosong.'));
   rinci.replaceChildren(ikonBarang(id, b.jenis), el('b', '', b.nama), el('p', '', b.isi)); if (b.tenaga) { const m = el('button', '', 'Makan'); m.onclick = () => { g.pakai(id); koper(g); }; rinci.append(m); }
 }
+/** Cerita pertama yang belum dijawab, mulai hari ini. */
+const ceritaTerbuka = (s) => { const k = ceritaBerikut(s.hari - 1); return k?.hari === s.hari && s.cerita.q?.[k.id] ? ceritaBerikut(s.hari) : k; };
 export function diriku(g) {
   const s = g.s, isi = (q, daftar, kosong) => $(q).replaceChildren(...(daftar.length ? daftar : [baris(kosong)]));
   isi('#mahir', Object.entries(MAHIR).map(([id, m]) => { const n = tingkatMahir(s, id); return baris(m.nama, titik(n), n ? m.jadi[n - 1] : `Naik dengan ${m.dari.toLowerCase()}`); }));
@@ -155,6 +158,7 @@ export function diriku(g) {
   isi('#tagihan', [...(sewa ? [baris('Sewa kamar', rp(sewa), `Hari ini, jam ${ATUR.jamTagih}.00`)] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))], 'Tidak ada. Nikmati selagi bisa.');
   isi('#kenal', [...Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, titik(n))), baris('Nama baik di gang', `${s.nama}`)]);
   { const n = jumlahStiker(g); isi('#temuan', [baris('Stiker SenyumCash disobek', `${n} dari ${STIKER.length}`, n ? n === STIKER.length ? 'Tembok kota bersih, untuk sementara' : 'Sisanya masih menempel di dinding kota' : 'Cari stiker kuning di dinding kota')]); }
+  { const k = ceritaTerbuka(s); isi('#jalan', arahan(g, { bukti: buktiku(g).length, perlu: { bukti: BABAK.bukti, nama: BABAK.nama, jejak: BABAK.jejak }, berikut: k ? k.hari === s.hari ? `Hari ini. ${k.tujuan ?? 'Malam nanti di kamarmu'}.` : `Hari ke-${k.hari}.` : 'Semua sudah dijawab. Tinggal akhirnya.' }).map((q) => baris(...q))); }
   isi('#bukti', buktiku(g).map((id) => baris(BUKTI[id])), 'Belum ada.');
 }
 

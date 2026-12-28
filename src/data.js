@@ -4,6 +4,7 @@
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { motorKredit } from './usaha-besar.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
+import { tidurAwal } from './tidur.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
 import { ENDING, dodiPergi } from './babak.js';
 import { motorYantoDitarik } from './nasib-warga.js';
@@ -43,7 +44,7 @@ export const ATUR = {
   laga: { bebas: false,        // false: hanya melawan preman, untuk membela diri atau orang lain. true: siapa saja bisa dipukul dan dipalak
     pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
   // melawan preman itu baik: namanya naik, tapi mereka ingat
-  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
+  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, hadiah: [25, 45], nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
   // menyetir. gas, rem, dan mundur dalam meter per detik kuadrat; dorong: laju kalau bensin (atau tenaga) habis
   setir: { mobil: { maks: 14, gas: 4.4, rem: 12, mundur: 2.6, dorong: 1.1 }, becak: { maks: 4.6, gas: 2.2, rem: 6, mundur: .9, dorong: 1.9 } },
   mobil: { sewa: 200, bensin: 50, awal: 40, perMeter: .032, penyok: 25, maksPenyok: 250, tutup: 21, telat: 50, jual: 5000 },
@@ -63,7 +64,7 @@ export const ATUR = {
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
   // tingkat dicari. lupa, baju, dan pos dalam menit game; laju: seberapa cepat curiga naik di tingkat 3, 4, dan 5
-  dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 4, jeda: 60 },
+  dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 6, jeda: 45 }, jamMalam: 19.5,
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
@@ -88,6 +89,7 @@ export const ORANG = {
   penadah: { nama: 'Bengkel tanpa papan', warna: '#4a4a52' },
   rental: { nama: 'Rental Sampai Rumah', warna: '#2c4a73' },
   juragan: { nama: 'Juragan becak', warna: '#7a4a1a' },
+  gun: { nama: 'Om Gun', warna: '#4a2a3a' },
   bos: { nama: 'Bos', warna: '#8a4a1a' },
   pembeli: { nama: 'Pembeli', warna: '#2c7a5b' },
   bocah: { nama: 'Anak kecil', warna: '#a8690c' },
@@ -274,6 +276,10 @@ export const ADEGAN = [
   { id: 'pasar', di: 'pasar', geser: [7, .6, Math.PI / 2], jam: [7.5, 12.5], korban: 'wati', jumlah: 1, kata: 'Uang keamanan, Bu. Biar aman dari saya.', terima: 'Itu uang belanja sampai Kamis. Makasih, ya, Nak. Tangannya tidak apa-apa?', ingat: 'Bu Wati pulang dengan uang belanjanya, dan bercerita ke seluruh pasar.' },
   { id: 'terminal', di: 'terminal', geser: [-7, 1.2, -Math.PI / 2], jam: [12.5, 17.5], korban: 'slamet', jumlah: 2, kata: 'Duduk di terminal bayar, Pak. Berdiri juga bayar.', terima: 'Saya kira tidak ada yang mau berhenti. Biasanya orang tiba-tiba sibuk melihat ponsel.', ingat: 'Pak Slamet masih punya ongkos ke puskesmas.' },
   { id: 'halte', di: 'halte', geser: [-9, -1.8, -Math.PI / 2], jam: [17.8, 22], korban: 'sinta', jumlah: 1, kata: 'Ponselnya bagus, Mbak. Pinjam. Selamanya.', terima: 'Tadi ada tiga orang lewat. Kamu yang keempat. Makasih.', ingat: 'Mbak Sinta sampai rumah, dengan ponselnya.' },
+  // mulai minggu kedua
+  { id: 'puskesmas', hari: 8, di: 'puskesmas', geser: [-1.4, 7, 0], jam: [8, 12], korban: 'wati', jumlah: 2, kata: 'Obatnya gratis, kan, Bu? Berarti uangnya masih ada.', terima: 'Obat saya masih utuh. Yang gemetar cuma tangannya.', ingat: 'Bu Wati sampai rumah dengan obat dan uangnya.' },
+  { id: 'kafe', hari: 8, di: 'kafe', geser: [6, -1.6, Math.PI / 2], jam: [13, 17.5], korban: 'raka', jumlah: 1, kata: 'Laptopnya berat, ya? Sini, dibawakan. Sampai rumah saya.', terima: 'Skripsi saya di situ semua. Bab empat. (memeluk tasnya) Bab empat, Bang.', ingat: 'Raka masih punya bab empat.' },
+  { id: 'ruko', hari: 8, di: 'ruko', geser: [9, -1.4, Math.PI / 2], jam: [18, 22], korban: 'slamet', jumlah: 2, kata: 'Lewat sini malam-malam kena tarif malam, Pak.', terima: 'Tadi saya sudah siap kehilangan sandal juga. Makasih, Nak.', ingat: 'Pak Slamet pulang lewat jalan yang sama, sengaja.' },
 ];
 
 const NGOBROL = {
@@ -650,7 +656,7 @@ export const DIALOG = {
   kasur: (g) => {
     const s = g.s, j = g.jam();
     const ganti = { t: g.tingkat(true) > 1 && !s.tanda.gantiBaju ? 'Ganti baju, biar susah dikenali' : 'Ganti baju', aksi: () => gantiBaju(g) }, cuci = s.baju.kotor.length > 0 && cuciBaju(g);
-    if (j < 19) return { baris: [['layar', 'Kasurnya masih hangat. Hari masih panjang.']], pilihan: [ganti, cuci, { t: 'Rebahan satu jam', aksi: () => { g.lewat(60); g.istirahat(10); return { baris: [['layar', 'Tetangga mulai memaku sesuatu. Dia berhenti tepat saat kamu bangun.']] }; } }, { t: 'Bangun lagi' }] };
+    if (j < 19) return { baris: [['layar', 'Kasurnya masih hangat. Hari masih panjang.']], pilihan: [ganti, cuci, { t: 'Rebahan satu jam', aksi: () => { g.lewat(60); g.istirahat(10); return { baris: [['layar', 'Tetangga mulai memaku sesuatu. Dia berhenti tepat saat kamu bangun.']] }; } }, tidurAwal(g), { t: 'Bangun lagi' }] };
     if (s.sewa.status === 'jalan') return { baris: [['layar', j < ATUR.jamTagih ? 'Bu Ida datang jam delapan. Pura-pura tidur tidak akan berhasil.' : 'Bu Ida berdiri di depan pintu. Bayangannya masuk lewat celah bawah.']], pilihan: [j < ATUR.jamTagih && { t: 'Tunggu sampai jam delapan', aksi: () => { g.lewat(ATUR.jamTagih * 60 - s.menit); return null; } }, { t: 'Bangun lagi' }] };
     return { baris: [['layar', g.s.hari === 1 ? 'Tidur sekarang? Hari pertama selesai.' : `Tidur sekarang? Hari ke-${g.s.hari} selesai.`]], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, ganti, cuci, { t: 'Nanti dulu' }] };
   },

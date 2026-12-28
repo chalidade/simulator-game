@@ -209,6 +209,15 @@ async function start(panas) {
   const stiker = buatStiker(scene, gambarStiker());
   // poster tingkat lima: di mulut gang dan di halte
   const poster = new THREE.Group(); poster.visible = false; scene.add(poster); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), gambarPoster()); for (const [x, y, z, h] of [[-1.9, 1.55, .42, 0], [33.4, 1.35, .28, 0]]) { const p = m.clone(); p.position.set(x, y, z); p.rotation.y = h; poster.add(p); } }
+  /** Orang yang menunggu di titik cerita. Mereka menghadap ke tempat pemain akan berdiri. */
+  const tamu = []; let tamuKini = '', menitTamu = -1;
+  function aturTamu() {
+    const l = titikCerita(g).filter((t) => t.orang?.length), kunci = l.map((t) => t.nama).join(); if (kunci === tamuKini) return; tamuKini = kunci;
+    for (const o of tamu.splice(0)) { const i = ramai.orang.indexOf(o); if (i >= 0) ramai.orang.splice(i, 1); }
+    for (const t of l) for (const [r, dx, dz, putar] of t.orang) { const x = t.di[0] + dx, z = t.di[1] + dz; if (!tempatKosong(x, z)) continue; tamu.push({ diam: true, tetap: true, gaya: 8, x, z, h: Math.atan2(-dx, -dz || .3) + putar * .3, rupa: typeof r === 'string' ? URUT.indexOf(r) : r, skala: 1, fase: 0 }); }
+    ramai.orang.push(...tamu);
+  }
+  const tempatKosong = (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35);
   function aturWarga(paksa) {
     const j = g.jam(), s = g.s, T = s.tanda, tampak = (id, v) => { if (diJadwal.has(id)) return; if (warga[id].object.visible !== v) { warga[id].object.visible = v; return v; } };
     tampak('tini', !warungTutup(g)); tampak('yanto', j >= 6.4 && (j < 18 || !!s.antar || s.motor.ada)); tampak('kakek', j < 18 || T.galon === 'bawa');
@@ -222,6 +231,7 @@ async function start(panas) {
       if (tampak(id, p?.siapa === id && o.tahap === 'jemput')) { const [x, z] = lokasi(p.dari).di, y = jalanRaya(x, z); taruh(id, x + y[0] * 2.6, z + y[1] * 2.6, Math.atan2(-y[0], -y[1])); warga[id].position.y = tinggi(warga[id].position.x, warga[id].position.z); } }
     { const kepung = malamPenagihan(g); world.suasana.padam = s.hari === 31 && j >= 19; world.suasana.air = s.hari === 13 ? Math.max(0, .16 * Math.min(1, (12 - j) / 4)) : 0;
       if (kepung !== gerobakTagih.visible) { gerobakTagih.visible = kepung; if (kepung) { warga.rompal.object.visible = true; taruh('rompal', 0, -4.1, 0); jalur.rompal.i = 99; } for (const [id, x] of [['codet', -.95], ['gondrong', .95]]) if (!preman.pakai(id)) { warga[id].object.visible = kepung; if (kepung) taruh(id, x, -4.7, 0); } } }
+    if (paksa || Math.floor(s.menit) !== menitTamu) { menitTamu = Math.floor(s.menit); aturTamu(); }
     if (tampak('hansip', s.lirik.n === 3 && !kejar)) taruh('hansip', ...POS_HANSIP); poster.visible = !!s.buron?.foto; stiker(g);
     world.ghost.visible = j >= 22.5 && s.hantu;
   }
@@ -345,7 +355,7 @@ async function start(panas) {
   STIKER.forEach((_, i) => { const [x, z] = depanStiker(i), p = V(x, 0, z); benda.push({ r: 1.1, berat: .3, di: () => (g.s.stiker?.sobek.includes(i) ? null : p), aksi: 'Sobek stiker', node: () => { const n = sobek(g, i); stiker(g); return n; } }); });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => denganNasib(g, id, DIALOG.warga(g, id, jadwal.cari(id).kini.kerja)) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
-  for (const id of ['babak', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
+  for (const id of ['babak', 'bos', 'bos2', 'bos3', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
   benda.push({ r: 1.7, berat: -.4, di: () => V(KASIR.kafe[0], 0, KASIR.kafe[1]), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 1.7, berat: -.4, di: () => V(KASIR.warteg[0], 0, KASIR.warteg[1]), aksi: 'Pesan makan', siapa: 'warteg', node: () => warteg(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
   for (const p of PENJUAL) { const v = V(p.di[0], 0, p.di[1]); benda.push({ r: 2, berat: -.4, di: () => v, aksi: () => (g.jam() >= p.jam[0] && g.jam() < p.jam[1] ? `Beli ${p.nama.toLowerCase()}` : `Lihat ${p.nama.toLowerCase()}`), siapa: p.siapa, node: () => jajan(g, p) }); }
   for (const p of ECERAN) { const v = V(p.di[0], 0, p.di[1]); benda.push({ r: 2, berat: -.4, di: () => v, aksi: 'Beli bensin eceran', siapa: 'eceran', node: () => eceran(g, dekatKendaraan(9)) }); }
@@ -650,7 +660,7 @@ async function start(panas) {
   }
   // ---- kejadian acak -----------------------------------------------------------------------------------
   const kejadian = buatKejadian({ scene, props, ramai, hero, hari: () => g, ajak, kabar, cetakan, rupa: (id) => URUT.indexOf(id), menyetir: () => naik, berhenti: () => { motor.v = 0; keys.clear(); play.peluit(); }, kejar: () => { jejak.length = 0; mulaiKejar(); },
-    bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35),
+    bebas: tempatKosong,
     boleh: () => { const s = g.s; return !misi.kini && s.sewa.status !== 'belum' && !s.antar && (naik || !s.ojek || s.ojek.tahap === 'tawar') && !s.buron && s.lirik.n < 2 && !kejar && !korban && !bis && !laga.panas && !preman.siaga() && !g.penuh() && !s.jualan && !(s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .7 && g.jam() < ATUR.jamTagih + 1); } });
   benda.push(kejadian.pilihan); const keseharian = buatKeseharian({ scene, props, ramai, hero, camera, hari: () => g, wadah: $('#marks'), cadangan: world.cadangan, klakson: () => play.klakson(), ngomong, kasar: bolehKasar() }); $('#kasar').checked = bolehKasar(); $('#kasar').onchange = (e) => { try { localStorage.setItem('gang-sempit-kasar', e.target.checked ? 1 : 0); } catch { /* private window */ } keseharian.aturKasar(e.target.checked); };
   // ---- naik bis ----------------------------------------------------------------------------------------
