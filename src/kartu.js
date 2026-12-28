@@ -1,7 +1,8 @@
 import { FONT, makeCanvas } from './bahan.js';
+import { LAMAN } from './laman.js';
 
 // Gambar tegak 1080 x 1920 untuk dibagikan. Tidak pernah dikirim sendiri: pemain yang menekan tombolnya.
-export const LAMAN = 'chalidade.github.io/simulator-game', LEBAR = 1080, TINGGI = 1920, FOTO = 1330;
+export const LEBAR = 1080, TINGGI = 1920, FOTO = 1330;
 
 const bungkus = (g, teks, lebar) => teks.split(' ').reduce((a, k) => { const n = `${a.at(-1)} ${k}`.trim(); if (g.measureText(n).width <= lebar || !a.at(-1)) a[a.length - 1] = n; else a.push(k); return a; }, ['']);
 /** Tulis di dalam kotak dengan huruf sebesar mungkin. */
@@ -14,7 +15,7 @@ export function gambarKartu({ foto, takarir, label, nomor, angka }) {
   if (nomor) { g.fillStyle = '#1b1b2a'; g.font = '800 34px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText(nomor, LEBAR - M, T + 62); g.textAlign = 'left'; }
   g.fillStyle = '#1b1b2a'; const ruang = TINGGI - 128 - (T + 86) - (angka ? 190 : 0); isiKotak(g, takarir, M, T + 78, LEBAR - M * 2, ruang, 108);
   if (angka) { const w = (LEBAR - M * 2 - 40) / 3; angka.forEach(([n, v], i) => { const x = M + i * (w + 20), y = TINGGI - 128 - 176; g.fillStyle = '#1b1b2a'; g.beginPath(); g.roundRect(x, y, w, 150, 18); g.fill(); g.fillStyle = '#ffc914'; let q = 60; do g.font = `${q}px ${FONT}`; while (g.measureText(v).width > w - 40 && (q -= 3)); g.fillText(v, x + 22, y + 76); g.fillStyle = '#fff'; g.font = '700 32px Figtree, sans-serif'; g.fillText(n, x + 22, y + 122); }); }
-  g.fillStyle = '#d7263d'; g.fillRect(0, TINGGI - 104, LEBAR, 104); g.fillStyle = '#fff'; g.font = `50px ${FONT}`; g.fillText('GANG SEMPIT', M, TINGGI - 34); g.textAlign = 'right'; g.font = '700 30px Figtree, sans-serif'; g.fillText(LAMAN, LEBAR - M, TINGGI - 40); return c;
+  g.fillStyle = '#d7263d'; g.fillRect(0, TINGGI - 104, LEBAR, 104); g.fillStyle = '#fff'; g.font = `50px ${FONT}`; g.fillText('DISURUH SABAR', M, TINGGI - 34); g.textAlign = 'right'; g.font = '700 30px Figtree, sans-serif'; g.fillText(LAMAN, LEBAR - M, TINGGI - 40); return c;
 }
 
 let kini = null;

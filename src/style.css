@@ -109,6 +109,7 @@ details { border-bottom: 1px solid var(--garis); } summary { min-height: 58px; f
 #judul > div { max-width: 640px; display: grid; gap: 14px; justify-items: start; }
 h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -webkit-text-stroke: clamp(8px, 1.3vw, 16px) var(--kuning); paint-order: stroke fill; }
 #judul p { font-size: 19px; } #mulai { display: flex; gap: 10px; flex-wrap: wrap; } #mulai button { font: 24px/1 var(--spanduk); padding: 16px 24px 14px; background: var(--kuning); } #mulai button:hover { background: #fff; } #lanjutkan + #baru:not(:first-child) { }
+#judul #season { font: 26px/1 var(--spanduk); color: var(--kuning); } #jemput { padding: 0; background: none; color: #fff; font-size: 15px; text-decoration: underline; }
 #judul small, #akhir small { font-size: 14px; } #judul small { opacity: .85; }
 #akhir { place-items: start center; } #akhir .isi { width: min(880px, 100%); margin: auto; padding: 0; } #akhir .isi > :not(.a-kepala, footer) { margin-inline: 26px; }
 .a-kepala { background: var(--merah); color: #fff; padding: 20px 26px 22px; border-radius: 12px 12px 0 0; } #a-hari { font: 18px/1 var(--spanduk); color: var(--kuning); } #a-judul { font-size: clamp(30px, 5.4vw, 46px); color: #fff; margin: 8px 0 6px; text-wrap: balance; } #a-teks { font-size: 18px; max-width: 62ch; }
