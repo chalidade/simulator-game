@@ -114,8 +114,8 @@ export function tujuanCerita(g) {
 // ---- pagi dan malam --------------------------------------------------------------------------
 export function pagi(g) {
   const s = g.s, c = s.cerita, k = s.kemarin, awal = k.sel ? [['polisi', 'Kamu boleh pulang. Tanda tangan dulu di sini.'], ['layar', 'Kopermu dikembalikan polisi. Isinya masih lengkap.']] : c.begadang === s.hari - 1 ? [['layar', 'Semalam kamu kerja sampai subuh. Kamu cuma tidur dua jam.']] : s.sehat <= 1 ? [['layar', 'Kamu sakit, dan baru bisa bangun jam sembilan.']] : [];
-  if (s.rumah.usir === s.hari) awal.push(['layar', 'Kunci kamarmu tidak bisa dipakai. Gemboknya sudah diganti.'], ['layar', 'Kopermu sudah di luar. Di atasnya ada kertas: “Maaf, kamu sudah dua minggu tidak bayar sewa.”'], ['layar', 'Kamu diusir. Malam ini kamu bisa tidur di bangku terminal, sampai kamu dapat tempat baru.']); if (s.rumah.hilang?.[0] === s.hari) awal.push(['layar', `Waktu kamu tidur, seseorang mengambil ${rp(s.rumah.hilang[1])} dari saku kopermu.`]);
-  awal.push(...pagiGantung(g), ...pagiJejak(g)); const babak = pagiBabak(g), teori = tanyaTeori(g); if (babak) { const n = { ...babak, baris: [...awal, ...babak.baris, ...tagihanPagi(g)] }; return teori ? sambung(g, n, () => teori) : n; }
+  if (s.rumah.usir === s.hari) awal.push(['layar', 'Di atas kopermu ada kertas: “Maaf, kamu sudah dua minggu tidak bayar sewa.”'], ['layar', 'Kamu diusir. Malam ini kamu bisa tidur di bangku terminal, sampai kamu dapat tempat baru.']); if (s.rumah.hilang?.[0] === s.hari) awal.push(['layar', `Waktu kamu tidur, seseorang mengambil ${rp(s.rumah.hilang[1])} dari saku kopermu.`]);
+  awal.push(...pagiGantung(g), ...pagiJejak(g)); const babak = pagiBabak(g), teori = tanyaTeori(g), usir = s.rumah.usir === s.hari ? { adegan: 'kisah-usir' } : {}; if (babak) { const n = { ...babak, baris: [...awal, ...babak.baris, ...tagihanPagi(g)], ...usir }; return teori ? sambung(g, n, () => teori) : n; }
   const isi = {
     2: [['layar', 'Hari kedua. Pak RT, ketua warga di sini, mengetuk pintumu.'], ['rt', 'Kamu warga baru, ya? Tolong urus surat domisili. Itu surat bukti kamu tinggal di sini. Mengurusnya di kantor Layanan warga, jam delapan pagi sampai jam tiga sore.']],
     3: [['layar', 'Hari ketiga. Kamu belum punya pekerjaan tetap, dan uangmu terus berkurang.'], ['dodi', '(dari balik tembok) Bro, nanti sore jam tiga ke warung. Ada yang lagi cari pekerja.']],
@@ -124,7 +124,7 @@ export function pagi(g) {
     6: [['layar', 'Hari keenam. Hari ini upahmu dibayar. Hitung dulu sebelum pulang.']],
     7: [['layar', 'Hari ketujuh. Seminggu yang lalu kamu turun dari bus dengan satu koper.'], [rumahku(g).siapa, s.rumah.id ? `Pagi. Jangan lupa, malam ini jam delapan bayar sewa untuk minggu depan. ${rp(g.hargaSewa())}.` : 'Permisi, Mas. Bangkunya mau saya bersihkan. Jangan tidur di sini terus.']],
   }[s.hari] ?? (s.hari % 7 === 0 && s.rumah.id ? [['layar', `Hari ke-${s.hari}. Hari ini waktunya bayar sewa lagi.`], [rumahku(g).siapa, `Malam ini jam delapan bayar sewa, ya. ${rp(g.hargaSewa())}. Harganya belum saya naikkan.`]] : [['layar', `Hari ke-${s.hari}. ${PAGI_LAIN[s.hari % PAGI_LAIN.length]}`]]);
-  return { baris: [...awal, ...isi, ...cicilan(g)] };
+  return { ...usir, baris: [...awal, ...isi, ...cicilan(g)] };
 }
 const cicilan = (g) => (g.s.hari % 7 === 0 && g.s.cerita.kerja === 'ojol' ? [['layar', `Cicilan motor minggu ini masuk ke daftar utangmu: ${rp(C.cicilan)}.`]] : []);
 const tagihanPagi = (g) => [...(g.s.hari % 7 === 0 && g.s.rumah.id ? [[rumahku(g).siapa, `Jangan lupa, malam ini jam delapan bayar sewa. ${rp(g.hargaSewa())}.`]] : []), ...cicilan(g)];

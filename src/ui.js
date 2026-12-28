@@ -25,6 +25,8 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 // ---- HUD ------------------------------------------------------------------------
 const last = {};
+/** Siapa yang mencari pemain, untuk tiap banyaknya sirene. */
+export const DICARI = ['', 'Orang melirikmu', 'Dicari warga', 'Dicari hansip', 'Dicari polisi', 'Dicari polisi, fotomu disebar'];
 const put = (key, value, set) => { if (last[key] !== value) { last[key] = value; set(value); } };
 const bar = (id, frac, low, nama) => put(id, `${Math.round(frac * 100)}|${low}`, () => { const b = $(id); b.querySelector('u').style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; b.classList.toggle('rendah', !!low); if (nama) b.setAttribute('aria-label', `${nama} ${Math.round(frac * 100)} persen`); });
 
@@ -43,7 +45,7 @@ export function hud(g, laju = null, darah = 100, misi = null) {
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
   bar('#b-tenaga', s.tenaga / 100, s.tenaga < 20, 'Tenaga'); bar('#b-sehat', s.sehat / 10, s.sehat < 4, 'Sehat');
   const isi = g.tangki().bensin; ada('#b-bensin', s.motor.ada || s.sewaan?.jenis === 'mobil' || s.curian && s.pakaiCuri ? isi / 100 : null, isi < 12, 'Bensin');
-  const n = g.tingkat(); put('dicari', n, () => { const e = $('#dicari'); e.hidden = !n; e.setAttribute('aria-label', `Tingkat dicari ${n} dari 5`); [...e.children].forEach((x, i) => x.classList.toggle('on', i < n)); });
+  const n = g.tingkat(); put('dicari', n, () => { const e = $('#dicari'); e.hidden = !n; e.setAttribute('aria-label', `${DICARI[n]}, tingkat ${n} dari 5`); e.lastElementChild.textContent = DICARI[n]; [...e.firstElementChild.children].forEach((x, i) => x.classList.toggle('on', i < n)); });
   const c = s.buron ? s.buron.curiga : s.lirik.n > 2 ? s.lirik.curiga : s.curian?.dicari ? s.curian.curiga : null; ada('#b-curiga', c, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
   put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { const e = $('#laju'); e.hidden = v === null; e.replaceChildren(`${v}`, el('small', '', 'km/jam')); });

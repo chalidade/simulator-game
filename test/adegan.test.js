@@ -19,7 +19,8 @@ test('adegan: penuturnya dikenal, dan yang diucapkan punya rekaman', () => {
 
 test('adegan yang dipasang di percakapan memang ada naskahnya', () => {
   const nama = ['data', 'cerita', 'babak', 'jalan'].flatMap((f) => [...baca(f).matchAll(/(?:adegan|sesudah): '([\w-]+)'/g)].map((m) => m[1])); assert.ok(nama.length >= 14);
-  for (const n of nama) { if (n === 'misi-tali') continue; if (n.startsWith('gun')) { assert.ok(GUN[n], n); continue; } const [, hari, cara = 'buka'] = n.split('-'); assert.ok(RUMAH[hari]?.[cara]?.length && RUMAH[hari].kos, n); }
+  for (const n of nama) { if (n === 'misi-tali' || n.startsWith('kisah-')) continue;      // kisah-: diperiksa di kisah.test.js
+    if (n.startsWith('gun')) { assert.ok(GUN[n], n); continue; } const [, hari, cara = 'buka'] = n.split('-'); assert.ok(RUMAH[hari]?.[cara]?.length && RUMAH[hari].kos, n); }
 });
 
 test('telepon malam pertama: adegannya mengikuti jawaban pemain', () => {

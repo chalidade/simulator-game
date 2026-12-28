@@ -35,6 +35,7 @@ export function hapusUtang(g, n) {
 
 // ---- Babak 2: Terjepit ---------------------------------------------------------------------------
 const uangAman = (g) => ({
+  adegan: g.s.rumah.id ? 'kisah-ketuk' : undefined,
   baris: [layar(diGang(g) ? 'Malam-malam Bang Rompal mengetuk pintumu.' : 'Malam-malam Bang Rompal mengetuk pintumu. Padahal kamu tidak pernah memberi tahu dia alamatmu.'), ...(g.s.musuh.rompal ? [['rompal', '(memegang pipinya) Pukulanmu waktu itu masih Abang ingat.']] : []), ['rompal', 'Bayar uang aman, dua puluh lima ribu. Semua rumah di gang ini bayar ke Abang.'], ['kamu', 'Aman dari siapa, Bang?'], ['rompal', '(tersenyum) Aman dari Abang. Kalau kamu enggak bayar, barangmu bisa rusak.']],
   pilihan: [
     { t: 'Bayar', harga: B.aman, aksi: () => { pilih(g, 'aman', 'bayar'); g.bayar(B.aman, 'Uang aman'); return { baris: [layar('Bang Rompal memberi tanda lunas di bukunya.'), ['rompal', 'Tanggal 20 Abang datang lagi. Siapkan uangnya.']] }; } },
@@ -42,31 +43,33 @@ const uangAman = (g) => ({
     { jalur: 'gelap', t: `Bantu dia menagih, dapat ${rp(B.perantara)}`, aksi: () => { pilih(g, 'aman', 'perantara'); g.dapat(B.perantara, 'Dari Bang Rompal'); g.namaBaik(-1); g.s.jejakKotor++; return { baris: [['rompal', 'Bagus. Kamu yang tagih rumah-rumah di lorong belakang. Mereka enggak takut sama orang baru.'], layar('Mbak Sum membayar pakai uang receh. Dia tidak mau melihat wajahmu.')] }; } }],
 });
 const uangAmanLagi = (g) => {
-  const a = q(g).aman; if (a === 'bayar') return { baris: [layar('Tanggal 20. Bang Rompal mengetuk pintumu lagi.'), ['rompal', 'Waktunya bayar uang aman lagi. Dua puluh lima ribu.']], pilihan: [
+  const a = q(g).aman; if (a === 'bayar') return { adegan: g.s.rumah.id ? 'kisah-ketuk' : undefined, baris: [layar('Tanggal 20. Bang Rompal mengetuk pintumu lagi.'), ['rompal', 'Waktunya bayar uang aman lagi. Dua puluh lima ribu.']], pilihan: [
     { t: 'Bayar lagi', harga: B.aman, aksi: () => { pilih(g, 'aman2', 'bayar'); g.bayar(B.aman, 'Uang aman'); return { baris: [['rompal', 'Bagus, kamu selalu bayar. Bulan depan mungkin naik sedikit.']] }; } },
     { t: 'Kali ini tidak', aksi: () => { pilih(g, 'aman2', 'tolak'); return rusak(g); } }] };
   if (a === 'tolak') { pilih(g, 'aman2', 'rusak'); return rusak(g); }
   pilih(g, 'aman2', 'lewat'); return a === 'perantara' ? { baris: [layar('Tanggal 20. Bang Rompal menagih uang aman lagi. Dia melewati pintumu, karena kamu orangnya. Tetanggamu yang ditagih.')] } : null;
 };
-const rusak = (g) => { g.bayar(B.pintu, 'Memperbaiki pintu', 'wajib'); return { baris: [layar('Karena kamu tidak bayar uang aman, malam itu juga kunci pintumu dirusak orang.'), ['rompal', '(lewat) Wah, pintumu rusak, ya? Makanya, bayar uang aman.'], layar(`Kamu harus membayar ${rp(B.pintu)} untuk memperbaiki pintunya.`)] }; };
+const rusak = (g) => { g.bayar(B.pintu, 'Memperbaiki pintu', 'wajib'); return { adegan: 'kisah-rusak', baris: [layar('Karena kamu tidak bayar uang aman, malam itu juga kunci pintumu dirusak orang.'), ['rompal', '(lewat) Wah, pintumu rusak, ya? Makanya, bayar uang aman.'], layar(`Kamu harus membayar ${rp(B.pintu)} untuk memperbaiki pintunya.`)] }; };
 
 const airMasuk = (g) => {
   const terendam = () => { if (!diGang(g)) return []; g.bayar(B.banjir, 'Barang terendam', 'wajib'); return [layar(`Waktu kamu kembali, kamarmu sudah terendam. Kerugian barangmu ${rp(B.banjir)}.`), ['dodi', 'Kamar lu kebanjiran juga? Kamar gue juga. Tiap tahun begini.']]; };
   return {
+    adegan: 'kisah-banjir',
     baris: [layar('Tanggal 13, jam dua pagi. Hujan sejak magrib. Seseorang memukul tiang listrik, tanda bahaya.'), ...(diGang(g) ? [] : [layar('Ponselmu berbunyi terus. Grup RT bilang gang kebanjiran. Kamu berlari ke sana.')]), ['ucup', 'Banjir! Banjir! (gembira) Besok libur!'], layar('Air sudah setinggi mata kaki, dan terus naik. Kakek Darmo masih duduk di kursinya. Dia tidak kuat berjalan sendiri.'), ['rt', 'Tenang, semuanya. Saya sudah lapor minta bantuan. Tapi antreannya masih nomor 88.']],
     pilihan: [
-      { jalur: 'baik', t: 'Bantu tetangga mengungsi', aksi: () => { pilih(g, 'banjir', 'bantu'); sakit(g); g.namaBaik(2); g.dekat('kakek', 1); return { baris: [layar('Kamu menggendong Kakek Darmo ke lantai atas warung. Di sana aman dari banjir.'), ['kakek', 'Dulu waktu banjir, penghuni lama kamarmu juga menggendong saya. Kopernya sama dengan kopermu.'], ...terendam()] }; } },
-      { t: 'Selamatkan barang sendiri', aksi: () => { pilih(g, 'banjir', 'sendiri'); return { baris: [layar('Kamu menaruh semua barangmu di atas lemari. Barangmu selamat.'), layar('Di luar ada yang memanggil namamu, minta tolong. Kamu tidak keluar.')] }; } },
-      { jalur: 'gelap', t: `Sewakan gerobak, dapat ${rp(B.gerobak)}`, aksi: () => { pilih(g, 'banjir', 'gerobak'); g.dapat(B.gerobak, 'Sewa gerobak waktu banjir'); g.namaBaik(-2); return { baris: [layar('Kamu menyewakan gerobak untuk mengungsi. Sepuluh ribu sekali jalan.'), ['sum', 'Anak saya harus bayar juga?'], ['kamu', 'Setengah.'], layar('Mbak Sum tetap membayar penuh. Dia kelihatan kecewa padamu.'), ...terendam()] }; } }],
+      { jalur: 'baik', t: 'Bantu tetangga mengungsi', aksi: () => { pilih(g, 'banjir', 'bantu'); sakit(g); g.namaBaik(2); g.dekat('kakek', 1); return { sesudah: 'kisah-banjir-bantu', sesudahBaris: 0, baris: [layar('Kamu menggendong Kakek Darmo ke lantai atas warung. Di sana aman dari banjir.'), ['kakek', 'Dulu waktu banjir, penghuni lama kamarmu juga menggendong saya. Kopernya sama dengan kopermu.'], ...terendam()] }; } },
+      { t: 'Selamatkan barang sendiri', aksi: () => { pilih(g, 'banjir', 'sendiri'); return { sesudah: 'kisah-banjir-sendiri', sesudahBaris: 0, baris: [layar('Kamu menaruh semua barangmu di atas lemari. Barangmu selamat.'), layar('Di luar ada yang memanggil namamu, minta tolong. Kamu tidak keluar.')] }; } },
+      { jalur: 'gelap', t: `Sewakan gerobak, dapat ${rp(B.gerobak)}`, aksi: () => { pilih(g, 'banjir', 'gerobak'); g.dapat(B.gerobak, 'Sewa gerobak waktu banjir'); g.namaBaik(-2); return { sesudah: 'kisah-banjir-gerobak', sesudahBaris: 0, baris: [layar('Kamu menyewakan gerobak untuk mengungsi. Sepuluh ribu sekali jalan.'), ['sum', 'Anak saya harus bayar juga?'], ['kamu', 'Setengah.'], layar('Mbak Sum tetap membayar penuh. Dia kelihatan kecewa padamu.'), ...terendam()] }; } }],
   };
 };
 
 const slotDodi = (g) => ({
+  adegan: 'kisah-slot',
   baris: [layar(diGang(g) ? 'Jam satu malam. Dodi masih main slot di kamarnya. Slot itu judi di ponsel.' : 'Jam satu malam. Dodi menelepon, minta tolong. Kamu datang ke kamarnya. Dia sedang main slot, judi di ponsel.'), ['dodi', 'Sekali lagi. Habis ini gue pasti menang.'], ['kamu', 'Kalah berapa?'], ['dodi', 'Enggak kalah. Gue kan belum berhenti main.'], layar('Di meja ada kotak cincin yang sudah kosong.'), ['dodi', 'Cincin ibu gue. Gue gadaikan, besok gue tebus. Pinjami gue uang, dong. Ini yang terakhir.']],
   pilihan: [
     { t: 'Pinjami uang', harga: B.slot.pinjam, aksi: () => { pilih(g, 'slot', 'pinjam'); g.bayar(B.slot.pinjam, 'Pinjaman untuk Dodi'); return { baris: [layar('Dodi langsung memakai uangmu untuk main slot lagi. Uangnya habis dalam semenit.'), ['dodi', 'Gue ganti.'], layar('Dodi berjanji sungguh-sungguh. Tapi dia tidak punya uang.')] }; } },
     { jalur: 'gelap', t: 'Ikut main sekali', aksi: () => { pilih(g, 'slot', 'main'); g.dapat(B.slot.menang, 'Menang slot'); return { baris: [layar('Kamu menang! Aplikasi slot memang sering membiarkan pemain baru menang, supaya ketagihan.'), ['dodi', 'Tuh, kan!'], layar('Dodi jadi semakin yakin untuk terus main. Itu gara-gara kamu.')] }; } },
-    { jalur: 'baik', t: 'Temani dia berhenti', aksi: () => { pilih(g, 'slot', 'temani'); sakit(g); g.namaBaik(1); g.dekat('dodi', 1); return { baris: [layar('Kamu menemani Dodi sampai pagi supaya dia tidak main lagi. Dia sempat marah, lalu menangis. Jam lima pagi dia menyerahkan ponselnya.'), ['dodi', 'Simpan ponsel gue. Kalau gue minta lagi, jangan dikasih, ya.'], layar('Kamu menitipkan ponsel Dodi ke Bu Tini. Dia menyimpannya di kaleng beras.')] }; } }],
+    { jalur: 'baik', t: 'Temani dia berhenti', aksi: () => { pilih(g, 'slot', 'temani'); sakit(g); g.namaBaik(1); g.dekat('dodi', 1); return { sesudah: 'kisah-slot-temani', sesudahBaris: 0, baris: [layar('Kamu menemani Dodi sampai pagi supaya dia tidak main lagi. Dia sempat marah, lalu menangis. Jam lima pagi dia menyerahkan ponselnya.'), ['dodi', 'Simpan ponsel gue. Kalau gue minta lagi, jangan dikasih, ya.'], layar('Kamu menitipkan ponsel Dodi ke Bu Tini. Dia menyimpannya di kaleng beras.')] }; } }],
 });
 
 const teleponKampung = (g) => ({
@@ -79,6 +82,7 @@ const teleponKampung = (g) => ({
 });
 
 const dodiHilang = (g) => ({
+  adegan: 'kisah-dodi-kosong',
   baris: [layar('Kamar Dodi terbuka dan kosong. Dia tidak pulang semalam, dan warga mulai khawatir.'), ['tini', 'Semalam ada dua penagih utang yang mencari Dodi. Sekarang Dodi menghilang.'], layar('Dodi meninggalkan kertas di dinding: “Gue pergi dulu. Jangan dicari.”')],
   pilihan: [
     { jalur: 'baik', t: 'Cari sampai ketemu', aksi: () => { pilih(g, 'dodi', 'cari'); return { baris: [['tini', 'Kami sudah cari di pangkalan ojol dan di warnet. Yang belum itu terminal. Coba kamu cari di sana.']] }; } },
@@ -86,7 +90,7 @@ const dodiHilang = (g) => ({
     { t: 'Biarkan', aksi: () => { biarkanDodi(g); return { baris: [['tini', 'Ya sudah. Semoga dia baik-baik saja.']] }; } }],
 });
 const biarkanDodi = (g) => { pilih(g, 'dodi', 'biar'); g.namaBaik(-1); };
-const dodiKetemu = (g) => ({ baris: [layar('Kamu menemukan Dodi di dekat toilet umum terminal. Dia sudah enam jam duduk di sana.'), ['dodi', 'Gue belum bayar toiletnya. Uang gue habis, dua ribu saja enggak punya.']], pilihan: [{ t: 'Bayar dua ribu, ajak pulang', harga: 2, pokok: true, aksi: () => { pilih(g, 'dodi', 'ketemu'); g.bayar(2, 'Toilet terminal', 'pokok'); g.lewat(50); g.lelah(12); sakit(g); g.namaBaik(1); g.dekat('dodi', 2); return { baris: [layar('Kalian pulang berjalan kaki. Sampai di mulut gang, Dodi bilang terima kasih. Dia terlalu malu untuk melihatmu.')] }; } }, { t: 'Beri dia waktu' }] });
+const dodiKetemu = (g) => ({ adegan: 'kisah-dodi-terminal', baris: [layar('Kamu menemukan Dodi di dekat toilet umum terminal. Dia sudah enam jam duduk di sana.'), ['dodi', 'Gue belum bayar toiletnya. Uang gue habis, dua ribu saja enggak punya.']], pilihan: [{ t: 'Bayar dua ribu, ajak pulang', harga: 2, pokok: true, aksi: () => { pilih(g, 'dodi', 'ketemu'); g.bayar(2, 'Toilet terminal', 'pokok'); g.lewat(50); g.lelah(12); sakit(g); g.namaBaik(1); g.dekat('dodi', 2); return { baris: [layar('Kalian pulang berjalan kaki. Sampai di mulut gang, Dodi bilang terima kasih. Dia terlalu malu untuk melihatmu.')] }; } }, { t: 'Beri dia waktu' }] });
 
 const aduDomba = (g) => {
   const berani = g.s.nama >= 5; return {
@@ -102,6 +106,7 @@ const diamDomba = (g) => { pilih(g, 'adu', 'diam'); g.namaBaik(-1); };
 const cairLima = (g) => {
   const s = g.s, jalanan = !s.rumah.id, siapa = jalanan ? 'tini' : rumahku(g).siapa, i = ATUR.pinjol.pilihan.findIndex((p, n) => p[0] >= B.atap && g.cairPinjol(n) >= B.atap), P = ATUR.pinjol.pilihan[i];
   return {
+    adegan: jalanan ? undefined : 'kisah-bocor',
     baris: jalanan ? [layar('Hujan. Atap warung Bu Tini bocor tepat di atas bangku tempat orang-orang biasa menunggumu.'), ['tini', `Tukangnya minta ${rp(B.atap)} malam ini juga. Saya malu minta tolong, tapi uang saya enggak cukup.`], layar('Ponsel berbunyi. SenyumCash. “Butuh dana? Kami tahu. Kami selalu tahu.”')] : [layar('Hujan deras. Atap kamarmu bocor, tepat di atas kasur. Atapnya harus diperbaiki malam ini.'), [siapa, `Ongkos tukangnya kita bagi. Bagianmu ${rp(B.atap)}, dibayar malam ini.`], layar('Ponsel berbunyi. SenyumCash. “Butuh dana? Kami tahu. Kami selalu tahu.”')],
     pilihan: [
       { t: 'Uang sendiri', harga: B.atap, aksi: () => { pilih(g, 'atap', 'sendiri'); g.bayar(B.atap, 'Patungan atap'); return { baris: [layar('Kamu membayar bagianmu. Uangmu berkurang banyak, tapi kamu tidak berutang.'), layar('Atapnya diperbaiki malam itu juga. Kamarmu tidak bocor lagi.')] }; } },
@@ -132,21 +137,23 @@ function menagih(g) {
 const setoranMalam = (g) => ({
   baris: [layar('Jam sebelas malam. Bang Rompal mengambil uang tagihan warga dari tukang parkir. Dia tidak pulang. Dia mau mengantar uang itu ke seseorang.'), ['tini', 'Hati-hati kalau mau mengikuti dia. Jangan sampai ketahuan.']],
   pilihan: [
-    { jalur: 'baik', t: 'Ikuti dia diam-diam', kunci: g.s.sehat < 2 && 'Kamu terlalu sakit', aksi: () => { pilih(g, 'setoran', 'telusuri'); sakit(g); dapatBukti(g, 'buku', 'suara'); return { baris: [layar('Kamu mengikutinya di bawah hujan. Di belakang ruko, Bang Rompal memberikan tas uang itu ke seorang bos di dalam mobil. Kamu merekam suaranya.'), ['mobil', 'Uangnya kurang, Rompal.'], ['rompal', 'Warganya lagi susah, Pak.'], ['mobil', 'Bagus kalau susah. Orang susah pasti pinjam uang ke kita.'], layar('Buku kecil Bang Rompal jatuh. Isinya daftar utang warga: Bu Tini, Dodi, Pak RT. Tiap utang dicatat tiga kali, supaya bisa ditagih tiga kali.'), layar('Kamu memotret semua halamannya. Sekarang kamu punya bukti kuat.')] }; } },
+    { jalur: 'baik', t: 'Ikuti dia diam-diam', kunci: g.s.sehat < 2 && 'Kamu terlalu sakit', aksi: () => { pilih(g, 'setoran', 'telusuri'); sakit(g); dapatBukti(g, 'buku', 'suara'); return { sesudah: 'kisah-setoran', sesudahBaris: 0, baris: [layar('Kamu mengikutinya di bawah hujan. Di belakang ruko, Bang Rompal memberikan tas uang itu ke seorang bos di dalam mobil. Kamu merekam suaranya.'), ['mobil', 'Uangnya kurang, Rompal.'], ['rompal', 'Warganya lagi susah, Pak.'], ['mobil', 'Bagus kalau susah. Orang susah pasti pinjam uang ke kita.'], layar('Buku kecil Bang Rompal jatuh. Isinya daftar utang warga: Bu Tini, Dodi, Pak RT. Tiap utang dicatat tiga kali, supaya bisa ditagih tiga kali.'), layar('Kamu memotret semua halamannya. Sekarang kamu punya bukti kuat.')] }; } },
     { jalur: 'gelap', t: `Jadi penagih, dapat ${rp(B.pengumpul)}`, aksi: () => { pilih(g, 'setoran', 'kumpul'); g.dapat(B.pengumpul, 'Dari Bang Rompal'); g.namaBaik(-1); g.s.jejakKotor += 2; return { baris: [['rompal', 'Bagus. Mulai besok kamu yang menagih warga. Ketuk pintunya, senyum, lalu tunggu sampai mereka bayar.'], layar('Sekarang kamu harus menagih tetanggamu sendiri.')] }; } },
     { t: 'Diam', aksi: () => { pilih(g, 'setoran', 'diam'); return { baris: [layar('Kamu mematikan lampu dan tidur. Kamu tidak tahu ke mana uang warga dibawa.')] }; } }],
 });
 
 const jatahWarung = (g) => ({
+  sesudah: 'kisah-stoples', sesudahBaris: 4,
   baris: [layar('Bang Rompal datang ke warung Bu Tini. Dia mau minta uang.'), ['rompal', 'Uang kebersihan, Bu.'], ['tini', 'Yang membersihkan warung ini saya sendiri. Kenapa harus bayar?'], ['rompal', 'Kalau enggak bayar, warungnya bisa rusak, Bu.'], layar('Bang Rompal menggeser stoples ke pinggir meja. Dia mengancam akan memecahkannya.')],
   pilihan: [
     { jalur: 'baik', t: 'Bantu bayar', harga: B.jatah, aksi: () => { pilih(g, 'jatah', 'bayar'); g.bayar(B.jatah, 'Uang kebersihan warung'); g.namaBaik(2); g.dekat('tini', 2); return { baris: [layar('Kamu membayarkan uangnya. Bang Rompal menghitungnya, lalu pergi.'), ['tini', 'Kenapa kamu yang bayar? Itu uangmu. (menuang teh) Terima kasih, ya. Ini, minum.']] }; } },
     { jalur: 'baik', t: 'Kumpulkan warga dan kuitansinya (4 jam)', kunci: g.s.sehat < 2 ? 'Kamu terlalu sakit' : g.jam() > 19 && 'Orang-orang sudah pulang', aksi: () => { pilih(g, 'jatah', 'warga'); g.lewat(240); sakit(g); g.namaBaik(1); dapatBukti(g, 'warga'); return { baris: [layar('Kamu mendatangi rumah warga satu per satu, dan bertanya soal kuitansi dari Bang Rompal.'), ['warga', 'Saya kira cuma saya yang ditagih dua kali.'], layar('Ternyata banyak warga ditagih dua kali. Kuitansi mereka kamu kumpulkan untuk bukti.')] }; } },
-    { t: 'Pura-pura tidak lihat', aksi: () => { lihatWarung(g); return { baris: [layar('Kamu pura-pura melihat ponsel, dan berjalan terus. Di belakangmu terdengar stoples Bu Tini dipecahkan.')] }; } }],
+    { t: 'Pura-pura tidak lihat', aksi: () => { lihatWarung(g); return { sesudah: 'kisah-pecah', sesudahBaris: 0, baris: [layar('Kamu pura-pura melihat ponsel, dan berjalan terus. Di belakangmu terdengar stoples Bu Tini dipecahkan.')] }; } }],
 });
 const lihatWarung = (g) => { pilih(g, 'jatah', 'lewat'); g.namaBaik(-1); g.dekat('tini', -1); };
 
 const rapatWarga = (g) => ({
+  sesudah: 'kisah-rapat', sesudahBaris: 1,
   baris: [['ucup', 'Besok malam Bang Rompal mau datang bawa gerobak besar! Katanya mau mengambil barang orang yang belum bayar utang!'], layar('Warga rapat diam-diam di rumah Pak RT. Lampunya dimatikan supaya tidak ketahuan Bang Rompal.'), ['rt', 'Jangan bilang siapa-siapa kalau kita rapat, ya. Saya takut Rompal tahu.'], ['tini', 'Besok malam dia datang. Kita harus bagaimana?'], layar('Tidak ada yang berani menjawab. Lalu semua orang melihat ke arahmu.')],
   pilihan: [
     { jalur: 'baik', t: 'Ajak semua melawan', aksi: () => { pilih(g, 'rapat', 'lawan'); g.namaBaik(1); return { baris: [['kamu', 'Saya enggak minta semuanya berani. Saya cuma minta besok pintunya dibuka.'], ['sum', 'Kalau cuma membuka pintu, saya berani.']] }; } },
@@ -154,17 +161,19 @@ const rapatWarga = (g) => ({
     { jalur: 'gelap', t: `Laporkan rapat ini ke Rompal, dapat ${rp(B.kabar)}`, aksi: () => { pilih(g, 'rapat', 'jual'); g.dapat(B.kabar, 'Dari Bang Rompal'); g.namaBaik(-2); g.s.jejakKotor += 2; return { baris: [['rompal', 'Siapa saja yang datang ke rapat itu?'], layar('Kamu menyebut nama tetanggamu satu per satu. Bang Rompal membayarmu untuk tiap nama.'), ['rompal', 'Kamu juga ikut rapat, kan? Nama kamu Abang catat juga.']] }; } }],
 });
 
+const tampil = (nama, g, baris) => ({ ...epilog(g, baris), sesudah: `kisah-${nama}`, sesudahBaris: 0 });
 const penagihan = (g) => {
   const s = g.s, n = buktiku(g).length, T = B.tamat; return {
+    adegan: 'kisah-penagihan',
     baris: [layar('Listrik gang padam. Bang Rompal datang dengan enam anak buah dan satu gerobak kosong.'), ['rompal', 'Selamat malam, semua. Yang belum lunas utangnya, barangnya Abang ambil malam ini.'], layar('Anak buahnya mulai mengangkut barang: tabung gas Bu Tini, televisi tetangga, kasur Dodi. Pak RT cuma berdiri di depan rumahnya. Dia takut.'), ['rompal', s.musuh.rompal ? '(kepadamu) Dulu kamu pernah memukul Abang. Malam ini Abang bawa enam orang.' : '(kepadamu) Kamu orang baru di sini. Pilih: ikut Abang, atau bela mereka?']],
     pilihan: [
       { jalur: 'baik', t: 'Bongkar kecurangannya di depan warga', kunci: q(g).rapat === 'jual' ? 'Warga tidak percaya padamu, karena kamu melaporkan rapat mereka' : n < B.bukti ? `Perlu ${B.bukti} bukti, kamu punya ${n}` : s.nama < B.nama && `Perlu nama baik ${B.nama}, namamu ${s.nama}`, aksi: () => {
         pilih(g, 'penagihan', 'bongkar'); g.dapat(T.bongkar[0], 'Uang yang dikembalikan'); const h = hapusUtang(g, T.bongkar[1]);
-        return epilog(g, [layar('Kamu naik ke bangku warung dan membacakan semua bukti. Ternyata Bang Rompal menagih utang yang sama berkali-kali.'), ['warga', 'Itu utang saya! Padahal sudah saya bayar lunas!'], ['sum', 'Saya juga.'], layar('Warga keluar dari rumah satu per satu, dan berdiri di belakangmu. Pak RT menyalakan senternya.'), ['rt', 'Saya ketua RT di sini. Saya yang akan melapor ke polisi. Sebut saja nama saya.'], layar('Bang Rompal kalah banyak. Untuk pertama kalinya dia kelihatan takut.'), ['rompal', 'Abang cuma disuruh. Bosnya bukan Abang.'], layar(`Barang-barang diturunkan dari gerobak. Uang di dalam tas dibagikan kembali, ${rp(T.bongkar[0])} untukmu.${h ? ` Utangmu ${rp(h)} juga dihapus, karena ternyata itu tagihan palsu.` : ''}`), layar('Ponsel Bang Rompal berdering terus. Yang menelepon bosnya. Dia tidak berani mengangkat.')]);
+        return tampil('tagih-bongkar', g, [layar('Kamu naik ke bangku warung dan membacakan semua bukti. Ternyata Bang Rompal menagih utang yang sama berkali-kali.'), ['warga', 'Itu utang saya! Padahal sudah saya bayar lunas!'], ['sum', 'Saya juga.'], layar('Warga keluar dari rumah satu per satu, dan berdiri di belakangmu. Pak RT menyalakan senternya.'), ['rt', 'Saya ketua RT di sini. Saya yang akan melapor ke polisi. Sebut saja nama saya.'], layar('Bang Rompal kalah banyak. Untuk pertama kalinya dia kelihatan takut.'), ['rompal', 'Abang cuma disuruh. Bosnya bukan Abang.'], layar(`Barang-barang diturunkan dari gerobak. Uang di dalam tas dibagikan kembali, ${rp(T.bongkar[0])} untukmu.${h ? ` Utangmu ${rp(h)} juga dihapus, karena ternyata itu tagihan palsu.` : ''}`), layar('Ponsel Bang Rompal berdering terus. Yang menelepon bosnya. Dia tidak berani mengangkat.')]);
       } },
       { t: 'Bayar supaya kamu dilepaskan', harga: T.damai[0], aksi: () => { pilih(g, 'penagihan', 'damai'); g.bayar(T.damai[0], 'Jalan damai'); hapusUtang(g, T.damai[1]); return epilog(g, [layar('Kamu membayar Bang Rompal. Dia mencoret namamu dari daftar, dan barangmu tidak diambil.'), layar('Tapi barang tetanggamu tetap diambil. Dodi melihatmu, lalu menunduk.')]); } },
-      { jalur: 'gelap', t: 'Ikut Bang Rompal', kunci: s.jejakKotor < B.jejak && 'Bang Rompal belum percaya padamu', aksi: () => { pilih(g, 'penagihan', 'ikut'); g.dapat(T.ikut[0], 'Dari Bang Rompal'); hapusUtang(g, T.ikut[1]); g.namaBaik(-3); s.jejakKotor += 2; return epilog(g, [['rompal', `Bagus. Ini ${rp(T.ikut[0])}, uang muka buat kamu. Mulai bulan depan kamu yang menagih orang-orang pasar.`], layar('Belum pernah kamu memegang uang sebanyak itu. Kamu tahu itu uang warga.'), layar('Kamu ikut mendorong gerobaknya. Bu Tini melihatmu, lalu menaruh gelas teh yang biasa kamu pakai ke dalam gerobak.'), ['tini', 'Ini gelasmu. Ambil saja sekalian. Jangan datang ke warung saya lagi.']]); } },
-      { t: 'Pergi sebelum subuh', aksi: () => { pilih(g, 'penagihan', 'pergi'); g.namaBaik(-2); return epilog(g, [layar('Waktu semua orang sibuk, kamu membawa kopermu lewat jalan belakang, dan pergi dari gang.'), layar('Seorang tetangga melihatmu pergi. Dia tidak bilang apa-apa.')]); } }],
+      { jalur: 'gelap', t: 'Ikut Bang Rompal', kunci: s.jejakKotor < B.jejak && 'Bang Rompal belum percaya padamu', aksi: () => { pilih(g, 'penagihan', 'ikut'); g.dapat(T.ikut[0], 'Dari Bang Rompal'); hapusUtang(g, T.ikut[1]); g.namaBaik(-3); s.jejakKotor += 2; return tampil('tagih-ikut', g, [['rompal', `Bagus. Ini ${rp(T.ikut[0])}, uang muka buat kamu. Mulai bulan depan kamu yang menagih orang-orang pasar.`], layar('Belum pernah kamu memegang uang sebanyak itu. Kamu tahu itu uang warga.'), layar('Kamu ikut mendorong gerobaknya. Bu Tini melihatmu, lalu menaruh gelas teh yang biasa kamu pakai ke dalam gerobak.'), ['tini', 'Ini gelasmu. Ambil saja sekalian. Jangan datang ke warung saya lagi.']]); } },
+      { t: 'Pergi sebelum subuh', aksi: () => { pilih(g, 'penagihan', 'pergi'); g.namaBaik(-2); return tampil('tagih-pergi', g, [layar('Waktu semua orang sibuk, kamu membawa kopermu lewat jalan belakang, dan pergi dari gang.'), layar('Seorang tetangga melihatmu pergi. Dia tidak bilang apa-apa.')]); } }],
   };
 };
 

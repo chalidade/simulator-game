@@ -373,6 +373,10 @@ const POSES = {
   tarik: [['Arm', 'ForeArm', [.22, -1, -.35], 'Right'], ['ForeArm', 'Hand', [.05, -1, -.3], 'Right']],
   // telentang di kasur: kaki lurus, tangan di samping badan (kepalanya di belakang arah hadap)
   baring: [['UpLeg', 'Leg', [.1, .02, 1]], ['Leg', 'Foot', [.04, -.03, 1]], ['Arm', 'ForeArm', [.42, .02, 1]], ['ForeArm', 'Hand', [-.1, .06, 1]]],
+  // ditangkap dan dikepung: dua tangan di belakang badan; dua tangan terangkat; dua lengan melindungi kepala
+  borgol: [['Arm', 'ForeArm', [.16, -1, -.42]], ['ForeArm', 'Hand', [-.8, -.62, -.12]]],
+  angkatTangan: [['Arm', 'ForeArm', [.8, .05, .2]], ['ForeArm', 'Hand', [-.05, 1, .12]]],
+  lindung: [['Arm', 'ForeArm', [.3, -.05, 1]], ['ForeArm', 'Hand', [-.7, 1, -.25]]],
   // hold a note book against the body
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
 };
