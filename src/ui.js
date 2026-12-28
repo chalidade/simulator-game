@@ -7,6 +7,7 @@ import { ingatCerita } from './cerita.js';
 import { BANTU } from './jadwal-data.js';
 import { cariKejadian } from './kejadian.js';
 import { besok } from './quest.js';
+import { POSTER, idPoster } from './poster.js';
 import { ikonBarang } from './ikon-barang.js';
 import { lokasi } from './peta.js';
 import { isiSlot, sponsorAktif } from './sponsor.js';
@@ -157,11 +158,16 @@ export function diriku(g) {
   isi('#bukti', buktiku(g).map((id) => baris(BUKTI[id])), 'Belum ada.');
 }
 
+/** Pasang poster yang sudah jadi di layar tamat. */
+export function tampilkanPoster(c) { c.toBlob((b) => { const i = $('#a-poster'), lama = i.src; i.src = URL.createObjectURL(b); i.alt = `Poster ending: ${$('#a-judul').textContent}`; $('#akhir').style.setProperty('--p-gambar', `url(${i.src})`); i.hidden = false; if (lama.startsWith('blob:')) URL.revokeObjectURL(lama); }, 'image/jpeg', .9); }
+
 // ---- end of the day ---------------------------------------------------------------------
 export function akhir(g) {
   const s = g.s, [judul, teks] = penutup(g), tanda = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${rp(Math.abs(n))}`; $('#a-judul').textContent = judul; $('#a-teks').textContent = teks;
   const kotak = (nama, nilai, ket, nada = '') => { const d = el('div', nada); d.append(el('span', '', nama), el('b', '', nilai), el('small', '', ket)); return d; }, selisih = s.uang - s.uangPagi, utang = g.totalUtang();
-  $('#a-hari').textContent = s.ending ? 'Season 1 tamat' : `Hari ke-${s.hari} dari 31 selesai`; $('#unduh-koper').hidden = !s.ending; $('#a-kartu').textContent = s.ending ? 'Bagikan kartu ending' : 'Bagikan kartu hari ini';
+  $('#a-hari').textContent = s.ending ? 'Season 1 tamat' : `Hari ke-${s.hari} dari 31 selesai`; $('#unduh-koper').hidden = !s.ending; $('#a-kartu').textContent = s.ending ? 'Bagikan poster' : 'Bagikan kartu hari ini';
+  $('#akhir').classList.toggle('tamat', !!s.ending); $('#a-uang-judul').textContent = s.ending ? 'Uang hari terakhir' : 'Uang hari ini'; $('#a-ingat-judul').textContent = s.ending ? 'Yang ikut pergi' : 'Yang ikut ke besok';
+  if (s.ending) { const w = POSTER[idPoster(s)].warna; ['gelap', 'tengah', 'terang', 'judul'].forEach((n, i) => $('#akhir').style.setProperty(`--p-${n}`, w[i])); }
   $('#a-angka').replaceChildren(kotak('Uang', rp(s.uang), selisih ? `${tanda(selisih)} hari ini` : 'Sama seperti pagi tadi', selisih < 0 ? 'buruk' : 'baik'), kotak('Utang', rp(utang), utang ? 'Bisa dicicil lewat Dompet' : 'Tidak ada', utang ? 'buruk' : 'baik'), kotak('Sehat', `${s.sehat} dari 10`, s.alasan.length ? `Turun: ${s.alasan.join(', ')}` : 'Aman', s.alasan.length || s.sehat < 4 ? 'buruk' : 'baik'), kotak('Nama baik', `${s.nama}`, s.nama < 2 ? 'Orang mulai berbisik' : s.nama > 5 ? 'Orang mulai menyapa' : 'Biasa saja', s.nama < 2 ? 'buruk' : 'baik'));
   const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n); const besar = Math.max(1, ...[...sum.values()].map(Math.abs));
   $('#a-uang').replaceChildren(...(sum.size ? [...sum].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const r = el('li', n < 0 ? 'keluar' : 'masuk'), u = el('u'); u.style.width = `${Math.max(3, Math.abs(n) / besar * 100)}%`; r.append(el('span', '', k), el('b', '', tanda(n)), u); return r; }) : [el('li', '', 'Tidak ada uang masuk atau keluar.')]));
@@ -180,5 +186,5 @@ export function akhir(g) {
   if (sisa > 1) { const b = el('button', '', `Lihat ${sisa} lagi`), l = el('li'); b.onclick = () => { l.remove(); for (const q of $('#a-ingat').children) q.hidden = false; }; l.append(b); $('#a-ingat').append(l); }
   const b = lanjut && besok(g), kata = b ? [b.cerita, b.tagihan].filter(Boolean) : []; $('#a-besok').hidden = !kata.length; $('#a-besok').replaceChildren(el('b', '', 'Besok'), el('span', '', kata.join(' ')));
   $('#besok').hidden = !lanjut; $('#besok').textContent = `Lanjut ke hari ke-${s.hari + 1}`; $('#a-nanti').textContent = lanjut ? 'Tersimpan otomatis di browser ini.' : s.tanda.kabur ? 'Ceritamu di gang berakhir di sini.' : s.ditangkap > 2 ? 'Tertangkap tiga kali. Bu Ida sudah menyewakan kamarmu ke orang lain.' : `${ENDING[s.ending].lanjut} Season 2 belum dibuat; kopermu tersimpan di browser ini, dan bisa diunduh.`;
-  $('#akhir').hidden = false; $('#akhir').scrollTop = 0; $(lanjut ? '#besok' : '#lagi').focus({ preventScroll: true });
+  $('#akhir').hidden = false; $('#akhir').scrollTop = 0; $(lanjut ? '#besok' : s.ending ? '#a-kartu' : '#lagi').focus({ preventScroll: true });
 }

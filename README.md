@@ -59,3 +59,7 @@ Bukan open source. Kode boleh dilihat, tapi pemakaian apa pun butuh izin tertuli
 - Karakter 3D oleh chalidade, https://github.com/chalidade/character-3d, dengan [lisensinya sendiri](vendor/character-3d/LICENSE.md). Bahan dasar dan gerakannya: lihat [CREDITS.md](vendor/character-3d/CREDITS.md).
 - Motor, becak, dan mobil di `vendor/kendaraan` buatan sendiri dan mengikuti lisensi repo ini.
 - Mesin 3D: three.js (MIT).
+
+## Poster ending
+
+Tiap ending punya poster yang bisa dibagikan, dibuat oleh `src/poster.js` dari kota dan karakter game. Gambar buatan sendiri di folder [poster](poster/README.md) menggantikan latarnya.
