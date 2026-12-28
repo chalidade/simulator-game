@@ -3,6 +3,7 @@ import { STIKER, jumlahStiker } from './stiker.js';
 import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BABAK, BUKTI, ENDING, buktiku, ceritaBerikut } from './babak.js';
+import { JEJAK, JUMLAH_JEJAK, jejakku, teoriku } from './bapak.js';
 import { ingatCerita } from './cerita.js';
 import { NAMA_JALAN, arahan } from './jalan.js';
 import { BANTU } from './jadwal-data.js';
@@ -162,6 +163,7 @@ export function diriku(g) {
   isi('#kenal', [...Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, titik(n))), baris('Nama baik di gang', `${s.nama}`)]);
   { const n = jumlahStiker(g); isi('#temuan', [baris('Stiker SenyumCash disobek', `${n} dari ${STIKER.length}`, n ? n === STIKER.length ? 'Tembok kota bersih, untuk sementara' : 'Sisanya masih menempel di dinding kota' : 'Cari stiker kuning di dinding kota')]); }
   { const k = ceritaTerbuka(s); isi('#jalan', arahan(g, { bukti: buktiku(g).length, perlu: { bukti: BABAK.bukti, nama: BABAK.nama, jejak: BABAK.jejak }, berikut: k ? k.hari === s.hari ? `Hari ini. ${k.tujuan ?? 'Malam nanti di kamarmu'}.` : `Hari ke-${k.hari}.` : 'Semua sudah dijawab. Tinggal akhirnya.' }).map((q) => baris(...q))); }
+  { const l = jejakku(g); $('#jejak-judul').textContent = s.cerita.jejak?.tulisan ? 'Jejak Bapak' : 'Penghuni lama kamar 3'; isi('#jejak', [baris('Jejak ditemukan', `${l.length} dari ${JUMLAH_JEJAK}`, 'Sebagian hanya bisa ditemukan pemain lain'), ...l.map((id) => baris(JEJAK[id].judul, '', JEJAK[id].isi)).reverse()]); }
   isi('#bukti', buktiku(g).map((id) => baris(BUKTI[id])), 'Belum ada.');
 }
 
@@ -179,6 +181,7 @@ export function akhir(g) {
   const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n); const besar = Math.max(1, ...[...sum.values()].map(Math.abs));
   $('#a-uang').replaceChildren(...(sum.size ? [...sum].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const r = el('li', n < 0 ? 'keluar' : 'masuk'), u = el('u'); u.style.width = `${Math.max(3, Math.abs(n) / besar * 100)}%`; r.append(el('span', '', k), el('b', '', tanda(n)), u); return r; }) : [el('li', '', 'Tidak ada uang masuk atau keluar.')]));
   const T = s.tanda, ingat = [
+    s.ending && teoriku(g), s.ending && `${JUMLAH_JEJAK - jejakku(g).length} jejak tentang Bapak tidak kamu temukan. Pemain lain mungkin memegangnya.`,
     T.susu && 'Seorang anak minum susu malam ini.', T.roti === 'bayar' && 'Dua anak membagi satu roti jadi empat.', T.roti === 'teriak' && 'Seorang anak tidak jadi lewat depan toko itu lagi.', T.label && 'Seseorang makan roti bertanggal minggu depan.', T.haus === 'tolak' && 'Seorang anak menghafal warna standmu, supaya tidak salah bertanya lagi.',
     ...Object.entries(s.dibantu).filter(([id]) => s.hariBantu?.[id]).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut), ...Object.entries({ ...s.acak.hasil, ...s.momen.temu }).map(([id, n]) => cariKejadian(id)?.pilih[n]?.sebut), s.lirik.n > 2 && 'Hansip masih hafal jaketmu.', s.buron?.foto && 'Fotomu ditempel di halte. Yang motret bagus.',
     s.tabrak.tolong && 'Seseorang di puskesmas menyebutmu “yang nabrak, tapi nungguin”.', s.tabrak.damai && 'Seseorang menghitung uang damai sambil memijat lututnya.', s.tabrak.lari && 'Seseorang sedang mengingat-ingat nomor pelatmu.', T.jualSewaan && 'KTP-mu masih di laci rental.', T.razia && 'Fotomu di atas becak ada di laporan ketertiban.',

@@ -12,6 +12,7 @@ import { hargaCuci, hargaUdin, naikSewaIda, nasibPagi, setoranYanto } from './na
 import { CERITA, HARI_TERAKHIR, TEMPO, kenalUtang, tujuanCerita } from './cerita.js';
 import { EFEK, kampungPagi, tidurNyenyak } from './asal.js';
 import { siapkanGantung } from './gantung.js';
+import { titikJejak } from './bapak.js';
 import { ajakMisi } from './giring.js';
 import { lokasi, rute } from './peta.js';
 
@@ -522,7 +523,7 @@ export class Hari extends EventTarget {
     if (s.tanda.galon === 'bawa') return 'Antar galon ke Kakek Darmo, belok di gang samping';
     const kantor = !(s.sewa.status === 'jalan' && this.jam() >= 18) && tujuanKantor(this); if (kantor) return kantor;
     const cerita = tujuanCerita(this); if (cerita && !(s.sewa.status === 'jalan' && this.jam() >= 18)) return cerita;
-    const ajakan = ajakMisi(this); if (ajakan) return ajakan.teks;
+    const ajakan = ajakMisi(this); if (ajakan) return ajakan.teks; const [jejak] = s.hari > 1 && s.sewa.status !== 'jalan' && !s.antar ? titikJejak(this) : []; if (jejak) return jejak.tujuan;
     if (s.sewa.status === 'jalan') {
       const k = this.sisaSewa();
       if (this.jam() >= ATUR.jamTagih) return s.rumah.id === 1 ? `Bu Ida menunggu di depan kamarmu. Kurang ${rp(k)}` : `Sewa ditagih malam ini, kurang ${rp(k)}. Bayar di rumah atau lewat Dompet`;

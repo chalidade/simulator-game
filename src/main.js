@@ -1,5 +1,6 @@
 import { KOTAK } from './gantung.js';
 import { ajakMisi } from './giring.js';
+import { teoriku, titikJejak } from './bapak.js';
 import { titikBos } from './jalan.js';
 import * as THREE from 'three';
 import { buatGedung } from './gedung.js';
@@ -361,7 +362,7 @@ async function start(panas) {
   STIKER.forEach((_, i) => { const [x, z] = depanStiker(i), p = V(x, 0, z); benda.push({ r: 1.1, berat: .3, di: () => (g.s.stiker?.sobek.includes(i) ? null : p), aksi: 'Sobek stiker', node: () => { const n = sobek(g, i); stiker(g); return n; } }); });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => denganNasib(g, id, DIALOG.warga(g, id, jadwal.cari(id).kini.kerja)) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
-  for (const id of ['babak', 'kenalan', 'bos', 'bos2', 'bos3', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
+  for (const id of ['babak', 'kenalan', 'jejak', 'bos', 'bos2', 'bos3', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
   benda.push({ r: 1.7, berat: -.4, di: () => V(KASIR.kafe[0], 0, KASIR.kafe[1]), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 1.7, berat: -.4, di: () => V(KASIR.warteg[0], 0, KASIR.warteg[1]), aksi: 'Pesan makan', siapa: 'warteg', node: () => warteg(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
   for (const p of PENJUAL) { const v = V(p.di[0], 0, p.di[1]); benda.push({ r: 2, berat: -.4, di: () => v, aksi: () => (g.jam() >= p.jam[0] && g.jam() < p.jam[1] ? `Beli ${p.nama.toLowerCase()}` : `Lihat ${p.nama.toLowerCase()}`), siapa: p.siapa, node: () => jajan(g, p) }); }
   for (const p of ECERAN) { const v = V(p.di[0], 0, p.di[1]); benda.push({ r: 2, berat: -.4, di: () => v, aksi: 'Beli bensin eceran', siapa: 'eceran', node: () => eceran(g, dekatKendaraan(9)) }); }
@@ -586,12 +587,12 @@ async function start(panas) {
       try { orang = potretPemain({ renderer, hero, lingkungan: sky.light, koper: koperPoster, props, id }); } finally { resize(); }
     }
     const s = h.s, dekat = Object.entries(s.dekat).filter(([k, n]) => n > 0 && ORANG[k]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => ORANG[k].nama), nama = ['kamu', ...dekat];
-    const c = gambarPosterEnding({ id, foto, orang, gambar, teks: $('#a-teks').textContent, angka: angkaPoster(id, rp(s.uang), rp(h.totalUtang()), `${s.nama}`), pemeran: `Dibintangi ${nama.length > 2 ? `${nama.slice(0, -1).join(', ')}, dan ${nama.at(-1)}` : nama.join(' dan ')}`, laman: LAMAN });
+    const c = gambarPosterEnding({ id, foto, orang, gambar, teks: $('#a-teks').textContent, angka: angkaPoster(id, rp(s.uang), rp(h.totalUtang()), `${s.nama}`), pemeran: `Dibintangi ${nama.length > 2 ? `${nama.slice(0, -1).join(', ')}, dan ${nama.at(-1)}` : nama.join(' dan ')}`, teori: teoriku(h), laman: LAMAN });
     tampilkanPoster(c); return c;
   }
   const tempatTerdekat = () => { const [, t] = Object.entries(TEMPAT).map(([, t]) => [jarakKe(...t.di), t]).sort((a, b) => a[0] - b[0])[0]; return hero.position.x > -8 && hero.position.x < 14 && hero.position.z < 0 && hero.position.z > -36 ? 'Gang Sempit' : `dekat ${t.nama}`; };
   $('#a-kartu').onclick = async () => {
-    if (g.s.ending) { const c = await posterAkhir; if (c) { await tampilkanKartu(c, `gang-sempit-${idPoster(g.s)}`, `${namaPoster(idPoster(g.s))}. ${nasib(g)}`); return; } }
+    if (g.s.ending) { const c = await posterAkhir; if (c) { await tampilkanKartu(c, `gang-sempit-${idPoster(g.s)}`, `${namaPoster(idPoster(g.s))}. ${nasib(g)}${teoriku(g) ? ` ${teoriku(g)}. Menurutmu?` : ''}`); return; } }
     const s = g.s, tahan = s.tanda.sel || s.tanda.serah || s.buron; hero.state = 'free'; hero.speed = 0; hero.object.rotation.set(0, 0, 0); hero.object.visible = true; if (tahan) hero.handsUp(true); else hero.express(s.sehat < 5 || g.totalUtang() > 100 ? 'sad' : 'happy', 5); hero.position.set(-.35, 0, 2.3); hero.heading = 0; for (let i = 0; i < 30; i++) hero.update(.05); hero.position.set(-.35, 0, 2.3); hero.object.position.copy(hero.position); hero.object.rotation.y = 0;
     const lain = Object.values(warga).filter((w) => w.object.visible && Math.hypot(w.position.x, w.position.z - 2) < 4); for (const w of lain) w.object.visible = false; const foto = potret(V(.25, 1.35, 5.7), V(.05, 1.75, 1), 48, 1080, 1220, { x: 0, z: 3, r: 7 }); for (const w of lain) w.object.visible = true; if (tahan) hero.handsUp(false);
     const teks = nasib(g); await tampilkanKartu(gambarKartu({ foto, takarir: teks, label: s.ending ? [`Ending: ${ENDING[s.ending].judul}`, '#a81d30'] : [`Hari ke-${s.hari}`, '#a81d30'], angka: [['Uang', rp(s.uang)], ['Utang', rp(g.totalUtang())], ['Nama baik', `${s.nama}`]] }), `gang-sempit-hari-${s.hari}`, teks);
@@ -741,7 +742,7 @@ async function start(panas) {
     }
     if (s.antar) return [];
     { const acara = kejadian.tanda(); if (acara && g.jam() < ATUR.jamTagih - .4 && T.galon !== 'bawa') return [acara]; }
-    { const t = T.galon !== 'bawa' && !(s.sewa.status === 'jalan' && g.jam() >= 18) && titikCerita(g).find((q) => q.wajib), m = ajakMisi(g), l = [t && [t.nama, V(t.di[0], 0, t.di[1]), 2.2], T.galon !== 'bawa' && m && [m.nama, V(m.di[0], 0, m.di[1]), 2.4]].filter(Boolean); if (l.length) return l; }
+    { const t = T.galon !== 'bawa' && !(s.sewa.status === 'jalan' && g.jam() >= 18) && titikCerita(g).find((q) => q.wajib), m = ajakMisi(g), l = [t && [t.nama, V(t.di[0], 0, t.di[1]), 2.2], T.galon !== 'bawa' && m && [m.nama, V(m.di[0], 0, m.di[1]), 2.4], ...(T.galon === 'bawa' ? [] : titikJejak(g)).map((q) => [q.nama, V(q.di[0], 0, q.di[1]), 2.2])].filter(Boolean).slice(0, 2); if (l.length) return l; }
     if (T.galon === 'bawa') return [['Kakek Darmo', warga.kakek.position, 1.75]];
     if (s.sewa.status === 'jalan' && s.rumah.id === 1) { if (g.jam() >= ATUR.jamTagih || s.uang >= k) return [ida]; return [!T.kenalTini && ['Warung Bu Tini', V(2.6, 0, -3.3), 2.2], !T.kenalYanto && warga.yanto.object.visible && ['Pangkalan ojol', V(-4.7, 0, 1.2), 2.2]].filter(Boolean); }
     return g.jam() >= 19 ? [s.rumah.id === 1 ? ['Kamarmu', V(-2.2, 0, -25), 1.9] : [rumahku(g).nama, V(rumahku(g).di[0], 0, rumahku(g).di[1]), 1.9]] : titikBos(g).slice(0, 1).map((t) => [t.nama, V(t.di[0], 0, t.di[1]), 2.2]);
