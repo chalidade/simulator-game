@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FONT } from './bahan.js';
+import { sketsa } from './iklan.js';
 import { alatBentuk, lukisBaris } from './momen.js';
 
 // Sepuluh momen viral lanjutan. Bentuknya sama dengan di momen.js, ditambah syarat(s): kapan boleh muncul,
@@ -96,12 +97,11 @@ function ruangTamu(a) {
 }
 function posterDiri(a) {
   a.kotak('#5d6f6a', -.42, 1.45, -.05, 1.16, 1.66, .06); for (const x of [-.92, .08]) a.tabung('#5d6f6a', x, .35, -.05, .03, .7);
-  a.papan(1.06, 1.56, -.42, 1.45, 0, 0, (g, w, h) => {
-    g.fillStyle = '#fbf6e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#a81d30'; g.font = `${h * .15}px ${FONT}`; g.fillText('DICARI', w / 2, h * .1, w * .85); const x = w / 2, y = h * .45, r = w * .2; g.fillStyle = '#e9e1cb'; g.fillRect(w * .12, h * .2, w * .76, h * .52);
-    g.strokeStyle = g.fillStyle = '#2b2622'; g.lineWidth = w * .012; g.beginPath(); g.arc(x, y - r * .4, r * 1.35, Math.PI * .95, Math.PI * .05); g.fill(); for (let i = 0; i < 9; i++) { const t = Math.PI * (1 + i / 8); g.beginPath(); g.arc(x + Math.cos(t) * r * 1.25, y - r * .4 + Math.sin(t) * r * 1.2, r * .36, 0, 7); g.fill(); }
-    g.fillStyle = '#f1d9bd'; g.beginPath(); g.ellipse(x, y, r, r * 1.25, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#2b2622'; for (const e of [-1, 1]) { g.beginPath(); g.arc(x + e * r * .4, y - r * .15, r * .1, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + e * r * .18, y - r * .42); g.lineTo(x + e * r * .68, y - r * .52); g.stroke(); g.beginPath(); g.ellipse(x + e * r * .3, y + r * .42, r * .34, r * .13, e * .25, 0, 7); g.fill(); g.fillStyle = '#d7263d'; g.beginPath(); g.arc(x + e * r * 1.02, y + r * .35, r * .12, 0, 7); g.fill(); g.fillStyle = '#2b2622'; }
-    g.beginPath(); g.moveTo(x, y - r * .05); g.lineTo(x - r * .12, y + r * .22); g.lineTo(x + r * .08, y + r * .22); g.stroke(); g.fillStyle = '#d7263d'; g.beginPath(); g.ellipse(x, y + r * .75, r * .28, r * .09, 0, 0, 7); g.fill(); g.fillStyle = '#1b1b2a'; g.font = `${h * .085}px ${FONT}`; g.fillText('CIRI: MANUSIA', x, h * .8, w * .85); g.font = `${h * .05}px ${FONT}`; g.fillText('Hadiah: ucapan terima kasih', x, h * .9, w * .85);
-  });
+  // sketsanya wajah ibu-ibu dengan rol rambut, ditambah kumis
+  const p = a.papan(1.06, 1.56, -.42, 1.45, 0, 0, (g, w, h) => {
+    g.fillStyle = '#ece4ce'; g.fillRect(0, 0, w, h); g.fillStyle = '#a81d30'; g.fillRect(0, 0, w, h * .15); g.fillStyle = '#ffffff'; g.font = `${h * .125}px ${FONT}`; g.fillText('DICARI', w / 2, h * .08, w * .85);
+    g.fillStyle = '#1b1b2a'; g.font = `${h * .062}px ${FONT}`; g.fillText('CIRI: BERKUMIS', w / 2, h * .815, w * .88); g.font = `${h * .036}px ${FONT}`; g.fillText('Wajah asli mungkin sedikit berbeda.', w / 2, h * .875, w * .88); g.fillText('Hadiah: ucapan terima kasih', w / 2, h * .93, w * .88);
+  }), { map } = p.material, w = map.image.width; sketsa('sketsa-salah', map, w * .07, map.image.height * .16, w * .86);
 }
 function parkirGaib(a) {
   const p = a.cetakan.parkir(); p.position.set(0, 0, .15); a.grup.add(p);
