@@ -2754,5 +2754,273 @@
  "p2|Bang! PR-nya ucup dapat enam puluh. Kering, kok.": {
   "berkas": "p2-7360b46c.mp3",
   "durasi": 4.54
+ },
+ "dodi|(dari balik pintu, terdengar musik judi slot) Bentar, bentar, gue lagi menang nih!": {
+  "berkas": "dodi-30fd96cb.mp3",
+  "durasi": 2.59
+ },
+ "ida|Garis cokelat di tembok kamarmu itu bekas banjir. Tenang, sewanya enggak saya naikkan.": {
+  "berkas": "ida-b5931522.mp3",
+  "durasi": 8.23
+ },
+ "tini|Kata Kakek, galonnya kamu angkat sampai dapur. (menuang teh) Ini teh buat kamu. Gratis.": {
+  "berkas": "tini-40432636.mp3",
+  "durasi": 4.63
+ },
+ "yanto|Paling malam jam sembilan, kembalikan motornya ke sini. Sewanya Rp30 ribu, dibayar waktu itu.": {
+  "berkas": "yanto-c3b2af7c.mp3",
+  "durasi": 6.14
+ },
+ "yanto|Motor saya aman? Kembalikan paling malam jam sembilan, sekalian bayar sewa motornya Rp30 ribu.": {
+  "berkas": "yanto-98d75c98.mp3",
+  "durasi": 6.62
+ },
+ "tini|Galonnya kamu tinggal di depan pintu Kakek. Waktu saya lewat, dia lagi mendorongnya pakai kaki.": {
+  "berkas": "tini-31fd96a6.mp3",
+  "durasi": 5.35
+ },
+ "yanto|Sehari bisa dapat dua ratus ribu. Tapi habis dipotong bensin, cicilan, sama tilang, sisanya sedikit.": {
+  "berkas": "yanto-6adc8a7d.mp3",
+  "durasi": 7.75
+ },
+ "yanto|Orang baru, ya? Saya Yanto, tukang ojek. Pinggang saya lagi sakit, jadi saya butuh orang buat mengantar pesanan.": {
+  "berkas": "yanto-a9b45cb0.mp3",
+  "durasi": 8.38
+ },
+ "yanto|Ini kuncinya. Bensinnya tinggal sedikit, isi dulu di SPBU, belok kanan dari gang. Kalau habis di jalan, beli bensin botolan.": {
+  "berkas": "yanto-0109ff3d.mp3",
+  "durasi": 7.9
+ },
+ "tini|Kalau malam ada lelaki berkemeja bunga yang ramah sekali, hati-hati. Itu Bang Rompal. Dia suka meminjamkan uang, terus menagih lebih.": {
+  "berkas": "tini-4ec70fd2.mp3",
+  "durasi": 8.3
+ },
+ "ida|Nanti jam delapan malam saya ke sini lagi, ambil uangnya. Kalau butuh kerja, tanya di warung Bu Tini atau pangkalan ojol, di depan gang.": {
+  "berkas": "ida-381f3a1e.mp3",
+  "durasi": 10.46
+ },
+ "yanto|Pesanan di dalam gang kamu antar jalan kaki, dibayar Rp14 ribu. Kalau bisa naik motor, pakai motor saya buat ngojek. Sewanya Rp30 ribu sehari, bensinnya kamu yang isi.": {
+  "berkas": "yanto-596899f4.mp3",
+  "durasi": 12.38
+ },
+ "polisi|(melihat kiri, lalu kanan) Ya sudah. Sana, pergi.": {
+  "berkas": "polisi-72c95a04.mp3",
+  "durasi": 2.52
+ },
+ "rani|Akhirnya kita punya bukti untuk melaporkan mereka.": {
+  "berkas": "rani-bca1d516.mp3",
+  "durasi": 3.0
+ },
+ "rani|Jalan biasa saja. Jangan lari, nanti mereka curiga.": {
+  "berkas": "rani-67add472.mp3",
+  "durasi": 4.15
+ },
+ "rani|Penagih utang Dodi dapat daftar nama dari ruko ini.": {
+  "berkas": "rani-93863811.mp3",
+  "durasi": 3.41
+ },
+ "yanto|Pinggang saya lagi sakit, Mas. Enggak kuat balapan.": {
+  "berkas": "yanto-2796e2e5.mp3",
+  "durasi": 3.1
+ },
+ "yanto|Mereka takut karena warga membela Mas. Makasih, Mas.": {
+  "berkas": "yanto-39fadcbc.mp3",
+  "durasi": 3.1
+ },
+ "yanto|Makasih, Mas. Nanti saya ganti, tapi pelan-pelan, ya.": {
+  "berkas": "yanto-5aca439e.mp3",
+  "durasi": 3.26
+ },
+ "pengawas|Kamu bukan karyawan di sini. Siapa yang menyuruh kamu?": {
+  "berkas": "pengawas-bb525ac8.mp3",
+  "durasi": 3.36
+ },
+ "pengawas|Toilet nanti jam dua belas. Sekarang waktunya menelepon.": {
+  "berkas": "pengawas-64ef81ab.mp3",
+  "durasi": 3.19
+ },
+ "polisi|Soal upah, lapor ke tempat lain. Mencopetnya tetap salah.": {
+  "berkas": "polisi-af46781f.mp3",
+  "durasi": 4.54
+ },
+ "staf|Kalau hari ini tidak bayar, besok saya telepon bos Kakak.": {
+  "berkas": "staf-16d05bd6.mp3",
+  "durasi": 3.07
+ },
+ "yanto|Dua puluh satu orang mau bantu saya. Makasih banyak, Mas.": {
+  "berkas": "yanto-d4c2bbd4.mp3",
+  "durasi": 3.1
+ },
+ "copet|Biar Abang yang dikejar polisi, Bang. Jadi saya bisa kabur.": {
+  "berkas": "copet-97120e36.mp3",
+  "durasi": 2.78
+ },
+ "dodi|Kaki gue diikat pakai tali rafia. Bentar, gue lepasin dulu.": {
+  "berkas": "dodi-ab8d648e.mp3",
+  "durasi": 3.58
+ },
+ "rani|Saya di sini sampai jam empat. Sesudah itu kantornya tutup.": {
+  "berkas": "rani-ad146ce7.mp3",
+  "durasi": 3.53
+ },
+ "copet|(menghitung cepat) Nah. Ternyata Abang sama saja kayak saya.": {
+  "berkas": "copet-6d0c81f2.mp3",
+  "durasi": 2.78
+ },
+ "preman|Yang punya utang satu orang, yang babak belur dua. Pergi sana!": {
+  "berkas": "preman-767fcd53.mp3",
+  "durasi": 4.06
+ },
+ "dodi|Mereka tanya siapa yang bisa dihubungi. Gue cuma kepikiran lu.": {
+  "berkas": "dodi-acbb4353.mp3",
+  "durasi": 3.91
+ },
+ "rani|(telepon) Mas tidak apa-apa? Besok kita coba lagi. Pasti bisa.": {
+  "berkas": "rani-cae4030d.mp3",
+  "durasi": 4.54
+ },
+ "yanto|Dan jangan sampai menabrak orang. STNK masih bisa dibuat lagi.": {
+  "berkas": "yanto-7f52b610.mp3",
+  "durasi": 3.91
+ },
+ "staf|Saya mengerti Bapak lagi susah. Tapi tetap harus bayar hari ini.": {
+  "berkas": "staf-63e6b2c3.mp3",
+  "durasi": 3.38
+ },
+ "udin|Sudah saya tandai di petamu. Jangan bilang tahunya dari saya, ya.": {
+  "berkas": "udin-7a83f4fc.mp3",
+  "durasi": 3.74
+ },
+ "dodi|Nanti gue ganti, Bro. Gue belum tahu kapan, tapi pasti gue ganti.": {
+  "berkas": "dodi-d5dd1983.mp3",
+  "durasi": 3.91
+ },
+ "preman|(menghitung uangnya) Nih. Ini uang setoran para tukang ojek, lho.": {
+  "berkas": "preman-260c92eb.mp3",
+  "durasi": 3.43
+ },
+ "rani|Simpan. Jangan disebar dulu, di situ ada data pribadi semua orang.": {
+  "berkas": "rani-3bd6d55f.mp3",
+  "durasi": 5.47
+ },
+ "tini|(diam sebentar) Kalau semua orang bilang begitu, mereka makin berani.": {
+  "berkas": "tini-1c91c491.mp3",
+  "durasi": 3.26
+ },
+ "rani|Kalau ada yang curiga, duduk di kursi kosong dan pura-pura menelepon.": {
+  "berkas": "rani-0376a084.mp3",
+  "durasi": 3.53
+ },
+ "yanto|Enggak apa-apa, Mas. Besok malam mereka di sini lagi. Kita coba lagi.": {
+  "berkas": "yanto-c606824a.mp3",
+  "durasi": 4.06
+ },
+ "polisi|Maaf, ya. Kalau nanti Mas butuh bantuan, saya jaga di pasar tiap malam.": {
+  "berkas": "polisi-6612e5ba.mp3",
+  "durasi": 5.02
+ },
+ "rani|(di seberang jalan) Besok kita coba lagi, Mas. Mereka pasti sudah lupa.": {
+  "berkas": "rani-7adb8d95.mp3",
+  "durasi": 3.58
+ },
+ "staf|Selamat siang, Ibu. Anaknya belum bayar utang. Ibu saja yang bayar, ya?": {
+  "berkas": "staf-fed733ff.mp3",
+  "durasi": 3.7
+ },
+ "dodi|Di buku itu bukan cuma nama gue. Hampir satu gang punya utang ke mereka.": {
+  "berkas": "dodi-e5fc2d25.mp3",
+  "durasi": 4.87
+ },
+ "rani|Enggak apa-apa. Tapi mereka akan terus menagih orang-orang seperti Dodi.": {
+  "berkas": "rani-ecaf54f8.mp3",
+  "durasi": 4.54
+ },
+ "dodi|Mereka punya buku catatan utang, Bro. Hampir satu gang namanya ada di situ.": {
+  "berkas": "dodi-eaa1ae8f.mp3",
+  "durasi": 4.54
+ },
+ "polisi|Ternyata pelakunya orang lain. Kamu boleh pergi, tapi lain kali jangan lari.": {
+  "berkas": "polisi-78e4e9de.mp3",
+  "durasi": 5.18
+ },
+ "rani|Berarti buktinya juga hilang. Tapi malam ini banyak orang bisa tidur tenang.": {
+  "berkas": "rani-93252f68.mp3",
+  "durasi": 4.87
+ },
+ "yanto|Belum bisa, Mas. Kalau nama baik Mas sudah tinggi, warga pasti ikut membela.": {
+  "berkas": "yanto-88c00697.mp3",
+  "durasi": 4.7
+ },
+ "staf|Kami bukan mengancam, Kak. Cuma mengingatkan. Alamat Kakak di Jalan Melati, kan?": {
+  "berkas": "staf-70a0cb1c.mp3",
+  "durasi": 4.34
+ },
+ "polisi|Tidak ada bukti kamu mencopet. Kamu boleh pergi, tapi copet aslinya belum ketemu.": {
+  "berkas": "polisi-01276c31.mp3",
+  "durasi": 5.3
+ },
+ "polisi|(menurunkan tangannya) Oh, si Tudung Hijau, ya? Dia memang sudah sering kami cari.": {
+  "berkas": "polisi-087c90fc.mp3",
+  "durasi": 3.72
+ },
+ "tini|Katanya cuma mau bicara soal utang. Tapi Dodi diseret, sampai kursinya ikut dibawa.": {
+  "berkas": "tini-c074746f.mp3",
+  "durasi": 4.85
+ },
+ "tini|Jalan pelan, jangan lari. Sembunyi di balik lapak, biar enggak ketahuan penjaganya.": {
+  "berkas": "tini-adf5173f.mp3",
+  "durasi": 5.16
+ },
+ "rani|Penagih yang menahan dia dapat daftar nama orang yang berutang. Daftarnya dari ruko ini.": {
+  "berkas": "rani-44f6efa4.mp3",
+  "durasi": 5.78
+ },
+ "copet|(telepon) Pasar belakang? Saya hafal, Bang. Nanti saya pancing satu penjaga biar menjauh.": {
+  "berkas": "copet-8ce2d910.mp3",
+  "durasi": 4.87
+ },
+ "rani|Pakai kartu karyawan saya yang lama. Fotonya sudah pudar, jadi mereka enggak akan curiga.": {
+  "berkas": "rani-4dcb3c6b.mp3",
+  "durasi": 5.4
+ },
+ "polisi|(telepon) Saya jaga di dekat situ. Kalau kamu ketahuan, telepon saya. Saya langsung datang.": {
+  "berkas": "polisi-750c2da7.mp3",
+  "durasi": 6.1
+ },
+ "rani|Mas punya kuitansi seragam, kan? Tunjukkan itu di pintu. Mereka akan kira Mas karyawan baru.": {
+  "berkas": "rani-a2c30138.mp3",
+  "durasi": 6.12
+ },
+ "copet|Tiga bulan saya kerja angkut barang di ruko, tapi belum dibayar. Kontrakan saya nunggak, Bang.": {
+  "berkas": "copet-8d40f7c7.mp3",
+  "durasi": 5.02
+ },
+ "pengawas|Kamu karyawan baru, ya? Coba jawab. Ada yang telat bayar karena anaknya sakit. Kamu bilang apa?": {
+  "berkas": "pengawas-75302212.mp3",
+  "durasi": 5.26
+ },
+ "rani|Iya. Itu kantor SenyumCash, pinjaman online yang suka mengancam. Saya pernah kerja di sana dua minggu.": {
+  "berkas": "rani-3f037f68.mp3",
+  "durasi": 7.87
+ },
+ "yanto|STNK saya ditahan preman, Mas. Mereka minta uang keamanan lebih banyak, dan saya enggak sanggup bayar.": {
+  "berkas": "yanto-057f50ac.mp3",
+  "durasi": 6.6
+ },
+ "copet|Nama saya Cepot, Bang. Saya hafal semua lorong pasar. Kalau nanti Abang butuh jalan kabur, bilang saya.": {
+  "berkas": "copet-2d53cdbf.mp3",
+  "durasi": 6.62
+ },
+ "yanto|Kata mereka, STNK-nya dikembalikan kalau ada yang bisa menang balapan. Satu putaran, lalu balik ke sini.": {
+  "berkas": "yanto-e3efc28a.mp3",
+  "durasi": 6.62
+ },
+ "udin|(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Tudung Hijau. Saya tahu tempat sembunyinya.": {
+  "berkas": "udin-df71526e.mp3",
+  "durasi": 5.66
+ },
+ "rani|Data peminjam ada di komputer pengawas. Untuk membukanya, Mas butuh sandi dan nomor staf. Sandinya di papan tulis, nomornya di lemari arsip.": {
+  "berkas": "rani-0af22969.mp3",
+  "durasi": 9.02
  }
 }
