@@ -356,7 +356,7 @@ export const DIALOG = {
         malam && { t: 'Minta tempo tiga hari', kunci: s.musuh.ida ? 'Bu Ida tidak lupa' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Bu Ida sudah dengar soal kamu' : s.dekat.ida < 2 && 'Bu Ida belum cukup kenal', aksi: () => { g.tempo(); return { baris: [['ida', 'Ya sudah, saya kasih waktu tiga hari. Saya malas cari penghuni baru.']] }; } },
         malam && { t: 'Bilang belum ada', aksi: () => { g.gagalSewa(); return { baris: [['ida', 'Ya sudah. Saya tulis sebagai utang.'], ['ida', 'Tagihannya saya tempel di pintu kamarmu, biar kamu ingat.']] }; } },
         !malam && { t: 'Ngobrol', aksi: () => ngobrol(g, 'ida') },
-        !malam && !s.tanda.keran && g.jam() < 18 && { t: 'Ada yang bisa saya bantu?', kunci: !!g.s.antar && 'Tanganmu penuh', aksi: () => {
+        !malam && !s.tanda.keran && g.jam() < 18 && { t: 'Ada yang bisa saya bantu?', kegiatan: 'cuci', kunci: !!g.s.antar && 'Tanganmu penuh', aksi: () => {
           s.tanda.keran = true; g.lewat(50); g.lelah(8); g.dekat('ida', 1);
           return { baris: [['ida', 'Keran di belakang bocor. Kamu bisa betulkan?'], ['layar', 'Lima puluh menit kemudian kerannya tidak bocor lagi. Bajumu basah semua.'], ['ida', 'Rapi juga. Tukang yang kemarin malah bikin kerannya patah.']] };
         } },
@@ -610,7 +610,7 @@ export const DIALOG = {
     if (s.tanda.galon === 'bawa') return {
       baris: [['kakek', 'Oh, galon dari Bu Tini. Taruh saja di situ, Nak. Nanti saya angkat sendiri.'], ['layar', 'Tangannya gemetar memegang tongkat.']],
       pilihan: [
-        { t: 'Angkat sampai dapur (20 menit)', aksi: () => {
+        { t: 'Angkat sampai dapur (20 menit)', kegiatan: 'galon', aksi: () => {
           s.tanda.galon = 'dalam'; g.buang('galon'); g.lewat(20); g.lelah(7); g.dapat(ATUR.galon, 'Antar galon'); g.dekat('kakek', 1);
           return { baris: [['layar', 'Dapurnya rapi. Di rak ada dua gelas. Yang satu berdebu, sudah lama tidak dipakai.'], ['kakek', 'Gelas yang berdebu itu punya tetangga saya dulu. Orang rantau, seperti kamu.'], ['kakek', 'Dia juga datang ke sini cuma bawa satu koper.']] };
         } },
