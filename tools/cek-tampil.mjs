@@ -17,8 +17,8 @@ const server = createServer(async (q, r) => {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const p = await browser.newPage({ viewport: { width: 640, height: 360 } });
-  p.on('pageerror', (e) => salah.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /karakter|bangunan|\.glb|Tidak|TypeError|undefined/i.test(m.text())) salah.push(m.text()); });
-  await p.goto(`http://localhost:${server.address().port}/`); await p.waitForFunction('window.game', null, { timeout: 120000 });
+  p.on('pageerror', (e) => salah.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /Content Security|karakter|bangunan|\.glb|Tidak|TypeError|undefined/i.test(m.text())) salah.push(m.text()); });
+  await p.goto(`http://localhost:${server.address().port}/`); await p.waitForFunction(() => window.game, null, { timeout: 120000 });
   await p.evaluate(() => { game.renderer.setAnimationLoop(null); document.querySelector('#langsung').click(); });
   const warga = readdirSync(`${dist}/karakter`).filter((f) => f.endsWith('.glb') && !hewan(f)).length;      // hewan baru diunduh saat pemain dekat
   for (let i = 0; i < 180 && [...diambil].filter((f) => f.startsWith('/karakter/') && !hewan(f)).length < warga; i++) await p.waitForTimeout(500);

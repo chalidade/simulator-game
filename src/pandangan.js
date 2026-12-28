@@ -49,7 +49,7 @@ export class Hemat {
   constructor(akar, dekat, lewati = []) {
     this.dekat = dekat; this.daftar = []; this.i = 0; this.mata = new THREE.Vector3(1e6, 0, 0); akar.updateMatrixWorld(true); const M = new THREE.Matrix4(), S = new THREE.Vector3(), bola = new THREE.Sphere(), satu = new THREE.Sphere();
     const kumpul = (o) => {
-      if (lewati.includes(o)) return; for (const c of o.children) kumpul(c); if (!o.isMesh || o.isSkinnedMesh || !o.frustumCulled) return;
+      if (lewati.includes(o) || o.name === 'bayangan') return; for (const c of o.children) kumpul(c); if (!o.isMesh || o.isSkinnedMesh || !o.frustumCulled) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); let r = 0; bola.makeEmpty();
       if (o.isInstancedMesh) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); satu.copy(o.geometry.boundingSphere).applyMatrix4(M); r = Math.max(r, satu.radius); bola.union(satu); } else { bola.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); r = bola.radius; }
       if (r < 6 || o.userData.jarak) this.daftar.push({ o, p: bola.center.clone(), r: bola.radius, batas: o.userData.jarak?.map((j) => j * DEKAT) ?? [0, 14 + r * 75 * DEKAT] });

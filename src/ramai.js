@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { pose } from './people.js';
 import { HP } from './perangkat.js';
+import { kulit as kulitnya } from './kulit.js';
+import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { CAT_JALAN, MOBIL_PARKIR, PARKIRAN } from './data.js';
 import { bisaDicat } from './props.js';
 import { MODEL } from './motor.js';
@@ -41,42 +43,38 @@ function lapisan(g) {
 }
 /** Cetak satu orang menjadi bentuk diam, satu per gaya. gaya: fungsi yang menyiapkan posenya. */
 export function cetak(orang, gaya, halus) {
-  const o = orang.object, tinggiBadan = orang.look?.height ?? 1, bagian = []; let jumlah = 0;
+  const o = orang.object, tinggiBadan = orang.look?.height ?? 1, bagian = new Map(); let jumlah = 0;      // bagian: kulit -> [nomor titiknya, tempatnya di cetakan]
   const pulang = o.position.clone(), arah = o.rotation.y; o.position.set(0, 0, 0); o.rotation.y = 0; gaya[0](); o.updateMatrixWorld(true);
   const warna = [], indeks = [];
   o.traverse((m) => {
     if (!m.isMesh || m.material.isMeshBasicMaterial || !m.geometry.index || /Lashes|Eyes/.test(m.name)) return;
-    m.skeleton?.update();
+    const K = kulitnya(m), nomor = [], tempat = []; bagian.set(K, [nomor, tempat]); K.pose();
     const g = m.geometry, p = g.attributes.position, uv = g.attributes.uv, mats = [m.material].flat(), kelompok = g.groups.length ? g.groups : [{ start: 0, count: g.index.count, materialIndex: 0 }];
     const lapis = m.material.name?.startsWith('Light') ? lapisan(g) : () => 0, kepala = halus ?? (lapis.length ? .014 : .019);      // karakter ringan: semuanya satu benda, dan mukanya dicetak lebih halus
     for (const k of kelompok) {
       const mat = mats[k.materialIndex]; if (!mat || (mat.transparent && mat.opacity < .5)) continue;
-      const baca = pembaca(mat.map), wakil = new Map(), ke = new Map();
-      const cari = (i) => { if (ke.has(i)) return ke.get(i); m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld); const s = V.y > 1.36 * tinggiBadan ? kepala : .05, kunci = lapis(i) * 2 ** 33 + kunciTitik(V.x, V.y, V.z, s, 2048); if (!wakil.has(kunci)) { wakil.set(kunci, jumlah++); bagian.push([m, i]); const c = mat.color.clone(); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); ke.set(i, n); return n; };
+      const baca = pembaca(mat.map), wakil = new Map(), ke = new Int32Array(p.count).fill(-1);
+      const cari = (i) => { if (ke[i] >= 0) return ke[i]; V.copy(K.titik(i)); const s = V.y > 1.36 * tinggiBadan ? kepala : .05, kunci = lapis(i) * 2 ** 33 + kunciTitik(V.x, V.y, V.z, s, 2048); if (!wakil.has(kunci)) { nomor.push(i); tempat.push(jumlah); wakil.set(kunci, jumlah++); const c = CAT.copy(mat.color); if (baca && uv) c.multiply(baca(uv.getX(i), uv.getY(i))); warna.push(Math.min(c.r, 1), Math.min(c.g, 1), Math.min(c.b, 1)); } const n = wakil.get(kunci); return ke[i] = n; };
       const pernah = new Set();
-      for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const [a, b, c] = [0, 1, 2].map((q) => cari(g.index.getX(t + q))); if (a === b || b === c || a === c) continue; const p = Math.min(a, b, c), r = Math.max(a, b, c), id = (p * 131072 + (a + b + c - p - r)) * 131072 + r; if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
+      for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const a = cari(g.index.getX(t)), b = cari(g.index.getX(t + 1)), c = cari(g.index.getX(t + 2)); if (a === b || b === c || a === c) continue; const p = Math.min(a, b, c), r = Math.max(a, b, c), id = (p * 131072 + (a + b + c - p - r)) * 131072 + r; if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
     }
   });
   const bentuk = gaya.map((siap, n) => {
-    if (n) { siap(); o.updateMatrixWorld(true); o.traverse((m) => m.skeleton?.update()); }
-    const pos = new Float32Array(jumlah * 3); bagian.forEach(([m, i], k) => { m.getVertexPosition(i, V).applyMatrix4(m.matrixWorld).toArray(pos, k * 3); });
+    if (n) { siap(); o.updateMatrixWorld(true); for (const K of bagian.keys()) K.pose(); }
+    const pos = new Float32Array(jumlah * 3); for (const [K, [nomor, tempat]] of bagian) K.tulis(nomor, tempat, pos);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(warna, 3)); g.setIndex(indeks); g.computeVertexNormals(); return g;
   });
   o.position.copy(pulang); o.rotation.y = arah;
   return bentuk;
 }
 
-const N = new THREE.Vector3(), U = new THREE.Vector3();
 /** Salinan diam dari orang utuh dalam pose saat ini: bentuk dan gambar aslinya, tanpa tulang. Untuk pengendara yang dekat. */
 export function bekukan(orang) {
   const o = orang.object, pulang = o.position.clone(), arah = o.rotation.y, bagian = []; o.rotation.y = 0; o.updateMatrixWorld(true);
   o.traverse((m) => {
-    if (!m.isMesh || m.material.isMeshBasicMaterial || Array.isArray(m.material)) return; m.skeleton?.update();
+    if (!m.isMesh || m.material.isMeshBasicMaterial || Array.isArray(m.material)) return; const K = kulitnya(m); K.pose();
     const a = m.geometry.attributes, g = new THREE.BufferGeometry(), pos = new Float32Array(a.position.count * 3), nor = new Float32Array(pos.length);
-    for (let i = 0; i < a.position.count; i++) {
-      m.getVertexPosition(i, V); N.fromBufferAttribute(a.normal, i).multiplyScalar(.004); if (m.isSkinnedMesh) { U.fromBufferAttribute(a.position, i); N.add(U); m.applyBoneTransform(i, U); m.applyBoneTransform(i, N); N.sub(U); }
-      V.applyMatrix4(m.matrixWorld).toArray(pos, i * 3); N.transformDirection(m.matrixWorld).toArray(nor, i * 3);
-    }
+    for (let i = 0; i < a.position.count; i++) { K.titik(i).toArray(pos, i * 3); K.arah(i).toArray(nor, i * 3); }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (a.uv) g.setAttribute('uv', a.uv); if (a.color) g.setAttribute('color', a.color); g.setIndex(m.geometry.index); bagian.push({ geometry: g, material: m.material });
   });
   o.position.copy(pulang); o.rotation.y = arah; return bagian;
@@ -84,10 +82,15 @@ export function bekukan(orang) {
 
 /** Banyak salinan satu benda, diisi ulang tiap gambar dengan yang kelihatan saja. */
 class Kawanan {
-  constructor(scene, bagian, maks) { this.m = bagian.map(({ geometry, material }) => { const m = new THREE.InstancedMesh(geometry, material, maks); m.frustumCulled = false; m.castShadow = !material.transparent; m.receiveShadow = true; m.visible = false; scene.add(m); m.onBeforeShadow = () => { m.count = this.bayang; }; m.onAfterShadow = () => { m.count = this.banyak; }; return m; }); this.n = this.d = 0; this.maks = maks; }
+  constructor(scene, bagian, maks) { this.m = bagian.map(({ geometry, material }) => { const m = new THREE.InstancedMesh(geometry, material, maks); m.frustumCulled = false; m.castShadow = !material.transparent; m.receiveShadow = true; m.visible = false; scene.add(m); m.onBeforeShadow = () => { m.count = this.bayang; }; m.onAfterShadow = () => { m.count = this.banyak; }; return m; }); this.gabungkan(scene, bagian, maks); this.n = this.d = 0; this.maks = maks; }
+  /** Benda dari banyak bahan membuat bayangan lewat satu bentuk gabungan, yang letaknya sama dengan bagian pertamanya. */
+  gabungkan(scene, bagian, maks) {
+    const l = bagian.map((b, i) => [b, this.m[i]]).filter(([b]) => bisaDigabung(b.material)); this.b = []; if (l.length < 2) return; for (const [, m] of l) m.castShadow = false;
+    this.b = pembuatBayangan(l.map(([b]) => b), maks); for (const m of this.b) { m.instanceMatrix = this.m[0].instanceMatrix; m.frustumCulled = false; m.visible = false; scene.add(m); }
+  }
   /** Yang dekat ditaruh di depan antrean, karena hanya itu yang membuat bayangan. */
   isi(matriks, dekat, warna) { if (this.n >= this.maks) return; for (const m of this.m) { const cat = warna && bisaDicat(m.material); if (dekat && this.d < this.n) { m.getMatrixAt(this.d, TUKAR); m.setMatrixAt(this.n, TUKAR); if (cat) { m.getColorAt(this.d, CAT); m.setColorAt(this.n, CAT); } } m.setMatrixAt(dekat ? this.d : this.n, matriks); if (cat) m.setColorAt(dekat ? this.d : this.n, warna); } this.n++; if (dekat) this.d++; }
-  tutup() { this.banyak = this.n; this.bayang = this.d; for (const m of this.m) { m.count = this.n; m.visible = this.n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } this.n = this.d = 0; }
+  tutup() { this.banyak = this.n; this.bayang = this.d; for (const m of this.b) { m.count = this.d; m.visible = this.d > 0; } for (const m of this.m) { m.count = this.n; m.visible = this.n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } this.n = this.d = 0; }
 }
 
 /**
@@ -207,7 +210,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   /** Rupa baru untuk orang lewat (nomor rupa). */
   const ganti = (k, bentuk) => { for (const m of k.m) { m.geometry.dispose(); m.geometry = bentuk; } };
   const gantiRupa = (rupa, bentuk) => bentuk.forEach((b, i) => langkah[rupa][i] && ganti(langkah[rupa][i], b));
-  const buang = (k) => { for (const m of k.m) { m.removeFromParent(); m.dispose(); } };
+  const buang = (k) => { for (const m of k.m) { m.removeFromParent(); m.dispose(); } for (const m of k.b) { m.removeFromParent(); m.geometry.dispose(); } };
   /** Tambah satu rupa pengendara motor ('ojol' atau 'warga'). kasar: [matic, trail]; halus: hasil bekukan() untuk keduanya. Rupa bawaan dibuang begitu ada penggantinya. */
   function tambahPenunggang(apa, kasar, halus) { const l = penunggang[apa]; if (l[0].lama) for (const k of l.shift().kasar) buang(k); l.push({ kasar: kasar.map((b) => K(satu(b), 24)), halus: halus.map((b) => K(b, 6)) }); }
   /** Sopir becak ('becak') atau mobil ('keluarga'). */
@@ -221,7 +224,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   function bagiMotor(baru) { const l = ['motor-matic', ...baru.filter((n) => n !== 'motor-ojek-paket'), 'motor-trail']; let k = 0; for (const c of kendaraan) if (c.jenis === 'motor') c.rupa.model = c.ojol ? (c.urut % 2 && baru.includes('motor-ojek-paket') ? 'motor-ojek-paket' : 'motor-matic') : l[k++ % l.length]; }
   /** Bis kota dan bis yang menunggu di terminal, dari muatBis. isi: bentuk sopir dan penumpangnya; di: [x, y, z, arah][] */
   function gantiBis(kota, isi, antar, di) {
-    const J = JENIS.bus; for (const m of J.dekat.m) m.removeFromParent();
+    const J = JENIS.bus; for (const m of [...J.dekat.m, ...J.dekat.b]) m.removeFromParent();
     Object.assign(J, { dekat: K(kota.dekat, 8), jauh: K(kota.jauh, 8), isi: K(satu(isi), 8), batas: 24 });
     Object.assign(terminal, { dekat: K(antar.dekat, 4), jauh: K(antar.jauh, 4), di: di.map(([x, , z, h]) => ({ x, z, h })) });
   }
@@ -247,6 +250,6 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   /** Rupa yang hanya dipakai di dalam bangunan, misalnya pegawai negeri. */
   function tambahKhusus(nama, bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 6))) - 1; for (const o of orang) if (o.untuk === nama) { o.rupa = n; o.belum = false; } return n; }
   /** Salinan utuh orang yang sedang duduk, dari bekukan(). */
-  function tambahDuduk(rupa, bagian) { if (dudukHalus.has(rupa)) buang(dudukHalus.get(rupa)); const k = K(bagian, 8); for (const m of k.m) m.castShadow = false; dudukHalus.set(rupa, k); }
+  function tambahDuduk(rupa, bagian) { if (dudukHalus.has(rupa)) buang(dudukHalus.get(rupa)); const k = K(bagian, 8); for (const m of [...k.m, ...k.b]) m.castShadow = false; dudukHalus.set(rupa, k); }
   return { singkirkan, tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, gantiMobil, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
 }

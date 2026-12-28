@@ -13,12 +13,11 @@ jobs:
   samakan:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
+          persist-credentials: false      # izin menulis hanya dipegang langkah terakhir, bukan paket yang dipasang di tengah jalan
       - id: baru
         name: Ada yang baru?
         run: |
@@ -43,14 +42,16 @@ jobs:
         run: |
           npm test
           npm run build
-          npm install --no-save --no-package-lock playwright
+          npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps --only-shell chromium
           node tools/cek-tampil.mjs
       - if: steps.ambil.outputs.ubah
         name: Simpan dan terbitkan
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Samakan karakter dengan character-3d $(cut -d' ' -f3 vendor/character-3d/VERSI | cut -c1-7)"
-          git push origin HEAD:main
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
           gh workflow run pages.yml --ref main

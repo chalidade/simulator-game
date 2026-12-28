@@ -35,8 +35,8 @@ function pelana(w, d, t) {
 /** Meja kafe kotak yang tampil sampai kedai kopinya terunduh. */
 const MEJA_LAMA = [[23.2, 14.1], [31.4, 14.1], [23.2, 17.4], [31.6, 17.4], [31.6, 20.6]];
 
-export function buildTown(scene, props, { inti, solid, lamps }) {
-  const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), kotakLama = new Builder(), cadangan = new THREE.Group(), kotakDeret = new Builder(), deretLama = new THREE.Group(), deretBaru = [], kotakTanam = new Builder(), tanamLama = new THREE.Group(), tiangDi = []; let alih = false, tanam = false;      // rumah kotak yang digantikan bangunan dari aset, lihat gedung.js
+export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }) {
+  const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), kotakLama = new Builder(), cadangan = new THREE.Group(), kotakDeret = new Builder({ kosong: adaDeret }), deretLama = new THREE.Group(), deretBaru = [], kotakTanam = new Builder(), tanamLama = new THREE.Group(), tiangDi = []; let alih = false, tanam = false;      // rumah kotak yang digantikan bangunan dari aset, lihat gedung.js
   const ini = (x, z) => { if (alih) return alih === 'deret' ? kotakDeret : kotakLama; if (tanam) return kotakTanam; const k = `${Math.floor(x / PETAK)},${Math.floor(z / PETAK)}`; if (!bagian.has(k)) bagian.set(k, new Builder()); return bagian.get(k); };
   const box = (k, c, x0, x1, y0, y1, z0, z1) => ini((x0 + x1) / 2, (z0 + z1) / 2).box(k, c, Math.min(x0, x1), Math.max(x0, x1), y0, y1, Math.min(z0, z1), Math.max(z0, z1));
   const add = (geo, k, c, x, y, z, rx, ry, rz) => ini(x, z).add(geo, k, c, x, y, z, rx, ry, rz);
@@ -124,7 +124,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
       if (khusus) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W - .3, .95), gambarIklan(isiSlot(khusus), 1024, 1024 * .95 / (W - .3))); p.position.set(m, 2.94, w + s * (v + .01)); p.rotation.y = s > 0 ? 0 : Math.PI; (alih ? cadangan : scene).add(p); K('plain', '#3a3f44', u0 + .13, u1 - .13, 2.44, 3.44, w, w + s * v); }
       else { papan.push(tukar ? [w + s * (v + .01), y, m, s > 0 ? Math.PI / 2 : -Math.PI / 2, l, muka.n] : [m, y, w + s * (v + .01), s > 0 ? 0 : Math.PI, l, muka.n]); K('plain', '#3a3f44', m - l / 2 - .04, m + l / 2 + .04, y - .36, y + .36, w, w + s * v); }
     }
-    dandani(muka, { box, add });
+    if (!(alih === 'deret' && adaDeret)) dandani(muka, { box, add });
   }
   /** Rumah lama tampil sampai bangunan dari aset terunduh, lihat deret.js. Tabrakannya tetap memakai kapling yang sama. */
   function rumahDeret(o, tukar = false) {

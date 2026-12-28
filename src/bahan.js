@@ -4,6 +4,7 @@ import { titipBasah } from './lensa.js';
 import { ambil } from './loader.js';
 import { HP } from './perangkat.js';
 import { GAMBAR } from './muka-rumah.js';
+import { pembuatBayangan } from './bayangan.js';
 
 // Bahan bangunan bersama: permukaan yang digambar sendiri, penggabung bentuk, dan papan tulisan.
 
@@ -171,8 +172,8 @@ const WARNA = new THREE.Color(), KUBUS = (() => { const { position: p, normal: n
 const semuaBuilder = new Set();
 /** Collects static boxes and shapes, then merges them into one mesh per surface. */
 export class Builder {
-  /** ringan: tanpa relief, untuk bangunan yang jarang dilihat dari dekat. `dari` meminjamkan gambarnya. */
-  constructor({ ringan = false, dari = null } = {}) { semuaBuilder.add(this); this.parts = {}; this.mats = {}; this.ringan = ringan; this.dari = dari; }
+  /** ringan: tanpa relief, untuk bangunan yang jarang dilihat dari dekat. `dari` meminjamkan gambarnya. kosong: tidak membuat apa-apa, untuk bentuk sementara yang penggantinya sudah ada. */
+  constructor({ ringan = false, dari = null, kosong = false } = {}) { this.kosong = kosong; semuaBuilder.add(this); this.parts = {}; this.mats = {}; this.ringan = ringan; this.dari = dari; }
   material(key) {
     if (this.mats[key]) return this.mats[key];
     if (key === 'jendela') { // jendela yang malamnya menyala: gambarnya sama, cahayanya dari gambar kedua
@@ -196,6 +197,7 @@ export class Builder {
     return m;
   }
   add(geo, key, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+    if (this.kosong) return;
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
     const p = g.attributes.position, n = g.attributes.normal, c = new THREE.Color(color), col = new Float32Array(p.count * 3), s = SCALE[key] ?? 1;
@@ -211,6 +213,7 @@ export class Builder {
   }
   /** Balok sejajar sumbu. Hampir seluruh kota tersusun dari ini, jadi titiknya ditulis langsung tanpa lewat BoxGeometry. */
   box(key, color, x0, x1, y0, y1, z0, z1) {
+    if (this.kosong) return;
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, l = Math.abs(x1 - x0), t = y1 - y0, d = Math.abs(z1 - z0), n = KUBUS.p.length / 3, s = SCALE[key], pos = new Float32Array(n * 3), uv = new Float32Array(KUBUS.u), col = new Float32Array(n * 3); WARNA.set(color);
     for (let i = 0; i < n; i++) {
       const j = i * 3, x = pos[j] = KUBUS.p[j] * l + cx, y = pos[j + 1] = KUBUS.p[j + 1] * t + cy, z = pos[j + 2] = KUBUS.p[j + 2] * d + cz; col[j] = WARNA.r; col[j + 1] = WARNA.g; col[j + 2] = WARNA.b;
@@ -219,12 +222,13 @@ export class Builder {
     const g = new THREE.BufferGeometry(), A = (v, u) => new THREE.BufferAttribute(v, u); g.setAttribute('position', A(pos, 3)); g.setAttribute('normal', A(new Float32Array(KUBUS.n), 3)); g.setAttribute('uv', A(uv, 2)); g.setAttribute('color', A(col, 3)); (this.parts[key] ??= []).push(g);
   }
   finish(parent, shared) {
-    const g = new THREE.Group();
+    const g = new THREE.Group(), bayang = [];
     for (const [k, list] of Object.entries(this.parts)) {
       const m = new THREE.Mesh(mergeGeometries(list), shared ? shared.material(k) : this.material(k));
-      m.castShadow = !['window', 'kaca', 'bukaan', 'jendela', 'isi', 'lampuToko', 'ground', 'paving', 'aspal', 'rumput', 'lamp'].includes(k); m.receiveShadow = true;
+      if (!['window', 'kaca', 'bukaan', 'jendela', 'isi', 'lampuToko', 'ground', 'paving', 'aspal', 'rumput', 'lamp'].includes(k)) bayang.push(m); m.receiveShadow = true;
       g.add(m);
     }
+    if (bayang.length > 1) g.add(...pembuatBayangan(bayang)); else for (const m of bayang) m.castShadow = true;
     parent.add(g);
     return g;
   }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GEDUNG, perluDetail } from './gedung-data.js';
 import { ambilGlb } from './loader.js';
+import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 
 // Bangunan dari aset character-3d. Bentuk jauhnya kecil dan selalu ada; yang detail diunduh saat pemain mendekat
 // dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
@@ -16,11 +17,12 @@ export function buatGedung(scene, renderer, cadangan) {
     isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = .9; bagian.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); } }); return bagian;
   }
   function pasang(nama, bagian, bayang) {
-    const l = []; for (const g of semua) if (g.nama === nama) for (const b of bagian) { const m = new THREE.Mesh(b.geometry, b.material); m.matrixAutoUpdate = false; m.matrix.copy(b.matrix); m.castShadow = bayang && !b.material.transparent; m.receiveShadow = true; g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
+    const l = []; for (const g of semua) if (g.nama === nama) for (const b of bagian) { const m = new THREE.Mesh(b.geometry, b.material); m.matrixAutoUpdate = false; m.matrix.copy(b.matrix); m.castShadow = bayang && !b.material.transparent && !bisaDigabung(b.material); m.receiveShadow = true; g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
+    if (bayang) for (const b of pembuatBayangan(bagian.filter((q) => bisaDigabung(q.material)))) for (const g of semua) if (g.nama === nama) { const m = b.clone(); g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
     return l;
   }
   function lepas(nama) {
-    const p = ada.get(nama); ada.delete(nama); for (const m of p.benda) m.removeFromParent(); for (const m of jauh.get(nama) ?? []) m.visible = true;
+    const p = ada.get(nama); ada.delete(nama); for (const m of p.benda) { m.removeFromParent(); if (m.name === 'bayangan') m.geometry.dispose(); } for (const m of jauh.get(nama) ?? []) m.visible = true;
     for (const { geometry, material } of p.bagian) { geometry.dispose(); for (const t of [material.map, material.emissiveMap]) t?.dispose(); material.dispose(); }
   }
   async function muat(nama) {

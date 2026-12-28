@@ -19,6 +19,10 @@ Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M`
 
 Setiap perubahan di `main` otomatis diuji dan diterbitkan ke GitHub Pages.
 
+## Keamanan
+
+`tools/build.mjs` memasang Content Security Policy di halaman yang terbit: kode hanya boleh dijalankan dari situs ini, dan game hanya boleh menghubungi situs ini dan GoatCounter. Layanan baru di luar itu harus ditambahkan di sana, kalau tidak browser memblokirnya. Tes Playwright atas halaman jadi harus memberi fungsi ke `waitForFunction`, bukan teks, karena teks ikut terblokir.
+
 ## Catatan jumlah pemain
 
 `src/hitung.js` mengirim tonggak ke [GoatCounter](https://www.goatcounter.com), sekali untuk tiap browser, dan hanya dari halaman yang terbit:

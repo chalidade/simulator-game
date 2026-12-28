@@ -46,8 +46,12 @@ const awal = `window.ASET = ${JSON.stringify({ ...sidikan, suara: sidik(daftar),
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.PASANG = e; dispatchEvent(new Event('bisa-pasang')); }); if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 window.IKLAN = ${JSON.stringify(iklan)}; window.POSTER_SENDIRI = ${JSON.stringify(poster)};
 window.UNDUH_AWAL = {}; for (const b of ['vendor/character-3d/character.glb', 'vendor/character-3d/park.hdr.jpg']) { const hp = matchMedia('(pointer: coarse)').matches; (UNDUH_AWAL[b] = fetch('./' + (hp ? 'hp/' : '') + b + '?v=' + ASET[hp ? 'hp' : 'penuh'][b])).catch(() => {}); }`;
+// Browser menolak kode dan alamat lain: hanya kode dari situs ini dan satu skrip di atas (dikenali dari sidiknya) yang boleh jalan.
+// wasm: pembuka bentuk 3D yang dimampatkan. blob dan data: gambar di dalam berkas 3D dan kartu bagikan. goatcounter: hitungan pemain.
+const aturan = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-${createHash('sha256').update(awal).digest('base64')}'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data: https://*.goatcounter.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
 const html = (await readFile(at('index.html'), 'utf8'))
   .replace('<link rel="stylesheet" href="./src/style.css">', () => `<style>\n${css}</style>\n<link rel="manifest" href="./app.webmanifest">\n<link rel="icon" href="./ikon/192.png">\n<link rel="apple-touch-icon" href="./ikon/180.png">\n<link rel="modulepreload" href="./${namaKode}">\n<script>${awal}</script>`)
+  .replace('<meta charset="utf-8">', () => `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${aturan}">`)
   .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="module" src="./${namaKode}"></script>`);
 await tulis('index.html', html);
 await cp(at('poster/'), at('dist/poster/'), { recursive: true });      // gambar poster buatan sendiri, diambil di layar tamat
