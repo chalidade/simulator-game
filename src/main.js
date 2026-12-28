@@ -44,12 +44,14 @@ import { buatPembuka } from './pembuka.js';
 import { KEJAR, SESUDAH } from './pembuka-data.js';
 import { buatKejarKoper } from './kejar-koper.js';
 import { GEROBAK, KASIR, buatKeseharian, kafe, nasiGoreng, warteg } from './keseharian.js';
-import { $, akhir, bicara, celetuk, dialog, diriku, gelap, hud, ingatkanTujuan, kabar, koper, spanduk, tawaran, tombolDialog, uangBerubah } from './ui.js';
+import { $, akhir, bicara, celetuk, dialog, diriku, gelap, hud, ingatkanTujuan, kabar, koper, spanduk, tawaran, tampilkanPoster, tombolDialog, uangBerubah } from './ui.js';
 import { aturCuaca, jalan, pasangFoto } from './bahan.js';
 import { cuacaPada } from './cuaca.js';
 import { buatPartikel } from './partikel.js';
 import { aturVolume, diamkan, dodiDiLuar, volumeSuara } from './suara.js';
-import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
+import { LAMAN, gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
+import { LEBAR, POSTER, TINGGI, gambarPoster as gambarPosterEnding, gambarSendiri, idPoster, namaPoster, potretPemain } from './poster.js';
+import { gantiKoper, koperBerdiri } from './panggung.js';
 import { JUMLAH_MOMEN, TINGKAT, bawaan } from './momen.js';
 import { nasib } from './ponsel-data.js';
 import { album, buatPonsel } from './ponsel.js';
@@ -144,7 +146,7 @@ async function start(panas) {
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
     h.addEventListener('buron', () => play.peluit()); h.addEventListener('dikejar', () => { jejak.length = 0; mulaiKejar(); });
     h.addEventListener('ojek', () => { const o = h.s.ojek; tawaran(o?.tahap === 'tawar' ? h : null); if (o?.tahap === 'tawar') play.bunyi(); cerita = { n: 0, t: 5 }; });
-    h.addEventListener('tamat', () => { simpan(); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; akhir(h); }); });
+    h.addEventListener('tamat', () => { simpan(); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); }); });
   };
   let kejar = null, dekatOrangLain = 0; const jejak = [];   // jejak: titik yang dilewati motor curian, dipakai para pengejar
   let larut = false, cerita = { n: 0, t: 5 }, lawan = 0;
@@ -177,7 +179,7 @@ async function start(panas) {
     if (g.s.motor.ada) motorYanto.taruh(g.s.motor.x, g.s.motor.z, g.s.motor.h); if (g.s.curian) motorCuri.taruh(g.s.curian.x, g.s.curian.z, g.s.curian.h); if (d?.naik) { const m = g.s.pakaiCuri && g.s.curian ? motorCuri : g.s.sewaan ? motorSewa : g.s.motor.ada && motorYanto; if (m) naikMotor(m); } tawaran(g.s.ojek?.tahap === 'tawar' ? g : null);
     cam.yaw = hero.heading + Math.PI; $('#judul').hidden = true; $('#akhir').hidden = true; $('#hud').hidden = false; $('#hantu').checked = g.s.hantu; main = true; jeda = false;
     world.hariKe(g.s.hari); for (const id in jalur) jalur[id].i = 0; jadwal.reset(); menitJadwal = g.s.menit;
-    aturWarga(true); if (g.s.tamat) { main = false; $('#hud').hidden = true; akhir(g); }
+    aturWarga(true); if (g.s.tamat) { main = false; $('#hud').hidden = true; layarAkhir(); }
     else if (!d) ajak(DIALOG.pembuka(g));
   }
 
@@ -510,9 +512,9 @@ async function start(panas) {
   const bukaPeta = () => { questKini(true); petaBesar.buka(petaKini()); isiPeta(); };
   $('#zum-dekat').onclick = () => petaBesar.besarkan(1.5); $('#zum-jauh').onclick = () => petaBesar.besarkan(1 / 1.5); $('#zum-aku').onclick = () => petaBesar.pusat([hero.position.x, hero.position.z], 5);
   /** Gambar dunia dari satu titik ke canvas. pusat: { x, z, r } yang dibersihkan dari kendaraan dan orang lewat. */
-  function potret(dari, ke, fov, l = 1080, t = 1330, pusat = null) {
+  function potret(dari, ke, fov, l = 1080, t = 1330, pusat = null, jam = g.jam()) {
     const c = new THREE.PerspectiveCamera(fov, l / t, .05, 340), k = Object.assign(document.createElement('canvas'), { width: l, height: t }); c.position.copy(dari); c.lookAt(ke); c.updateMatrixWorld();
-    ramai.update(0, g.jam(), pusat ?? hero.position, c, { kosong: pusat }); world.light(g.jam(), look.set(hero.position.x, 0, hero.position.z), null, true); renderer.setPixelRatio(1); renderer.setSize(l, t, false); renderer.shadowMap.needsUpdate = true; lensa.lompat(); lensa.gambar(scene, c, { malam: malamKini, basah: jalan.basah.value }); k.getContext('2d').drawImage(canvas, 0, 0); resize(); return k;
+    ramai.update(0, jam, pusat ?? hero.position, c, { kosong: pusat }); const malam = world.light(jam, look.set(hero.position.x, 0, hero.position.z), null, true); renderer.setPixelRatio(1); renderer.setSize(l, t, false); renderer.shadowMap.needsUpdate = true; lensa.lompat(); lensa.gambar(scene, c, { malam, basah: jalan.basah.value }); k.getContext('2d').drawImage(canvas, 0, 0); resize(); return k;
   }
   /** Momen viral punya sudut kameranya sendiri. Tanpa momen: pemandangan di depan pemain, atau wajah pemain. */
   async function memotret(saya = false) {
@@ -528,8 +530,27 @@ async function start(panas) {
     }
     play.jepret(); jeda = true; await tampilkanKartu(kartu, nama, teks); jeda = false; simpan();
   }
+  // ---- layar akhir hari, dan poster di akhir season ----
+  let posterAkhir = Promise.resolve(null), koperPoster = null;
+  function layarAkhir() { akhir(g); if (g.s.ending) { $('#a-poster').hidden = true; posterAkhir = cetakPoster(g).catch((e) => { console.warn('poster', e); return null; }); } }
+  /** Bangunan di sekitar tempat pemotretan dimuat dulu, paling lama beberapa detik. */
+  async function tungguGedung(batal) { let n = -1, tenang = 0; for (let i = 0; i < 24 && tenang < 5 && !batal(); i++) { await new Promise((r) => setTimeout(r, 200)); const k = gedung.termuat.length; tenang = k === n ? tenang + 1 : 0; n = k; } }
+  async function cetakPoster(h) {
+    const id = idPoster(h.s), P = POSTER[id], batal = () => g !== h || main, gambar = await gambarSendiri(id); let foto, orang; if (batal()) return null;
+    if (!gambar) {
+      if (!koperPoster && location.protocol.startsWith('http')) try { const r = await fetch('./perabot/koper.glb'), k = koperBerdiri(props); gantiKoper(k, (await glbLoader().parseAsync(await r.arrayBuffer(), '')).scene); koperPoster = k; } catch (e) { console.warn('koper', e); }
+      if (batal()) return null; const asal = hero.position.clone(), [x, z] = P.kota.di; hero.position.set(x, 0, z); await tungguGedung(batal); if (batal()) return null;
+      const tampak = hero.object.visible, lain = Object.values(warga).filter((w) => w.object.visible), basah = jalan.basah.value; hero.object.visible = false; for (const w of lain) w.object.visible = false; if (id === 'terusir') jalan.basah.value = 1;
+      try { foto = potret(V(...P.kota.dari), V(...P.kota.ke), P.kota.fov, LEBAR, TINGGI, { x, z, r: 9 }, P.kota.jam); } finally { jalan.basah.value = basah; for (const w of lain) w.object.visible = true; hero.object.visible = tampak; hero.position.copy(asal); }
+      try { orang = potretPemain({ renderer, hero, lingkungan: sky.light, koper: koperPoster, props, id }); } finally { resize(); }
+    }
+    const s = h.s, dekat = Object.entries(s.dekat).filter(([k, n]) => n > 0 && ORANG[k]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => ORANG[k].nama), nama = ['kamu', ...dekat];
+    const c = gambarPosterEnding({ id, foto, orang, gambar, teks: $('#a-teks').textContent, angka: [['Uang', rp(s.uang)], ['Utang', rp(h.totalUtang())], ['Nama baik', `${s.nama}`]], pemeran: `Dibintangi ${nama.length > 2 ? `${nama.slice(0, -1).join(', ')}, dan ${nama.at(-1)}` : nama.join(' dan ')}`, laman: LAMAN });
+    tampilkanPoster(c); return c;
+  }
   const tempatTerdekat = () => { const [, t] = Object.entries(TEMPAT).map(([, t]) => [jarakKe(...t.di), t]).sort((a, b) => a[0] - b[0])[0]; return hero.position.x > -8 && hero.position.x < 14 && hero.position.z < 0 && hero.position.z > -36 ? 'Gang Sempit' : `dekat ${t.nama}`; };
   $('#a-kartu').onclick = async () => {
+    if (g.s.ending) { const c = await posterAkhir; if (c) { await tampilkanKartu(c, `gang-sempit-${idPoster(g.s)}`, `${namaPoster(idPoster(g.s))}. ${nasib(g)}`); return; } }
     const s = g.s, tahan = s.tanda.sel || s.tanda.serah || s.buron; hero.state = 'free'; hero.speed = 0; hero.object.rotation.set(0, 0, 0); hero.object.visible = true; if (tahan) hero.handsUp(true); else hero.express(s.sehat < 5 || g.totalUtang() > 100 ? 'sad' : 'happy', 5); hero.position.set(-.35, 0, 2.3); hero.heading = 0; for (let i = 0; i < 30; i++) hero.update(.05); hero.position.set(-.35, 0, 2.3); hero.object.position.copy(hero.position); hero.object.rotation.y = 0;
     const lain = Object.values(warga).filter((w) => w.object.visible && Math.hypot(w.position.x, w.position.z - 2) < 4); for (const w of lain) w.object.visible = false; const foto = potret(V(.25, 1.35, 5.7), V(.05, 1.75, 1), 48, 1080, 1220, { x: 0, z: 3, r: 7 }); for (const w of lain) w.object.visible = true; if (tahan) hero.handsUp(false);
     const teks = nasib(g); await tampilkanKartu(gambarKartu({ foto, takarir: teks, label: s.ending ? [`Ending: ${ENDING[s.ending].judul}`, '#a81d30'] : [`Hari ke-${s.hari}`, '#a81d30'], angka: [['Uang', rp(s.uang)], ['Utang', rp(g.totalUtang())], ['Nama baik', `${s.nama}`]] }), `gang-sempit-hari-${s.hari}`, teks);
