@@ -5,8 +5,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { readdirSync } from 'node:fs';
+import { HEWAN } from '../src/karakter-baru.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
+const hewan = (f) => HEWAN.some((n) => f.endsWith(`${n}.glb`));
 const dist = fileURLToPath(new URL('../dist', import.meta.url)), salah = [], diambil = new Set();
 const server = createServer(async (q, r) => {
   const f = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html');
@@ -18,8 +20,8 @@ try {
   p.on('pageerror', (e) => salah.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /karakter|bangunan|\.glb|Tidak|TypeError|undefined/i.test(m.text())) salah.push(m.text()); });
   await p.goto(`http://localhost:${server.address().port}/`); await p.waitForFunction('window.game', null, { timeout: 120000 });
   await p.evaluate(() => { game.renderer.setAnimationLoop(null); document.querySelector('#langsung').click(); });
-  const warga = readdirSync(`${dist}/karakter`).filter((f) => f.endsWith('.glb')).length;
-  for (let i = 0; i < 180 && [...diambil].filter((f) => f.startsWith('/karakter/')).length < warga; i++) await p.waitForTimeout(500);
+  const warga = readdirSync(`${dist}/karakter`).filter((f) => f.endsWith('.glb') && !hewan(f)).length;      // hewan baru diunduh saat pemain dekat
+  for (let i = 0; i < 180 && [...diambil].filter((f) => f.startsWith('/karakter/') && !hewan(f)).length < warga; i++) await p.waitForTimeout(500);
   await p.waitForTimeout(3000);
   const hasil = await p.evaluate(() => {
     const G = window.game, H = G.hero, gerak = {}; G.bicara.aktif = false; H.position.set(4, 0, 3);
@@ -31,7 +33,7 @@ try {
   });
   // bangunan di dekat mulut gang harus sudah termuat
   let gedung = []; for (let i = 0; i < 60 && gedung.length < 3; i++) { gedung = await p.evaluate(() => { game.gedung.update(1, 0, 3); return game.gedung.termuat; }); await p.waitForTimeout(250); } if (!gedung.includes('warung-bu-tini') || gedung.length < 3) salah.push(`bangunan tidak termuat: ${gedung}`);
-  const n = [...diambil].filter((f) => f.startsWith('/karakter/')).length; console.log(hasil, `karakter ${n}/${warga}`);
+  const n = [...diambil].filter((f) => f.startsWith('/karakter/') && !hewan(f)).length; console.log(hasil, `karakter ${n}/${warga}`);
   if (!hasil.naikMotor) salah.push('pengemudi tidak terlihat di atas motor');
   if (n < warga) salah.push(`hanya ${n} dari ${warga} karakter yang diunduh`); if (!hasil.baik || hasil.segitiga < 1000 || Object.values(hasil.gerak).includes(false)) salah.push('pemain tidak bergerak semestinya');
 } finally { await browser.close(); server.close(); }

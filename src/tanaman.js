@@ -18,6 +18,9 @@ function goyang(m) {
   m.customProgramCacheKey = () => 'daun-goyang'; return m;
 }
 
+/** Perabot lama yang diganti aset kita begitu terunduh: [nama aset, jarak terlihat]. Payungnya bergantian. */
+const GANTI_PERABOT = { plastic_chair: [['kursi-plastik'], 24], plastic_stool: [['bangku-bakso'], 24], market_umbrella: [['payung-pelangi', 'payung-lusuh', 'payung-kotak'], 60] };
+
 /**
  * @param letak { mangga, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, pot: [x, z][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
  * @param daftarkan (mesh) => void, supaya penghemat gambar ikut mengaturnya
@@ -39,7 +42,14 @@ export async function muatTanaman(scene, letak, daftarkan) {
   return {
     /** Pohon pisang dan perabot kecil. Diunduh sesudah game bisa dimainkan. */
     async susul() {
-      const n = ['pohon-pisang', 'pohon-pisang_jauh', ...new Set(letak.benda.map(([q]) => q))]; for (const q of n) isi[q] = await ambil(q);
-      for (const p of letak.pisang) dua('pohon-pisang', p); for (const [q, di, jarak] of letak.benda) tanam(q, di, [0, jarak], true); pajang(letak.susulLama);
+      const n = ['pohon-pisang', 'pohon-pisang_jauh', ...new Set([...letak.benda.map(([q]) => q), ...Object.values(GANTI_PERABOT).flatMap((g) => g[0])])]; for (const q of n) isi[q] = await ambil(q);
+      for (const p of letak.pisang) dua('pohon-pisang', p); for (const [q, di, jarak] of letak.benda) tanam(q, di, [0, jarak], true);
+      const lama = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), sudah = new Set(); let u = 0;
+      scene.traverse((o) => { if (o.isInstancedMesh && GANTI_PERABOT[o.geometry.name]) lama.push(o); });
+      for (const o of lama) for (let k = 0; k < o.count; k++) {      // satu perabot lama terdiri dari beberapa bahan di tempat yang sama
+        const [aset, jarak] = GANTI_PERABOT[o.geometry.name]; o.getMatrixAt(k, M); M.decompose(P, q, S); const di = `${o.geometry.name}|${P.toArray().map((v) => v.toFixed(2))}`; if (sudah.has(di)) continue; sudah.add(di);
+        E.setFromQuaternion(q, 'YXZ'); tanam(aset[u++ % aset.length], [P.x, P.y, P.z, E.y, S.x], [0, jarak], true);
+      }
+      pajang([...letak.susulLama, ...lama]);
     }, update(t) { angin.value = t; } };
 }

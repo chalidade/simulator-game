@@ -5,6 +5,8 @@ import { titikBos } from './jalan.js';
 import * as THREE from 'three';
 import { buatGedung } from './gedung.js';
 import { buatDeret } from './deret.js';
+import { buatHewan } from './hewan.js';
+import { muatRumahGang } from './rumah-gang.js';
 import { muatTanaman } from './tanaman.js';
 import { ambilGlb } from './loader.js';
 import { HP } from './perangkat.js';
@@ -124,7 +126,7 @@ async function start(panas) {
   const [props, sky] = await Promise.all([barang, langitnya]); maju(1); await nextFrame();
   scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
   const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama);
-  let hijau = null; const tanaman = muatTanaman(scene, world.tanaman, (o) => hemat.tambah(o)).then((t) => hijau = t); tanaman.catch((e) => console.warn('tanaman lama dipakai:', e));
+  let hijau = null, rumahGang = null; const tanaman = muatTanaman(scene, world.tanaman, (o) => hemat.tambah(o)).then((t) => hijau = t); tanaman.catch((e) => console.warn('tanaman lama dipakai:', e));
   await nextFrame();
   const warga = {};
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP, ...LOOKS_MISI }, BERJADWAL = Object.keys(LOOKS_JADWAL);
@@ -305,8 +307,9 @@ async function start(panas) {
   }
 
   // ---- karakter baru: datang satu per satu selagi game berjalan, lihat karakter-baru.js -------------------------
-  let kucing = null, hantu = null, bangunnya = 0; const penjaga = [];
+  let kucing = null, hantu = null, bangunnya = 0; const penjaga = [], hewan = buatHewan({ scene, hero, camera, tembok, muat: async (n) => { const p = await muatKarakter(n, hero); p.object.traverse((o) => { if (o.isMesh && o.material.map) renderer.initTexture(o.material.map); }); return p; } });
   function gerakHewan(dt) {
+    hewan.update(dt, g ? g.jam() : 6.6);
     for (const j of penjaga) { const jam = g ? g.jam() : 6.6; if (!(j.p.object.visible = jam >= j.jam[0] && jam < j.jam[1] && j.p.position.distanceToSquared(camera.position) < 3600)) continue; j.t -= dt; if (j.t < 0) { j.p.act(j.gerak[j.n++ % j.gerak.length]); j.t = 7; } j.p.update(dt); }
     if (kucing && kucing.position.distanceToSquared(camera.position) < 900) { bangunnya -= dt; if (kucing.state === 'free') { if (bangunnya > 5 && bangunnya < 8) kucing.stretch(); else if (bangunnya < 0) kucing.fall(); } kucing.update(dt); if (kucing.state === 'down') for (const m of kucing.faces) m.morphTargetInfluences[m.morphTargetDictionary.blink] = 1; }
     if (hantu && (hantu.object.visible = world.ghost.visible)) { const a = Math.atan2(hero.position.x - hantu.position.x, hero.position.z - hantu.position.z) - hantu.heading; hantu.heading += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * .8); hantu.update(dt); }
@@ -319,11 +322,18 @@ async function start(panas) {
     for (const { material } of [...kota.dekat, ...antar.dekat]) if (material.map) renderer.initTexture(material.map);
     const lama = []; scene.traverse((o) => { if (o.isInstancedMesh && o.geometry.name === 'city_bus') lama.push(o); }); ramai.gantiBis(kota, isi, antar, BIS_TERMINAL); for (const o of lama) o.removeFromParent();
   }
-  /** Angkot dari aset menggantikan yang lama. Sopirnya selalu ada, penumpangnya berganti-ganti. */
-  async function angkotBaru(duduknya, sopir) {
-    const { Drive, SitIdle } = hero.info, taruh = (g, [x, y, z], [a, b, c], putar = 0) => g.clone().translate(-a, -b, -c).rotateY(putar).translate(x, y, z), daftar = [];
-    for (const [i, n] of ['angkot-biru', 'angkot-merah'].entries()) { const m = await muatBis(n), isi = m.info.passengers.filter((_, k) => k !== 1 + i); daftar.push({ ...m, isi: mergeGeometries([taruh(sopir, m.info.seat, Drive.seat), ...isi.map((k, j) => taruh(duduknya[(i * 3 + j + 1) % duduknya.length], k, [0, SitIdle.seat, -.02], k[2] < 0 ? -Math.sign(k[0]) * Math.PI / 2 : 0))]) }); for (const { material } of m.dekat) if (material.map) renderer.initTexture(material.map); await new Promise((r) => setTimeout(r, 60)); }
-    ramai.gantiAngkot(daftar);
+  /** Angkot dan pikap dari aset menggantikan yang lama. Sopirnya selalu ada, penumpang angkot berganti-ganti. */
+  async function mobilBaru(duduknya, sopir) {
+    const { Drive, SitIdle } = hero.info, taruh = (g, [x, y, z], [a, b, c], putar = 0) => g.clone().translate(-a, -b, -c).rotateY(putar).translate(x, y, z);
+    for (const [jenis, nama] of [['angkot', ['angkot-biru', 'angkot-merah']], ['pickup', ['pikap-bak', 'pikap-terpal', 'pikap-warung']]]) {
+      const daftar = [];
+      for (const [i, n] of nama.entries()) {
+        const m = await muatBis(n), isi = jenis === 'angkot' ? m.info.passengers.filter((_, k) => k !== 1 + i) : i === 1 ? m.info.passengers : [];
+        daftar.push({ ...m, isi: mergeGeometries([taruh(sopir, m.info.seat, Drive.seat), ...isi.map((k, j) => taruh(duduknya[(i * 3 + j + 1) % duduknya.length], k, [0, SitIdle.seat, -.02], k[2] < 0 ? -Math.sign(k[0]) * Math.PI / 2 : 0))]) });
+        for (const { material } of m.dekat) if (material.map) renderer.initTexture(material.map); await new Promise((r) => setTimeout(r, 60));
+      }
+      ramai.gantiMobil(jenis, daftar);
+    }
   }
   /** Model motor yang menyusul: untuk lalu lintas, parkiran, kurir, dan motor yang sedang dipegang pemain. */
   async function motorMenyusul() {
@@ -362,8 +372,8 @@ async function start(panas) {
     for (const nama of RUPA_GEDUNG) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahKhusus(nama, cetak(p, berjalan(p, 'ponsel'))); ramai.tambahDuduk(n, bekukan(p)); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('petugas tidak ada:', nama, e); }
     for (const j of PENJAGA_JALAN) try { const p = await muatKarakter(j.nama, hero); await siapGambar(p.object); p.object.add(softSpot(.62, .5, .75)); p.position.set(j.di[0], tinggi(...j.di), j.di[1]); p.heading = j.di[2]; p.object.visible = false; scene.add(p.object); penjaga.push({ ...j, p, t: 2, n: 0 }); if (j.nama === 'tukang-parkir') { p.act('Direct'); for (let i = 0; i < 9; i++) p.update(.08); const diam = patung(p); diam.visible = true; diam.position.set(0, 0, 0); diam.rotation.set(0, 0, 0); cetakan.parkir = () => patung({ object: diam }); } await tunggu(60); } catch (e) { console.warn(j.nama, 'tidak ada:', e); }
     await bisBaru(duduknya, sopir).catch((e) => console.warn('bis lama dipakai:', e));
-    await angkotBaru(duduknya, sopir).catch((e) => console.warn('angkot lama dipakai:', e));
-    window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu };
+    await mobilBaru(duduknya, sopir).catch((e) => console.warn('angkot atau pikap lama dipakai:', e));
+    window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu }; hewan.mulai();
   }
 
   // ---- things to do nearby ------------------------------------------------------------------------------
@@ -378,6 +388,7 @@ async function start(panas) {
     { r: 1.6, di: () => dekatOrang('rompal'), kata: 'Bang Rompal', siapa: 'rompal', node: () => (diJadwal.has('rompal') ? { baris: [['rompal', KATA.rompal[g.s.menit % 2 < 1 ? 0 : 1]]] } : DIALOG.rompal(g)) },
     { r: 1.5, di: () => (g.s.tanda.pelamar ? null : dekatOrang('pelamar')), kata: 'Pelamar kerja', siapa: 'pelamar', node: () => DIALOG.pelamar(g) },
     { r: 1.3, di: () => dekatOrang('kantoran'), kata: 'Orang lewat', siapa: 'kantoran', berat: .5, node: () => DIALOG.kantoran(g) },
+    ...hewan.jinak.map((h) => ({ r: 1.2, berat: .3, di: () => (h.p?.object.visible ? V(h.p.position.x, 0, h.p.position.z) : null), aksi: 'Elus anjing', node: () => { hewan.elus(h); return { baris: [['layar', h.kata]] }; } })),
     { r: 1.0, di: () => V(world.spots.kucing.x, 0, world.spots.kucing.z), aksi: 'Elus kucing', node: () => { if (kucing?.getUp()) bangunnya = 9; return DIALOG.kucing(g); } },
     { r: .75, di: () => V(world.spots.radio.x, 0, world.spots.radio.z), aksi: 'Dengarkan radio', node: () => DIALOG.radio(g), berat: .4 },
     { r: 1.1, di: () => V(world.spots.spanduk.x, 0, world.spots.spanduk.z), aksi: 'Baca spanduk', node: () => DIALOG.spanduk(g), berat: .6 },
@@ -860,7 +871,7 @@ async function start(panas) {
     cuacaKini(jeda ? 0 : dt); const hour = g ? g.jam() : 6.6, night = malamKini = world.light(hour, look.set(...adegan.pusat ?? [main ? hero.position.x : 0, 0, main ? hero.position.z : -8]), naik ? motor : null, main);
     cahayaLangit(dt, world.langit.atas, world.langit.bawah, world.langit.siang); butiran(jeda ? 0 : dt, hour, night);
     renderer.toneMappingExposure = terangnya * (adegan.di && !adegan.latar ? adegan.cahaya ?? 1 + .9 * night : 1);
-    hijau?.update(waktu); gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); deret.malam(night); deret.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
+    hijau?.update(waktu); gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); deret.malam(night); rumahGang?.malam(night); deret.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
     hemat.update(camera); camera.updateMatrixWorld(); gambarTanda(waktu);
   }
 
@@ -959,8 +970,8 @@ async function start(panas) {
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
-  rupaBaru().catch(console.warn); deret.mulai(); tanaman.then((t) => navigator.connection?.saveData || t?.susul()).catch((e) => console.warn('perabot lama dipakai:', e)); motorMenyusul().catch(console.warn); sesudahSiap();
-  window.game = { hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
+  rupaBaru().catch(console.warn); deret.mulai(); if (!navigator.connection?.saveData) muatRumahGang(scene, renderer, world.rumahLama).then((r) => { rumahGang = r; }).catch((e) => console.warn('rumah gang lama dipakai:', e)); tanaman.then((t) => navigator.connection?.saveData || t?.susul()).catch((e) => console.warn('perabot lama dipakai:', e)); motorMenyusul().catch(console.warn); sesudahSiap();
+  window.game = { satwa: hewan, hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 
 const gagal = (e) => { console.error(e); $('#muat').hidden = false; $('#muat').textContent = 'Gang gagal dimuat. Coba muat ulang halaman, atau pakai browser yang mendukung WebGL.'; };

@@ -164,7 +164,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const c of kendaraan) {
       if (malam && (c.halte ? !c.isi : c.id % 3)) continue;
       const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || !tampak(c, ...UKURAN[c.jenis]) || halangi(c) || sepi && Math.hypot(c.x - sepi.x, c.z - sepi.z) < sepi.r || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.bentuk ?? c.jenis];      // jangan menggambar kendaraan yang menutupi kamera
-      const dekatnyaMobil = d < (J.batas ?? 11); pasang(dekatnyaMobil || !J.jauh ? J.dekat : J.jauh, c, -.12, 1, c.rupa.warna); if (J.isi && (J.batasIsi ? d < J.batasIsi : dekatnyaMobil)) pasang(J.isi, c, -.12); if (c.jenis === 'motor') menunggang(c, d); else if (KURSI[c.jenis] && (d < 32 || c.jenis === 'becak')) { const s = JENIS[c.jenis === 'becak' ? 'becak' : 'keluarga']; pengemudi(d < HALUS && s.sopirHalus || s.sopir, c, KURSI[c.jenis]); }
+      const dekatnyaMobil = d < (J.batas ?? 11); pasang(dekatnyaMobil || !J.jauh ? J.dekat : J.jauh, c, -.12, 1, c.rupa.warna); if (J.isi && (J.batasIsi ? d < J.batasIsi : dekatnyaMobil)) pasang(J.isi, c, -.12); if (c.jenis === 'motor') menunggang(c, d); else if (KURSI[c.jenis] && !c.bentuk && (d < 32 || c.jenis === 'becak')) { const s = JENIS[c.jenis === 'becak' ? 'becak' : 'keluarga']; pengemudi(d < HALUS && s.sopirHalus || s.sopir, c, KURSI[c.jenis]); }
     }
     for (const [i, p] of pemburu.entries()) { const d = lihat(p, 130); if (!d) continue; const q = { x: p.x, z: p.z, h: p.h, urut: i, rupa: { model: 'motor-matic' } }; for (const c of kendaraan) keluarkan(q, .5, c); pasang(MOTOR['motor-matic'][d < 11 ? 'dekat' : 'jauh'], q, -.12, 1, CAT_MOTOR[0]); menunggang(q, d); }
     for (const m of parkir) { if (m.hilang) continue; const d = lihat(m, 90); if (!d || !tampak(m, 2)) continue; if (m.i >= 100) { const r = rupaMobil[m.i - 100], J = JENIS[r.model.slice(6)]; pasang(d < 14 ? J.dekat : J.jauh, m, tinggi(m.x, m.z), 1, r.warna); continue; } const r = rupaParkir[m.i % rupaParkir.length], J = MOTOR[r.model] ?? MOTOR['motor-matic']; pasang(d < 11 ? J.parkir : J.jauh, m, 0, 1, r.warna); }
@@ -223,10 +223,11 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     Object.assign(J, { dekat: K(kota.dekat, 8), jauh: K(kota.jauh, 8), isi: K(satu(isi), 8), batas: 24 });
     Object.assign(terminal, { dekat: K(antar.dekat, 4), jauh: K(antar.jauh, 4), di: di.map(([x, , z, h]) => ({ x, z, h })) });
   }
-  /** Angkot biru dan merah, dari muatBis. isi: bentuk sopir dan penumpangnya. Dibagi bergantian ke angkot yang sudah berjalan. */
-  function gantiAngkot(daftar) {
-    for (const k of ['dekat', 'jauh']) buang(JENIS.angkot[k]); const l = daftar.map(({ dekat, jauh, isi }, i) => { const nama = i ? `angkot${i}` : 'angkot'; JENIS[nama] = { panjang: 4, dekat: K(dekat, 4), jauh: K(jauh, 6), isi: K(satu(isi), 5), batas: 14, batasIsi: 40 }; return nama; });
-    let k = 0; for (const c of kendaraan) if (c.jenis === 'angkot') { c.bentuk = l[k++ % l.length]; c.rupa = {}; }
+  /** Angkot atau pikap dari aset, dari muatBis. isi: bentuk sopir dan penumpangnya. Dibagi bergantian ke kendaraan sejenis yang sudah berjalan. */
+  function gantiMobil(jenis, daftar) {
+    const lama = JENIS[jenis], { panjang } = lama; for (const k of ['dekat', 'jauh']) if (lama[k]) buang(lama[k]);
+    const l = daftar.map(({ dekat, jauh, isi }, i) => { const nama = i ? `${jenis}${i}` : jenis; JENIS[nama] = { panjang, dekat: K(dekat, 4), jauh: K(jauh, 6), isi: K(satu(isi), 5), batas: 14, batasIsi: 40 }; return nama; });
+    let k = 0; for (const c of kendaraan) if (c.jenis === jenis) { c.bentuk = l[k++ % l.length]; c.rupa = {}; }
   }
   /** Tambah satu rupa untuk orang lewat, lalu bagi ulang supaya semua rupa sama seringnya terlihat. */
   const anak = [cetakan.ucup], rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama && !o.khusus), murid = orang.filter((o) => o.untuk === 'murid');
@@ -245,5 +246,5 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   function tambahKhusus(nama, bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 6))) - 1; for (const o of orang) if (o.untuk === nama) { o.rupa = n; o.belum = false; } return n; }
   /** Salinan utuh orang yang sedang duduk, dari bekukan(). */
   function tambahDuduk(rupa, bagian) { if (dudukHalus.has(rupa)) buang(dudukHalus.get(rupa)); const k = K(bagian, 8); for (const m of k.m) m.castShadow = false; dudukHalus.set(rupa, k); }
-  return { tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, gantiAngkot, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
+  return { tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, gantiMobil, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
 }

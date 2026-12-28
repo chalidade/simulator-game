@@ -5,7 +5,7 @@ import { HP } from './perangkat.js';
 import { buildTown } from './kota.js';
 import { buatRuangMarkas } from './ruang-markas.js';
 import { diMarkas } from './markas-data.js';
-import { pilihDeret } from './deret-data.js';
+import { RUMAH_GANG, pilihDeret } from './deret-data.js';
 import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
 
@@ -32,7 +32,7 @@ export function buildWorld(scene, props, photo) {
   // ---- houses -----------------------------------------------------------------
   /** One house front. s: -1 west side, 1 east side; f: x of the wall face. */
   function house(o) {
-    const { s, z0, z1, color, floor2, no, door, win = [], B = b, base = '#7d7468', key = 'plaster', roof = '#9a8f86' } = o;
+    const { s, z0, z1, color, floor2, no, door = pintu[no], win = [], B = b, base = '#7d7468', key = 'plaster', roof = '#9a8f86' } = o;
     const f = o.f ?? s * 1.7, d = o.deep ?? 5, back = f + s * d, h = o.h ?? 2.75;
     if (!o.open) {
       B.box(key, color, f, back, 0, h, z0, z1); block(f, back, z0, z1, floor2 ? 5.6 : h);
@@ -54,7 +54,7 @@ export function buildWorld(scene, props, photo) {
       B.box('cloth', '#5f4a3c', f - s * .58, f - s * .14, .0, .012, door - .33, door + .33); for (const e of [-.26, 0, .26]) B.box('cloth', '#a58a63', f - s * .56, f - s * .16, .012, .015, door + e - .035, door + e + .035);
     }
     if (no) {
-      plate(no, f - s * .012, 1.72, door + (o.plateSide ?? .78), -s * Math.PI / 2);
+      const [, y, z] = RUMAH_GANG.find((r) => r.no === no).pelat; plate(no, f - s * .035, y, z, -s * Math.PI / 2);
       doors.push({ no, x: f - s * .55, z: door });
     }
   }
@@ -67,20 +67,21 @@ export function buildWorld(scene, props, photo) {
     for (let i = 1; i < 6; i++) B.box('plain', '#33383a', f - s * .085, f - s * .07, y - h / 2, y + h / 2, z - w / 2 + w * i / 6 - .008, z - w / 2 + w * i / 6 + .008);
   }
 
-  house({ s: -1, z0: -6, z1: 0, color: '#e6c9a0', floor2: '#d8b487', no: '3', door: -1.6, win: [-4], rail: true });
-  house({ s: -1, z0: -11, z1: -6, color: '#7fb8b0', no: '7', door: -9.7, win: [-7.6], awning: [-10.6, -6.4], h: 2.9 });
-  house({ s: -1, z0: -17.5, z1: -11, color: '#d98c74', floor2: '#c97b66', no: '5', door: -12.6, win: [-15.4], rail: true, plateSide: .8 });
-  house({ s: -1, z0: -23.2, z1: -17.5, color: '#b9c98a', no: '12', door: -21.9, win: [-19.4], awning: [-22.9, -18], awningColor: '#a5673f', h: 2.85, key: 'plaster' });
-  house({ s: -1, z0: -36, z1: -31.4, color: '#c9b7d4', no: '1', door: -34.6, win: [-32.7], h: 2.8 });
-  house({ s: 1, z0: -11.2, z1: -6.6, color: '#f0dca8', floor2: '#e0a94f', no: '2', door: -10.1, win: [-8.2] });
-  house({ s: 1, z0: -16, z1: -11.2, color: '#eef0ee', no: '12A', door: -14.7, win: [-12.6], doorColor: '#2f6db3', h: 2.9, plateSide: -.78 });
-  house({ s: 1, z0: -24.6, z1: -18.4, color: '#e7a7a0', floor2: '#d58c86', no: '6', door: -20.2, win: [-22.6], deep: 7.5 });
-  house({ s: 1, z0: -30, z1: -24.6, color: '#9cc3d9', no: '8', door: -28.8, win: [-26.6], awning: [-29.6, -25] });
-  house({ s: 1, z0: -36, z1: -30, color: '#c48f62', key: 'brick', floor2: '#cfc6b6', no: '12B', door: -31.4, win: [-34], rail: true, plateSide: -.78 });
+  // Bentuk aslinya dari aset character-3d (src/rumah-gang.js). Yang di sini rumah kotak yang tampil sampai aset itu terunduh; tabrakannya tetap dipakai.
+  const rumahLama = new Builder({ dari: b }), rumahGrup = new THREE.Group(), pintu = Object.fromEntries(RUMAH_GANG.filter((r) => r.no).map((r) => [r.no, r.pintu[1]])), lamaB = { B: rumahLama };
+  house({ ...lamaB, s: -1, z0: -6, z1: 0, color: '#e6c9a0', floor2: '#d8b487', no: '3', win: [-4], rail: true });
+  house({ ...lamaB, s: -1, z0: -11, z1: -6, color: '#7fb8b0', no: '7', awning: [-10.6, -6.4], h: 2.9 });
+  house({ ...lamaB, s: -1, z0: -17.5, z1: -11, color: '#d98c74', floor2: '#c97b66', no: '5', win: [-15.4], rail: true });
+  house({ ...lamaB, s: -1, z0: -23.2, z1: -17.5, color: '#b9c98a', no: '12', win: [-19.4], awning: [-22.9, -18], awningColor: '#a5673f', h: 2.85 });
+  house({ ...lamaB, s: -1, z0: -36, z1: -31.4, color: '#c9b7d4', no: '1', win: [-32.7], h: 2.8 });
+  house({ ...lamaB, s: 1, z0: -11.2, z1: -6.6, color: '#f0dca8', floor2: '#e0a94f', no: '2', win: [-10] });
+  house({ ...lamaB, s: 1, z0: -16, z1: -11.2, color: '#eef0ee', no: '12A', win: [-12.3], doorColor: '#2f6db3', h: 2.9 });
+  house({ ...lamaB, s: 1, z0: -24.6, z1: -18.4, color: '#e7a7a0', floor2: '#d58c86', no: '6', win: [-23], deep: 7.5 });
+  house({ ...lamaB, s: 1, z0: -30, z1: -24.6, color: '#9cc3d9', no: '8', win: [-26], awning: [-29.6, -25] });
+  house({ ...lamaB, s: 1, z0: -36, z1: -30, color: '#c48f62', key: 'brick', floor2: '#cfc6b6', no: '12B', win: [-34], rail: true });
   // the blue fence of 12A
-  for (let z = -16; z <= -11.3; z += .14) if (Math.abs(z + 14.7) > .5) b.box('plain', '#2f6db3', 1.42, 1.45, .05, .95, z, z + .05);
-  for (const y of [.25, .85]) { b.box('plain', '#2a62a1', 1.415, 1.455, y, y + .04, -15.95, -15.25); b.box('plain', '#2a62a1', 1.415, 1.455, y, y + .04, -14.15, -11.3); }
-  block(1.4, 1.7, -16, -15.25, 1); block(1.4, 1.7, -14.15, -11.2, 1);
+  { const p = pintu['12A'], a = p - .55, c = p + .55; for (let z = -16; z <= -13.1; z += .14) if (Math.abs(z - p) > .5) b.box('plain', '#2f6db3', 1.42, 1.45, .05, .95, z, z + .05);
+    for (const y of [.25, .85]) { b.box('plain', '#2a62a1', 1.415, 1.455, y, y + .04, -15.95, a); b.box('plain', '#2a62a1', 1.415, 1.455, y, y + .04, c, -12.95); } block(1.4, 1.7, -16, a, 1); block(1.4, 1.7, c, -12.95, 1); }
   // end of the alley
   b.box('brick', '#b87f60', -1.8, 1.8, 0, 3.1, -36.4, -36); block(-2, 2, -37, -36, 3.1);
   sign(3.0, 1.7, 0, 1.45, -35.98, 0, (g, w, h) => {
@@ -175,8 +176,8 @@ export function buildWorld(scene, props, photo) {
   }
 
   // parked motorbikes, one with Mas Yanto's bag
-  for (const [n, at, warna] of [['matic', [-6.3, 0, 1.8, .5], '#e8e6df'], ['matic', [1.18, 0, -27.6, Math.PI], '#7a1f2b'], ['trail', [-7.4, 0, 1.9, .62], '#1c5f3a']]) placeDua(scene, props[`motor-${n}_parkir`], props[`motor-${n}_jauh`], at, [warna]);
-  block(-6.8, -5.8, 1.2, 2.4, 1); block(-7.9, -6.9, 1.35, 2.5, 1); block(.85, 1.5, -28.5, -26.7, 1);
+  for (const [n, at, warna] of [['matic', [-6.3, 0, 1.8, .5], '#e8e6df'], ['matic', [1.18, 0, -25.6, Math.PI], '#7a1f2b'], ['trail', [-7.4, 0, 1.9, .62], '#1c5f3a']]) placeDua(scene, props[`motor-${n}_parkir`], props[`motor-${n}_jauh`], at, [warna]);
+  block(-6.8, -5.8, 1.2, 2.4, 1); block(-7.9, -6.9, 1.35, 2.5, 1); block(.85, 1.5, -26.5, -24.7, 1);
   // the bakso cart whose owner is always just away
   place(warungLama, props.bakso_cart_printed, [[5.2, 0, 1.15, 0]]); block(4.1, 6.3, .6, 1.7, 1); solid.at(-1).lama = true; place(scene, props.market_umbrella, [[7.1, 0, 1.6, .3]]); block(7.0, 7.2, 1.5, 1.7, 3);
   place(scene, props.plastic_stool, [[6.75, 0, 1.0, .3], [7.6, 0, 1.2, 1], [7.4, 0, 2.2, 2]]); place(scene, props.plastic_chair, [[-3.35, 0, .72, .35], [11.0, 0, -16.55, Math.PI], [1.35, 0, -23.0, -1.7]]);
@@ -190,14 +191,14 @@ export function buildWorld(scene, props, photo) {
   spots.spanduk = { x: 0, z: 1.1 };
 
   // ---- side alley and the old man's house ----------------------------------------------
-  b.box('plaster', '#cfd8c4', 6.7, 14.3, 0, 2.8, -15.99, -11.2); block(6.7, 14.3, -16, -11, 2.8); b.box('zinc', '#94897c', 6.4, 14.3, 2.8, 2.9, -16.4, -11.2);
+  rumahLama.box('plaster', '#cfd8c4', 6.7, 13.2, 0, 2.8, -15.99, -11.2); b.box('plaster', '#cfd8c4', 13.2, 14.3, 0, 2.8, -15.99, -11.2); block(6.7, 14.3, -16, -11, 2.8); rumahLama.box('zinc', '#94897c', 6.4, 13.2, 2.8, 2.9, -16.4, -11.2); b.box('zinc', '#94897c', 13.2, 14.4, 2.8, 2.9, -16.4, -11.2);
   b.box('plaster', '#cdbb98', 9.2, 9.6, 0, 2.6, -24, -18.4); block(9.2, 9.6, -24, -18.4, 2.6);
   b.box('brick', '#b87f60', 14, 14.3, 0, 2.6, -21.3, -11); block(14, 14.6, -21.3, -11, 2.6); b.box('brick', '#a8755a', 9.6, 14.3, 0, 2.4, -21.3, -21); block(9.4, 14.6, -21.6, -21, 2.4);
-  b.box('wood', '#5c4430', 10.1, 10.95, .02, 2.0, -16.03, -15.98); for (const x of [10.02, 10.95]) b.box('plain', '#ded8cb', x, x + .08, 0, 2.08, -16.05, -15.97);
-  b.box('plain', '#ece6d8', 11.9, 13.0, .95, 1.95, -16.05, -15.98); b.box('window', '#4c606a', 11.96, 12.94, 1.01, 1.89, -16.07, -16.0);
+  rumahLama.box('wood', '#5c4430', 10.1, 10.95, .02, 2.0, -16.03, -15.98); for (const x of [10.02, 10.95]) rumahLama.box('plain', '#ded8cb', x, x + .08, 0, 2.08, -16.05, -15.97);
+  rumahLama.box('plain', '#ece6d8', 11.9, 13.0, .95, 1.95, -16.05, -15.98); rumahLama.box('window', '#4c606a', 11.96, 12.94, 1.01, 1.89, -16.07, -16.0);
   bench(12.4, -16.6, 1.3, false, '#9b7448'); seats.push({ position: new THREE.Vector3(12.4, 0, -16.6), heading: Math.PI });
   spots.pintuKakek = { x: 10.5, z: -16.55 };
-  b.box('window', '#4c606a', 7.6, 8.5, 1.05, 1.9, -16.05, -15.98); b.box('plain', '#ece6d8', 7.53, 8.57, .98, 1.97, -16.03, -15.98);
+  rumahLama.box('window', '#4c606a', 7.6, 8.5, 1.05, 1.9, -16.05, -15.98); rumahLama.box('plain', '#ece6d8', 7.53, 8.57, .98, 1.97, -16.03, -15.98);
   // washing line; index 7 is the extra white one that appears late at night
   for (const z of [-19.9, -19.2]) for (const x of [9.9, 13.7]) b.add(new THREE.CylinderGeometry(.02, .02, 2.1, 6), 'plain', '#4b4f52', x, 1.05, z);
   const cloths = [], line = (x, z, w, h, c) => { const g = new THREE.PlaneGeometry(w, h, 6, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9 + x) * .025 * (1 - (p.getY(i) + h / 2) / h) * 2); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .95 })); m.position.set(x, 2.02 - h / 2, z); m.castShadow = true; scene.add(m); cloths.push(m); return m; };
@@ -211,10 +212,10 @@ export function buildWorld(scene, props, photo) {
     b.add(new THREE.CylinderGeometry(.13 * k, .1 * k, .22 * k, 12), 'plain', pick(['#b5563a', '#e9e9e4', '#3a3f44', '#d9a441']), x, .11 * k, z);
     for (let i = 0; i < 9; i++) { const a = i * .7, g = new THREE.PlaneGeometry(.09 * k, .42 * k, 1, 3), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const t = p.getY(j) / (.42 * k) + .5; p.setZ(j, t * t * .14 * k); p.setX(j, p.getX(j) * (1 - t * .8)); } g.translate(0, .21 * k, 0); g.computeVertexNormals(); b.add(g, 'leaf', pick(['#4f7d3a', '#6b9a45', '#3d6b3a', '#7fae5a']), x, .2 * k, z, .35, a); }
   };
-  for (const [x, z, k] of [[-1.42, -3.2, 1], [-1.42, -4.9, 1.2], [-1.45, -6.5, .9], [-1.45, -14, 1.1], [-1.45, -16.6, 1.2], [-1.45, -18.3, 1], [1.45, -7.2, 1.1], [1.45, -8.9, .9], [1.45, -19.0, 1], [1.45, -23.9, 1.2], [1.45, -25.2, 1], [-1.45, -32, 1.1], [-1.45, -33.4, .9], [1.45, -33, 1.2], [3.2, -16.25, 1], [5.2, -16.25, 1.2], [13.6, -16.5, 1.2], [9.9, -16.3, .9], [13.6, -20.6, 1.3]]) pot(x, z, k);
-  const toren = (x, z, y) => { b.add(new THREE.CylinderGeometry(.5, .5, 1.1, 20), 'shiny', '#e0702a', x, y + .85, z); b.add(new THREE.CylinderGeometry(.2, .5, .2, 20), 'shiny', '#e0702a', x, y + 1.5, z); for (const e of [-1, 1]) for (const f of [-1, 1]) b.box('plain', '#555a5e', x + e * .35 - .03, x + e * .35 + .03, y, y + .32, z + f * .35 - .03, z + f * .35 + .03); };
-  toren(-3.2, -8.5, 3.0); toren(3.6, -13.5, 3.0); toren(-3, -20, 2.95); toren(3.4, -27.3, 2.85); toren(3.6, -9, 5.4); toren(8.6, -13.6, 2.9);
-  for (const [s, z, y] of [[-1, -7.0, 2.35], [1, -12.0, 2.4], [-1, -13.9, 4.3], [1, -21.3, 4.3], [1, -33, 4.2]]) { const x = s * (y > 3 ? 1.24 : 1.69); benda.push(['blower-ac', [x, y, z, -s * Math.PI / 2, .85], 26]); tukar.box('shiny', '#e9e9e4', x, x - s * .28, y, y + .5, z - .38, z + .38); tukar.add(new THREE.CylinderGeometry(.18, .18, .02, 18), 'plain', '#6a6e70', x - s * .285, y + .25, z - .08, 0, 0, Math.PI / 2); }
+  for (const [x, z, k] of [[-1.42, -3.2, 1], [-1.42, -4.9, 1.2], [-1.45, -6.5, .9], [-1.45, -14, 1.1], [-1.45, -16.6, 1.2], [-1.45, -18.3, 1], [1.45, -7.2, 1.1], [1.45, -8.9, .9], [1.45, -19.0, 1], [1.45, -23.9, 1.2], [1.45, -23.9, 1], [-1.45, -32, 1.1], [-1.45, -33.4, .9], [1.45, -33, 1.2], [3.2, -16.25, 1], [5.2, -16.25, 1.2], [13.6, -16.5, 1.2], [9.9, -16.3, .9], [13.6, -20.6, 1.3]]) pot(x, z, k);
+  const toren = (x, z, y) => { benda.push(['toren-atap', [x, y, z, x, .8], 90]); tukar.add(new THREE.CylinderGeometry(.5, .5, 1.1, 20), 'shiny', '#e0702a', x, y + .85, z); tukar.add(new THREE.CylinderGeometry(.2, .5, .2, 20), 'shiny', '#e0702a', x, y + 1.5, z); for (const e of [-1, 1]) for (const f of [-1, 1]) tukar.box('plain', '#555a5e', x + e * .35 - .03, x + e * .35 + .03, y, y + .32, z + f * .35 - .03, z + f * .35 + .03); };
+  toren(-2.6, -29.9, 5.22); toren(-2.9, -24.4, 5.22);
+  for (const [s, z, y] of [[-1, -28.2, 3.75], [-1, -25.9, 3.75]]) { const x = s * (y > 3 ? 1.24 : 1.69); benda.push(['blower-ac', [x, y, z, -s * Math.PI / 2, .85], 26]); tukar.box('shiny', '#e9e9e4', x, x - s * .28, y, y + .5, z - .38, z + .38); tukar.add(new THREE.CylinderGeometry(.18, .18, .02, 18), 'plain', '#6a6e70', x - s * .285, y + .25, z - .08, 0, 0, Math.PI / 2); }
   // cables
   const wire = (a, c, sag, r = .011) => { const p = []; for (let i = 0; i <= 14; i++) { const t = i / 14; p.push(new THREE.Vector3(a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t - Math.sin(Math.PI * t) * sag, a[2] + (c[2] - a[2]) * t)); } b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 14, r, 4), 'plain', '#141516'); };
   for (const z of [-6.8, -17.4, -29.0]) { b.add(new THREE.CylinderGeometry(.06, .08, 6.2, 8), 'plain', '#7b766c', 1.6, 3.1, z); b.box('plain', '#55504a', .9, 1.55, 5.7, 5.78, z - .04, z + .04); block(1.5, 1.7, z - .1, z + .1, 6); }
@@ -225,14 +226,14 @@ export function buildWorld(scene, props, photo) {
     for (let i = 1; i < 14; i++) { const t = i / 14, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.09, 0, 0, .09, 0, 0, 0, -.2, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, .5, 1], 2)); g.computeVertexNormals(); b.add(g, 'cloth', i % 2 ? '#d7263d' : '#fafafa', -1.7 + 3.4 * t, 2.95 - Math.sin(Math.PI * t) * .28, z + .5 * t, rnd(-.3, .3)); }
   }
   // clothes drying upstairs, a broom, a bird cage, crates, sandals, a bucket
-  for (const [x, z, c] of [[-.88, -2.2, '#3f6fa3'], [-.88, -3.1, '#e8e2d2'], [-.88, -13.2, '#ffc914'], [-.88, -14.3, '#c9552f'], [-.68, -28.6, '#d98c8c'], [-.68, -30.2, '#2f7d76'], [.88, -32.2, '#8c7cc4'], [.88, -33.8, '#e9e4da']]) b.add(baju(.46, .6), 'cloth', c, x, 3.55, z, 0, Math.PI / 2, 0);
+  for (const [x, z, c] of [[-.68, -28.6, '#d98c8c'], [-.68, -30.2, '#2f7d76']]) b.add(baju(.46, .6), 'cloth', c, x, 3.55, z, 0, Math.PI / 2, 0);
   b.add(new THREE.CylinderGeometry(.012, .012, 1.3, 6), 'wood', '#a8733f', -1.55, .72, -23.6, 0, 0, .12); b.add(new THREE.ConeGeometry(.1, .3, 10), 'leaf', '#c9a25a', -1.47, .16, -23.6);
-  b.add(new THREE.CylinderGeometry(.13, .11, .24, 16), 'shiny', '#1762a8', 1.42, .12, -21.6); b.add(new THREE.CylinderGeometry(.12, .12, .3, 12), 'wood', '#b98a4a', -1.35, 2.3, -10.7); b.add(new THREE.ConeGeometry(.14, .14, 12), 'wood', '#8d5f38', -1.35, 2.52, -10.7);
+  b.add(new THREE.CylinderGeometry(.13, .11, .24, 16), 'shiny', '#1762a8', 1.42, .12, -21.6); tukar.add(new THREE.CylinderGeometry(.12, .12, .3, 12), 'wood', '#b98a4a', -1.2, 2, -10.7); tukar.add(new THREE.ConeGeometry(.14, .14, 12), 'wood', '#8d5f38', -1.2, 2.2, -10.7); benda.push(['sangkar-burung', [-1.2, 1.78, -10.7, 0, 1], 20], ['jemuran-lipat', [5.2, 0, -16.75, 0, 1], 24], ['jemuran-bulat', [2.45, 2.3, -6.75, 0, 1], 18], ['jemuran-tali', [11.8, 0, -20.2, 0, .8], 26], ['toren-menara', [7.6, 0, -21.6, .4, 1], 90]); block(4.5, 5.9, -17.1, -16.4, 1.1);
   for (const [x, z] of [[-1.25, -1.35], [-1.25, -9.4], [1.2, -9.8], [1.25, -20.4], [-1.25, -25.6], [-1.25, -34.3]]) for (const e of [0, .12]) b.box('plain', pick(['#1b1b1d', '#2f8f5b', '#1762a8', '#8a4a3a']), x, x + .24, .01, .03, z + e, z + e + .085);
   for (let i = 0; i < 3; i++) b.box('plain', ['#c9302c', '#1762a8', '#c9302c'][i], 13.2, 13.75, i * .28, i * .28 + .26, -20.9, -20.5); block(13.2, 13.75, -20.9, -20.5, .9);
   // stickers and a poster
   const sticker = (x, y, z, ry, bg, lines) => sign(.34, .22, x, y, z, ry, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .3}px ${FONT}`; lines.forEach((t, i) => g.fillText(t, w / 2, h * (.32 + i * .38), w * .9)); });
-  sticker(-1.69, 1.2, -5.4, Math.PI / 2, '#c9302c', ['SEDOT WC', '24 JAM']); sticker(-1.69, 1.35, -11.4, Math.PI / 2, '#1762a8', ['BADUT', 'ULANG TAHUN']); sticker(1.69, 1.3, -11.5, -Math.PI / 2, '#2f8f5b', ['GADAI BPKB', 'CEPAT']); sticker(1.69, 1.25, -25.0, -Math.PI / 2, '#c9302c', ['SEDOT WC', 'LAIN LAGI']); sticker(1.69, 1.1, -30.3, -Math.PI / 2, '#d9861c', ['LOWONGAN', 'TANPA IJAZAH']);
+  sticker(-1.69, 1.2, -5.4, Math.PI / 2, '#c9302c', ['SEDOT WC', '24 JAM']); sticker(-1.69, 1.35, -14.3, Math.PI / 2, '#1762a8', ['BADUT', 'ULANG TAHUN']); sticker(1.69, 1.3, -11.5, -Math.PI / 2, '#2f8f5b', ['GADAI BPKB', 'CEPAT']); sticker(1.69, 1.25, -25.0, -Math.PI / 2, '#c9302c', ['SEDOT WC', 'LAIN LAGI']); sticker(1.69, 1.1, -30.3, -Math.PI / 2, '#d9861c', ['LOWONGAN', 'TANPA IJAZAH']);
   sign(.6, .8, -1.69, 1.5, -17.9, Math.PI / 2, (g, w, h) => { g.fillStyle = '#ffc914'; g.fillRect(0, 0, w, h); smile(g, w / 2, h * .22, w * .26); g.fillStyle = '#1b1b2a'; g.font = `${h * .1}px ${FONT}`; ['BUTUH DANA?', 'KAMI TAHU.', 'Kami selalu tahu.'].forEach((t, i) => g.fillText(t, w / 2, h * (.55 + i * .15), w * .9)); });
 
   // Pak Lurah, asleep in the middle of the road
@@ -272,7 +273,7 @@ export function buildWorld(scene, props, photo) {
   for (const [x, y, z] of lampu) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), bola); m.position.set(x, y, z); scene.add(m); }
   benihkan(BENIH_KOTA);      // letak rumah, pohon, dan toko tetap sama walau gambar di atasnya berubah
   const kota = buildTown(scene, props, { inti: b, solid, lamps: lampu }); w.finish(warungLama, b); kota.cadangan.add(warungLama);
-  rukoLama.finish(rukoGrup, b); kota.deret.lama.add(rukoGrup); kota.deret.letak.push(...rukoBaru); tukar.finish(tukarGrup, b); scene.add(tukarGrup); kota.tanaman.susulLama.push(tukarGrup); kota.tanaman.benda.push(...benda);
+  rukoLama.finish(rukoGrup, b); kota.deret.lama.add(rukoGrup); kota.deret.letak.push(...rukoBaru); rumahLama.finish(rumahGrup, b); scene.add(rumahGrup); tukar.finish(tukarGrup, b); scene.add(tukarGrup); kota.tanaman.susulLama.push(tukarGrup, ...cloths.filter((c) => c !== ghost)); kota.tanaman.benda.push(...benda);
   const iklanMalam = pasangIklan(scene, block);
   b.finish(scene);
   // bekas kotor dan teduh di kaki bangunan; kendaraan parkir bisa pindah, jadi tidak ikut
@@ -327,5 +328,5 @@ export function buildWorld(scene, props, photo) {
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }
