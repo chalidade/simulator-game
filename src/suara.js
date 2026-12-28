@@ -40,5 +40,11 @@ export function siarkan(penyiar, teks, ke) {
   ambil(d.berkas, k.ctx).then((b) => { if (!b || batal) return; const v = k.ctx.createGain(); v.gain.value = volume * 1.7; s = k.ctx.createBufferSource(); s.buffer = b; s.connect(v).connect(ke); s.start(); });
   return { lama: d.durasi, henti: () => { batal = true; try { s?.stop(); } catch { /* sudah selesai */ } } };
 }
+/** Orang lewat: tidak memotong tokoh cerita, kerasnya menurut jarak. Mengembalikan { lama, atur(keras, samping), henti } atau null kalau tidak ada rekamannya. */
+export function ngomong(siapa, teks) {
+  const d = cari(siapa, teks), k = konteks(); if (!d || !k || !volume) return null; let s = null, batal = false; const v = k.ctx.createGain(), p = k.ctx.createStereoPanner?.(); v.gain.value = 0; if (p) v.connect(p).connect(k.out); else v.connect(k.out);
+  ambil(d.berkas, k.ctx).then((b) => { if (!b || batal) return; s = k.ctx.createBufferSource(); s.buffer = b; s.connect(v); s.start(); });
+  return { lama: d.durasi, atur(keras, samping) { v.gain.setTargetAtTime(volume * 1.6 * keras, k.ctx.currentTime, .08); p?.pan.setTargetAtTime(samping, k.ctx.currentTime, .08); }, henti() { batal = true; try { s?.stop(); } catch { /* sudah selesai */ } v.disconnect(); p?.disconnect(); } };
+}
 export const volumeSuara = () => volume;
 export function aturVolume(v) { volume = v; if (!v) diamkan(); try { localStorage.setItem(SIMPAN, v); } catch { /* private window */ } }
