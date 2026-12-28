@@ -13,13 +13,13 @@ export const CERITA_JALAN = [
   { nada: 'bijak', siapa: ['l3', 'l1'], baris: [[0, 'Anak saya bilang, Bapak kok tidak pernah kaya.'], [1, 'Terus dijawab apa?'], [0, 'Saya bilang, Bapak kaya waktu kamu masih mau dipeluk.'], [1, '(diam sebentar) Saya telepon rumah dulu, Pak.']] },
   { nada: 'bijak', siapa: ['p1', 'l1'], baris: [[0, 'Rezeki itu tidak tertukar, Mas.'], [1, 'Iya, Bu. Cuma sering salah alamat.'], [0, 'Makanya rumahnya jangan pindah-pindah. Sabar di satu tempat dulu.']] },
   { nada: 'bijak', siapa: ['l2', 'l3'], baris: [[0, 'Saya mau berhenti saja, Pak. Capek.'], [1, 'Capek itu tandanya jalan. Yang tidak capek itu yang duduk.'], [0, 'Terus istirahatnya kapan?'], [1, 'Sekarang. Istirahat itu beda sama berhenti.']] },
-  { nada: 'bijak', siapa: ['p2', 'p1'], baris: [[0, 'Teman-temanku sudah pada punya rumah.'], [1, 'Kamu lihat rumahnya. Kamu lihat cicilannya tidak?'], [0, 'Tidak.'], [1, 'Nah. Orang kalau pamer memang begitu, belakangnya tidak ikut difoto.']] },
+  { nada: 'bijak', siapa: ['p2', 'p1'], baris: [[0, 'Teman-temanku sudah pada punya rumah.'], [1, 'Kamu lihat rumahnya. Kamu lihat cicilannya tidak?'], [0, 'Tidak lihat, sih.'], [1, 'Nah. Orang kalau pamer memang begitu, belakangnya tidak ikut difoto.']] },
   { nada: 'bijak', siapa: ['l1', 'l3'], baris: [[0, 'Orang jujur sekarang susah, Pak.'], [1, 'Dari dulu. Bedanya, orang jujur tidurnya nyenyak.'], [0, 'Saya jujur, tapi tidak bisa tidur.'], [1, 'Itu nyamuk.']] },
   { nada: 'bijak', siapa: ['p3', 'l2'], baris: [[0, 'Ibumu sudah ditelepon belum?'], [1, 'Nanti saja, Bu, kalau sudah ada kabar baik.'], [0, 'Suaramu itu kabar baiknya.']] },
-  { nada: 'bijak', siapa: ['l3', 'p1'], baris: [[0, 'Dulu saya marah kalau hujan. Dagangan basah.'], [1, 'Sekarang?'], [0, 'Sekarang saya jual payung juga. Hujannya sama, sayanya yang pindah.']] },
+  { nada: 'bijak', siapa: ['l3', 'p1'], baris: [[0, 'Dulu saya marah kalau hujan. Dagangan basah.'], [1, 'Kalau sekarang, Pak?'], [0, 'Sekarang saya jual payung juga. Hujannya sama, sayanya yang pindah.']] },
   { nada: 'bijak', siapa: ['l1', 'p3'], baris: [[0, 'Kok Ibu masih mau senyum? Dagangannya sepi.'], [1, 'Senyum itu modal yang belum naik harganya.'], [0, 'Jangan keras-keras, Bu. Nanti dipajaki.']] },
   { nada: 'bijak', siapa: ['p2', 'l3'], baris: [[0, 'Pak, saya takut salah pilih kerjaan.'], [1, 'Salah pilih itu masih bisa belok. Yang tidak memilih, yang ditabrak dari belakang.']] },
-  { nada: 'bijak', siapa: ['l2', 'p2'], baris: [[0, 'Kamu kok pinjami dia lagi? Yang kemarin saja belum balik.'], [1, 'Aku pinjami yang aku rela hilang. Kalau balik, anggap dapat bonus.'], [0, 'Kamu rela berapa?'], [1, 'Dua puluh ribu. Kamu jangan mendekat.']] },
+  { nada: 'bijak', siapa: ['l2', 'p2'], baris: [[0, 'Kamu kok pinjami dia lagi? Yang kemarin saja belum balik.'], [1, 'Aku pinjami yang aku rela hilang. Kalau balik, anggap dapat bonus.'], [0, 'Kalau sama aku, kamu relanya berapa?'], [1, 'Dua puluh ribu. Kamu jangan mendekat.']] },
   { nada: 'bijak', siapa: ['l3'], baris: [[0, 'Pelan-pelan saja, Dik. Yang buru-buru dan yang santai ketemunya di lampu merah yang sama.']] },
   { nada: 'bijak', siapa: ['p3'], baris: [[0, 'Jangan lupa makan, Nak. Cita-cita itu berat, bawanya jangan perut kosong.']] },
   // ---- capek kerja
@@ -48,13 +48,13 @@ export const CERITA_JALAN = [
   // ---- tidak ke mana-mana
   { nada: 'acak', siapa: ['l2', 'l1'], baris: [[0, 'Menurut lu, ikan tahu tidak kalau dia basah?'], [1, 'Tidak. Kayak kita. Tidak tahu kalau lagi susah.'], [0, 'Gue tanya ikan, kenapa gue yang sedih.']] },
   { nada: 'acak', siapa: ['p1', 'p3'], baris: [[0, 'Itu anaknya siapa, sih?'], [1, 'Yang mana?'], [0, 'Yang barusan lewat.'], [1, 'Oh. Tidak tahu. Tapi kasihan ibunya.']] },
-  { nada: 'acak', siapa: ['l2', 'p2'], baris: [[0, 'Aku lagi diet.'], [1, 'Diet apa?'], [0, 'Diet tanggal tua.']] },
+  { nada: 'acak', siapa: ['l2', 'p2'], baris: [[0, 'Aku lagi diet.'], [1, 'Diet yang model apa?'], [0, 'Diet tanggal tua.']] },
   { nada: 'acak', siapa: ['l1', 'l3'], baris: [[0, 'Kucing oranye itu jabatannya apa di sini, Pak?'], [1, 'Pengawas.'], [0, 'Pantesan tidur terus.']] },
   { nada: 'acak', siapa: ['p2', 'p3'], baris: [[0, 'Bu, jodoh saya kapan, ya?'], [1, 'Kamu keluar rumah jam berapa?'], [0, 'Tidak keluar.'], [1, 'Ya jodohmu tukang paket.']] },
   { nada: 'acak', siapa: ['l2'], baris: [[0, '(menelepon) Halo? Iya, saya sudah di lokasi. Bapak di mana? Oh. Lokasinya yang mana?']] },
   { nada: 'acak', siapa: ['l1', 'p1'], baris: [[0, 'Bu, ini jalan ke stasiun?'], [1, 'Di sini tidak ada stasiun, Mas.'], [0, 'Oh. Pantesan saya jalan terus.']] },
-  { nada: 'acak', bila: PUKUL(18, 24), siapa: ['l2', 'l1'], baris: [[0, 'Katanya di pohon itu ada penunggunya.'], [1, 'Bayar sewa tidak?'], [0, 'Tidak.'], [1, 'Enak banget. Gue mau jadi hantu.']] },
-  { nada: 'acak', bila: PUKUL(5, 10), siapa: ['p3', 'p1'], baris: [[0, 'Semalam mimpi dapat uang sekoper.'], [1, 'Terus?'], [0, 'Dibangunkan ayam. Sudah saya masak.']] },
+  { nada: 'acak', bila: PUKUL(18, 24), siapa: ['l2', 'l1'], baris: [[0, 'Katanya di pohon itu ada penunggunya.'], [1, 'Bayar sewa tidak?'], [0, 'Tidak bayar, Bang.'], [1, 'Enak banget. Gue mau jadi hantu.']] },
+  { nada: 'acak', bila: PUKUL(5, 10), siapa: ['p3', 'p1'], baris: [[0, 'Semalam mimpi dapat uang sekoper.'], [1, 'Terus uangnya ke mana, Bu?'], [0, 'Dibangunkan ayam. Sudah saya masak.']] },
   { nada: 'acak', siapa: ['p2', 'l1'], baris: [[0, 'Pak, wifi di sini kata sandinya apa?'], [1, 'Belilah dulu.'], [0, 'Saya beli dulu, Pak. Terus kata sandinya?'], [1, 'Itu tadi. Belilah dulu. Disambung.']] },
 ];
 
