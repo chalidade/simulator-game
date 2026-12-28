@@ -28,6 +28,7 @@ export const GEDUNG = [
   { nama: 'kantor-lurah', x: -88, z: 27, putar: U, s: 1 },
   { nama: 'masjid-kampung', x: -26, z: -68, putar: 0, s: 1 },
   { nama: 'rental-mobil', x: 50.3, z: -5.2, putar: 0, s: 1 },
+  { nama: 'rumah-angker-belanda', x: -125.8, z: -65.3, putar: 0, s: 1, ganti: [-135.7, -115.9, -81.3, -59.5] },
   { nama: 'halte-bis', x: 36, z: 1.05, putar: 0, s: 1 },
   { nama: 'gerobak-bakso', x: 5.2, z: 1.15, putar: 0, s: 1 },
   { nama: 'gerobak-nasi-goreng', x: 16.4, z: 14.4, putar: U, s: 1 },

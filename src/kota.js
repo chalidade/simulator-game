@@ -12,6 +12,7 @@ import { dandani } from './muka-rumah.js';
 import { pilihDeret } from './deret-data.js';
 import { MEJA_BENSIN, MEJA_JAJAN } from './jajanan.js';
 import { GEDUNG, TEMBOK, kotakGedung, titikGedung } from './gedung-data.js';
+import { ANGKER, diRumah } from './angker-data.js';
 import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
@@ -241,6 +242,12 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     const [x0, x1, z0, z1] = L('makam'); T.box('rumput', '#6f8550', x0, x1, -.1, .003, z0 + 1.5, z1); for (const [a, b, c, d] of [[x0, 109, -105.4, -105.2], [115, x1, -105.4, -105.2], [x0, x0 + .2, -105.4, z1], [x1 - .2, x1, -105.4, z1], [x0, x1, z1 - .2, z1]]) { box('plaster', '#dcd6c8', a, b, 0, 1.3, c, d); block(a, b, c, d, 1.3); }
     for (let r = 0; r < 6; r++) for (let k = 0; k < 13; k++) { if (rnd() < .16 || Math.abs(x0 + 3 + k * 3 - 112) < 1.6) continue; const x = x0 + 3 + k * 3 + rnd(-.2, .2), z = -101.5 + r * 3.8; box('tile', pick(['#c9c4b8', '#9fb3ad', '#b5b0a5']), x - .45, x + .45, 0, .3, z - .95, z + .95); box('tile', '#ddd9cf', x - .3, x + .3, .3, .85, z - .95, z - .83); block(x - .45, x + .45, z - .95, z + .95, .9); }
     for (const x of [109, 115]) { box('plaster', '#dcd6c8', x - .3, x + .3, 0, 3.4, -105.6, -105); block(x - .3, x + .3, -105.6, -105); } sign(6.4, .8, 112, 3.5, -105.7, Math.PI, (g, w, h) => tulis(g, w, h, '#3d4a3a', '#efe9d8', 'TPU KAPUK DAMAI')); mangga.push([98, 0, -100, 0, 1], [129, 0, -84, 2, 1.1], [100, 0, -82, 1, .9]);
+  }
+  { // rumah kosong di ujung Jalan Tikus: tembok, gerbang, dan sisa halaman di sekeliling rumahnya
+    const [x0, x1, z0, z1] = ANGKER.lahan, [a, b] = ANGKER.gerbang, t = .15; T.box('rumput', '#5f6e44', x0, x1, -.1, .003, z0, z1);
+    for (const [p, q, r, s, h] of [[x0, a, z1 - t, z1, 1.5], [b, x1, z1 - t, z1, 1.5], [x0, x0 + t, z0, z1, 2.1], [x1 - t, x1, z0, z1, 2.1], [x0, x1, z0, z0 + t, 2.1]]) { box('plaster', '#a09b86', p, q, 0, h, r, s); box('plaster', '#6f6d5c', p - .03, q + .03, h, h + .07, r - .03, s + .03); block(p, q, r, s, h); }
+    for (const x of [a, b]) { box('plaster', '#948f7b', x - .22, x + .22, 0, 2.3, z1 - .3, z1 + .1); box('plaster', '#6f6d5c', x - .28, x + .28, 2.3, 2.42, z1 - .36, z1 + .16); block(x - .22, x + .22, z1 - .3, z1 + .1, 2.4); }
+    const [lx, lz] = diRumah(-4.5, -3.9); lamps.push([lx, 1.5, lz, 5, '#ffb45e', .4]);
   }
   { // warteg
     const [x0, x1, z0] = L('warteg'), z1 = 80; T.box('tile', '#c9b9a4', x0, x1, -.1, .004, z0, 82); sementara(() => { box('plaster', '#8fc7a0', x0, x1, 0, 3, z0, z0 + 5); block(x0, x1, z0, z0 + 5, 3); box('plaster', '#8fc7a0', x0, x0 + .15, 0, 3, z0, z1); box('plaster', '#8fc7a0', x1 - .15, x1, 0, 3, z0, z1); block(x0, x0 + .15, z0, z1); block(x1 - .15, x1, z0, z1); box('zinc', '#a5673f', x0 - .3, x1 + .3, 3, 3.1, z0, z1 + .9);

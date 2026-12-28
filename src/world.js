@@ -318,6 +318,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
     bola.color.set(n > .2 && !suasana.padam ? '#fff3d6' : '#b9b4a6'); dome.position.set(focus.x, 0, focus.z); kota.malam(n); iklanMalam(n);
     b.material('window').emissiveIntensity = suasana.padam ? 0 : n * .75; b.material('lamp').emissiveIntensity = suasana.padam ? 0 : n; malamGedung.value = n; kabut.value.copy(scene.fog.color); terang.value.copy(sun.color).multiplyScalar(Math.min(1.15, sun.intensity * .4 + .06));
     sorot.intensity = motor && n > .05 ? 26 * n : 0; if (motor) { sorot.position.set(motor.x + Math.sin(motor.h) * 3.2, 1.3, motor.z + Math.cos(motor.h) * 3.2); sorot.distance = 14; sorot.color.set('#fff3d6'); }
+    if (motor?.senter) { sorot.intensity = 7 * n; sorot.position.set(motor.x + Math.sin(motor.h) * 1.3, motor.y + 1.25, motor.z + Math.cos(motor.h) * 1.3); sorot.distance = 9; sorot.color.set('#eaf1ff'); }
     return n;
   }
 
