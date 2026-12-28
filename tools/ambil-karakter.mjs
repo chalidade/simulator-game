@@ -35,6 +35,10 @@ try {
   // bangunan dan lapak: dibuat ulang semua kalau ada yang berubah; kalau gagal, yang lama kembali
   const catatanGedung = join(akar, 'gedung/asal.json'), gedung = JSON.parse(readFileSync(catatanGedung)), baru = Object.fromEntries(Object.keys(gedung).map((n) => [n, execFileSync('git', ['-C', dir, 'hash-object', `assets/${n}.glb`]).toString().trim()])), beda = Object.keys(gedung).filter((n) => gedung[n] !== baru[n]);
   if (beda.length) try { execFileSync(process.execPath, [join(akar, 'tools/ambil-bangunan.mjs'), join(dir, 'assets')], { stdio: 'pipe' }); writeFileSync(catatanGedung, `${JSON.stringify(baru, null, 1)}\n`); berubah.push(...beda); } catch (e) { execFileSync('git', ['-C', akar, 'checkout', '--', 'gedung', 'src/gedung-blok.js']); ditolak.push(`bangunan: ${e.message.split('\n')[0]}`); }
+  // pohon, pot, dan tiang listrik: sama caranya
+  const catatanTanaman = join(akar, 'tanaman/asal.json'), tanaman = JSON.parse(readFileSync(catatanTanaman)); let tumbuh = false;
+  for (const n of Object.keys(tanaman)) { const sidik = execFileSync('git', ['-C', dir, 'hash-object', `assets/${n}.glb`]).toString().trim(); if (sidik === tanaman[n]) continue; try { execFileSync(process.execPath, [join(akar, 'tools/ambil-tanaman.mjs'), join(dir, 'assets'), n], { stdio: 'pipe' }); tanaman[n] = sidik; tumbuh = true; berubah.push(n); } catch (e) { execFileSync('git', ['-C', akar, 'checkout', '--', 'tanaman']); ditolak.push(`${n}: ${e.message.split('\n')[0]}`); break; } }
+  if (tumbuh) writeFileSync(catatanTanaman, `${JSON.stringify(tanaman, null, 1)}\n`);
   const commit = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD']).toString().trim();
   writeFileSync(join(out, 'VERSI'), `${repo} ${branch} ${commit}\n`);
   console.log(`karakter ${branch} ${commit.slice(0, 7)}: ${berubah.length ? berubah.join(', ') : 'tidak ada yang berubah'}`);

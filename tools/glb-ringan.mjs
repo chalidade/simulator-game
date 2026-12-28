@@ -26,3 +26,25 @@ export function ringkas(b, salah, rapat) {
   for (const i of sisa) { if (!baru.has(i)) { baru.set(i, baru.size); out.pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); out.nor.push(A[i * 6], A[i * 6 + 1], A[i * 6 + 2]); out.war.push(A[i * 6 + 3], A[i * 6 + 4], A[i * 6 + 5]); if (b.uv) out.uv.push(uv[i * 2], uv[i * 2 + 1]); } out.idx.push(baru.get(i)); }
   return out;
 }
+
+/** Susun GLB dari bagian yang sudah ringkas. Mengembalikan [isi berkas, jumlah segitiga, jumlah bahan]. */
+export function tulis(extras, isi) {
+  const j = { asset: { version: '2.0', generator: 'simulator-game tools/' }, extensionsUsed: ['KHR_mesh_quantization'], extensionsRequired: ['KHR_mesh_quantization'], scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'Bangunan', extras, children: [1] }], meshes: [{ primitives: [] }], materials: [], accessors: [], bufferViews: [] }, potong = []; let panjang = 0, segitiga = 0;
+  const view = (d, target, langkah) => { const b = Buffer.from(d.buffer ?? d, d.byteOffset, d.byteLength); potong.push(b, Buffer.alloc(-b.length & 3)); j.bufferViews.push({ buffer: 0, byteOffset: panjang, byteLength: b.length, ...(target && { target }), ...(langkah && { byteStride: langkah }) }); panjang += b.length + (-b.length & 3); return j.bufferViews.length - 1; };
+  const acc = (d, type, componentType, count, lain) => { j.accessors.push({ bufferView: view(d, type === 'SCALAR' ? 34963 : 34962, lain?.langkah), componentType, count, type, ...lain?.isi }); return j.accessors.length - 1; };
+  let besar = 0; for (const { b } of isi.values()) for (const x of b.pos) besar = Math.max(besar, Math.abs(x)); const skala = Math.min(8192, Math.floor(32767 / besar)); j.nodes.push({ mesh: 0, scale: [1 / skala, 1 / skala, 1 / skala] });
+  const gambar = new Map();
+  for (const { b, m, pic, nyala } of isi.values()) {
+    const N = b.pos.length / 3; if (!b.idx.length) continue; segitiga += b.idx.length / 3;
+    const p = new Int16Array(N * 4), no = new Int8Array(N * 4), w = new Uint8Array(N * 4).fill(255), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (let k = 0; k < N; k++) for (let q = 0; q < 3; q++) { const v = p[k * 4 + q] = Math.round(b.pos[k * 3 + q] * skala); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); no[k * 4 + q] = Math.round(b.nor[k * 3 + q] * 127); w[k * 4 + q] = Math.round(Math.min(1, Math.max(0, b.war[k * 3 + q])) * 255); }
+    const at = { POSITION: acc(p, 'VEC3', 5122, N, { langkah: 8, isi: { min: lo, max: hi } }), NORMAL: acc(no, 'VEC3', 5120, N, { langkah: 4, isi: { normalized: true } }), COLOR_0: acc(w, 'VEC4', 5121, N, { isi: { normalized: true } }) };
+    if (b.uv) at.TEXCOORD_0 = acc(new Float32Array(b.uv), 'VEC2', 5126, N);
+    const pasang = (g) => { if (!gambar.has(g.sidik)) { (j.images ??= []).push({ mimeType: g.mime, bufferView: view(g.data) }); (j.textures ??= []).push({ source: j.images.length - 1 }); gambar.set(g.sidik, j.textures.length - 1); } return { index: gambar.get(g.sidik) }; };
+    if (pic) m.pbrMetallicRoughness.baseColorTexture = pasang(pic); if (nyala) m.emissiveTexture = pasang(nyala);
+    j.materials.push(m); const banyak = N > 65535; j.meshes[0].primitives.push({ attributes: at, indices: acc(banyak ? new Uint32Array(b.idx) : new Uint16Array(b.idx), 'SCALAR', banyak ? 5125 : 5123, b.idx.length), material: j.materials.length - 1 });
+  }
+  j.buffers = [{ byteLength: panjang }]; let t = Buffer.from(JSON.stringify(j)); t = Buffer.concat([t, Buffer.alloc(-t.length & 3, 32)]);
+  const data = Buffer.concat(potong), a = Buffer.alloc(20), c = Buffer.alloc(8); a.write('glTF'); a.writeUInt32LE(2, 4); a.writeUInt32LE(28 + t.length + data.length, 8); a.writeUInt32LE(t.length, 12); a.write('JSON', 16); c.writeUInt32LE(data.length); c.write('BIN\0', 4);
+  return [Buffer.concat([a, t, c, data]), segitiga, j.materials.length];
+}

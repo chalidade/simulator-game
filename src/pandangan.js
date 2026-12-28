@@ -51,7 +51,7 @@ export class Hemat {
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); let r = 0; bola.makeEmpty();
       if (o.isInstancedMesh) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); satu.copy(o.geometry.boundingSphere).applyMatrix4(M); r = Math.max(r, satu.radius); bola.union(satu); } else { bola.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); r = bola.radius; }
       if (r < 6 || o.userData.jarak) this.daftar.push({ o, p: bola.center.clone(), r: bola.radius, batas: o.userData.jarak ?? [0, 14 + r * 75] });
-    }; kumpul(akar);
+    }; kumpul(akar); this.tambah = (o) => { kumpul(o); this.mata.set(1e6, 0, 0); };      // untuk benda yang diunduh belakangan
   }
   periksa({ o, p, r, batas }) {
     const m = this.mata, d = Math.hypot(p.x - m.x, p.z - m.z), tepi = d - r; let ya = o.userData.jarak ? d >= batas[0] && d < batas[1] : tepi < batas[1];

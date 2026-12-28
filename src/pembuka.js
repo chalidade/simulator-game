@@ -139,12 +139,17 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   };
   const benda = new THREE.Object3D(), sini = V(0, 0, 0), pilih = new Set(), dari = V(0, 0, 0), ke = V(0, 0, 0), q = V(0, 0, 0);
 
+  // di bawah lampu meja rambutnya jadi pirang, jadi selama adegan malam warnanya digelapkan
+  const rambut = []; hero.object.traverse((o) => { if (o.isMesh && /^Hair/.test(o.name) && !rambut.some(([m]) => m === o.material)) rambut.push([o.material, o.material.color.clone()]); });
+  const gelapkan = (k) => { for (const [m, asli] of rambut) m.color.copy(asli).multiplyScalar(k); };
+
   function pasang(a) {
+    gelapkan(PANGGUNG[a.id] === 'meja' ? .3 : 1);
     for (const k in T) T[k].grup.visible = k === PANGGUNG[a.id]; T.rumah.karung.visible = false; T.rumah.air.visible = false; if (telepon) telepon.visible = karung.visible = false; camera.remove(T.halte.jendela); camera.fov = 40; hero.position.y = 0;
     toge(PANGGUNG[a.id] === 'aula' || a.id === 'foto'); sebelum = a.cahaya; terang(a.cahaya); lampu.position.set(...{ rumah: [0, 2.5, -1.4], meja: [0, 1.95, 0], kamar: [.2, 2.4, .6], halte: [3, 2.3, -.2] }[PANGGUNG[a.id]] ?? [0, 3, 0]); potonganKe = -1; scene.fog.near = 40; scene.fog.far = 130;
     const rumahan = a.cahaya === 'malam', meja = PANGGUNG[a.id] === 'meja'; lampu.intensity = rumahan ? (meja ? .9 : 2.2) : lampu.intensity; sorot.visible = pantul.visible = tepi.visible = rumahan; sorot.intensity = rumahan ? 10 : 0; pantul.intensity = meja ? .16 : .2; tepi.intensity = rumahan ? .5 : 0; tepi.position.set(1.5, 2.2, -3);
     if (meja) { sorot.position.set(0, 2.2, 0); sorot.target.position.set(0, 0, 0); pantul.position.set(0, .95, 0); } else { sorot.position.set(.2, 2.75, .7); sorot.target.position.set(-.1, 0, -.1); pantul.position.set(-.2, .9, .3); }
-    if (a.id === 'kaleng') { lampu.position.set(1.7, 1.75, -.95); lampu.intensity = 7; tepi.intensity = 0; } if (a.id === 'kalender') { lampu.position.set(-.3, 2.3, 0); lampu.intensity = 3; } if (a.id === 'koper') { lampu.position.set(-.5, 1.9, -.9); lampu.intensity = 3.4; }
+    if (a.id === 'kaleng') { lampu.position.set(1.7, 1.75, -.95); lampu.intensity = 11; tepi.intensity = 0; } if (a.id === 'kalender') { lampu.position.set(-.3, 2.3, 0); lampu.intensity = 3; } if (a.id === 'koper') { lampu.position.set(-.5, 1.9, -.9); lampu.intensity = 3.4; }
     MASUK[a.id](); for (const p of semua()) if (p.object.visible) { pulihkan(p); mainkan(p, 3); }
   }
   /** Mulai adegan nomor i. Cabang yang tidak dipilih dilompati. */
@@ -158,7 +163,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const buang = (grup, milik) => { grup.traverse((o) => { if (!o.geometry) return; if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); if (milik.has(o.geometry)) return; o.geometry.dispose(); if (o.isSkinnedMesh || o.material.map?.isCanvasTexture) for (const m of [o.material].flat()) { if (m.map?.isCanvasTexture) m.map.dispose(); m.dispose(); } }); grup.removeFromParent(); };
   const keluarPanggung = () => { toge(false); telepon.visible = karung.visible = false; lupakan(hero); hero.express(null); hero.talk(0); hero.state = 'free'; hero.speed = 0; hero.position.y = 0; pulang.add(hero.object); dengungBis(0); air(0); };
   function kejar() { const a = ADEGAN[kini]; if (a?.di !== 'kota') { keluarPanggung(); kota.masuk(); } bersih(); kota.kejar(); }
-  function tamat() { keluarPanggung(); bersih(); selesai(); }
+  function tamat() { gelapkan(1); keluarPanggung(); bersih(); selesai(); }
   function bersih() { kini = -1; menunggu = null; aset = { orang: {} }; diamkan(); teks(null); $('#film').hidden = true; if (T) { const milik = new Set(Object.values(props).flat().map((b) => b.geometry)); camera.remove(T.halte.jendela); for (const k in T) buang(T[k].grup, milik); buang(T.halte.jendela, milik); for (const p of Object.values(orang)) buang(p.object, milik); foto.dispose(); telepon.removeFromParent(); karung.removeFromParent(); T = orang = null; } }
 
   // ---- tulisan, layar hitam, dan pilihan ---------------------------------------------------------------
