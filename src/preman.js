@@ -39,7 +39,7 @@ export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, aj
     if (!kini) {
       if ((tik -= dt) > 0) return; tik = .5; if (!boleh()) return;
       if (s.preman.dendam !== null && s.menit >= s.preman.dendam && !laga.panas) return balas();
-      for (const a of ADEGAN) { if (s.preman.selesai[a.id] || g.jam() < a.jam[0] || g.jam() > a.jam[1] || !bebas(a.korban)) continue; const [x, z] = lokasi(a.di).di, d = Math.hypot(x + a.geser[0] - hero.position.x, z + a.geser[1] - hero.position.z); if (d > 14 && d < 48) return mulai(a); }
+      for (const a of ADEGAN) { if (s.preman.selesai[a.id] || s.hari < (a.hari ?? 1) || g.jam() < a.jam[0] || g.jam() > a.jam[1] || !bebas(a.korban)) continue; const [x, z] = lokasi(a.di).di, d = Math.hypot(x + a.geser[0] - hero.position.x, z + a.geser[1] - hero.position.z); if (d > 14 && d < 48) return mulai(a); }
       return;
     }
     kini.t += dt; const k = kini, d = Math.min(...k.ids.map(jarak));

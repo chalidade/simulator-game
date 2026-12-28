@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ATUR } from './data.js';
 import { MOMEN, TINGKAT, alatBentuk, cariMomen } from './momen.js';
+import { KEJADIAN_JALAN } from './kejadian-jalan.js';
 import { KEJADIAN_WNI } from './kejadian-wni.js';
 import { DATAR, TEGAK, keJalan, lokasi, tinggi } from './peta.js';
 
@@ -57,7 +58,7 @@ export const KEJADIAN_ACAK = [
     { t: 'Peringatkan dia', akibat: { menit: 15, baik: 1 }, jawab: 'Bohong? Tapi mereka sudah minta fotokopi KTP saya. Tiga lembar. (diam) Oh.', sebut: 'Seorang pemuda bekerja di pasar, dan mengirimimu gorengan.' },
     { t: 'Tunjukkan jalannya', akibat: {}, jawab: 'Makasih, Bang! Doakan, ya!', sebut: 'Seorang pemuda berdiri di halte, tanpa koper.' },
     { t: 'Antar, minta ongkos', akibat: { menit: 25, uang: 20, jejak: 1 }, jawab: 'Dua puluh ribu? Boleh. Kan sebentar lagi saya gajian.', sebut: 'Seorang pemuda berdiri di halte, tanpa koper. Dia masih berterima kasih padamu.' }] },
-  ...KEJADIAN_WNI,
+  ...KEJADIAN_WNI, ...KEJADIAN_JALAN,
 ];
 export const cariKejadian = (id) => KEJADIAN_ACAK.find((k) => k.id === id) ?? cariMomen(id);
 
@@ -77,7 +78,7 @@ export function titikKejadian(k, hero, bebas, acak) {
 export function dialogKejadian(g, k, selesai) {
   const siapa = k.siapa ?? 'warga';
   return { baris: [['layar', k.buka]], pilihan: [
-    ...k.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[p.siapa ?? siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
+    ...k.pilih.map((p, i) => ({ t: p.t, jalur: p.jalur, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[p.siapa ?? siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
     !k.berkendara && !k.wajibPilih && { t: 'Lewat saja', aksi: () => { g.lewatiKejadian(k); selesai(false); return k.lewat ? { baris: [['layar', k.lewat]] } : null; } }] };
 }
 
@@ -125,7 +126,7 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
   }
   function cari() {
     if (cariMomenBaru()) return; const g = hari(), s = g.s, jam = g.jam(), naik = menyetir(); if (s.acak.muncul >= ATUR.acak.maks || s.menit < s.acak.buka || !boleh() || acak() > .3) return;
-    const daftar = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !s.sudah.includes(k.id) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1]);
+    const bisa = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1] && s.hari >= (k.hari ?? 1)), baru = bisa.filter((k) => !s.sudah.includes(k.id)), daftar = baru.length ? baru : bisa;      // yang belum pernah didahulukan; sesudah habis boleh terulang
     while (daftar.length) { const [k] = daftar.splice(Math.floor(acak() * daftar.length), 1), p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 75 && d > (k.tempat === 'gang' ? 9 : 24)) return mulai(k, p); }
   }
   function update(dt) {

@@ -38,7 +38,7 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
     if (s.hari >= 3 && s.hari < 8 && !c.kerja && !s.kantor.kerja && j < CERITA.tawaran) tambah('utama', 'Tawaran kerja', 'Ada yang mencari pekerja di warung Bu Tini, mulai jam 15.00.', WARUNG, true);
     const k = ceritaBerikut(s.hari - 1); if (k?.hari === s.hari && !s.cerita.q[k.id]) { if (k.titik && j < k.titik.jam[0]) tambah('utama', k.titik.nama, /jam/.test(k.tujuan) ? k.tujuan : `${k.tujuan}. Mulai jam ${jamTeks(k.titik.jam[0])}.`, k.titik.di, true); else if (!k.titik && k.malam) tambah('utama', 'Malam ini di kamarmu', 'Ceritanya datang waktu kamu mau tidur.', rumah, j < 19); }
     if (s.sewa.status === 'jalan') tambah('utama', `Bayar sewa ${rp(g.sisaSewa())}`, s.uang >= g.sisaSewa() ? 'Uangnya cukup.' : `Kurang ${rp(g.sisaSewa() - s.uang)}, sebelum jam ${ATUR.jamTagih}.00.`, s.rumah.id === 1 ? letak('ida') ?? rumah : rumah);
-    if (!l.some((q) => q.jenis === 'utama')) { const kalimat = s.hari > 1 && tujuanCerita(g), b = besok(g); tambah('utama', 'Lanjut ke hari berikutnya', kalimat || `${b?.cerita ?? ''} Tidur di ${s.rumah.id ? 'kamarmu' : 'terminal'} setelah jam 19.00.`.trim(), rumah, j < 19); }
+    if (!l.some((q) => q.jenis === 'utama')) { const kalimat = s.hari > 1 && tujuanCerita(g), b = besok(g); tambah('utama', 'Lanjut ke hari berikutnya', kalimat || `${b?.cerita ?? ''} Tidur di ${s.rumah.id ? 'kamarmu' : 'terminal'} kapan saja untuk melewati hari ini.`.trim(), rumah); }
   }
   { const q = questMisi(g); if (q) tambah('misi', q.nama, q.ket, q.di, q.nanti); }
   // ---- sampingan

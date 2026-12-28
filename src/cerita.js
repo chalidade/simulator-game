@@ -1,4 +1,5 @@
 import { MALAM, ingatBabak, judulBabak, malamBabak, menungguBabak, pagiBabak, sambung, titikBabak } from './babak.js';
+import { titikBos } from './jalan.js';
 import { ingatNasib } from './nasib-warga.js';
 import { ATUR, ORANG, rp } from './data.js';
 import { ingatRumah, rumahku } from './rumah.js';
@@ -86,7 +87,7 @@ function upah(g) {
 const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
 /** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. */
 export function titikCerita(g) {
-  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.hari < 2 || s.buron || s.tamat) return l; l.push(...titikBabak(g), ...titikKantor(g));
+  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.hari < 2 || s.buron || s.tamat) return l; l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g));
   if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Loket nomor 9', di: di('layanan'), r: 3.2, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
   if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [2.3, -3.3], r: 1.5, siapa: 'tini', node: kerjaPertama, wajib: !s.kantor.kerja });
   if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], node: upah, wajib: s.hari === 6 });
