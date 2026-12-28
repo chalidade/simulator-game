@@ -77,7 +77,7 @@ let langkah = null;
 /** siapa: yang diajak bicara. sorot: yang sedang bicara, diikuti kamera. */
 export const bicara = { aktif: false, siapa: null, sorot: null };
 /** Play a dialogue node and everything it leads to. Resolves when the talk is over. */
-export async function dialog(g, node, { ucap = () => {}, adegan = null } = {}) {
+export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
   const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
@@ -116,7 +116,7 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null } = {}) {
       ucap('kamu', kataku); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
     }
     const mulai = g.s.menit; node = o.aksi?.(g);
-    if (g.s.menit - mulai >= 18) { box.hidden = true; await gelap(g.jamTeks(), 700); box.hidden = false; }
+    if (g.s.menit - mulai >= 18) { box.hidden = true; diamkan(); if (!await lompat?.(o, mulai, g.s.menit)) await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
   langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
 }

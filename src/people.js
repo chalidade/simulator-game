@@ -369,6 +369,8 @@ const POSES = {
   kerah: [['Arm', 'ForeArm', [.16, -.45, .9]], ['ForeArm', 'Hand', [-.14, .34, 1]]],
   tumpu: [['Arm', 'ForeArm', [.3, -1, .4], 'Left'], ['ForeArm', 'Hand', [-.05, -.85, 1], 'Left']],
   tarik: [['Arm', 'ForeArm', [.22, -1, -.35], 'Right'], ['ForeArm', 'Hand', [.05, -1, -.3], 'Right']],
+  // telentang di kasur: kaki lurus, tangan di samping badan (kepalanya di belakang arah hadap)
+  baring: [['UpLeg', 'Leg', [.1, .02, 1]], ['Leg', 'Foot', [.04, -.03, 1]], ['Arm', 'ForeArm', [.42, .02, 1]], ['ForeArm', 'Hand', [-.1, .06, 1]]],
   // hold a note book against the body
   buku: [['Arm', 'ForeArm', [.2, -1, .1], 'Left'], ['ForeArm', 'Hand', [-.55, .28, .8], 'Left']],
 };

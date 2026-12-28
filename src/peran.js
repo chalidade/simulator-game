@@ -18,6 +18,7 @@ export const RASA = {
   kaget: { browUp: 1, eyesWide: 1, mouthOpen: .5 },
   jail: { smile: .8, browUp: .4, squint: .35, sneer: .15 },
   kecut: { smile: .3, browDown: .25, frown: .35, pucker: .2 },
+  tidur: { kelopak: 1, smile: .08 },
   batuk: { browDown: .6, squint: .9, mouthOpen: .3, frown: .3, kelopak: .8 },
 };
 const MATI = ['smile', 'frown', 'browInnerUp', 'browUp', 'browDown', 'squint', 'eyesWide', 'mouthOpen', 'mouthWide', 'pucker', 'sneer', 'kelopak', 'tunduk'];

@@ -75,7 +75,7 @@ export const ditangkapMarkas = (g, hasil, pilih, bisaLepas) => ({
   pilihan: [
     bisaLepas && { t: 'Tarik tanganmu, lalu lari', kunci: g.s.tenaga < 25 && 'Kakimu sudah habis', aksi: () => { g.lelah(15); return { baris: [layar('Kancing kemejamu tertinggal di tangannya.')], selesai: () => pilih('lagi') }; } },
     { t: 'Bayar “denda seragam”', harga: MARKAS.denda, aksi: () => { g.bayar(MARKAS.denda, 'Denda seragam'); gagal(g); return { baris: [['pengawas', 'Tuh, kan. Semua bisa dibicarakan.'], layar(hasil ? 'Mereka membatalkan semua yang kamu lakukan di komputer, lalu menyuruhmu pergi.' : 'Uangmu diambil, lalu kamu disuruh pergi.')], selesai: () => pilih('keluar') }; } },
-    { t: 'Angkat tangan', aksi: () => { gagal(g, true); g.lewat(60); g.lelah(20); return { baris: [layar('Kamu dikurung satu jam di ruang kecil. Fotomu dimasukkan ke data mereka.'), ['pengawas', 'Pulang sana. Jangan ke sini lagi.'], ['rani', '(di seberang jalan) Besok kita coba lagi, Mas. Mereka pasti sudah lupa.']], selesai: () => pilih('keluar') }; } },
+    { t: 'Angkat tangan', kegiatan: null, aksi: () => { gagal(g, true); g.lewat(60); g.lelah(20); return { baris: [layar('Kamu dikurung satu jam di ruang kecil. Fotomu dimasukkan ke data mereka.'), ['pengawas', 'Pulang sana. Jangan ke sini lagi.'], ['rani', '(di seberang jalan) Besok kita coba lagi, Mas. Mereka pasti sudah lupa.']], selesai: () => pilih('keluar') }; } },
   ].filter(Boolean),
 });
 /** Tertangkap di jalan oleh orang suruhan mereka. @param pilih('lagi' | 'keluar') */

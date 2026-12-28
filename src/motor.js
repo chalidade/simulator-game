@@ -66,6 +66,8 @@ export class Motor {
   }
   /** Tidak sedang dikendarai: rebah setelah jatuh, atau diam di standarnya. */
   diamkan(dt) { const t = this.jatuh ? 1 : 0; if (this.dipakai || this.rebah === t) return; this.rebah = t ? Math.min(1, this.rebah + dt * 2.6) : 0; this.#pasang(dt); }
+  /** Untuk motor yang digerakkan dari luar: x, z, h, dan v sudah diisi. */
+  gambar(dt) { this.#pasang(dt); }
   /** Sentakan dari jalan: lubang, polisi tidur, trotoar. kuat: 0..1 */
   sentak(kuat) { this.gerak.ayun[1] -= kuat * .9; this.gerak.angguk[1] += kuat * .5; }
   #pegas(nama, tuju, dt) { const p = this.gerak[nama], [w, z] = PEGAS[nama]; for (let sisa = Math.min(dt, .1); sisa > 0; sisa -= .008) { const h = Math.min(sisa, .008); p[1] += (w * w * (tuju - p[0]) - 2 * z * w * p[1]) * h; p[0] += p[1] * h; } return p[0]; }
