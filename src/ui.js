@@ -32,7 +32,7 @@ const bar = (id, frac, low, nama) => put(id, `${Math.round(frac * 100)}|${low}`,
 const LAMA_TUJUAN = 8; let sisaTujuan = 0, petunjukTujuan = 3, dulu = 0;
 export function ingatkanTujuan() { sisaTujuan = LAMA_TUJUAN; }
 function tujuan(teks) {
-  put('tujuan', teks, (v) => { const e = $('#tujuan'); e.textContent = v; if (petunjukTujuan-- > 0 && !document.body.classList.contains('touch')) { const k = el('small', '', 'Tekan '); k.append(el('kbd', '', 'Tab'), ' untuk melihat ini lagi'); e.append(k); } sisaTujuan = LAMA_TUJUAN; });
+  put('tujuan', teks, (v) => { const e = $('#tujuan'); e.textContent = v; if (petunjukTujuan-- > 0) { const hp = document.body.classList.contains('touch'), k = el('small', '', hp ? 'Sentuh jam di kanan atas untuk melihat ini lagi' : 'Tekan '); if (!hp) k.append(el('kbd', '', 'Tab'), ' untuk melihat ini lagi'); e.append(k); } sisaTujuan = LAMA_TUJUAN; });
   const kini = performance.now(); if (!bicara.aktif) sisaTujuan -= Math.min(.1, (kini - dulu) / 1000); dulu = kini;      // tidak habis selagi orang bicara
   put('tujuanTampil', sisaTujuan > 0 && !!teks, (v) => $('#tujuan').classList.toggle('on', v));
 }
