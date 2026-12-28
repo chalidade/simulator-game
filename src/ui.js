@@ -116,7 +116,8 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat =
       ucap('kamu', kataku); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
     }
     const mulai = g.s.menit; node = o.aksi?.(g);
-    if (g.s.menit - mulai >= 18) { box.hidden = true; diamkan(); if (!await lompat?.(o, mulai, g.s.menit)) await gelap(g.jamTeks(), 700); box.hidden = false; }
+    if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }
+    else if (g.s.menit - mulai >= 18) { box.hidden = true; diamkan(); if (!await lompat?.(o, mulai, g.s.menit)) await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
   langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
 }
