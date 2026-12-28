@@ -139,6 +139,7 @@ async function start(panas) {
   const RUPA = { ...LOOKS, ...LOOKS_KOTA, ...LOOKS_JADWAL, ...LOOKS_HANSIP, ...LOOKS_MISI }, BERJADWAL = Object.keys(LOOKS_JADWAL);
   for (const id of Object.keys(RUPA)) { const p = warga[id] = makePerson(gltf, RUPA[id]); p.object.visible = false; p.object.add(softSpot(.62, .5, .75)); scene.add(p.object); tunggu.bangun(.5 + .5 * Object.keys(warga).length / Object.keys(RUPA).length); await nextFrame(); }
   const hero = new Character(gltf); hero.object.add(softSpot(.62, .5, .75)); scene.add(hero.object); hero.object.visible = false;
+  let kulit = null; hero.object.traverse((o) => { if (o.material?.name === 'Skin') kulit = o.material; }); kulit.emissiveMap = kulit.map; kulit.emissive.set('#ffd6b4'); kulit.emissiveIntensity = 0; kulit.needsUpdate = true;      // malam hari wajahnya sedikit diterangi, supaya tidak jadi hitam di depan tembok yang terang
   const rompi = atributOjol(hero, isiSlot('jaket-ojol')), lemari = buatLemari(hero); let jaketOjol = null;      // rompi: sampai seragam lengkapnya datang
   const seragam = (ya) => { if (jaketOjol) { rompi(false); jaketOjol.pakai(ya); } else rompi(ya); }; seragam(false);
   // orang lewat dan pengendara lain dicetak dari warga yang sama, dengan segitiga jauh lebih sedikit
@@ -1004,6 +1005,7 @@ async function start(panas) {
   let lambat = 0, hitung = 0, giliran = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   function gambar(c, dt = .016) {
     const ngebut = main && naik ? THREE.MathUtils.smoothstep(Math.abs(motor.v), 5, 13) : 0;
+    kulit.emissiveIntensity = malamKini * .09;
     lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
   }
   const frame = (now) => {
