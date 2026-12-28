@@ -42,48 +42,48 @@ export const OBROLAN = [
   [DI('kafe'), 'Kopinya enak?', 'Belum tahu. Belum selesai saya foto.'],
   [DI('kafe'), 'Kita ke sini mau rapat apa?', 'Rapat soal menghemat biaya.'],
   [DI('kafe'), 'Itu harga kopi atau nomor telepon?', 'Yang di bawahnya baru nomor telepon.'],
-  [DI('layanan'), 'Berkasnya kurang apa?', 'Kurang satu. Yang satu itu gantian terus.'],
+  [DI('layanan'), 'Berkasnya kurang apa?', 'Kurang satu fotokopi. Tiap dilengkapi, ada saja yang kurang lagi.'],
   [DI('layanan'), 'Loketnya buka?', 'Loketnya buka. Orangnya yang tutup.'],
   [DI('sekolah'), 'Katanya sekolah gratis?', 'Gratis. Yang bayar cuma seragam, buku, dan perpisahan.'],
   [DI('puskesmas'), 'Sakit apa?', 'Belum tahu. Antreannya belum sampai ke situ.'],
   [DI('masjid'), 'Anakmu ikut main bola?', 'Ikut. Jadi gawang.'],
-  [DI('terminal'), 'Mudik tahun ini?', 'Tiketnya sudah mudik duluan. Naik terus.'],
+  [DI('terminal'), 'Mudik tahun ini?', 'Belum tahu. Harga tiketnya naik terus.'],
   [DI('warteg'), 'Lauknya apa?', 'Yang murah atau yang ada ayamnya?'],
-  [PUKUL(5, 9), 'Berangkat pagi amat.', 'Yang pagi itu macetnya. Saya mengikuti.'],
-  [PUKUL(16, 20), 'Pulang cepat, ya?', 'Dari kemarin.'],
-  [PUKUL(19, 24), 'Belum tidur?', 'Sudah. Ini mimpinya kerja.'],
-  [null, 'Airmu nyala?', 'Nyala. Tagihannya.'],
-  [null, 'Listrik naik lagi.', 'Yang turun cuma sinyalnya.'],
+  [PUKUL(5, 9), 'Berangkat pagi amat.', 'Iya, biar enggak kena macet.'],
+  [PUKUL(16, 20), 'Pulang cepat, ya?', 'Iya. Tadi berangkatnya subuh.'],
+  [PUKUL(19, 24), 'Belum tidur?', 'Belum. Kerjaan belum selesai.'],
+  [null, 'Airmu nyala?', 'Airnya mati. Tagihannya tetap jalan.'],
+  [null, 'Listrik naik lagi.', 'Iya. Gaji saya yang enggak naik-naik.'],
   [null, 'Anakmu sudah kerja?', 'Sudah magang. Tiga kali. Di tempat yang sama.'],
   [null, 'Ada lowongan, katanya.', 'Ada. Bayar seragam dulu.'],
   [null, 'Jalannya baru diaspal, ya?', 'Baru. Besok digali.'],
   [null, 'Arisan jadi?', 'Jadi. Yang dapat Bu Ida lagi.'],
   [(g) => g.s.misi.bukan === 'copet', 'Itu yang di video?', 'Iya. Aslinya larinya lebih cepat.'],
   [(g) => g.s.misi.bukan === 'serah', 'Ternyata bukan dia copetnya.', 'Iya. Videonya sudah saya hapus. Yang kiriman orang belum.'],
-  [(g) => g.s.misi.bukan === 'bagi', 'Dompet Bu Wati ketemu?', 'Ketemu. Isinya jalan-jalan dulu.'],
-  [(g) => g.s.misi.dodi === 'bebas', 'Katanya anak kamar sembilan dijemput temannya.', 'Dijemput dari mana? Oh. Dari situ.'],
-  [(g) => g.s.misi.markas === 'salin', 'Lantai tiga ruko lampunya mati.', 'Katanya pindah. Yang ditinggal cuma spanduk senyumnya.'],
-  [(g) => g.s.misi.markas === 'hapus', 'Penagih saya kok hilang?', 'Punya saya juga. Kangen, sih, enggak.'],
-  [(g) => g.s.misi.balap === 'bebas', 'Pangkalan depan gang katanya tidak setor lagi.', 'Pantesan Yanto senyum. Biasanya itu tanda bensin habis.'],
+  [(g) => g.s.misi.bukan === 'bagi', 'Dompet Bu Wati ketemu?', 'Ketemu, tapi uangnya kurang. Kasihan.'],
+  [(g) => g.s.misi.dodi === 'bebas', 'Katanya anak kamar sembilan dijemput temannya.', 'Iya. Dia ditahan penagih utang di pasar.'],
+  [(g) => g.s.misi.markas === 'salin', 'Lantai tiga ruko lampunya mati.', 'Katanya kantor pinjolnya pindah, takut dilaporkan.'],
+  [(g) => g.s.misi.markas === 'hapus', 'Penagih saya kok hilang?', 'Punya saya juga. Katanya data utangnya terhapus.'],
+  [(g) => g.s.misi.balap === 'bebas', 'Pangkalan depan gang katanya tidak setor lagi.', 'Iya. Yanto sampai senyum terus.'],
   [(g) => ['stnk', 'uang'].includes(g.s.misi.balap), 'Semalam ada yang balapan, ya?', 'Ada. Yang menang yang motornya pinjaman.'],
   [(g) => g.s.misi.markas === 'jual', 'Ada yang menawari saya pinjaman. Tahu nama anak saya.', 'Saya juga. Dari mana mereka dapat, ya?'],
-  [(g) => g.s.misi.dodi === 'biar', 'Dodi kok diam saja sekarang?', 'Ada yang tahu kenapa. Orangnya lewat barusan.'],
-  [(g) => g.totalUtang() >= 200, 'Anak kamar tiga itu utangnya sudah berapa?', 'Sudah sampai orang bisik-bisik begini.'],
-  [(g) => g.s.uang > 1500, 'Anak kamar tiga banyak uang, ya?', 'Iya. Tiba-tiba semua orang jadi saudaranya.'],
+  [(g) => g.s.misi.dodi === 'biar', 'Dodi kok diam saja sekarang?', 'Dia ditahan penagih utang, dan temannya enggak mau menolong.'],
+  [(g) => g.totalUtang() >= 200, 'Anak kamar tiga itu utangnya sudah berapa?', 'Banyak. Yang nagih datang terus.'],
+  [(g) => g.s.uang > 1500, 'Anak kamar tiga banyak uang, ya?', 'Iya. Sekarang semua orang mengaku saudaranya.'],
   [(g) => g.tingkat() >= 2, 'Kamu lihat orang yang dicari itu?', 'Jangan menoleh.'],
   [(g) => g.s.nama >= 6, 'Itu yang suka menolong orang?', 'Iya. Jangan bilang, nanti dimintai jadi ketua panitia.'],
   [(g) => g.s.nama <= -2, 'Itu orangnya?', 'Itu. Dompetmu mana?'],
   [(g) => g.s.baju.pakai === 'jas', 'Itu siapa? Pakai jas.', 'Kalau bukan orang bank, ya orang yang dikejar bank.'],
   [(g) => g.s.baju.pakai === 'batik', 'Ada hajatan, ya?', 'Belum tahu. Tapi dia sudah siap.'],
   [(g) => g.s.baju.pakai === 'kausbekas', 'Kausnya kok seperti punya saya dulu.', 'Memang punyamu. Kamu jual ke Udin.'],
-  [(g) => g.s.usaha.jenis, 'Sekarang dia punya gerobak.', 'Bosnya dia, karyawannya dia. Kalau izin sakit, ke siapa?'],
-  [(g) => g.s.usaha.harga === 'kecil', 'Beli di gerobak itu, kok makin kecil?', 'Bukan mengecil. Kita yang makin besar harapannya.'],
+  [(g) => g.s.usaha.jenis, 'Sekarang dia punya gerobak.', 'Hebat, ya. Baru datang sudah punya usaha.'],
+  [(g) => g.s.usaha.harga === 'kecil', 'Beli di gerobak itu, kok makin kecil?', 'Iya, isinya dikurangi. Harganya tetap.'],
   [(g) => g.s.usaha.bon.length > 0, 'Aku masih ada bon di gerobaknya.', 'Besok bayar. Besok kan tiap hari ada.'],
   [(g) => g.s.kantor.kerja, 'Dia sekarang kerja kantoran.', 'Yang bener? Kantornya ada?'],
-  [(g) => g.s.kantor.kerja?.sp > 0, 'Katanya dia kena SP.', 'SP satu itu perkenalan. SP dua baru akrab.'],
-  [(g) => g.s.kantor.dipecat > 0, 'Pagi-pagi kok masih di sini?', 'Sudah tidak ada yang menunggunya jam delapan.'],
+  [(g) => g.s.kantor.kerja?.sp > 0, 'Katanya dia kena SP.', 'Iya, surat peringatan. Kalau sampai tiga kali, dia dipecat.'],
+  [(g) => g.s.kantor.dipecat > 0, 'Pagi-pagi kok masih di sini?', 'Dia dipecat dari kantornya.'],
   [(g) => g.bajuKotor(), 'Bau apa ini?', 'Bau orang kerja keras. Tiga hari.'],
-  [HASIL('mogok', 0), 'Yang dorong motor sampai SPBU itu dia?', 'Iya. Motornya sampai, orangnya yang mogok.'],
+  [HASIL('mogok', 0), 'Yang dorong motor sampai SPBU itu dia?', 'Iya, baik orangnya.'],
   [HASIL('kucing', 0), 'Pak Lurah sudah ketemu?', 'Sudah. Yang kucing.'],
   [HASIL('matel', 0), 'Ada yang berani minta surat ke penagih.', 'Suratnya ternyata daftar belanja.'],
   [HASIL('kapan_nikah', 0), 'Anak kamar tiga mau menikah, ya?', 'Bulan depan. Dia sendiri belum tahu.'],
@@ -91,10 +91,10 @@ export const OBROLAN = [
 ];
 /** Sapaan untuk pemain dari satu orang yang lewat. */
 export const SAPAAN = [
-  [(g) => g.s.nama >= 5, 'Mas! Sudah makan? Kalau belum, nanti juga lapar sendiri. Semangat!'], [(g) => g.s.nama >= 3, 'Permisi, Mas. Titip salam buat Ibu di kampung.'],
-  [(g) => g.s.baju.pakai === 'jas', 'Bapak! Sudah punya asuransi? Rumah? Kavling? Jabatan?'], [(g) => g.s.baju.pakai === 'jas', 'Pak, saya titip proposal, ya. Bapak kelihatan bisa menandatangani sesuatu.'],
+  [(g) => g.s.nama >= 5, 'Mas! Sudah makan? Semangat kerjanya, ya!'], [(g) => g.s.nama >= 3, 'Permisi, Mas. Titip salam buat Ibu di kampung.'],
+  [(g) => g.s.baju.pakai === 'jas', 'Bapak! Mau beli rumah, Pak? Cicilannya ringan!'], [(g) => g.s.baju.pakai === 'jas', 'Permisi, Pak. Bapak bos di kantor mana, ya?'],
   [(g) => g.s.nama <= -3, '(memindahkan tasnya ke sisi yang jauh darimu)'], [(g) => g.tingkat() >= 3, 'Saya tidak lihat apa-apa. Saya tidak lihat siapa-siapa.'],
-  [(g) => g.totalUtang() >= 300, 'Mas, dicari orang bawa buku. Bukan buku bacaan.'], [HASIL('rob', 0), 'Bang! PR-nya ucup dapat enam puluh. Kering, kok.'],
+  [(g) => g.totalUtang() >= 300, 'Mas, tadi ada penagih utang mencari Mas.'], [HASIL('rob', 0), 'Bang! PR-nya ucup dapat enam puluh. Kering, kok.'],
 ];
 const cocok = (l, g, t, j) => l.filter(([s]) => !s || s(g, t, j));
 
@@ -184,29 +184,29 @@ const BOLA = [15, 17.9];
 // ---- percakapan di kafe, warteg, dan gerobak malam ----
 const LAYAR = (...t) => ({ baris: t.map((x) => (Array.isArray(x) ? x : ['layar', x])) });
 const KATA_KAFE = [
-  ['Meja sebelah sedang memutus kontrak dua belas orang lewat panggilan video. Kameranya mati, latarnya pantai.', 'Dia memesan kopi kedua. Dibebankan ke kantor.'],
+  ['Meja sebelah sedang memutus kontrak dua belas orang lewat panggilan video. Kameranya mati, latarnya pantai.', 'Sesudah itu dia memesan kopi lagi, dibayar kantor.'],
   ['Dua orang membicarakan rumah pertama. Rumahnya dua jam dari sini, cicilannya dua puluh lima tahun.', '“Yang penting milik sendiri.” “Milik bank.” “Yang penting ada yang punya.”'],
   ['Seorang pemuda melamar lowongan magang. Syaratnya pengalaman tiga tahun.', 'Dia menulis: “Pengalaman melamar, empat tahun.”'],
-  ['Seseorang menjelaskan cara kaya lewat aplikasi. Yang mendengarkan sudah pernah, dua kali.', 'Tagihan kopinya dibayar yang mendengarkan.'],
+  ['Seseorang menjelaskan cara kaya lewat aplikasi. Yang mendengarkan sudah pernah, dua kali.', 'Yang mendengarkan malah disuruh membayar kopinya.'],
 ];
 export const kafe = (g) => {
   const s = g.s, T = s.tanda, jam = g.jam(); if (jam < BUKA_KAFE[0] || jam >= 23) return LAYAR('Pintunya tertutup. Di kacanya ada tulisan: “Tutup. Kopinya juga butuh istirahat.”');
-  return { baris: [['barista', T.kafe ? 'Balik lagi. Mejanya masih hangat.' : 'Selamat datang di Kopi Mahal Dikit. Dikitnya di gelas, mahalnya di kasir.']], pilihan: [
+  return { baris: [['barista', T.kafe ? 'Balik lagi, Kak! Mau pesan apa?' : 'Selamat datang di Kopi Mahal Dikit! Mau pesan apa?']], pilihan: [
     { t: 'Cappuccino', harga: 22, aksi: () => { T.kafe = true; g.bayar(22, 'Kopi Mahal Dikit'); g.lewat(20); g.makan(18); return LAYAR(['barista', 'Atas nama siapa? (menulis nama yang lain)'], 'Rasanya seperti kopi lima ribu di warung Bu Tini, tapi duduknya lebih tinggi.'); } },
-    { t: 'Duduk dan dengar meja sebelah', aksi: () => { const n = T.duduk = (T.duduk ?? 0) + 1, [a, b] = KATA_KAFE[(s.hari + n) % KATA_KAFE.length]; g.lewat(30); g.istirahat(6); if (n === 1) { T.kafe = true; return LAYAR(a, b); } if (g.mampu(10)) g.bayar(10, 'Biaya duduk di kafe'); else g.namaBaik(-1); return LAYAR(a, b, ['barista', 'Kak, yang duduk tanpa pesan kena biaya suasana. Sepuluh ribu.']); } },
+    { t: 'Duduk dan dengar meja sebelah', aksi: () => { const n = T.duduk = (T.duduk ?? 0) + 1, [a, b] = KATA_KAFE[(s.hari + n) % KATA_KAFE.length]; g.lewat(30); g.istirahat(6); if (n === 1) { T.kafe = true; return LAYAR(a, b); } if (g.mampu(10)) g.bayar(10, 'Biaya duduk di kafe'); else g.namaBaik(-1); return LAYAR(a, b, ['barista', 'Kak, kalau duduk tapi enggak pesan, bayar sepuluh ribu, ya.']); } },
     { t: `Cuci gelas dua jam, upah ${rp(45)}`, kunci: T.cuci ? 'Gelasnya sudah bersih' : s.tenaga < 12 ? 'Kamu terlalu capek' : jam > 21 && 'Sudah mau tutup', aksi: () => { T.cuci = T.kafe = true; g.lewat(120); g.lelah(12); g.dapat(45, 'Cuci gelas di kafe'); return LAYAR('Delapan puluh gelas. Tiga belas masih penuh, difoto lalu ditinggal.', ['barista', 'Ini upahnya. Kalau mau dibayar kopi, dapatnya satu setengah gelas.']); } },
     { t: 'Pamit' }] };
 };
 export const warteg = (g) => {
   const s = g.s, T = s.tanda, jam = g.jam(); if (jam < BUKA_WARTEG[0] || jam >= BUKA_WARTEG[1]) return LAYAR('Lampunya mati. Di kacanya tertulis: “Besok buka, asal cabai turun.”');
-  return { baris: [['warteg', T.warteg ? 'Nambah, Mas? Nasinya masih ngebul.' : 'Makan sini apa bungkus? Tunjuk saja, jangan malu. Lauknya enggak bisa lihat dompet.']], pilihan: [
+  return { baris: [['warteg', T.warteg ? 'Nambah, Mas? Nasinya masih ngebul.' : 'Makan sini apa bungkus? Tunjuk saja, jangan malu. Harganya murah semua.']], pilihan: [
     { t: 'Nasi telur', harga: 11, pokok: true, aksi: () => { T.warteg = true; g.bayar(11, 'Warteg Bahagia', 'pokok'); g.lewat(20); g.makan(32, 1); return LAYAR('Telurnya dibelah dua sejak harganya naik. Kuahnya ditambah supaya tidak kelihatan.'); } },
-    { t: 'Nasi ayam dan es teh', harga: 21, pokok: true, aksi: () => { T.warteg = true; g.bayar(21, 'Warteg Bahagia', 'pokok'); g.lewat(25); g.makan(48, 1); return LAYAR('Bapak di sebelahmu melirik piringmu, lalu piringnya. Dia memesan kuah opornya saja.', ['warteg', 'Kuah saja gratis, Pak. Ayamnya cuma numpang lewat.']); } },
+    { t: 'Nasi ayam dan es teh', harga: 21, pokok: true, aksi: () => { T.warteg = true; g.bayar(21, 'Warteg Bahagia', 'pokok'); g.lewat(25); g.makan(48, 1); return LAYAR('Bapak di sebelahmu melirik piringmu, lalu piringnya. Dia memesan kuah opornya saja.', ['warteg', 'Kuahnya gratis, Pak. Tambah saja.']); } },
     { t: 'Cuci piring satu jam, dibayar makan', kunci: T.piring ? 'Piringnya sudah bersih' : s.tenaga < 10 ? 'Kamu terlalu capek' : jam > 20.5 && 'Sudah mau tutup', aksi: () => { T.piring = T.warteg = true; g.lewat(60); g.lelah(8); g.makan(34, 1); return LAYAR('Enam puluh piring. Yang makan tiga puluh orang. Tidak ada yang bertanya.', ['warteg', 'Duduk, makan. Ambil telurnya juga. Yang kerja jangan makan sayur doang.']); } },
-    { t: 'Ngobrol', aksi: () => { g.lewat(10); return LAYAR(...[[['warteg', 'Orang kantor pajak makan di sini, Mas. Bayarnya pas, tapi tanya saya punya izin apa.'], ['warteg', 'Saya bilang izin Allah. Dia ketawa. Suratnya tetap datang.']], [['warteg', 'Harga naik saya enggak berani naik. Yang saya kecilkan sendoknya.'], 'Kamu melihat sendok sayurnya. Memang kecil.']][s.hari % 2]); } },
+    { t: 'Ngobrol', aksi: () => { g.lewat(10); return LAYAR(...[[['warteg', 'Kemarin orang kantor pajak makan di sini, Mas. Dia tanya saya punya izin usaha apa enggak.'], ['warteg', 'Saya belum punya. Besoknya langsung datang surat tagihan.']], [['warteg', 'Bahan naik semua, tapi saya enggak berani naikkan harga. Jadi sendok sayurnya saya kecilkan.'], 'Sendok sayurnya memang jadi kecil.']][s.hari % 2]); } },
     { t: 'Pamit' }] };
 };
-export const nasiGoreng = (g) => ({ baris: [['nasgor', 'Pedas apa enggak? Kalau enggak pedas, saya enggak enak.']], pilihan: [
+export const nasiGoreng = (g) => ({ baris: [['nasgor', 'Nasi gorengnya mau pedas apa enggak, Mas?']], pilihan: [
   { t: 'Nasi goreng', harga: 15, pokok: true, aksi: () => { g.bayar(15, 'Nasi goreng', 'pokok'); g.lewat(20); g.makan(38, 1); return LAYAR('Wajannya berbunyi, lampunya bergoyang, dan untuk dua puluh menit tidak ada yang menagihmu.', ['nasgor', 'Kerupuknya saya tambah. Kelihatannya hari ini panjang.']); } },
-  { t: 'Ngobrol', aksi: () => { g.lewat(10); return LAYAR(...[[['nasgor', 'Dulu saya di pabrik, Mas. Pabriknya pindah. Saya enggak diajak.'], ['nasgor', 'Sekarang bos saya wajan. Panas, tapi jelas maunya apa.']], [['nasgor', 'Trotoar ini sewanya dua kali. Sekali ke yang berseragam, sekali ke yang enggak.'], 'Dia tidak menyebut siapa yang lebih mahal.']][g.s.hari % 2]); } },
+  { t: 'Ngobrol', aksi: () => { g.lewat(10); return LAYAR(...[[['nasgor', 'Dulu saya di pabrik, Mas. Pabriknya pindah. Saya enggak diajak.'], ['nasgor', 'Sekarang saya jualan sendiri. Capek, tapi enggak ada yang memecat.']], [['nasgor', 'Buat jualan di trotoar ini saya bayar dua kali, Mas. Ke petugas, sama ke preman.'], 'Dia menghela napas, lalu lanjut memasak.']][g.s.hari % 2]); } },
   { t: 'Pamit' }] });

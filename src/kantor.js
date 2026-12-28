@@ -33,7 +33,7 @@ export function lamar(g, id) {
   return true;
 }
 export function lawanPalsu(g, bayar) {
-  const s = g.s, l = s.kantor.lamar.senyum; if (l?.status !== 'palsu') return; if (bayar) { g.bayar(300, 'Seragam Senyum Rakyat'); l.status = 'bayar'; s.tanda.tertipu = true; kirim(s, 'hrd', s.hari + 1, 9, 'Grup Senyum Rakyat: Seragam Anda sedang dijahit. Alamat kantor kami sedang dirapikan. Nomor ini sedang tidak aktif.'); } else { l.status = 'lapor'; g.lewat(20); g.namaBaik(1); }
+  const s = g.s, l = s.kantor.lamar.senyum; if (l?.status !== 'palsu') return; if (bayar) { g.bayar(300, 'Seragam Senyum Rakyat'); l.status = 'bayar'; s.tanda.tertipu = true; kirim(s, 'hrd', s.hari + 1, 9, 'Grup Senyum Rakyat: Mohon tunggu. (Sesudah itu nomornya tidak aktif. Kamu kena tipu lagi)'); } else { l.status = 'lapor'; g.lewat(20); g.namaBaik(1); }
 }
 /** Dipanggil waktu pesannya sampai. */
 export function suratSampai(g, a) {
@@ -58,20 +58,20 @@ function wawancara(g) {
     if (g.jam() < l.jam) g.lewat(l.jam * 60 - s.menit); l.status = 'tunggu';
     return rangkai(g, 10, langkah.map((f) => (lanjut) => f(g, k, lanjut)), () => {
       const lulus = g.acak() < peluang(g, L, k.nilai, telat), jam = Math.min(19, g.jam() + 2); kirim(s, 'hrd', s.hari, jam, `${L.perusahaan}: ${isi(acakDari(g, lulus ? BALASAN.diterima : BALASAN.kandas), kerjaBerikut(s.hari + 1))}`, { [lulus ? 'terima' : 'kandas']: id, mulai: kerjaBerikut(s.hari + 1) });
-      return { baris: [['hrd', 'Cukup. Nanti kami kabari.'], ['layar', 'Di luar ada sebelas orang lagi. Semuanya memakai kemeja terbaiknya. Kabarnya masuk ke ponselmu nanti sore.']] };
+      return { baris: [['hrd', 'Cukup. Nanti kami kabari.'], ['layar', 'Wawancaranya selesai. Hasilnya dikirim ke ponselmu nanti sore.']] };
     });
   };
-  return { baris: [['layar', `${L.perusahaan}, ${L.posisi.toLowerCase()}. Kamu nomor tujuh dari dua belas. Kursinya enam.`], ...(telat ? [['hrd', 'Jamnya tadi. Ya sudah, duduk.']] : []), ...(g.bajuKotor() ? [['hrd', '(menggeser kursinya sedikit ke belakang)']] : s.baju.pakai === 'jas' ? [['hrd', 'Wah. Yang wawancara siapa, ini?']] : s.baju.pakai === 'kemeja' ? [['layar', 'Kemeja putihmu cocok dengan sebelas kemeja putih lainnya.']] : [])], pilihan: [
+  return { baris: [['layar', `${L.perusahaan}, ${L.posisi.toLowerCase()}. Kamu nomor tujuh dari dua belas pelamar.`], ...(telat ? [['hrd', 'Jamnya tadi. Ya sudah, duduk.']] : []), ...(g.bajuKotor() ? [['hrd', '(menggeser kursinya sedikit ke belakang)']] : s.baju.pakai === 'jas' ? [['hrd', 'Wah. Yang wawancara siapa, ini?']] : s.baju.pakai === 'kemeja' ? [['layar', 'Kemeja putihmu rapi, cocok untuk wawancara.']] : [])], pilihan: [
     { t: 'Masuk wawancara', kunci: s.antar || s.ojek ? 'Selesaikan dulu pesananmu' : g.penuh() && 'Tanganmu penuh', aksi: mulai }, { t: 'Tunggu di luar dulu' }] };
 }
 
 // ---- masuk kerja ---------------------------------------------------------------------------
 /** Hari ini harus masuk, belum absen, dan tidak izin. */
 export const harusMasuk = (s) => { const k = s.kantor.kerja; return !!k && s.hari >= k.mulai && hariKerja(s.hari) && k.masuk !== s.hari && !k.izin.includes(s.hari); };
-const MAKAN = (g, k, lanjut) => ({ baris: [['layar', 'Jam dua belas. Satu kantor berdiri bersamaan, seperti upacara yang kalian semua setujui.']], pilihan: [
-  { t: 'Warteg belakang', harga: 15, aksi: () => { g.bayar(15, 'Makan siang'); g.makan(30, 1); return lanjut([['layar', 'Di warteg, bos dan satpam memakai sendok yang sama ukurannya.']]); } },
+const MAKAN = (g, k, lanjut) => ({ baris: [['layar', 'Jam dua belas. Waktunya makan siang.']], pilihan: [
+  { t: 'Warteg belakang', harga: 15, aksi: () => { g.bayar(15, 'Makan siang'); g.makan(30, 1); return lanjut([['layar', 'Kamu makan kenyang di warteg, dan harganya murah.']]); } },
   { t: 'Ikut bos, bayar masing-masing', harga: 45, aksi: () => { g.bayar(45, 'Makan siang dengan bos'); g.makan(30, 1); k.kerja.kinerja++; return lanjut([['bos', 'Pesan saja yang kamu mau. Bayarnya juga.']]); } },
-  { t: 'Tidak makan', aksi: () => { g.lelah(8); return lanjut([['layar', 'Kamu bilang sedang diet. Tiga orang lain juga sedang diet, tanggal segini.']]); } }] });
+  { t: 'Tidak makan', aksi: () => { g.lelah(8); return lanjut([['layar', 'Kamu tidak makan siang supaya hemat. Teman-temanmu juga begitu.']]); } }] });
 const kejadian = (e) => (g, k, lanjut) => ({ baris: [['layar', e.buka]], pilihan: e.pilih.map((p) => { const a = p.akibat, bayar = a.uang < 0 ? -a.uang : 0; return { t: p.t, harga: bayar || undefined, aksi: () => {
   if (bayar) g.bayar(bayar, 'Patungan kantor'); if (a.uang > 0) g.dapat(a.uang, e.id === 'nota' ? 'Bagian dari nota' : 'Uang lembur'); if (a.menit >= 60) k.lembur = a.menit; if (a.lelah) g.lelah(a.lelah); if (a.kinerja) k.kerja.kinerja += a.kinerja; if (a.nama) g.namaBaik(a.nama); if (a.jejak) g.s.jejakKotor += a.jejak;
   if (a.sehat) { g.s.sehat = Math.max(1, g.s.sehat + a.sehat); g.kabar('Sehatmu turun', 'buruk'); } if (a.naik && g.acak() < a.naik) k.naik = true; return lanjut([['layar', p.jawab]]); } }; }) });
@@ -81,20 +81,20 @@ function masuk(g) {
   const s = g.s, kerja = s.kantor.kerja, L = lowongan(kerja.id), telat = g.jam() > KANTOR.jam[0] + KANTOR.telat.menit / 60, pertama = !kerja.kali;
   const mulai = () => {
     if (g.jam() < KANTOR.jam[0]) g.lewat(KANTOR.jam[0] * 60 - s.menit); kerja.masuk = s.hari; kerja.kali++; const k = { kerja, lembur: 0, naik: false }, awal = [];
-    if (telat) { kerja.telat++; kerja.tunggak -= KANTOR.telat.potong; awal.push(['layar', `Kamu telat. Gajimu dipotong ${rp(KANTOR.telat.potong)}. Mesinnya berbunyi lebih keras untuk yang telat.`]); if (kerja.telat % KANTOR.telat.jadiSP === 0) beriSP(g, 'Tiga kali telat'); if (!s.kantor.kerja) return { baris: [...awal, ['hrd', 'Suratnya sudah jadi sebelum kamu datang. Kami tepat waktu.'], ['layar', 'Gaji yang sudah terkumpul dibayar. Kartumu ditinggal di meja satpam.']] }; }
+    if (telat) { kerja.telat++; kerja.tunggak -= KANTOR.telat.potong; awal.push(['layar', `Kamu telat. Gajimu dipotong ${rp(KANTOR.telat.potong)}. Besok datang sebelum jam delapan.`]); if (kerja.telat % KANTOR.telat.jadiSP === 0) beriSP(g, 'Tiga kali telat'); if (!s.kantor.kerja) return { baris: [...awal, ['hrd', 'Ini surat pemecatanmu. Kamu terlalu sering tidak masuk.'], ['layar', 'Gaji yang sudah terkumpul dibayar. Kartumu ditinggal di meja satpam.']] }; }
     const kartu = kocok(g, KEJADIAN_KANTOR.filter((e) => e.id !== 'lembur' || s.sewa.status !== 'jalan')), dua = kartu.slice(0, 2); if (dua[0].id === 'lembur') dua.reverse(); const menit = (KANTOR.jam[1] * 60 - s.menit) / 3;
     const n = rangkai(g, menit, [kejadian(dua[0]), MAKAN, kejadian(dua[1])].map((f) => (lanjut) => f(g, k, lanjut)), () => pulang(g, k)); return { ...n, baris: [...awal, ...n.baris] };
   };
-  return { baris: [['layar', pertama ? `Hari pertama di ${L.perusahaan}. Ini kantor sungguhan. Kamu mengetuk dindingnya, memastikan.` : `${L.perusahaan}. Mejamu masih ada. Itu kabar baik.`], ...(pertama && L.id === 'kontrak' ? [['hrd', 'Ijazah aslinya kami simpan dulu, ya. Biar aman. Aman buat kami.']] : [])], pilihan: [{ t: `Absen dan kerja sampai jam ${KANTOR.jam[1]}.00`, kunci: tolakMasuk(g), aksi: mulai }, { t: 'Belum' }] };
+  return { baris: [['layar', pertama ? `Hari pertama di ${L.perusahaan}. Kali ini kantornya sungguhan, bukan penipuan.` : `${L.perusahaan}. Waktunya bekerja.`], ...(pertama && L.id === 'kontrak' ? [['hrd', 'Ijazah aslinya kami simpan dulu, ya. Dikembalikan kalau kontrakmu selesai.']] : [])], pilihan: [{ t: `Absen dan kerja sampai jam ${KANTOR.jam[1]}.00`, kunci: tolakMasuk(g), aksi: mulai }, { t: 'Belum' }] };
 }
 function pulang(g, k) {
   const s = g.s, K = KANTOR.kinerja, kerja = k.kerja, L = lowongan(kerja.id), komisi = L.id === 'sales' ? acakDari(g, [0, 0, 50, 100, 250]) : 0, baris = []; if (k.lembur) g.lewat(k.lembur); g.lelah(22); kerja.tunggak += kerja.gaji + komisi; kerja.bersih++;
-  if (kerja.bersih >= KANTOR.sp.hangusHariKerja && kerja.sp) { kerja.sp = 0; baris.push(['hrd', 'SP-mu hangus. Jangan dirayakan di jam kerja.']); }
-  if (L.id === 'sales') baris.push(['layar', komisi ? `Ada yang membeli polis. Komisimu ${rp(komisi)}. Dia menandatangani tanpa membaca, dan kamu melihatnya.` : 'Tiga puluh telepon. Dua puluh delapan menutup, satu ibumu, satu menawarkan asuransi juga.']);
+  if (kerja.bersih >= KANTOR.sp.hangusHariKerja && kerja.sp) { kerja.sp = 0; baris.push(['hrd', 'Kerjamu membaik, jadi surat peringatanmu saya hapus.']); }
+  if (L.id === 'sales') baris.push(['layar', komisi ? `Ada yang membeli polis. Komisimu ${rp(komisi)}. Tapi dia tanda tangan tanpa membaca isinya.` : 'Tiga puluh telepon. Dua puluh delapan menutup, satu ibumu, satu menawarkan asuransi juga.']);
   if (k.naik || !kerja.naik && kerja.kinerja >= K.naikGaji && kerja.kali >= K.hariKerja) { kerja.naik = true; kerja.gaji = Math.round(kerja.gaji * (1 + K.naik)); baris.push(['bos', `Gajimu naik jadi ${rp(kerja.gaji)} sehari. Jangan bilang yang lain. Mereka sudah tahu.`]); }
   if (kerja.kinerja <= 0) { kerja.kinerja = 2; beriSP(g, 'Kinerja'); }
-  if (g.s.kantor.kerja && s.hari >= KANTOR.phk.mulaiHari && g.acak() < KANTOR.phk.peluang) { const n = kerja.gaji * KANTOR.phk.pesangonHari; keluar(g); g.dapat(n, 'Pesangon'); return { baris: [...baris, ['hrd', 'Perusahaan sedang merampingkan diri. Kamu bagian yang dirampingkan.'], ['layar', `Pesangonnya ${rp(n)}, dua hari gaji. Kardusnya disediakan.`]] }; }
-  const cair = gajian(g, true); baris.push(['layar', cair ? `Ponselmu berbunyi. Gajimu masuk, ${rp(cair)}. Sebelas orang di ruangan ini tersenyum ke layar masing-masing.` : g.s.kantor.kerja ? `Jam ${Math.floor(g.jam())}.00. Gaji terkumpul ${rp(Math.max(0, kerja.tunggak))}, cair ${kapanGajian(kerja.id)}.` : 'Kartumu sudah tidak berbunyi.']);
+  if (g.s.kantor.kerja && s.hari >= KANTOR.phk.mulaiHari && g.acak() < KANTOR.phk.peluang) { const n = kerja.gaji * KANTOR.phk.pesangonHari; keluar(g); g.dapat(n, 'Pesangon'); return { baris: [...baris, ['hrd', 'Perusahaan sedang merampingkan diri. Maaf, kamu kami berhentikan.'], ['layar', `Pesangonnya ${rp(n)}, dua hari gaji. Kardusnya disediakan.`]] }; }
+  const cair = gajian(g, true); baris.push(['layar', cair ? `Ponselmu berbunyi. Gajimu masuk, ${rp(cair)}. Hari gajian!` : g.s.kantor.kerja ? `Jam ${Math.floor(g.jam())}.00. Gaji terkumpul ${rp(Math.max(0, kerja.tunggak))}, cair ${kapanGajian(kerja.id)}.` : 'Kamu sudah dipecat.']);
   return { baris };
 }
 export const kapanGajian = (id) => (lowongan(id).gajian === 'Jumat' ? 'tiap Jumat sore' : 'tanggal 25');
@@ -112,7 +112,7 @@ export function beriSP(g, sebab) {
 }
 /** Malam hari kerja: yang tidak masuk tanpa izin dapat surat. */
 export function tutupHari(g) {
-  const s = g.s, K = s.kantor; for (const [id, l] of Object.entries(K.lamar)) if (['kirim', 'panggil'].includes(l.status) && l.janji?.[0] <= s.hari) { l.status = 'lewat'; K.surat = K.surat.filter((m) => m.aksi?.panggil !== id); kirim(s, 'hrd', s.hari + 1, 8, 'Kami menunggu Anda sampai pukul empat. Kursinya masih hangat, tapi bukan oleh Anda.'); }
+  const s = g.s, K = s.kantor; for (const [id, l] of Object.entries(K.lamar)) if (['kirim', 'panggil'].includes(l.status) && l.janji?.[0] <= s.hari) { l.status = 'lewat'; K.surat = K.surat.filter((m) => m.aksi?.panggil !== id); kirim(s, 'hrd', s.hari + 1, 8, 'Kami menunggu Anda sampai pukul empat. Posisinya kami berikan ke orang lain.'); }
   gajian(g, true); if (harusMasuk(s)) beriSP(g, 'Bolos');
 }
 

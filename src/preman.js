@@ -23,7 +23,7 @@ export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, aj
     for (let k = 0; k < 16; k++) {
       const s = k / 16 * Math.PI * 2, d = { x: Math.sin(s), y: 0, z: Math.cos(s) }, r = 13; if (pandang({ x: hero.position.x, y: 1.2, z: hero.position.z }, d, r) < r) continue;
       kini = { a: null, ids: [...SEMUA], korban: null, fase: 'lawan', t: 0 }; SEMUA.forEach((id, i) => { taruh(id, hero.position.x + d.x * r + d.z * (i - .5) * 1.4, hero.position.z + d.z * r - d.x * (i - .5) * 1.4, s + Math.PI); laga.tantang(id); });
-      hari().balasDatang(); celetuk('preman', 'Nah, ini dia. Yang tadi ikut campur.'); return;
+      hari().balasDatang(); celetuk('preman', 'Nah, ini orangnya, yang tadi ikut campur!'); return;
     }
   }
   /** Pemain memukul duluan, atau menantang lewat percakapan. */

@@ -10,26 +10,26 @@ const layar = (t) => ['layar', t], T = Math.PI / 2;
 
 /** Yang dijual. tenaga: seperti makan di warung; porsi: dihitung sebagai makan; menit: lama makannya; bawa: masuk tas, dimakan nanti. */
 const MENU = {
-  bakso: { siapa: 'bakso', nama: 'Bakso', jam: [10, 22], sapa: ['Baksonya bulat, Mas. Yang lain-lain saya tidak janji.', 'Kuahnya gratis nambah. Baksonya jangan.'], isi: [
-    { t: 'Bakso campur', harga: 15, tenaga: 36, porsi: 1, menit: 15, kata: 'Pedasnya naik ke telinga. Untuk lima belas menit, cuma itu masalahmu.' },
+  bakso: { siapa: 'bakso', nama: 'Bakso', jam: [10, 22], sapa: ['Baksonya baru matang, Mas. Masih panas.', 'Kuahnya boleh nambah, gratis.'], isi: [
+    { t: 'Bakso campur', harga: 15, tenaga: 36, porsi: 1, menit: 15, kata: 'Pedas sekali! Tapi enak, dan perutmu kenyang.' },
     { t: 'Kuah dan mi saja', harga: 8, tenaga: 18, menit: 10, kata: 'Mangkuknya sama besar. Dari jauh kelihatan seperti bakso.' }] },
-  es: { siapa: 'es', nama: 'Es keliling', jam: [8, 18.5], sapa: ['Esnya dingin, Mas. Harganya juga, belum saya naikkan.', 'Yang merah rasa merah. Yang hijau rasa hijau.'], isi: [
-    { t: 'Es campur', harga: 8, tenaga: 16, menit: 8, kata: 'Kepalamu ngilu sebentar. Sesudah itu semuanya terasa lebih mungkin.' },
+  es: { siapa: 'es', nama: 'Es keliling', jam: [8, 18.5], sapa: ['Es dingin, Mas! Harganya belum naik.', 'Mau yang merah apa yang hijau, Mas?'], isi: [
+    { t: 'Es campur', harga: 8, tenaga: 16, menit: 8, kata: 'Dingin sekali sampai kepalamu ngilu. Badanmu jadi segar.' },
     { t: 'Es lilin', harga: 3, tenaga: 7, menit: 3, kata: 'Habis sebelum kamu sempat memikirkan harganya.' }] },
-  risol: { siapa: 'risol', nama: 'Risol dan gorengan', jam: [6, 20], sapa: ['Risolnya baru diangkat. Yang kemarin sudah saya makan sendiri.', 'Isinya ada, Mas. Digigit yang dalam.'], isi: [
-    { t: 'Dua risol, makan di sini', harga: 6, tenaga: 15, menit: 5, kata: 'Isinya ketemu di gigitan kedua. Hari ini berpihak padamu.' },
+  risol: { siapa: 'risol', nama: 'Risol dan gorengan', jam: [6, 20], sapa: ['Risolnya baru digoreng, Mas. Masih panas.', 'Isinya ada, Mas. Digigit yang dalam.'], isi: [
+    { t: 'Dua risol, makan di sini', harga: 6, tenaga: 15, menit: 5, kata: 'Isinya banyak. Enak.' },
     { t: 'Gorengan sekantong, dibawa', harga: 8, bawa: 'gorengan', kata: 'Plastiknya langsung bening kena minyak. Tahan sampai malam.' }] },
-  warkop: { siapa: 'warkop', nama: 'Warung kopi', jam: [0, 24], sapa: ['Duduk saja dulu, Mas. Di sini yang buru-buru cuma air panasnya.', 'Buka terus. Rumah saya ya ini.'], isi: [
-    { t: 'Mi rebus telur', harga: 12, tenaga: 30, porsi: 1, menit: 15, kata: 'Telurnya setengah matang, hidupmu juga. Dua-duanya masih bisa dimakan.' },
-    { t: 'Kopi hitam', harga: 5, tenaga: 14, menit: 8, kata: 'Ampasnya separuh gelas. Separuhnya lagi alasan untuk duduk.' },
+  warkop: { siapa: 'warkop', nama: 'Warung kopi', jam: [0, 24], sapa: ['Duduk dulu, Mas. Kopinya sebentar lagi jadi.', 'Saya buka sampai malam, Mas.'], isi: [
+    { t: 'Mi rebus telur', harga: 12, tenaga: 30, porsi: 1, menit: 15, kata: 'Telurnya setengah matang. Enak dan mengenyangkan.' },
+    { t: 'Kopi hitam', harga: 5, tenaga: 14, menit: 8, kata: 'Kopinya pahit dan hangat. Kantukmu hilang.' },
     { t: 'Gorengan sekantong, dibawa', harga: 8, bawa: 'gorengan', kata: 'Cabainya dihitungkan satu per satu.' }] },
-  nasgor: { siapa: 'nasgor', nama: 'Nasi goreng', jam: [16, 24], sapa: ['Yang di dekat gang itu sepupu saya. Resepnya sama, nasibnya beda.', 'Pedas, sedang, apa jujur?'], isi: [
-    { t: 'Nasi goreng', harga: 15, tenaga: 38, porsi: 1, menit: 18, kata: 'Asapnya menempel di bajumu. Lumayan, jadi wangi sesuatu.' },
-    { t: 'Nasi goreng, dibungkus', harga: 15, bawa: 'nasi', kata: 'Karetnya dua. Berarti dia mendengarkan.' }] },
-  meja: { siapa: 'warkop', nama: 'Meja jajan', jam: [6, 23], sapa: ['Mi gelas, teh botol, kerupuk. Lengkap, asal jangan minta yang lain.', 'Air panasnya baru mendidih, Mas. Saya juga.'], isi: [
+  nasgor: { siapa: 'nasgor', nama: 'Nasi goreng', jam: [16, 24], sapa: ['Yang jualan di dekat gang itu sepupu saya, Mas.', 'Pedas, sedang, apa jujur?'], isi: [
+    { t: 'Nasi goreng', harga: 15, tenaga: 38, porsi: 1, menit: 18, kata: 'Enak. Tapi bajumu jadi bau asap.' },
+    { t: 'Nasi goreng, dibungkus', harga: 15, bawa: 'nasi', kata: 'Karetnya dua, tandanya pedas, sesuai pesananmu.' }] },
+  meja: { siapa: 'warkop', nama: 'Meja jajan', jam: [6, 23], sapa: ['Ada mi gelas, teh botol, sama kerupuk, Mas.', 'Air panasnya baru mendidih, Mas.'], isi: [
     { t: 'Mi gelas dan teh', harga: 10, tenaga: 24, porsi: 1, menit: 10, kata: 'Ditunggu tiga menit, habis dalam dua.' },
-    { t: 'Teh botol dingin', harga: 5, tenaga: 11, menit: 3, kata: 'Botolnya harus kembali. Hausnya juga nanti kembali.' },
-    { t: 'Roti cokelat, dibawa', harga: 6, bawa: 'roti', kata: 'Tanggalnya masih minggu ini. Kamu memeriksanya dua kali.' }] },
+    { t: 'Teh botol dingin', harga: 5, tenaga: 11, menit: 3, kata: 'Hausmu hilang. Botolnya dikembalikan ke penjualnya.' },
+    { t: 'Roti cokelat, dibawa', harga: 6, bawa: 'roti', kata: 'Hampir kedaluwarsa, tapi masih aman diminum.' }] },
 };
 const ASET = { 'gerobak-bakso': 'bakso', 'gerobak-es': 'es', 'booth-risol': 'risol', 'kios-kopi': 'warkop', 'gerobak-nasi-goreng': 'nasgor' };
 const NASGOR_GANG = [16.4, 14.4];      // yang ini punya percakapannya sendiri di keseharian.js
@@ -62,7 +62,7 @@ export function terdekatDari(di, daftar) { let t = null; for (const p of daftar)
 
 /** Percakapan di gerobak, kios, atau meja jajan. */
 export function jajan(g, p) {
-  const s = g.s, kunci = `jajan${p.id}`, n = s.tanda[kunci] ?? 0; if (!buka(g.jam(), p.jam)) return { baris: [layar(p.jenis === 'bakso' ? 'Di gerobak ada kertas: “Salat dulu, 10 menit.” Kertasnya sudah menguning.' : `Tutup. Bukanya jam ${String(p.jam[0]).padStart(2, '0')}.00, kalau penjualnya bangun.`)] };
+  const s = g.s, kunci = `jajan${p.id}`, n = s.tanda[kunci] ?? 0; if (!buka(g.jam(), p.jam)) return { baris: [layar(p.jenis === 'bakso' ? 'Di gerobak ada kertas: “Salat dulu, 10 menit.” Tunggu sebentar.' : `Tutup. Bukanya jam ${String(p.jam[0]).padStart(2, '0')}.00, kalau penjualnya bangun.`)] };
   const murah = Math.min(...p.isi.map((m) => m.harga));
   return { baris: [[p.siapa, p.sapa[n % p.sapa.length]]], selesai: () => { s.tanda[kunci] = n + 1; }, pilihan: [
     ...p.isi.map((m) => ({ t: m.t, harga: m.harga, pokok: true, kunci: m.bawa && s.koper.length >= 12 && 'Tasmu penuh', aksi: () => {
@@ -80,11 +80,11 @@ const E = ATUR.eceran;
 export function eceran(g, dekat) {
   const s = g.s, t = g.tangkiKu(), tuang = dekat && t, punya = g.punya('botol');
   if (tuang && t.bensin > 95) return { baris: [['eceran', 'Penuh ini, Mas. Mau ditaruh di mana, saku?']] };
-  return { baris: [['eceran', tuang && t.bensin <= 0 ? 'Didorong dari mana? (sudah memegang corong) Yang dorong begitu biasanya tidak menawar.' : 'Seliter, Mas? Lebih mahal dari SPBU. Tapi SPBU-nya tidak ada di sini, kan?']], pilihan: [
-    tuang && { t: 'Isi sebotol', harga: E.harga, pokok: true, aksi: () => { g.beliEceran(); return { baris: [layar('Warnanya hijau, baunya jujur, takarannya kira-kira.')] }; } },
+  return { baris: [['eceran', tuang && t.bensin <= 0 ? 'Didorong dari mana? (sudah memegang corong) Capek, ya, Mas?' : 'Seliter, Mas? Lebih mahal dari SPBU. Tapi SPBU-nya tidak ada di sini, kan?']], pilihan: [
+    tuang && { t: 'Isi sebotol', harga: E.harga, pokok: true, aksi: () => { g.beliEceran(); return { baris: [layar('Bensin eceran dalam botol. Harganya sedikit lebih mahal dari SPBU.')] }; } },
     tuang && t.bensin < 55 && { t: 'Isi dua botol', harga: E.harga * 2, pokok: true, aksi: () => { g.beliEceran(2); return { baris: [['eceran', 'Dua botol. (menunduk sedikit) Jarang, ini.']] }; } },
     !tuang && { t: 'Beli sebotol, dibawa ke kendaraan', harga: E.harga, pokok: true, kunci: punya ? 'Kamu sudah bawa sebotol' : s.koper.length >= 12 && 'Tasmu penuh', aksi: () => { g.beliBotol(); return { baris: [['eceran', 'Botolnya nanti kembalikan. Jangan sambil merokok.'], layar('Tuang waktu kamu berdiri di dekat kendaraannya.')] }; } },
-    tuang && !g.mampu(E.harga, 'pokok') && { t: 'Minta sedikit dulu, bayar nanti', aksi: () => { g.ngutangBensin('Bensin, penjual eceran'); return { baris: [['eceran', 'Setengah botol. Saya hafal pelatnya, bukan mukanya.']] }; } },
+    tuang && !g.mampu(E.harga, 'pokok') && { t: 'Minta sedikit dulu, bayar nanti', aksi: () => { g.ngutangBensin('Bensin, penjual eceran'); return { baris: [['eceran', 'Setengah botol saja, ya. Jangan lupa dibayar.']] }; } },
     { t: 'Nanti dulu' }] };
 }
 
@@ -103,10 +103,10 @@ export const lamaTitip = (di) => Math.round(ATUR.titip.dasar + rute(TEMPAT.gang.
 /** Bertemu kurirnya. dekat: kendaraannya ada di sebelah. */
 export function kurir(g, dekat) {
   const i = TITIPAN[g.s.titip.id], total = i.harga + i.ongkir;
-  if (i.bensin && !g.tangkiKu()) return { baris: [['kurir', 'Bensinnya buat apa, Mas? Kendaraannya mana?']], pilihan: [{ t: 'Maaf, ganti ongkosnya saja', harga: i.ongkir, pokok: true, aksi: () => { g.selesaiTitip(i.ongkir); return { baris: [['kurir', 'Ya sudah. Bensinnya buat saya pulang.']] }; } }] };
+  if (i.bensin && !g.tangkiKu()) return { baris: [['kurir', 'Bensinnya buat apa, Mas? Kendaraannya mana?']], pilihan: [{ t: 'Maaf, ganti ongkosnya saja', harga: i.ongkir, pokok: true, aksi: () => { g.selesaiTitip(i.ongkir); return { baris: [['kurir', 'Ya sudah, Mas. Bensinnya saya bawa pulang.']] }; } }] };
   if (i.bensin && !dekat) return { baris: [['kurir', 'Kendaraannya bawa ke sini, Mas. Selang saya pendek.']] };
   return { baris: [['kurir', `Titipan ${i.nama.toLowerCase()}. ${rp(i.harga)}, ongkirnya ${rp(i.ongkir)}. Aplikasinya bilang saya sudah sampai dari tadi.`]], pilihan: [
-    { t: 'Terima dan bayar', harga: total, pokok: true, aksi: () => { g.terimaTitip(i); return { baris: [layar(i.bensin ? 'Dia menuang sebotol sampai tetes terakhir, lalu mengetuk botolnya dua kali.' : 'Kamu makan sambil berdiri di pinggir jalan. Ternyata lapar itu yang bikin jauh.'), ['kurir', 'Bintangnya lima, ya, Mas. Anak saya suka menghitungnya.']] }; } },
+    { t: 'Terima dan bayar', harga: total, pokok: true, aksi: () => { g.terimaTitip(i); return { baris: [layar(i.bensin ? 'Dia menuang sebotol sampai tetes terakhir, lalu mengetuk botolnya dua kali.' : 'Kamu makan sambil berdiri di pinggir jalan. Tenagamu pulih lagi.'), ['kurir', 'Bintangnya lima, ya, Mas. Anak saya suka menghitungnya.']] }; } },
     !g.mampu(total, 'pokok') && { t: 'Uangku tidak cukup', aksi: () => { g.batalTitip(); return { baris: [['kurir', '(melihat titipannya) Ini jadi makan siang saya. Bukan salah Mas. Sedikit.']] }; } },
     { t: 'Sebentar' }] };
 }

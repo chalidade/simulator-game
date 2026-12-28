@@ -2,7 +2,7 @@
 // naik: jumlah yang dibutuhkan untuk tingkat 1 sampai 5. s.mahir: id ke jumlah yang sudah dilakukan.
 export const MAHIR = {
   setir: { nama: 'Berkendara', naik: [600, 2000, 5000, 10000, 18000], satuan: 'm', dari: 'Naik motor, mobil, atau becak', jadi: ['Setang lebih cepat menurut', 'Bensin lebih irit', 'Belokan tajam lebih mudah', 'Lubang bukan kejutan lagi', 'Mas Yanto minta diajari'] },
-  napas: { nama: 'Napas', naik: [400, 1200, 3000, 6000, 11000], satuan: 'm', dari: 'Berlari', jadi: ['Lari tidak secepat itu bikin lelah', 'Napasmu lebih panjang', 'Gang ini terasa lebih pendek', 'Kakimu hafal semua lubang', 'Bis pun bisa kamu susul. Hampir.'] },
+  napas: { nama: 'Napas', naik: [400, 1200, 3000, 6000, 11000], satuan: 'm', dari: 'Berlari', jadi: ['Lari tidak secepat itu bikin lelah', 'Napasmu lebih panjang', 'Kamu lari lebih cepat', 'Kakimu hafal semua lubang', 'Larimu sekarang cepat sekali'] },
   jaga: { nama: 'Jaga diri', naik: [6, 18, 40, 75, 120], satuan: 'pukulan', dari: 'Melawan preman', jadi: ['Pukulan mereka tidak sesakit dulu', 'Kamu tahu kapan harus mundur', 'Badanmu ingat cara berdiri', 'Mereka mulai berpikir dulu', 'Orang gang merasa aman kalau kamu lewat'] },
 };
 export const awalMahir = () => ({ setir: 0, napas: 0, jaga: 0 });
