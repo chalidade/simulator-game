@@ -13,11 +13,14 @@ const sky = await pak('vendor/character-3d/park.hdr.jpg');
 // gambar sponsor dari folder iklan/
 const jenis = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }, iklan = {};
 for (const f of await readdir(at('iklan/'))) { const j = jenis[f.split('.').at(-1)]; if (j) iklan[f] = `data:${j};base64,${(await readFile(at(`iklan/${f}`))).toString('base64')}`; }
+// gambar poster ending dari folder poster/
+const poster = (await readdir(at('poster/'))).filter((f) => jenis[f.split('.').at(-1)]);
 const css = await readFile(at('src/style.css'), 'utf8');
 const html = (await readFile(at('index.html'), 'utf8'))
   .replace('<link rel="stylesheet" href="./src/style.css">', () => `<style>\n${css}</style>`)
-  .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="application/octet-stream" id="glb">${glb}</script>\n<script type="application/octet-stream" id="sky">${sky}</script>\n${props.join('\n')}\n<script>window.IKLAN = ${JSON.stringify(iklan)}</script>\n<script type="module">${js.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
+  .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="application/octet-stream" id="glb">${glb}</script>\n<script type="application/octet-stream" id="sky">${sky}</script>\n${props.join('\n')}\n<script>window.IKLAN = ${JSON.stringify(iklan)}; window.POSTER_SENDIRI = ${JSON.stringify(poster)}</script>\n<script type="module">${js.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
 await mkdir(at('dist/'), { recursive: true });
+await cp(at('poster/'), at('dist/poster/'), { recursive: true });      // gambar poster buatan sendiri, diambil di layar tamat
 await writeFile(at('dist/index.html'), html);
 await cp(at('suara/'), at('dist/suara/'), { recursive: true });      // suara tokoh diambil saat dibutuhkan, tidak ditanam
 await cp(at('karakter/'), at('dist/karakter/'), { recursive: true });      // begitu juga karakter ringannya
