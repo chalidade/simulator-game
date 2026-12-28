@@ -11,7 +11,7 @@ const tunggu = () => new Promise((r) => setTimeout(r));
 
 test('hanya halaman yang terbit yang dihitung, dan hanya kalau kodenya sudah diisi', () => {
   const laman = 'https://chalidade.github.io/simulator-game/';
-  assert.equal(dihitung(laman, false, 'x'), true); assert.equal(dihitung(laman, false, ''), false); assert.equal(dihitung(laman, true, 'x'), false);
+  assert.equal(dihitung(laman, false, 'x'), true); assert.equal(dihitung('https://disuruhsabar.covatom.com/', false, 'x'), true); assert.equal(dihitung(laman, false, ''), false); assert.equal(dihitung(laman, true, 'x'), false);
   assert.equal(dihitung('http://localhost:5173/', false, 'x'), false); assert.equal(dihitung('file:///dist/index.html', false, 'x'), false);
 });
 test('tiap tonggak terkirim sekali per browser, walau dibuka atau diulang lagi', async () => {

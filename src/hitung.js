@@ -2,12 +2,14 @@
 // Yang dikirim hanya nama tonggak seperti "hari-03", sekali untuk tiap browser. Tidak ada nama, nomor pemain, atau isi permainan.
 // Daftar yang sudah terkirim tinggal di browser pemain. Penghitungnya GoatCounter, tanpa cookie; lihat README.
 
+import { alamatTerbit } from './laman.js';
+
 /** Kode akun GoatCounter: bagian depan dari KODE.goatcounter.com. Selama kosong, tidak ada yang dikirim. */
-export const KODE = '';
-const LAMAN = 'https://chalidade.github.io/simulator-game/', SIMPAN = 'gang-sempit-hitung';
+export const KODE = 'disuruhsabar';
+const SIMPAN = 'gang-sempit-hitung';
 
 /** Hanya game yang terbit yang dihitung: bukan komputer pembuatnya, dan bukan browser yang dijalankan mesin tes. */
-export const dihitung = (alamat, robot, kode = KODE) => !!kode && !robot && alamat.startsWith(LAMAN);
+export const dihitung = (alamat, robot, kode = KODE) => !!kode && !robot && !!alamatTerbit(alamat);
 
 /**
  * simpanan: localStorage atau yang serupa, boleh gagal. kirim(nama): mengirim satu tonggak, gagal kalau tidak sampai.

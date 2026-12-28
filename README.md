@@ -1,4 +1,6 @@
-# Simulator: Gang Sempit
+# Disuruh Sabar
+
+Season 1: Gang Sempit
 
 Game cerita di browser tentang perantau yang baru tiba di Jakarta. Isi repo ini baru potongan pertama Season 1: **satu hari penuh di gang dan kampung sekitarnya**, dari jam 06.00 sampai tidur, sekitar 22 menit.
 
@@ -30,7 +32,11 @@ Setiap perubahan di `main` otomatis diuji dan diterbitkan ke GitHub Pages.
 | `hari-01-selesai` dan seterusnya | hari itu dimainkan sampai tidur |
 | `ending-naik`, `ending-kabur`, ... | ending yang didapat |
 
-Yang berhenti di hari ke-3 adalah `hari-03` dikurangi `hari-04`. Game tidak mengirim nama, nomor pemain, atau isi permainan. GoatCounter tidak memasang cookie dan tidak menyimpan alamat IP; ia mencatat jenis browser, sistem, bahasa, dan negara sebagai jumlah, dan tiap jenis bisa dimatikan di setelannya. Pemain bisa menolak di Setelan. Selama `KODE` di file itu kosong, tidak ada yang dikirim.
+Yang berhenti di hari ke-3 adalah `hari-03` dikurangi `hari-04`. Game tidak mengirim nama, nomor pemain, atau isi permainan. GoatCounter tidak memasang cookie dan tidak menyimpan alamat IP; ia mencatat jenis browser, sistem, bahasa, dan negara sebagai jumlah, dan tiap jenis bisa dimatikan di setelannya. Pemain bisa menolak di Setelan. Kodenya ada di `KODE` di file itu; kalau dikosongkan, tidak ada yang dikirim.
+
+## Alamat
+
+Semua alamat ada di `src/laman.js`. Poster dan kartu bagikan memakai alamat yang sedang dibuka pemain. Simpanan dari `chalidade.github.io` dijemput lewat `demo/pindah.html` di repo character-3d, karena browser menyimpan per alamat.
 
 ## Mengubah isi
 
