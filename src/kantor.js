@@ -141,5 +141,5 @@ export function tujuanKantor(g) {
   return k && s.hari < k.mulai && j >= 17 ? `Mulai kerja hari ke-${k.mulai}, jam 08.00. Tidur jangan kemalaman` : null;
 }
 export function ingatKantor(g) {
-  const s = g.s, K = s.kantor, k = K.kerja; return [k?.masuk === s.hari && k.kali === 1 && 'Untuk pertama kali, yang kamu bilang ke Ibu itu benar.', k && hariKerja(s.hari) && s.hari >= k.mulai && k.masuk !== s.hari && !k.izin.includes(s.hari) && `Mejamu kosong hari ini. Surat peringatan ke-${k.sp} sedang dicetak.`, K.lamar[Object.keys(K.lamar).find((i) => K.lamar[i].status === 'dipecat' && K.lamar[i].hari === s.hari)] && 'Kartu masukmu berhenti berbunyi hari ini.', K.ijazah && !k && 'Ijazahmu masih bekerja di sana. Kamu tidak.'];
+  const s = g.s, K = s.kantor, k = K.kerja; return [k?.masuk === s.hari && k.kali === 1 && 'Hari pertamamu kerja kantoran. Sekarang kamu tidak perlu bohong ke Ibu.', k && hariKerja(s.hari) && s.hari >= k.mulai && k.masuk !== s.hari && !k.izin.includes(s.hari) && `Kamu tidak masuk kantor tanpa izin, dan mendapat surat peringatan ke-${k.sp}.`, K.lamar[Object.keys(K.lamar).find((i) => K.lamar[i].status === 'dipecat' && K.lamar[i].hari === s.hari)] && 'Kamu dipecat dari kantor hari ini.', K.ijazah && !k && 'Ijazahmu masih ditahan kantor lamamu.'];
 }

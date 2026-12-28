@@ -16,7 +16,7 @@ test('pindah ke yang lebih baik: bayar di depan, sewa minggu berikutnya ikut nai
 });
 
 test('menunggak dua minggu: kunci diganti, tidur di terminal, lalu ada yang mencari', () => {
-  const g = mulai(13); g.s.uang = 0; besok(g); assert.equal(g.s.sewa.status, 'jalan'); besok(g); assert.equal(g.s.rumah.nunggak, 1); assert.equal(g.s.rumah.id, 1); g.s.uang = 0; g.s.hari = 20; besok(g); besok(g); assert.equal(g.s.rumah.id, 0); assert.match(JSON.stringify(pagi(g)), /Terminal/); ingatCerita(g); assert.equal(g.hargaSewa(), 0);
+  const g = mulai(13); g.s.uang = 0; besok(g); assert.equal(g.s.sewa.status, 'jalan'); besok(g); assert.equal(g.s.rumah.nunggak, 1); assert.equal(g.s.rumah.id, 1); g.s.uang = 0; g.s.hari = 20; besok(g); besok(g); assert.equal(g.s.rumah.id, 0); assert.match(JSON.stringify(pagi(g)), /diusir/); ingatCerita(g); assert.equal(g.hargaSewa(), 0);
   g.s.menit = 600; const n = kata(pulang(g)); for (const t of ['botol', 'Minta']) kata(opsi(n, t).aksi()); assert.ok(g.s.uang >= 50); assert.ok(opsi(pulang(g), 'botol').kunci); g.s.nama = 4; besok(g); besok(g); assert.equal(g.s.tenaga, 50); g.lewat(180); assert.equal(g.s.rumah.dari, 'tini');
   const p = kata(pulang(g)).pilihan[0].aksi(); kata(p).selesai(); assert.equal(g.s.rumah.id, 1); assert.ok(g.s.utang.some(([k]) => /Bu Tini/.test(k)));
 });

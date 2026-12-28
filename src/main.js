@@ -1,4 +1,3 @@
-import { KOTAK } from './gantung.js';
 import { ajakMisi } from './giring.js';
 import { teoriku, titikJejak } from './bapak.js';
 import { titikBos } from './jalan.js';
@@ -198,7 +197,7 @@ async function start(panas) {
   /** Bangun di hari berikutnya: di kamar, atau di depan kantor polisi kalau semalam ditahan. */
   function hariBerikut() {
     if (!g.besok()) return; const [x, z] = g.s.kemarin.sel ? TEMPAT.layanan.di : g.s.rumah.id === 1 ? [bangun.x, bangun.z] : rumahku(g).di;
-    gelap(KOTAK[g.s.hari] ? `Hari ke-${g.s.hari}: “${KOTAK[g.s.hari]}”` : `Hari ke-${g.s.hari}`, 1300, () => { mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }); simpan(); }).then(() => ajak(pagi(g)));
+    gelap(`Hari ke-${g.s.hari}`, 900, () => { mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }); simpan(); }).then(() => ajak(pagi(g)));
   }
 
   // ---- where everybody is ------------------------------------------------------------------------
