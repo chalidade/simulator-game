@@ -44,7 +44,7 @@ export const awal = () => ({
   lapak: { jenis: null, buka: false, upah: 1, kabar: null }, kredit: { ada: null, rusak: null, diam: null },   // ada: hari diambil; diam: sampai hari ke berapa motornya tidak jalan
   pinjol: null,   // { hari, untuk: usaha | hidup, kali }; sisa utangnya ada di daftar utang
   titip: null,   // titipan kurir: { id, tiba, datang, di }; di: tempat kurirnya berdiri, lihat jajanan.js
-  pesan: [], tuju: null, momen: { hari: 0, temu: {} },   // pesan: { id, hari, menit, balas, baca }; tuju: tempat yang dipilih di peta; momen: hari terakhir muncul, dan id ke nomor pilihan
+  atap: [], burung: null, pesan: [], tuju: null, momen: { hari: 0, temu: {} },   // pesan: { id, hari, menit, balas, baca }; tuju: tempat yang dipilih di peta; momen: hari terakhir muncul, dan id ke nomor pilihan
   mahir: awalMahir(),   // lihat mahir.js
   misi: awalMisi(),   // lihat misi-data.js
   radio: 1,   // nomor stasiun, 0 mati
@@ -408,6 +408,8 @@ export class Hari extends EventTarget {
     const s = this.s; s.curian = { i, x, z, h, asal: [x, z, h], bensin: parkiran(i).bensin, lapor: s.menit + ATUR.curiMobil.lapor, dicari: true, curiga: 0, rampas: true }; s.maling.dicuri++; s.maling.dikenali = true; s.maling.dirampas = (s.maling.dirampas ?? 0) + 1; s.jejakKotor += 2;
     this.namaBaik(-ATUR.rampas.nama); if (!s.buron && s.buronPada === null) s.buronPada = s.menit + ATUR.rampas.lapor; this.#umum('curian', { baru: true });
   }
+  /** Jatuh dari atap setinggi t meter. */
+  jatuhAtap(t) { const s = this.s; s.sehat = Math.max(1, s.sehat - (t > 5 ? 2 : 1)); this.lelah(10); this.kabar(`Kamu jatuh dari ketinggian ${Math.round(t)} meter. Badanmu sakit`, 'buruk'); }
   batalRampas() { this.s.jejakKotor++; this.namaBaik(-1); }
   gagalRampas() { const s = this.s; s.sehat = Math.max(1, s.sehat - 1); s.jejakKotor++; this.namaBaik(-2); this.kabar('Kamu gagal merampas mobil. Sopirnya melihat wajahmu', 'buruk'); }
   #lepasCurian(akhir) { const s = this.s, i = s.curian.i, pulang = akhir !== 'dijual'; s.maling.motor.push({ i, akhir, ganti: false }); s.curian = null; s.pakaiCuri = false; if (pulang) s.hilang = s.hilang.filter((n) => n !== i); else s.maling.korban.push(i); this.#umum('curian', {}); }

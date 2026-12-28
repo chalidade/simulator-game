@@ -44,7 +44,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadProps, MOTOR_BARU, muatBis, muatMotor } from './props.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
-import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, helm, makePerson, gerakLaga, pose } from './people.js';
+import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, helm, makePerson, gerakLaga, pose } from './people.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
 import { buatLapakPasar, lapakPasar } from './usaha-besar.js';
 import { RUMAH, pulang, rumahku, tanyaKamar } from './rumah.js';
@@ -74,6 +74,7 @@ import { nasib } from './ponsel-data.js';
 import { album, buatPonsel } from './ponsel.js';
 import { denganNasib, warungTutup } from './nasib-warga.js';
 import { adeganAkhir } from './adegan-akhir.js';
+import { atapDekat, buatAtap, burungKakek, questAtap } from './atap.js';
 import { buatCegat } from './cegat.js';
 import { buatKegiatan, jenisKegiatan } from './kegiatan.js';
 import { ENDING, isiKoper, malamPenagihan } from './babak.js';
@@ -313,7 +314,7 @@ async function start(panas) {
   // ---- karakter baru: datang satu per satu selagi game berjalan, lihat karakter-baru.js -------------------------
   let kucing = null, hantu = null, bangunnya = 0; const penjaga = [], hewan = buatHewan({ scene, hero, camera, tembok, muat: async (n) => { const p = await muatKarakter(n, hero); p.object.traverse((o) => { if (o.isMesh && o.material.map) renderer.initTexture(o.material.map); }); return p; } });
   function gerakHewan(dt) {
-    hewan.update(dt, g ? g.jam() : 6.6);
+    hewan.update(dt, g ? g.jam() : 6.6); if (g && !adegan.di) atap.update(jeda ? 0 : dt);
     for (const j of penjaga) { const jam = g ? g.jam() : 6.6; if (!(j.p.object.visible = jam >= j.jam[0] && jam < j.jam[1] && j.p.position.distanceToSquared(camera.position) < 3600)) continue; j.t -= dt; if (j.t < 0) { j.p.act(j.gerak[j.n++ % j.gerak.length]); j.t = 7; } j.p.update(dt); }
     if (kucing && kucing.position.distanceToSquared(camera.position) < 900) { bangunnya -= dt; if (kucing.state === 'free') { if (bangunnya > 5 && bangunnya < 8) kucing.stretch(); else if (bangunnya < 0) kucing.fall(); } kucing.update(dt); if (kucing.state === 'down') for (const m of kucing.faces) m.morphTargetInfluences[m.morphTargetDictionary.blink] = 1; }
     if (hantu && (hantu.object.visible = world.ghost.visible)) { const a = Math.atan2(hero.position.x - hantu.position.x, hero.position.z - hantu.position.z) - hantu.heading; hantu.heading += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * .8); hantu.update(dt); }
@@ -388,7 +389,7 @@ async function start(panas) {
     { r: 1.5, di: () => (warga.tini.object.visible ? V(2.3, 0, -4.1) : null), kata: 'Bu Tini', siapa: 'tini', node: () => denganNasib(g, 'tini', DIALOG.tini(g)) },
     { r: 1.6, di: () => dekatOrang('yanto'), kata: 'Mas Yanto', siapa: 'yanto', node: () => denganNasib(g, 'yanto', DIALOG.yanto(g)) },
     { r: 1.5, di: () => dekatOrang('ida'), kata: 'Bu Ida', siapa: 'ida', berat: () => (g.s.sewa.status === 'jalan' && g.s.rumah.id === 1 && g.jam() >= ATUR.jamTagih ? -1 : 0), node: () => luar('ida', denganNasib(g, 'ida', DIALOG.ida(g))) },
-    { r: 1.6, di: () => dekatOrang('kakek'), kata: 'Kakek Darmo', siapa: 'kakek', node: () => luar('kakek', DIALOG.kakek(g)) },
+    { r: 1.6, di: () => dekatOrang('kakek'), kata: 'Kakek Darmo', siapa: 'kakek', node: () => luar('kakek', burungKakek(g) ?? DIALOG.kakek(g)) },
     { r: 1.6, di: () => dekatOrang('rompal'), kata: 'Bang Rompal', siapa: 'rompal', node: () => (diJadwal.has('rompal') ? { baris: [['rompal', KATA.rompal[g.s.menit % 2 < 1 ? 0 : 1]]] } : DIALOG.rompal(g)) },
     { r: 1.5, di: () => (g.s.tanda.pelamar ? null : dekatOrang('pelamar')), kata: 'Pelamar kerja', siapa: 'pelamar', node: () => DIALOG.pelamar(g) },
     { r: 1.3, di: () => dekatOrang('kantoran'), kata: 'Orang lewat', siapa: 'kantoran', berat: .5, node: () => DIALOG.kantoran(g) },
@@ -521,6 +522,7 @@ async function start(panas) {
   function terdekat() {
     if (bis) return pilihanBis(); const cb = misi.kini?.id !== 'dodi' && bisDekat();
     if (cb) return { aksi: `Naik bis rute ${cb.rute.nama}`, siapa: 'kernet', node: () => { cb.henti = Math.max(cb.henti, 4); return DIALOG.bis(g, cb.rute, lokasi(cb.berikut.id).nama, (x) => naikBis(cb, x)); } };
+    if (!naik && hero.position.y > 2.4 && !diMarkas(hero.position.x)) return atap.pilihan();
     const m = pilihanMotor(); if (naik || m) return m;
     const pm = misi.pilihan(); if (pm || misi.tegang) return pm;
     const pk = parkirDekat(); let best = null, skor = 1e9; if (pk && hero.state === 'free') { best = { aksi: pk.i >= 100 ? 'Lihat mobil ini' : 'Lihat motor ini', node: () => DIALOG.parkir(g, pk, () => saksiDi(pk.x, pk.z)) }; skor = jarakKe(pk.x, pk.z) + .1; }
@@ -542,7 +544,7 @@ async function start(panas) {
   async function ajak(node, siapa = null) {
     if (!node || bicara.aktif) return;
     bicara.siapa = bicara.sorot = siapa; $('#ajak').hidden = true;
-    await dialog(g, node, { ucap: (id, lama, teks) => { if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (nama === 'cegat-turun' ? cegat.adegan() : /^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa }) });
+    await dialog(g, node, { ucap: (id, lama, teks) => { if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (nama === 'cegat-turun' ? cegat.adegan() : nama === 'atap-tangkap' ? adeganTangkap() : /^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa }) });
     bicara.siapa = bicara.sorot = null; hadir.selesai(); simpan();
     if (larut && !g.s.tamat) { larut = false; if (naik) turun(); if (bis) { bis.c.isi = false; bis = null; } await gelap('24.00', 700, () => { hero.position.copy(bangun); }); await ajak(DIALOG.telepon(g)); }
   }
@@ -586,13 +588,13 @@ async function start(panas) {
   addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   $('#ajak').onclick = pakai; $('#mini').onclick = $('#buka-menu').onclick = () => buka('peta'); $('#menu-tutup').onclick = tutup; $('#jam').onclick = () => { ingatkanTujuan(); $('#jam').blur(); };
   const lompat = () => { if (!main || jeda || bicara.aktif || terjatuh > 0) return; if (!naik) petunjuk.sudah('lompat'); if (naik) play.klakson(); else if (!bis && !laga.sedang && !laga.jatuh && !panjat.naik && (hero.state === 'free' || hero.state === 'action')) { // di depan benda yang rendah, lompat berarti naik
-    const p = hero.position, ke = hero.state === 'free' && !kejar && misi.kini?.id !== 'bukan' && !diMarkas(hero.position.x) && !g.punya('galon') ? cariPijakan(world.dekat(p.x, p.z), p, hero.heading, ukurAtap) : null; if (!hero.jump() || !ke) return; panjat.mulai(p, ke);
+    const p = hero.position, ke = hero.state === 'free' && !kejar && misi.kini?.id !== 'bukan' && !diMarkas(hero.position.x) && !g.punya('galon') ? cariPijakan(pijakan(p.x, p.z), p, hero.heading, ukurAtap) : null; if (!hero.jump() || !ke) return; panjat.mulai(p, ke);
     const t = teguran(ke.kotak, ke.x, ke.z); if (t && !g.s.tanda[t.id] && (t.selalu || saksiDi(ke.x, ke.z))) { g.s.tanda[t.id] = true; kabar(t.teks, 'buruk'); g.namaBaik(-1); }
   } };
   $('#lompat').onclick = lompat;
   const panjat = new Panjat(), sinar = new THREE.Raycaster(), TURUN = V(0, -1, 0), NAIK = V(0, 1, 0);
   const ukurAtap = (x, z, y) => { // yang tertinggi dari lima titik, supaya celah di antara papan atau tepi kaca tidak terhitung lubang
-    const isi = scene.children.filter((o) => o !== hero.object && o.visible), kena = (dari, arah, jauh) => { sinar.set(dari, arah); sinar.far = jauh; return sinar.intersectObjects(isi, true).find(({ object: o }) => o.visible && !o.isSkinnedMesh && !o.isSprite); };
+    const isi = scene.children.filter((o) => o !== hero.object && o.visible), kena = (dari, arah, jauh) => { sinar.set(dari, arah); sinar.far = jauh; return sinar.intersectObjects(isi, true).find(({ object: o }) => o.visible && !o.isSkinnedMesh && !o.isSprite && !o.isPoints && !o.isLine && o.name !== 'bayangan'); };      // debu dan asap bukan pijakan
     let atas = -1; for (const [a, b] of [[0, 0], [.16, 0], [-.16, 0], [0, .16], [0, -.16]]) atas = Math.max(atas, kena(V(x + a, y, z + b), TURUN, 3)?.point.y ?? -1);
     return atas < 0 ? null : [atas, kena(V(x, atas + .05, z), NAIK, 2)?.distance ?? 9];
   };
@@ -689,9 +691,9 @@ async function start(panas) {
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = THREE.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * .001), 1.6, 6); }, { passive: false });
 
   // ---- collisions --------------------------------------------------------------------------------------
-  const R = .24;
+  const R = .24, pijakan = (x, z) => { const a = atapDekat(x, z); return a.length ? [...world.dekat(x, z), ...a] : world.dekat(x, z); };
   function tembok(p, R, y = -1) {
-    for (let n = 0; n < 2; n++) for (const b of world.dekat(p.x, p.z)) {
+    for (let n = 0; n < 2; n++) for (const b of y > 1.2 ? pijakan(p.x, p.z) : world.dekat(p.x, p.z)) {
       if (!menghalangi(b, y)) continue;
       const x = THREE.MathUtils.clamp(p.x, b.x0, b.x1), z = THREE.MathUtils.clamp(p.z, b.z0, b.z1), dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz);
       if (d >= R) continue;
@@ -730,6 +732,15 @@ async function start(panas) {
   }
   const mainkan = Object.assign(async (daftar) => { const s = sibuk; sibuk = true; keys.clear(); hero.move(0, 0); await adegan.putar(daftar); sibuk = s; }, { di: () => adegan.di });
   const teleponRumah = buatTeleponRumah({ mainkan, hero, props, cahayaLangit: sky.light });
+  const atap = buatAtap({ scene, hero, hari: () => g, muat: (n) => muatKarakter(n, hero), play });
+  /** Pemain membungkuk pelan, lalu mengangkat burungnya dengan dua tangan. */
+  function adeganTangkap() {
+    const b = atap.burung; if (!b) return null; const p = hero, B = V(b.position.x, b.position.y, b.position.z); let k = 0, T = 0; p.heading = Math.atan2(B.x - p.position.x, B.z - p.position.z); const di = (maju, kiri, y) => () => [p.position.x + Math.sin(p.heading) * maju + Math.cos(p.heading) * kiri, p.position.y + y, p.position.z + Math.cos(p.heading) * maju - Math.sin(p.heading) * kiri];
+    const kiri = V(0, 0, 0), kanan = V(0, 0, 0), telapak = () => { p.object.updateMatrixWorld(true); p.bones.RightHand.getWorldPosition(kiri); return p.bones.RightHandMiddle1.getWorldPosition(kanan).lerp(kiri, .35); };
+    // jongkok mengambil, lalu berdiri dengan burung bertengger di tangan kanan
+    const badan = (t, dt) => { T += dt; p.move(0, 0); p.update(dt); b.object.visible = true; k = T < 1.5 ? Math.min(1, T / 1.1) : Math.max(0, 1 - (T - 1.5) / 1.1); const s = k * k * (3 - 2 * k), angkat = Math.min(1, Math.max(0, (T - 1.45) / .7)); bungkuk(p, s); pose(p, 'bawa', T < 1.45 ? 0 : 1); if (T < 2.2) pose(p, 'ikatan', T < 1.45 ? s : 1 - angkat); b.move(0, 0); b.update(dt); b.heading = p.heading + Math.PI; if (T < 1.4) { const [x, , z] = di(.36, 0, 0)(); b.position.lerp(V(x, B.y, z), Math.min(1, dt * 5)); } else { const h = telapak(); b.position.lerp(V(h.x, h.y + .025, h.z), Math.min(1, dt * 14)); } };
+    return mainkan([{ lama: 2.6, dari: di(2.3, 1.5, 1.1), ke: di(1.9, 1.2, 1.35), lihat: di(.25, 0, .8), fov: [48, 42], tiap: badan }, { lama: 2, dari: di(1.5, .7, 1.75), ke: di(1.35, .6, 1.65), lihat: di(.12, 0, 1.38), fov: [40, 36], rasa: () => [[p, 'senyum', 1, null]], tiap: badan }]).finally(() => bungkuk(p, 0));
+  }
   const cegat = buatCegat({ ramai, laga, hero, g: () => g, putar: (l) => mainkan(l), saksiDi, bebas: (x, z, r) => { P.set(x, 0, z); tembok(P, r, 0); return Math.hypot(P.x - x, P.z - z) < .01; }, play, jatuh: (x, z, h) => { hero.position.set(x, tinggi(x, z), z); hero.heading = h; hero.object.rotation.set(0, h, 0); keys.clear(); hero.move(0, 0); hero.fall(); terjatuh = ATUR.jatuh.lama; kejut = .7; play.bentur(); } });
   const misi = buatMisi({ adegan: mainkan, dodiDiLuar, scene, hero, warga, laga, ramai, hari: () => g, tembok, pandang, ajak, celetuk, kabar, play, spanduk, naik: () => naik, turun: () => turun(), bis: () => bis, ruangMarkas: world.markas, salin: patung, kemeja: (ya) => lemari(ya ? { ...g.s.baju, pakai: 'kemeja', kotor: [] } : g.s.baju), gelap, arahKamera: (yaw) => { cam.yaw = yaw; cam.bebas = 0; cam.now = 2; }, pinjam: (id, ya) => { const o = jadwal.cari(id); if (o) o.ambil = ya; }, motor: () => (naik ? motor : motorYanto), naikMotor, motorBaru: (rupa) => { const m = new Motor(props, rupa); scene.add(m.object); return m; }, naikkan });
   /** Berkelahi hanya untuk membela diri atau orang yang sedang dipalak. ATUR.laga.bebas membukanya untuk siapa saja. */
@@ -873,7 +884,7 @@ async function start(panas) {
       const lari = (lariKunci || down('ShiftLeft', 'ShiftRight') === 1) && g.s.tenaga > 0 && !berat, k = berat ? .82 : g.s.tenaga <= 0 ? .75 : 1;
       if (terjatuh > 0) { hero.move(0, 0); if (!jeda && (terjatuh -= dt) <= 0) { terjatuh = hero.state === 'down' && !hero.getUp() ? .1 : 0; } } else if (laga.jatuh || bis) hero.move(0, 0); else if (!naik && (waktu || hero.state === 'free')) hero.move((x * c + y * s) * k, (y * c - x * s) * k, lari && !laga.sedang);
       if (!jeda) {
-        for (const m of semuaMotor) { m.pakai(naik && motor === m); m.diamkan(dt); } if (naik) dudukkan(); hero.update(dt); seragam(sedangNgojek()); const memanjat = !naik && !bis && panjat.update(hero.position, dt, world.dekat(hero.position.x, hero.position.z)); if (naik || bis) panjat.batal(); if (!memanjat && !bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
+        for (const m of semuaMotor) { m.pakai(naik && motor === m); m.diamkan(dt); } if (naik) dudukkan(); hero.update(dt); seragam(sedangNgojek()); const memanjat = !naik && !bis && panjat.update(hero.position, dt, pijakan(hero.position.x, hero.position.z)); if (panjat.jatuh) { const t = panjat.jatuh; panjat.jatuh = 0; if (t > 3.1 && hero.state !== 'down') { hero.fall(); terjatuh = ATUR.jatuh.lama; kejut = .8; play.bentur(); g.jatuhAtap(t); } } if (naik || bis) panjat.batal(); if (!memanjat && !bis && (hero.state === 'free' || hero.state === 'action')) tabrak(hero.position);
         galon.visible = berat; paket.visible = g.punya('paket') || !!g.s.jualan; if (berat || paket.visible) pose(hero, 'bawa');
         if (waktu && !tiba) { laga.update(dt); if (!misi.kini) preman.update(dt); jagaKorban(dt); kejadian.update(dt); } else laga.diam(dt); if (!waktu) misi.diam(dt); laga.poseHero(); gerakWarga(dt); gerakJadwal(dt); hadir.update(dt, bicara.aktif, ramai.tampak); $('#laga').hidden = naik || !!bis || !bolehLaga();
       }
@@ -996,7 +1007,7 @@ async function start(panas) {
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
   rupaBaru().catch(console.warn); if (!navigator.connection?.saveData) muatRumahGang(scene, renderer, world.rumahLama).then((r) => { rumahGang = r; }).catch((e) => console.warn('rumah gang lama dipakai:', e)); tanaman.then((t) => navigator.connection?.saveData || t?.susul()).catch((e) => console.warn('perabot lama dipakai:', e)); motorMenyusul().catch(console.warn); sesudahSiap();
-  window.game = { kursi: KURSI, cegat, kegiatan, satwa: hewan, hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
+  window.game = { atap, lompat, panjat, kursi: KURSI, cegat, kegiatan, satwa: hewan, hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 
 const gagal = (e) => { console.error(e); $('#muat').hidden = false; $('#muat').textContent = 'Gang gagal dimuat. Coba muat ulang halaman, atau pakai browser yang mendukung WebGL.'; };
