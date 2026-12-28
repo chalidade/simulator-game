@@ -35,7 +35,7 @@ const layar = (t) => ['layar', t];
 /** Barang di atap. di: [x, tinggi, z]. Tiap barang hanya sekali, kecuali `tiapHari`. */
 export const HARTA = [
   { id: 'dompet', di: [-11.4, 4.38, 23.6], aksi: 'Lihat dompet itu', node: (g, ambil) => ({ baris: [layar('Sebuah dompet tergeletak di atap toko. Isinya Rp180 ribu dan KTP milik tukang yang memperbaiki atap ini.')], pilihan: [
-    { t: 'Kembalikan ke pemiliknya', aksi: () => { ambil(); g.lewat(15); g.dapat(40, 'Hadiah dari tukang atap'); g.namaBaik(1); return { baris: [layar('Tukang itu bekerja di toko bawah. Dia sudah mencari dompetnya dua hari, dan memberimu Rp40 ribu.')] }; } },
+    { t: 'Kembalikan ke pemiliknya', kegiatan: 'jalan', aksi: () => { ambil(); g.lewat(15); g.dapat(40, 'Hadiah dari tukang atap'); g.namaBaik(1); return { baris: [layar('Tukang itu bekerja di toko bawah. Dia sudah mencari dompetnya dua hari, dan memberimu Rp40 ribu.')] }; } },
     { t: 'Ambil uangnya, Rp180 ribu', aksi: () => { ambil(); g.dapat(180, 'Uang dari dompet orang'); g.s.jejakKotor++; if (g.acak() < .4) g.namaBaik(-1); return { baris: [layar('Kamu mengambil uangnya dan meninggalkan dompetnya. Pemiliknya harus mengurus KTP baru.')] }; } }, { t: 'Biarkan saja' }] }) },
   { id: 'kaleng', di: [-8.9, 5.87, 31.4], aksi: 'Buka kaleng biskuit', node: (g, ambil) => ({ baris: [layar('Di ujung atap ada kaleng biskuit yang ditutup plastik. Di dalamnya ada uang Rp120 ribu dan secarik kertas.'), layar('Tulisannya: “Buat siapa pun yang berani melompat sampai ke sini.”')], selesai: () => { ambil(); g.dapat(120, 'Kaleng di atap'); } }) },
   { id: 'bola', di: [-48.6, 4.88, -5.4], aksi: 'Ambil bola itu', node: (g, ambil) => ({ baris: [layar('Bola plastik milik anak-anak lapangan. Pantas mereka sekarang main pakai botol.')], pilihan: [
@@ -60,7 +60,7 @@ export function burungKakek(g) {
 }
 export const tangkapBurung = (g) => ({ adegan: 'atap-tangkap', baris: [layar('Burungnya diam di tanganmu. Di kakinya ada cincin bertuliskan nama Kakek Darmo.')], pilihan: [
   { t: 'Bawa pulang ke Kakek', aksi: () => { g.s.burung = 'dapat'; g.kabar('Antar burungnya ke Kakek Darmo, di gang samping', 'baik'); return null; } },
-  { t: 'Jual ke penjual burung, Rp250 ribu', aksi: () => { g.s.burung = 'jual'; g.lewat(40); g.dapat(250, 'Jual burung Kakek Darmo'); g.s.jejakKotor++; g.dekat('kakek', -2); g.namaBaik(-1); return { baris: [layar(`Burungnya laku ${rp(250)}. Penjualnya bertanya siapa Darmo. Kamu bilang tidak kenal.`)] }; } }] });
+  { t: 'Jual ke penjual burung, Rp250 ribu', kegiatan: 'jalan', aksi: () => { g.s.burung = 'jual'; g.lewat(40); g.dapat(250, 'Jual burung Kakek Darmo'); g.s.jejakKotor++; g.dekat('kakek', -2); g.namaBaik(-1); return { baris: [layar(`Burungnya laku ${rp(250)}. Penjualnya bertanya siapa Darmo. Kamu bilang tidak kenal.`)] }; } }] });
 /** Untuk daftar quest dan peta. */
 export function questAtap(g, kakek) {
   const s = g.s; if (s.burung === 'cari') return { nama: 'Tangkap burung Kakek', ket: 'Lompat ke tumpukan peti di depan toko Butut, seberang gang. Lalu terus ke atap.', di: [-12.2, 12.9] };

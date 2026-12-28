@@ -119,7 +119,7 @@ export const ORANG = {
   bakso: { nama: 'Tukang bakso', warna: '#8a4a1a' }, es: { nama: 'Tukang es', warna: '#1762a8' }, risol: { nama: 'Penjual risol', warna: '#a8571a' }, warkop: { nama: 'Penjaga warung', warna: '#5b3d28' }, eceran: { nama: 'Penjual bensin', warna: '#1d6b45' }, kurir: { nama: 'Kurir', warna: '#1d6b45' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
-  polisi: { nama: 'Polisi', warna: '#5a4a2a' }, pengawas: { nama: 'Pengawas', warna: '#a8283a' }, satpam: { nama: 'Satpam', warna: '#23324a' }, staf: { nama: 'Staf telepon', warna: '#5f7287' }, copet: { nama: 'Tudung Hijau', warna: '#4d5a41' },
+  polisi: { nama: 'Polisi', warna: '#5a4a2a' }, pengawas: { nama: 'Pengawas', warna: '#a8283a' }, satpam: { nama: 'Satpam', warna: '#23324a' }, staf: { nama: 'Staf telepon', warna: '#5f7287' }, copet: { nama: 'Tudung Hijau', warna: '#4d5a41' }, jumadi: { nama: 'Jumadi', warna: '#7a4a2a' },
   kucing: { nama: 'Pak Lurah', warna: '#c4702a' },
   kamu: { nama: 'Kamu', warna: '#1b1b2a' },
   layar: { nama: '', warna: '#1b1b2a' },
