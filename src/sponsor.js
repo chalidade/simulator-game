@@ -17,7 +17,7 @@ export const SLOT = {
   'papan-jalan-tikus': { jenis: 'papan', di: [-64.2, 0, -50], putar: Math.PI / 2, ukuran: [4.4, 2.2], parodi: parodi('Dompet Tipis', 'Saldo Anda aman, karena kosong', '#6b5aa8') },
   'papan-pasar-lama': { jenis: 'papan', di: [64.4, 0, 80.6], putar: 0, ukuran: [4.4, 2.2], parodi: parodi('Sabun Kinclong Tipis', 'Noda hilang, baju ikut tipis') },
   'papan-tepi-kali': { jenis: 'papan', di: [30, 0, -114.6], putar: 0, ukuran: [4.4, 2.2], parodi: parodi('Kursus Pasti Bisa', 'Syarat dan ketentuan berlaku', '#2f7d76') },
-  'poster-halte': { jenis: 'panel', di: [33.4, 1.35, .32], putar: 0, ukuran: [1.0, 1.5], parodi: parodi('Sinyal Sebatang', 'Jernih di dekat jendela', '#b3264a') },
+  'poster-halte': { jenis: 'panel', di: [34.9, 2.195, -.16], putar: 0, ukuran: [1.94, 1.03], parodi: parodi('Sinyal Sebatang', 'Jernih di dekat jendela', '#b3264a') },
   'papan-spbu': { jenis: 'panel', di: [-84, 5.15, 2.6], putar: 0, ukuran: [7.2, 1.0], tiang: 4.7, parodi: parodi('SPBU Antre Jaya', 'Mulai dari nol, ya, sabarnya', '#1f6b4a', '#ffc914') },
   'spanduk-gang': { jenis: 'panel', di: [3.7, 2.35, -.12], putar: 0, ukuran: [2.8, .7], parodi: parodi('Jamu Besok Sembuh', 'Kalau belum, besoknya lagi', '#1d7d4c') },
   'papan-bus': { jenis: 'panel', di: [104, 3.55, 53.2], putar: 0, ukuran: [6.4, .85], parodi: parodi('PO Sampai Juga', 'Jamnya tidak kami janjikan', '#c9302c') },

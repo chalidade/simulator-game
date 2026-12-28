@@ -28,9 +28,10 @@ export function buatHadir({ warga, hero, bebas, dalamKamar, duduk, dodiDiLuar, b
   const jauh = new Set(), ada = new Map();      // id ke { semula, mode: 'bicara' | 'tunggu' | 'pergi', t, arah }
   const didalam = (q) => q.x < -1.75 && q.x > -4.7 && q.z > -26.9 && q.z < -24.3;
   function datang(id, x, z, h, mode) {
-    const p = warga[id], a = ada.get(id); if (!a) { ada.set(id, { semula: { x: p.position.x, z: p.position.z, h: p.heading, tampak: p.object.visible, duduk: p.state === 'sitting' }, mode, t: 0 }); if (p.state === 'sitting') p.leave(); p.state = 'free'; } else Object.assign(a, { mode, t: 0 });
+    const p = warga[id], a = ada.get(id); if (!a) { const t = p.state === 'sitting' && p.seat ? p.seat.position : p.position; ada.set(id, { semula: { x: t.x, z: t.z, h: p.heading, tampak: p.object.visible, duduk: p.state === 'sitting' }, mode, t: 0 }); if (p.state === 'sitting') p.leave(); p.state = 'free'; } else Object.assign(a, { mode, t: 0 });
     p.tamu = true; p.position.set(x, tinggi(x, z), z); p.heading = h; p.object.visible = true; for (const c of p.object.children) c.visible = true; if (id === 'dodi') dodiDiLuar(true);
   }
+  // yang duduk disimpan letak kursinya, bukan letak badannya: badannya sedikit di depan kursi, jadi tiap pulang dia bergeser maju
   function pulang(id) { const p = warga[id], { semula: s } = ada.get(id); ada.delete(id); p.tamu = false; p.move(0, 0); p.object.visible = s.tampak; p.position.set(s.x, 0, s.z); p.heading = s.h; if (s.duduk) duduk(id, s.x, s.z, s.h); if (id === 'dodi') dodiDiLuar(false); }
   return {
     ada,

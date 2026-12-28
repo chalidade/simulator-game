@@ -28,6 +28,7 @@ export const GEDUNG = [
   { nama: 'kantor-lurah', x: -88, z: 27, putar: U, s: 1 },
   { nama: 'masjid-kampung', x: -26, z: -68, putar: 0, s: 1 },
   { nama: 'rental-mobil', x: 50.3, z: -5.2, putar: 0, s: 1 },
+  { nama: 'halte-bis', x: 36, z: 1.05, putar: 0, s: 1 },
   { nama: 'gerobak-bakso', x: 5.2, z: 1.15, putar: 0, s: 1 },
   { nama: 'gerobak-nasi-goreng', x: 16.4, z: 14.4, putar: U, s: 1 },
   // penjual di jalan yang jauh dari pasar dan warung, lihat jajanan.js
@@ -47,7 +48,7 @@ export const TEMBOK = [
 /** Yang detail diunduh pada jarak MUAT, dan baru dihapus pada jarak LEPAS supaya tidak bolak-balik di batasnya. */
 export const MUAT = HP ? 45 : 70, LEPAS = HP ? 62 : 100;
 /** Gerobak dan lapak kecil baru terlihat bedanya dari dekat. */
-const KECIL = { muat: 35, lepas: 50 }, kecil = new Set(['gerobak-es', 'gerobak-bakso', 'gerobak-nasi-goreng', 'stand-teh', 'booth-risol', 'kios-kopi']);
+const KECIL = { muat: 35, lepas: 50 }, kecil = new Set(['halte-bis', 'gerobak-es', 'gerobak-bakso', 'gerobak-nasi-goreng', 'stand-teh', 'booth-risol', 'kios-kopi']);
 
 const keKota = ({ x, z, putar, s }, daftar) => {
   const c = Math.round(Math.cos(putar)), d = Math.round(Math.sin(putar));

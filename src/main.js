@@ -238,7 +238,7 @@ async function start(panas) {
   const POS_HANSIP = [-1.75, 2.75, .5]; let idaDi = '';
   const stiker = buatStiker(scene, gambarStiker());
   // poster tingkat lima: di mulut gang dan di halte
-  const poster = new THREE.Group(); poster.visible = false; scene.add(poster); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), gambarPoster()); for (const [x, y, z, h] of [[-2.35, 1.55, .03, 0], [33.4, 1.35, .28, 0]]) { const p = m.clone(); p.position.set(x, y, z); p.rotation.y = h; poster.add(p); } }
+  const poster = new THREE.Group(); poster.visible = false; scene.add(poster); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), gambarPoster()); for (const [x, y, z, h] of [[-2.35, 1.55, .03, 0], [37.6, 2.2, -.15, 0]]) { const p = m.clone(); p.position.set(x, y, z); p.rotation.y = h; poster.add(p); } }
   /** Orang yang menunggu di titik cerita. Mereka menghadap ke tempat pemain akan berdiri. */
   const tamu = []; let tamuKini = '', menitTamu = -1;
   function aturTamu() {
@@ -522,15 +522,18 @@ async function start(panas) {
     return null;
   }
   for (const t of Object.values(TEMPAT)) if (t.tahu) benda.push({ r: 3.2, berat: 1.2, di: () => V(t.di[0], 0, t.di[1]), aksi: () => (g.s.buron && t === TEMPAT.terminal ? 'Naik bus malam' : g.s.buron && t === TEMPAT.layanan ? 'Datangi pos polisi' : `Lihat ${t.nama}`), node: () => (g.s.buron && t === TEMPAT.terminal ? DIALOG.kabur(g) : g.s.buron && t === TEMPAT.layanan ? DIALOG.serah(g) : DIALOG.tempat(g, t.tahu)) });
+  /** Pemain menghadap orangnya. Yang tidak punya badan di kota dianggap berdiri di titiknya. */
+  const menghadap = (b, p) => { const q = warga[b.siapa]?.object.visible ? warga[b.siapa].position : p, x = q.x - hero.position.x, z = q.z - hero.position.z, d = Math.hypot(x, z); return d < .5 || (x * Math.sin(hero.heading) + z * Math.cos(hero.heading)) / d > .1; };
   function terdekat() {
     if (bis) return pilihanBis(); const cb = misi.kini?.id !== 'dodi' && bisDekat();
     if (cb) return { aksi: `Naik bis rute ${cb.rute.nama}`, siapa: 'kernet', node: () => { cb.henti = Math.max(cb.henti, 4); return DIALOG.bis(g, cb.rute, lokasi(cb.berikut.id).nama, (x) => naikBis(cb, x)); } };
     if (!naik && hero.position.y > 2.4 && !diMarkas(hero.position.x)) return atap.pilihan();
     const m = pilihanMotor(); if (naik || m) return m;
     const pm = misi.pilihan(); if (pm || misi.tegang) return pm;
-    const pk = parkirDekat(); let best = null, skor = 1e9; if (pk && hero.state === 'free') { best = { aksi: pk.i >= 100 ? 'Lihat mobil ini' : 'Lihat motor ini', node: () => DIALOG.parkir(g, pk, () => saksiDi(pk.x, pk.z)) }; skor = jarakKe(pk.x, pk.z) + .1; }
+    const pk = parkirDekat(); let best = null, skor = 1e9, orang = null, skorOrang = 1.9; if (pk && hero.state === 'free') { best = { aksi: pk.i >= 100 ? 'Lihat mobil ini' : 'Lihat motor ini', node: () => DIALOG.parkir(g, pk, () => saksiDi(pk.x, pk.z)) }; skor = jarakKe(pk.x, pk.z) + .1; }
     for (const b of benda) { const p = b.di(); if (!p) continue; const d = Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (d > b.r) continue;
-      const a = Math.atan2(p.x - hero.position.x, p.z - hero.position.z) - hero.heading, n = d + (1 - Math.cos(a)) * .35 + (typeof b.berat === 'function' ? b.berat() : b.berat ?? 0); if (n < skor) { skor = n; best = b; } }
+      const a = Math.atan2(p.x - hero.position.x, p.z - hero.position.z) - hero.heading, n = d + (1 - Math.cos(a)) * .35 + (typeof b.berat === 'function' ? b.berat() : b.berat ?? 0); if (b.siapa && !b.kursi && n < skorOrang && menghadap(b, p)) { skorOrang = n; orang = b; } if (n < skor) { skor = n; best = b; } }
+    if (best?.kursi && orang) return orang;      // ada orang yang sedang dihadapi: bicara dulu, duduknya kalau membelakangi dia
     if (best && skor < 1.6) return best; const cm = hero.state === 'free' && !g.penuh() && !g.s.ojek && !kejar && cegat.dekat(); if (cm) return cegat.pilihan(cm);
     return pembeli() ?? best ?? pilihanLaga();
   }
@@ -738,7 +741,7 @@ async function start(panas) {
   }
   /** Jam dilompati: perlihatkan yang dikerjakan. Mengembalikan false kalau harus memakai layar gelap biasa. */
   async function lompatWaktu(teks, dari, ke, lain) {
-    if (naik || bis || laga.panas || kejar || g.s.tamat) return false; const j = lain?.pendek ? lain.ada === undefined ? kegiatanPendek(teks) : lain.ada : jenisKegiatan(teks, lain); if (!j) return false; const n = (g.s.tonton ??= {})[j] ?? 0; if (!await kegiatan.putar(j, { dari, ke, kali: n })) return false; g.s.tonton[j] = n + 1; return true;
+    if (naik || bis || laga.panas || kejar || g.s.tamat) return false; const j = lain?.pendek ? lain.ada === undefined ? kegiatanPendek(teks) : lain.ada : jenisKegiatan(teks, lain); if (!j) return false; const n = (g.s.tonton ??= {})[j] ?? 0; if (!await kegiatan.putar(j, { dari, ke, kali: n, teks })) return false; g.s.tonton[j] = n + 1; return true;
   }
   const mainkan = Object.assign(async (daftar) => { const s = sibuk; sibuk = true; keys.clear(); hero.move(0, 0); await adegan.putar(daftar); sibuk = s; }, { di: () => adegan.di });
   const teleponRumah = buatTeleponRumah({ mainkan, hero, props, cahayaLangit: sky.light });

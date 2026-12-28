@@ -61,9 +61,9 @@ export const diperiksa = (g, jawab) => ({
 export const bukaKomputer = (g, pilih) => { const u = g.pinjaman(); return {
   baris: [layar('Komputernya terbuka. Di layar ada data 41.208 orang yang berutang, lengkap dengan foto dan nomor keluarganya.'), layar(u ? `Namamu juga ada. Sisa utangmu ${rp(u[1])}.` : 'Namamu juga ada, padahal kamu tidak punya utang di sini.'), layar('Waktumu tinggal sedikit. Kamu cuma bisa melakukan satu hal.')],
   pilihan: [
-    { t: 'Salin semuanya sebagai bukti', aksi: () => ({ baris: [layar('Semua data tersalin. Tapi alarm menyala. Cepat keluar!')], selesai: () => pilih('salin') }) },
-    { t: u ? 'Hapus utangku, dan sebanyak yang sempat' : 'Hapus sebanyak yang sempat', aksi: () => ({ baris: [layar('Data utang itu terhapus satu per satu.'), layar('Alarm menyala. Cepat keluar!')], selesai: () => pilih('hapus') }) },
-    { t: `Kirim ke penawar, dapat ${rp(MARKAS.uang)}`, aksi: () => ({ baris: [layar('Di komputer itu ada pesan dari orang yang mau membeli data. Kamu mengirimkannya.'), layar('Sekarang data empat puluh satu ribu orang ada di tangan penipu lain. Alarm menyala. Cepat keluar!')], selesai: () => pilih('jual') }) },
+    { t: 'Salin semuanya sebagai bukti', aksi: () => ({ adegan: 'kisah-data-salin', baris: [layar('Semua data tersalin. Tapi alarm menyala. Cepat keluar!')], selesai: () => pilih('salin') }) },
+    { t: u ? 'Hapus utangku, dan sebanyak yang sempat' : 'Hapus sebanyak yang sempat', aksi: () => ({ adegan: 'kisah-data-hapus', baris: [layar('Data utang itu terhapus satu per satu.'), layar('Alarm menyala. Cepat keluar!')], selesai: () => pilih('hapus') }) },
+    { t: `Kirim ke penawar, dapat ${rp(MARKAS.uang)}`, aksi: () => ({ adegan: 'kisah-data-jual', baris: [layar('Di komputer itu ada pesan dari orang yang mau membeli data. Kamu mengirimkannya.'), layar('Sekarang data empat puluh satu ribu orang ada di tangan penipu lain. Alarm menyala. Cepat keluar!')], selesai: () => pilih('jual') }) },
   ],
 }; };
 

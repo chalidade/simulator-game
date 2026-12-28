@@ -6,9 +6,10 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { buka, tulis } from './glb-ringan.mjs';
 
+// muka: letak tembok sampingnya. Benda yang menempel di luarnya (AC, meteran, tangga, pipa) dibuang seluruhnya, supaya tidak tersisa potongannya.
 // lantai: tinggi lantai dalamnya di berkas asli, jadi permukaan jalan di game. bawah: yang lebih rendah dari ini di depan tembok dibuang.
 // sisi, samping: tangga, tong, dan pipa di sisi rumah dibuang sampai setinggi ini, karena di gang rumahnya berimpitan.
-export const RUMAH = { 'rumah-gang-bata': { lantai: .24, bawah: 1.75, sisi: 1.8, samping: 2.4 }, 'rumah-gang-kayu': { lantai: .14, bawah: 1.7, sisi: 1.78, samping: 4.4 }, 'rumah-gang-warung': { lantai: .14, bawah: .72, sisi: 1.9, samping: 3, tutup: true } };
+export const RUMAH = { 'rumah-gang-bata': { muka: 1.75, lantai: .24, bawah: 1.75, sisi: 1.8, samping: 2.4 }, 'rumah-gang-kayu': { muka: 1.75, lantai: .14, bawah: 1.7, sisi: 1.78, samping: 4.4 }, 'rumah-gang-warung': { muka: 1.85, lantai: .14, bawah: .72, sisi: 1.9, samping: 3, tutup: true } };
 const MAJU = .2, PENDEK = .52, BUANG = /^(Leaf2?|Goods|Toples|Permen|Renceng)$/;
 
 /** Buang titik yang tidak dipakai lagi. Bentuknya tidak disederhanakan: atap sengnya setipis kertas dan akan bolong. */
@@ -29,6 +30,7 @@ for (const [nama, a] of Object.entries(RUMAH)) {
       const semua = (k, uji) => [0, 1, 2].every((q) => { const i = idx[k + q] * 3; return uji(P[i], P[i + 1], P[i + 2]); });
       for (let k = 0; k < idx.length; k += 3) {
         if (b.name === 'Polos' && (nama === 'rumah-gang-bata' && semua(k, (x, y, z) => z > .22) || a.tutup && semua(k, (x, y, z) => x < .15 && z > .05 && y > .9))) continue;      // tali pot gantung dan stoples dagangan
+        if ((b.name === 'Polos' || b.name === 'Wood' && nama === 'rumah-gang-kayu') && semua(k, (x, y, z) => x > a.muka - .005 && y < 3.7 && z < 0)) continue;
         if (semua(k, (x, y) => y < a.lantai + .02) || semua(k, (x, y, z) => z > MAJU && y < a.bawah + a.lantai) || semua(k, (x, y, z) => Math.abs(x) > a.sisi && y < a.samping)) continue; sisa.push(idx[k], idx[k + 1], idx[k + 2]);
       }
       if (!sisa.length) continue; const pos = [], war = [];

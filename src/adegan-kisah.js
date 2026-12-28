@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mainkanData } from './adegan-data.js';
 import { bahanFoto } from './bahan.js';
 import { bungkuk, pegangPipih, pose } from './people.js';
 import { tinggi } from './peta.js';
@@ -9,6 +10,9 @@ import { gerobakKosong } from './usaha.js';
 const { sin, cos, PI, max, min, floor, abs } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** Kalimatnya tulisan saja, tanpa suara: satu untuk tiap potongan. */
 export const KATA_KISAH = {
+  'data-salin': ['Ruang pengawas kosong. Kamu duduk dan membuka laptopnya.', 'Sandinya benar. Semua nama peminjam ada di sini.', 'Kamu memasang flashdisk.', 'Pengawas lewat di balik kaca. Datanya belum selesai disalin.', 'Selesai! Kamu mencabut flashdisknya, lalu alarm menyala.'],
+  'data-hapus': ['Ruang pengawas kosong. Kamu duduk dan membuka laptopnya.', 'Sandinya benar. Semua nama peminjam ada di sini.', 'Kamu memilih semua nama, lalu menekan hapus.', 'Pengawas lewat di balik kaca. Namanya hilang satu per satu.', 'Selesai! Tidak lama kemudian alarm menyala.'],
+  'data-jual': ['Ruang pengawas kosong. Kamu duduk dan membuka laptopnya.', 'Sandinya benar. Semua nama peminjam ada di sini.', 'Ada orang yang mau membeli data ini. Kamu mengirimkannya.', 'Pengawas lewat di balik kaca. Datanya masih dikirim.', 'Uangnya masuk. Tidak lama kemudian alarm menyala.'],
   borgol: ['Tidak ada jalan keluar lagi. Kamu mengangkat tangan.', 'Polisi memborgol tanganmu di belakang.', 'Kamu dibawa ke kantor polisi.'],
   kepung: ['Warga mengepungmu dari segala arah.', 'Kamu melindungi kepalamu.', 'Seorang warga menahan yang lain supaya kamu tidak dipukuli.'],
   ronda: ['Kamu disuruh duduk, dan tidak boleh pulang dulu.', 'Mereka bergantian menasihatimu.'],
@@ -223,9 +227,10 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
     const p = salin(hero, s), hp = ponsel(), kilat = new THREE.PointLight('#fff', 0, 3, 1.4); p.object.add(hp); kilat.position.set(0, 1.25, -.4); s.add(kilat); letak(p, 0, -.12, PI); let t = 0; L().gerak = (dt) => { t += dt; p.move(0, 0); p.update(dt); kilat.intensity = t < 3.6 && t % 1.1 < .1 ? 7 : 0; }; L().pasca = () => { bungkuk(p, t < 3.8 ? .3 : .1); pose(p, 'rekam'); pegangPipih(p, 'Right', hp, .02, .06); };
     return [{ lama: 3.6, teks: T('tas-foto', 0), hitam: .4, dari: [1.25, 1.85, .7], ke: [1.05, 1.75, .5], lihat: [0, 1.02, -.5], fov: [56, 50], rasa: rasa([p, 'cemas', .7, V(0, .7, -.75)]) }, { lama: 2.6, teks: T('tas-foto', 1), dari: [-.65, 1.5, -1.25], ke: [-.5, 1.48, -1.1], lihat: [0, 1.4, -.1], fov: [42, 38], rasa: rasa([p, 'kaget', .9, V(2, 1.4, 1)]) }];
   }
+  const data = (pilihan) => mainkanData(pilihan, { L, salin, letak, duduk, ruang, taruh, kotak, cat, hero, warga, rasa, T: (n) => T(`data-${pilihan}`, n) });
   const isi = {
     borgol, kepung, ronda, gerebek, usir, kunti, ketuk, rusak, banjir, 'banjir-bantu': menggendong, 'banjir-sendiri': selamatkan, 'banjir-gerobak': () => gerobakBanjir(), slot, 'slot-temani': slotTemani, 'dodi-kosong': dodiKosong, 'dodi-terminal': dodiTerminal,
-    bocor, setoran, stoples: () => warung(false), pecah: () => warung(true), rapat, penagihan, 'tagih-bongkar': bongkar, 'tagih-ikut': () => gerobakBanjir('tagih-ikut'), 'tagih-pergi': pergiSubuh, saksi, 'tas-foto': tasFoto,
+    bocor, setoran, stoples: () => warung(false), pecah: () => warung(true), rapat, penagihan, 'tagih-bongkar': bongkar, 'tagih-ikut': () => gerobakBanjir('tagih-ikut'), 'tagih-pergi': pergiSubuh, saksi, 'tas-foto': tasFoto, 'data-salin': () => data('salin'), 'data-hapus': () => data('hapus'), 'data-jual': () => data('jual'),
   };
   return Object.fromEntries(Object.entries(isi).map(([k, f]) => [`kisah-${k}`, () => f().map((q) => ({ ...(L().latar ? L().gelapkan : L().menit < 330 || L().menit > 1100) && !q.luar && { cahaya: 1.6 }, ...q }))]));
 }

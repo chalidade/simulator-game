@@ -30,7 +30,7 @@ export const STIKER = [
   [40, 1.45, 80.42, S, 'Terdaftar dan diawasi. Tidak ditulis diawasi siapa.'],
   [-95.73, 1.45, 31, T, 'Saya cuma pinjam buat ongkos melamar kerja. Kerjanya menagih.'],
   [-56.3, 1.45, 46.77, U, 'Harga cabai turun, stikernya tidak.'],
-  [36, 1.45, .27, S, 'Bisnya lama datang. Cukup untuk mengisi formulirnya.'],
+  [38.95, 1.45, 2.08, S, 'Bisnya lama datang. Cukup untuk mengisi formulirnya.'],
   [112, 1.45, 45.97, U, 'Selamat datang di kota. Kami sudah menunggu.'],
   [-90, 1.45, -105.52, U, 'Air naik sampai sini. Stikernya ditempel lagi sebelum lantainya kering.'],
   [34.72, 1.45, -105.39, U, 'Kalau kamu baca ini, kamu orang kedua yang menyobek di sini. Terima kasih, siapa pun.'],
