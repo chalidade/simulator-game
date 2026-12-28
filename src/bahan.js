@@ -211,6 +211,7 @@ export class Builder {
 }
 
 // Foto permukaan asli dari folder permukaan/, dipasang di atas gambar tangan begitu selesai diunduh. Angkanya lebar satu foto dalam meter dan kuatnya relief.
+export const fotoSiap = {};      // jenis: { map, normalMap, roughnessMap } begitu terpasang; dipakai juga oleh panggung video
 const FOTO = { aspal: [2.6, 1], ground: [3, .9], paving: [1.35, 1], plaster: [2.4, .8], brick: [1.7, 1], zinc: [1.5, 1], genteng: [1.9, 1], wood: [1.6, .8], rumput: [2.8, 1], tile: [2.4, .6] };
 /** Mengganti gambar tangan di semua Builder dengan foto: warna, relief, celah, dan kasar. `siap(tekstur)` dipanggil sebelum dipasang. */
 export async function pasangFoto(siap = async () => {}) {
@@ -218,12 +219,16 @@ export async function pasangFoto(siap = async () => {}) {
   for (const [k, [lebar, relief]] of Object.entries(FOTO)) {
     const m = [...semuaBuilder].map((b) => b.mats[k]).filter(Boolean); if (!m.length) continue;
     const gambar = await Promise.all([ambil(`${k}-warna`, true), ambil(`${k}-relief`), ambil(`${k}-kasar`)]); for (const t of gambar) { t.repeat.setScalar(SCALE[k] / lebar); await siap(t); }
-    const [map, normalMap, roughnessMap] = gambar, lama = new Set();
+    const [map, normalMap, roughnessMap] = gambar, lama = new Set(); fotoSiap[k] = { map, normalMap, roughnessMap, relief };
     for (const q of m) { if (q.map) lama.add(q.map); Object.assign(q, { map, bumpMap: null, roughness: 1, roughnessMap, ...(q.ringan ? {} : { normalMap, aoMap: roughnessMap }) }); if (!q.ringan) q.normalScale.setScalar(relief); q.needsUpdate = true; }
     for (const t of lama) t.dispose();
   }
 }
 
+/** Balok yang gambarnya mengikuti ukuran sebenarnya. */
+export const papanFoto = (jenis, l, t, d) => { const g = new THREE.BoxGeometry(l, t, d), p = g.attributes.position, n = g.attributes.normal, s = SCALE[jenis]; for (let i = 0; i < p.count; i++) { const x = Math.abs(n.getX(i)) > .5, y = Math.abs(n.getY(i)) > .5; g.attributes.uv.setXY(i, (x ? p.getZ(i) : p.getX(i)) / s, (y ? p.getZ(i) : p.getY(i)) / s); } return g; };
+/** Bahan dari foto permukaan, diberi warna. Kalau fotonya belum ada, warnanya saja. */
+export const bahanFoto = (jenis, warna, lain = {}) => { const f = fotoSiap[jenis]; return new THREE.MeshStandardMaterial({ color: warna, roughness: f ? 1 : .85, ...(f ? { map: f.map, normalMap: f.normalMap, roughnessMap: f.roughnessMap, normalScale: new THREE.Vector2(1, 1).multiplyScalar(f.relief * (jenis === 'plaster' ? .35 : 1)) } : {}), ...lain }); };
 /** Text on a flat board. */
 export function board(w, h, draw, res = 256) {
   const [c, g] = makeCanvas(Math.round(w * res), Math.round(h * res));

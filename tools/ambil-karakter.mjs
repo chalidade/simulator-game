@@ -22,6 +22,7 @@ try {
   // salinan ringan untuk warga: hanya yang sudah ada di folder karakter/
   for (const f of readdirSync(join(akar, 'karakter'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(akar, 'karakter', f), f, 3e6);
   for (const f of readdirSync(join(akar, 'perabot'))) ambil(join(dir, f.endsWith('.glb') ? 'assets' : '.', f), join(akar, 'perabot', f), f, 3e6);
+  for (const f of readdirSync(join(akar, 'pemeran'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/film' : '.', f), join(akar, 'pemeran', f), f, 4e6);
   // kendaraan: salinan ringannya dibuat di sini, dan hanya kalau berkas aslinya berubah
   const catatan = join(akar, 'vendor/kendaraan-asal.json'), asal = JSON.parse(readFileSync(catatan));
   for (const nama of Object.keys(asal)) {

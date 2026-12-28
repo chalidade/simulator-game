@@ -65,7 +65,7 @@ void main(){vec2 t=titik;vec3 c=texture2D(isi,u+vec2(-2.*t.x,0.)).rgb+texture2D(
   c+=2.*(texture2D(isi,u-t).rgb+texture2D(isi,u+t).rgb+texture2D(isi,u+vec2(t.x,-t.y)).rgb+texture2D(isi,u-vec2(t.x,-t.y)).rgb);gl_FragColor=vec4(c/12.*kuat,1.);}`;
 
 const AKHIR = `varying vec2 u;uniform sampler2D gambar;uniform sampler2D teduh;uniform sampler2D pantul;uniform sampler2D pendar;
-uniform float adaTeduh,adaPantul,kuatPendar,cahaya,malam,laju,detik;uniform mat4 kembali,lalu;uniform vec4 pusat;uniform vec3 atas;${DALAM}
+uniform float adaTeduh,adaPantul,kuatPendar,cahaya,malam,laju,detik,buka,fokus;uniform mat4 kembali,lalu;uniform vec4 pusat;uniform vec3 atas;${DALAM}
 vec3 netral(vec3 c){const float S=.8-.04,D=.15;float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<S)return c;
   float d=1.-S,n=1.-d*d/(p+d-S);c*=n/p;float g=1.-1./(D*(p-n)+1.);return mix(c,vec3(n),g);}
 void main(){
@@ -74,6 +74,12 @@ void main(){
     vec4 w=kembali*vec4(vec3(u,d)*2.-1.,1.);w/=w.w;vec4 q=lalu*w;vec2 g=(u-(q.xy/q.w*.5+.5))*laju;g*=min(1.,.045/max(length(g),1e-5));
     g*=smoothstep(pusat.w,pusat.w*1.5,distance(w.xyz,pusat.xyz));
     if(dot(g,g)>1e-7){float o=derau(gl_FragCoord.xy)-.5;c=vec3(0.);for(int i=0;i<8;i++)c+=min(texture2D(gambar,u+g*((float(i)+.5+o)/8.-.5)).rgb,vec3(8.));c/=8.;}
+  }
+  if(buka>0.){                                    // fokus lensa: yang di luar jarak fokusnya melebur
+    float j=jarak(u),k=min(.018,abs(1./j-1./fokus)*buka),jumlah=1.;float o=derau(gl_FragCoord.xy)*6.2831853;
+    for(int i=0;i<28;i++){float a=float(i)*2.3999632+o,q=sqrt((float(i)+.5)/28.)*.018;vec2 p=u+vec2(cos(a)*lensa.y/lensa.x,sin(a))*q;float z=jarak(p),b=min(.018,abs(1./z-1./fokus)*buka);
+      float w=smoothstep(q-.0015,q+.0015,z<j-.05?b:min(b,k));c+=min(texture2D(gambar,p).rgb,vec3(6.))*w;jumlah+=w;}
+    c/=jumlah;
   }
   if(adaTeduh>.5){float a=texture2D(teduh,u).r,l=dot(c,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(1.2,4.,l));c*=mix(vec3(a),vec3(1.),(1.-a)*vec3(.1,.04,0.));}
   if(adaPantul>.5&&s.a<.985){
@@ -101,7 +107,7 @@ export function buatLensa(renderer) {
   const D = { dalam: utama.depthTexture, lensa };
   const teduh = olah(TEDUH, { ...D, titik: V2() }), halus = olah(HALUS, { isi: null, arah: V2() }), pantul = olah(PANTUL, { ...D, gambar: utama.texture, atas, riak: 0, waktu: 0 });
   const terang = olah(TERANG, { isi: utama.texture, titik: V2(), ambang: 1 }), turun = olah(TURUN, { isi: null, titik: V2() }), naik = olah(NAIK, { isi: null, titik: V2(), kuat: 1 }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
-  const akhir = olah(AKHIR, { ...D, gambar: utama.texture, teduh: ao1.texture, pantul: cermin.texture, pendar: pendar[0].texture, adaTeduh: 0, adaPantul: 0, kuatPendar: 0, cahaya: 1, malam: 0, laju: 0, detik: 0, kembali: new THREE.Matrix4(), lalu: new THREE.Matrix4(), pusat: new THREE.Vector4(), atas });
+  const akhir = olah(AKHIR, { ...D, gambar: utama.texture, teduh: ao1.texture, pantul: cermin.texture, pendar: pendar[0].texture, adaTeduh: 0, adaPantul: 0, kuatPendar: 0, cahaya: 1, malam: 0, laju: 0, detik: 0, buka: 0, fokus: 1, kembali: new THREE.Matrix4(), lalu: new THREE.Matrix4(), pusat: new THREE.Vector4(), atas });
   const ukuran = V2(), kini = V2(), lalu = new THREE.Matrix4(); let adaLalu = false, detik = 0;
 
   function atur(w, h) {
@@ -113,8 +119,8 @@ export function buatLensa(renderer) {
   const alat = {
     tingkat: 2, target: utama, lompat() { adaLalu = false; },
     siap() { renderer.getDrawingBufferSize(ukuran); atur(ukuran.x, ukuran.y); },
-    /** ket: { malam 0..1, basah 0..1, hujan 0..1, laju 0..1, pusat: Vector3, jari, dt } */
-    gambar(scene, camera, { malam = 0, basah = 0, hujan = 0, laju = 0, pusat = null, jari = 2, dt = .016 } = {}) {
+    /** ket: { malam 0..1, basah 0..1, hujan 0..1, laju 0..1, pusat: Vector3, jari, dt, fokus: jarak yang tajam dalam meter, buka: kuatnya kabur } */
+    gambar(scene, camera, { malam = 0, basah = 0, hujan = 0, laju = 0, pusat = null, jari = 2, dt = .016, fokus = 0, buka = 0 } = {}) {
       if (!alat.tingkat) { renderer.render(scene, camera); return; }
       alat.siap(); const penuh = alat.tingkat > 1; titipBasah.value = penuh ? 1 : 0;
       renderer.setRenderTarget(utama); renderer.render(scene, camera); titipBasah.value = 0; const info = renderer.info.autoReset; renderer.info.autoReset = false;
@@ -128,7 +134,7 @@ export function buatLensa(renderer) {
       terang.uniforms.ambang.value = 1.25 - .45 * malam; terang.uniforms.titik.value.set(1 / kini.x, 1 / kini.y); ke(pendar[0], terang);
       for (let i = 1; i < pendar.length; i++) { const q = pendar[i - 1]; turun.uniforms.isi.value = q.texture; turun.uniforms.titik.value.set(1 / q.width, 1 / q.height); ke(pendar[i], turun); }
       for (let i = pendar.length - 1; i > 0; i--) { const q = pendar[i]; naik.uniforms.isi.value = q.texture; naik.uniforms.titik.value.set(.5 / q.width, .5 / q.height); naik.uniforms.kuat.value = .85; ke(pendar[i - 1], naik, false); }
-      A.adaTeduh.value = penuh ? 1 : 0; A.adaPantul.value = penuh && basah > .02 ? 1 : 0; A.kuatPendar.value = .16 + .13 * malam; A.cahaya.value = renderer.toneMappingExposure * (1 + .2 * malam); A.malam.value = malam; A.detik.value = detik;
+      A.adaTeduh.value = penuh ? 1 : 0; A.adaPantul.value = penuh && basah > .02 ? 1 : 0; A.kuatPendar.value = .16 + .13 * malam; A.cahaya.value = renderer.toneMappingExposure * (1 + .2 * malam); A.malam.value = malam; A.buka.value = penuh && fokus ? buka : 0; A.fokus.value = fokus || 1; A.detik.value = detik;
       const vp = A.kembali.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).clone(); A.kembali.value.invert(); A.lalu.value.copy(lalu); lalu.copy(vp);
       A.laju.value = penuh && adaLalu && pusat ? laju * Math.min(2, .02 / Math.max(dt, .004)) : 0; if (pusat) A.pusat.value.set(pusat.x, pusat.y + .8, pusat.z, jari); adaLalu = true;
       ke(null, akhir); renderer.shadowMap.enabled = bayang; renderer.info.autoReset = info;

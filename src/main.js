@@ -812,7 +812,7 @@ async function start(panas) {
     lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1 });
   }
   const frame = (now) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = (genap = !genap); if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar
+    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = (genap = !genap); if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar
     if (main && document.visibilityState === 'visible') { hitung++; if (dt > .024) lambat++; if (hitung === 90) { if (lambat > 55 && detail > .7) ringankan(); hitung = lambat = 0; } }
   };
   // siang hari lampu-lampunya dimatikan penuh; siapkan juga versi malamnya supaya sore nanti tidak tersendat
