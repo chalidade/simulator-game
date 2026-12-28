@@ -14,13 +14,13 @@ await rm(at('dist/'), { recursive: true, force: true });
 const js = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, minify: true, format: 'esm', write: false });
 const kode = js.outputFiles[0].text, namaKode = `main.js?v=${sidik(kode)}`; await tulis('main.js', kode);      // namanya tetap, supaya halaman yang masih tersimpan di browser tidak kehilangan kodenya sesudah terbit baru
 
-// aset: [folder, sisi gambar terpanjang di HP]
-const ASET = [['karakter', 1024], ['pemeran', 1024], ['bis', 1024], ['motor', 512], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['deret', 256], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512]], ukuran = { penuh: 0, hp: 0, suara: 0 }, sidikan = { penuh: {}, hp: {} }, antre = [];
-for (const [d, sisi] of ASET) for (const f of await readdir(at(`${d}/`))) {
+// aset: [folder, sisi gambar terpanjang di HP, mutu gambarnya di HP]
+const ASET = [['karakter', 1024], ['pemeran', 1024], ['bis', 1024], ['motor', 512], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['deret', 256], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512], ['muat', 1280, 62]], ukuran = { penuh: 0, hp: 0, suara: 0 }, sidikan = { penuh: {}, hp: {} }, antre = [];
+for (const [d, sisi, mutu] of ASET) for (const f of await readdir(at(`${d}/`))) {
   const p = `${d}/${f}`, jenis = f.split('.').at(-1); if (!['glb', 'webp', 'jpg'].includes(jenis)) continue;
   antre.push(async () => {
     const b = await baca(p); let penuh = b, hp = b;
-    if (jenis === 'glb') [penuh, hp] = [await mampatkan(b), await mampatkan(b, sisi)]; else if (p.endsWith('.hdr.jpg')) hp = await kecilkanLangit(b, 2048); else hp = await kecilkan(b, sisi) ?? b;
+    if (jenis === 'glb') [penuh, hp] = [await mampatkan(b), await mampatkan(b, sisi)]; else if (p.endsWith('.hdr.jpg')) hp = await kecilkanLangit(b, 2048); else hp = await kecilkan(b, sisi, mutu) ?? b;
     sidikan.penuh[p] = sidik(penuh); sidikan.hp[p] = sidik(hp);
     ukuran.penuh += await tulis(p, penuh); ukuran.hp += await tulis(`hp/${p}`, hp);
   });
@@ -52,6 +52,8 @@ const aturan = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256
 const html = (await readFile(at('index.html'), 'utf8'))
   .replace('<link rel="stylesheet" href="./src/style.css">', () => `<style>\n${css}</style>\n<link rel="manifest" href="./app.webmanifest">\n<link rel="icon" href="./ikon/192.png">\n<link rel="apple-touch-icon" href="./ikon/180.png">\n<link rel="modulepreload" href="./${namaKode}">\n<script>${awal}</script>`)
   .replace('<meta charset="utf-8">', () => `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${aturan}">`)
+  .replace('srcset="./muat/baru-tiba.webp"', () => `srcset="./hp/muat/baru-tiba.webp?v=${sidikan.hp['muat/baru-tiba.webp']}"`)      // lukisan pertama layar tunggu
+  .replace('src="./muat/baru-tiba.webp"', () => `src="./muat/baru-tiba.webp?v=${sidikan.penuh['muat/baru-tiba.webp']}"`)
   .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="module" src="./${namaKode}"></script>`);
 await tulis('index.html', html);
 await cp(at('poster/'), at('dist/poster/'), { recursive: true });      // gambar poster buatan sendiri, diambil di layar tamat
