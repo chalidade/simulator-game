@@ -1,4 +1,4 @@
-// Mengecilkan aset saat build: bentuknya dimampatkan tanpa berubah sedikit pun, dan untuk HP gambarnya diperkecil.
+// Mengecilkan aset saat build: bentuknya dirapikan lalu dimampatkan, dan untuk HP gambarnya diperkecil.
 import { MeshoptEncoder as E } from 'meshoptimizer';
 import sharp from 'sharp';
 
@@ -11,9 +11,35 @@ export async function kecilkan(data, sisi, mutu = 80) {
   return Math.max(m.width, m.height) <= sisi && baru.length >= data.length ? null : baru;
 }
 
+const jenisAngka = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+/**
+ * Siapkan bentuk supaya termampat rapat. Titik dan segitiganya diurutkan ulang menurut kedekatannya, dan angkanya dibulatkan:
+ * letak titik ke 1/16.000 ukuran bendanya (sekitar 0,1 mm untuk tubuh orang), gambar dan arah permukaan sehalus itu juga.
+ */
+function rapikan(j, isi) {
+  const A = j.accessors ?? [], letak = (a) => { const v = j.bufferViews[a.bufferView], w = B[a.componentType], u = U[a.type]; return { mulai: (v.byteOffset ?? 0) + (a.byteOffset ?? 0), langkah: v.byteStride ?? u * w, besar: u * w, u, w }; };
+  const bagian = (j.meshes ?? []).flatMap((m) => m.primitives), sifat = (p) => [p.attributes, ...(p.targets ?? [])].flatMap((t) => Object.values(t)), pakai = new Map(); for (const p of bagian) for (const i of [p.indices, ...sifat(p)]) pakai.set(i, (pakai.get(i) ?? 0) + 1);
+  for (const p of bagian) {
+    const l = sifat(p), I = A[p.indices]; if ((p.mode ?? 4) !== 4 || !I || I.count % 3 || j.materials?.[p.material]?.alphaMode === 'BLEND') continue;
+    if ([p.indices, ...l].some((i) => pakai.get(i) > 1 || A[i].sparse || A[i].bufferView === undefined) || new Set(l).size < l.length) continue;
+    const q = letak(I), idx = new Uint32Array(I.count), baca = new jenisAngka[I.componentType](isi.buffer.slice(isi.byteOffset + q.mulai, isi.byteOffset + q.mulai + I.count * q.w)); idx.set(baca);
+    const [ke, unik] = E.reorderMesh(idx, true, false), n = A[l[0]].count; if (unik !== n) continue;      // ada titik yang tidak terpakai: biarkan
+    baca.set(idx); Buffer.from(baca.buffer).copy(isi, q.mulai);
+    for (const i of l) { const r = letak(A[i]), d = Buffer.alloc(n * r.besar); for (let k = 0; k < n; k++) isi.copy(d, ke[k] * r.besar, r.mulai + k * r.langkah, r.mulai + k * r.langkah + r.besar); for (let k = 0; k < n; k++) d.copy(isi, r.mulai + k * r.langkah, k * r.besar, (k + 1) * r.besar); }
+  }
+  const bulat = new Map(); for (const p of bagian) for (const t of [p.attributes, ...(p.targets ?? [])]) for (const [nama, i] of Object.entries(t)) if (/^(POSITION|NORMAL|TEXCOORD)/.test(nama)) bulat.set(i, nama);
+  for (const [i, nama] of bulat) {
+    const a = A[i]; if (a.componentType !== 5126 || a.bufferView === undefined) continue; const r = letak(a), f = (k, u) => r.mulai + k * r.langkah + u * 4; let besar = 0;
+    for (let k = 0; k < a.count; k++) for (let u = 0; u < r.u; u++) besar = Math.max(besar, Math.abs(isi.readFloatLE(f(k, u)))); if (!besar || !Number.isFinite(besar)) continue;
+    const s = 2 ** (Math.ceil(Math.log2(besar)) - (nama === 'NORMAL' ? 9 : 14)), lo = Array(r.u).fill(Infinity), hi = Array(r.u).fill(-Infinity);
+    for (let k = 0; k < a.count; k++) for (let u = 0; u < r.u; u++) { const v = Math.round(isi.readFloatLE(f(k, u)) / s) * s + 0; isi.writeFloatLE(v, f(k, u)); lo[u] = Math.min(lo[u], v); hi[u] = Math.max(hi[u], v); }
+    if (a.min) { a.min = lo; a.max = hi; }
+  }
+}
+
 /** @param sisi ukuran gambar terbesar; tanpa ini gambarnya tidak disentuh */
 export async function mampatkan(b, sisi) {
-  const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), isi = b.subarray(28 + n), potong = [], gambar = new Map((j.images ?? []).map((g) => [g.bufferView, g])); let panjang = 0, asli = 0;
+  const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), isi = Buffer.from(b.subarray(28 + n)), potong = [], gambar = new Map((j.images ?? []).map((g) => [g.bufferView, g])); let panjang = 0, asli = 0; rapikan(j, isi);
   const taruh = (d) => { const di = panjang; potong.push(d, Buffer.alloc(-d.length & 3)); panjang += d.length + (-d.length & 3); return di; };
   const pakai = new Map(); j.accessors.forEach((a) => { if (a.bufferView !== undefined) (pakai.get(a.bufferView) ?? pakai.set(a.bufferView, []).get(a.bufferView)).push(a); for (const s of [a.sparse?.indices, a.sparse?.values]) if (s) pakai.set(s.bufferView, []); });
   const indeks = new Set(j.meshes?.flatMap((m) => m.primitives.filter((p) => (p.mode ?? 4) === 4).map((p) => j.accessors[p.indices]?.bufferView)));

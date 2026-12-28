@@ -4,7 +4,7 @@ import { teoriku, titikJejak } from './bapak.js';
 import { titikBos } from './jalan.js';
 import * as THREE from 'three';
 import { buatGedung } from './gedung.js';
-import { buatDeret } from './deret.js';
+import { buatDeret, unduhJauh } from './deret.js';
 import { buatHewan } from './hewan.js';
 import { muatRumahGang } from './rumah-gang.js';
 import { muatTanaman } from './tanaman.js';
@@ -120,14 +120,14 @@ function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN));
 async function start(panas) {
   siapkanPasang();
   const maju = (b) => { $('#muat').textContent = b < 1 ? `Mengunduh gang… ${Math.round(b * 100)}%` : 'Membangun gang…'; }; maju(0);
-  const tubuh = ambilGlb('vendor/character-3d/character.glb'), barang = loadProps((b) => maju(b * .99)), langitnya = loadSky(); for (const p of [barang, langitnya]) p.catch(() => {});      // semuanya diunduh bersamaan
+  const tubuh = ambilGlb('vendor/character-3d/character.glb'), barang = loadProps((b) => maju(b * .99)), langitnya = loadSky(), deretJauh = unduhJauh(); for (const p of [barang, langitnya]) p.catch(() => {});      // semuanya diunduh bersamaan
   const gltf = await tubuh;
   gltf.scene.traverse((o) => { if (o.name === 'Body') gltf.skinImage = o.material.map.image; });
   await Promise.race([Promise.all(['40px "Lilita One"', '16px Figtree'].map((f) => document.fonts?.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
-  const [props, sky] = await Promise.all([barang, langitnya]); maju(1); await nextFrame();
+  const [props, sky] = await Promise.all([barang, langitnya]), jauhnya = await Promise.race([deretJauh, new Promise((r) => { setTimeout(r, 4000, null); })]); maju(1); await nextFrame();
   scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
-  const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama);
+  const world = buildWorld(scene, props, sky.photo, !!jauhnya), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama, jauhnya);
   let hijau = null, rumahGang = null; const tanaman = muatTanaman(scene, world.tanaman, (o) => hemat.tambah(o)).then((t) => hijau = t); tanaman.catch((e) => console.warn('tanaman lama dipakai:', e));
   await nextFrame();
   const warga = {};
@@ -992,7 +992,7 @@ async function start(panas) {
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
-  rupaBaru().catch(console.warn); deret.mulai(); if (!navigator.connection?.saveData) muatRumahGang(scene, renderer, world.rumahLama).then((r) => { rumahGang = r; }).catch((e) => console.warn('rumah gang lama dipakai:', e)); tanaman.then((t) => navigator.connection?.saveData || t?.susul()).catch((e) => console.warn('perabot lama dipakai:', e)); motorMenyusul().catch(console.warn); sesudahSiap();
+  rupaBaru().catch(console.warn); if (!navigator.connection?.saveData) muatRumahGang(scene, renderer, world.rumahLama).then((r) => { rumahGang = r; }).catch((e) => console.warn('rumah gang lama dipakai:', e)); tanaman.then((t) => navigator.connection?.saveData || t?.susul()).catch((e) => console.warn('perabot lama dipakai:', e)); motorMenyusul().catch(console.warn); sesudahSiap();
   window.game = { kegiatan, satwa: hewan, hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 

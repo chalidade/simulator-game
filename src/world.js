@@ -8,13 +8,15 @@ import { diMarkas } from './markas-data.js';
 import { RUMAH_GANG, pilihDeret } from './deret-data.js';
 import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
+import { LAPIS_BAYANGAN } from './bayangan.js';
 
 const BENIH_KOTA = 1397809217;
 
 // Gang membujur ke arah -z dari jalan raya (z > 0). Lebarnya x -1.7 sampai 1.7.
 // Gang samping mulai z -16 sampai -18.4 ke arah +x. Satuan meter.
 
-export function buildWorld(scene, props, photo) {
+/** adaDeret: rumah dan ruko dari aset sudah terunduh, jadi rumah kotak penggantinya tidak perlu dibuat. */
+export function buildWorld(scene, props, photo, adaDeret = false) {
   const b = new Builder(), solid = [], doors = [], spots = {};
   const block = (x0, x1, z0, z1, h) => solid.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h: h ?? 4, buta: h >= 3 });
   const sign = (w, h, x, y, z, ry, draw, parent = scene) => { const m = board(w, h, draw); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; parent.add(m); return m; };
@@ -168,7 +170,7 @@ export function buildWorld(scene, props, photo) {
   sign(3.6, .55, -5.0, 2.12, 2.72, 0, (g, w, h) => { stripes(g, w, h, ['#22262b', '#22262b']); g.fillStyle = '#ffc914'; g.font = `${h * .5}px ${FONT}`; g.fillText('PANGKALAN OJOL', w / 2, h * .4); g.fillStyle = '#fff'; g.font = `${h * .24}px ${FONT}`; g.fillText('yang penting sampai', w / 2, h * .8); });
   b.box('brick', '#c9a98a', -26, -1.7, 0, 3.4, -.5, -.02);  block(-26, -1.7, -5, 0, 4); block(5.5, 26, -6.6, 0, 4);
   // ruko di sebelah warung: dari aset character-3d (src/deret.js). Sampai asetnya datang, tembok dengan pintu gulung yang tampil
-  const rukoLama = new Builder({ dari: b }), rukoGrup = new THREE.Group(), rukoBaru = [];
+  const rukoLama = new Builder({ dari: b, kosong: adaDeret }), rukoGrup = new THREE.Group(), rukoBaru = [];
   rukoLama.box('plaster', '#e3cfae', 5.7, 26, 0, 3.6, -6.6, -.2);
   for (const [i, [c, t, rupa, cat]] of [['#c9552f', 'FOTOKOPI & LAMINATING', 'ruko-sempit-balkon', '#e6d3b1'], ['#1762a8', 'KONTER PULSA', 'ruko-sempit-rolling-door', '#9dbdb6'], ['#2f8f5b', 'APOTEK', 'ruko-sempit-balkon', '#efeee8'], ['#8f1d1a', 'PENJAHIT RAPI', 'ruko-sempit-rolling-door', '#ebdfbd']].entries()) {
     const u0 = 5.7 + i * 5.075, [r] = pilihDeret({ u0, u1: u0 + 5.075, w: -.1, s: 1, d: 6.5, toko: true, rupa }); r.cat = cat; rukoBaru.push(r); rukoLama.box('rolling', '#aab0b2', u0 + .2, u0 + 4.8, 0, 2.3, -.22, -.16);
@@ -272,7 +274,7 @@ export function buildWorld(scene, props, photo) {
   const bola = new THREE.MeshBasicMaterial();
   for (const [x, y, z] of lampu) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), bola); m.position.set(x, y, z); scene.add(m); }
   benihkan(BENIH_KOTA);      // letak rumah, pohon, dan toko tetap sama walau gambar di atasnya berubah
-  const kota = buildTown(scene, props, { inti: b, solid, lamps: lampu }); w.finish(warungLama, b); kota.cadangan.add(warungLama);
+  const kota = buildTown(scene, props, { inti: b, solid, lamps: lampu, adaDeret }); w.finish(warungLama, b); kota.cadangan.add(warungLama);
   rukoLama.finish(rukoGrup, b); kota.deret.lama.add(rukoGrup); kota.deret.letak.push(...rukoBaru); rumahLama.finish(rumahGrup, b); scene.add(rumahGrup); tukar.finish(tukarGrup, b); scene.add(tukarGrup); kota.tanaman.susulLama.push(tukarGrup, ...cloths.filter((c) => c !== ghost)); kota.tanaman.benda.push(...benda);
   const iklanMalam = pasangIklan(scene, block);
   b.finish(scene);
@@ -284,7 +286,7 @@ export function buildWorld(scene, props, photo) {
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(HP ? 1024 : 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 4.5;
-  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
+  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 }); sun.shadow.camera.layers.enable(LAPIS_BAYANGAN);
   scene.add(hemi, sun, sun.target);
   // lima lampu titik untuk seluruh kota: empat mengikuti lampu terdekat, satu untuk lampu motor
   const titik = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#fff', 0, 10, 1.6); scene.add(l); return l; }), sorot = titik[4];

@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { ambilGlb } from './loader.js';
 import { NAMA_DERET } from './deret-data.js';
 import { HP } from './perangkat.js';
+import { pembuatBayangan } from './bayangan.js';
 
 // Deretan rumah dan ruko di pinggir jalan. Bentuk jauh semuanya digambar sekali jalan; yang dekat pemain
-// diganti bentuk rincinya. Baru diunduh sesudah game bisa dimainkan, dan sampai itu rumah lama yang tampil.
+// diganti bentuk rincinya, yang baru diunduh saat didekati.
 
 const DEKAT = HP ? 22 : 34, SISA = 4, MUAT = HP ? 7 : 18;      // jarak bentuk rinci, kelonggaran supaya tidak bolak-balik, dan terbanyak sekaligus
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -16,17 +17,24 @@ function polos(o) {
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); g.setAttribute('color', new THREE.BufferAttribute(w, 3)); g.setIndex(o.geometry.index); return g;
 }
 
+const isiBerkas = async (f) => { const { scene: isi } = await ambilGlb(`deret/${f}.glb`), l = []; isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) l.push(o); }); return l; };
+/** Semua bentuk jauh: berkasnya kecil, jadi diunduh sebelum kota disusun. null kalau tidak bisa, dan kota memakai rumah kotaknya. */
+export async function unduhJauh() {
+  if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return null;
+  try { return await Promise.all(NAMA_DERET.map(async (n) => [n, await isiBerkas(`${n}_jauh`)])); } catch (e) { console.warn('rumah lama dipakai:', e); return null; }
+}
+
 /**
+ * @param jauhnya hasil unduhJauh()
  * @param letak { nama, x, z, putar, skala, cat }[] dari deret-data.js
  * @param lama rumah kotak yang disembunyikan sesudah penggantinya ada
  */
-export function buatDeret(scene, renderer, letak, lama) {
+export function buatDeret(scene, renderer, letak, lama, jauhnya) {
   const putih = new THREE.Color('#ffffff'), semua = letak.map((l) => ({ ...l, cat: new THREE.Color(l.cat), M: new THREE.Matrix4().compose(new THREE.Vector3(l.x, l.y ?? 0, l.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), l.putar), new THREE.Vector3(...l.skala)), nomor: [], rinci: false }));
-  const rinci = new Map(), kaca = []; let jauh = null, kacaJauh = null, malam = -1, tunggu = 0, sibuk = false, mulai = false;
-  const isiBerkas = async (f) => { const { scene: isi } = await ambilGlb(`deret/${f}.glb`), l = []; isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) l.push(o); }); return l; };
+  const rinci = new Map(), kaca = []; let jauh = null, kacaJauh = null, malam = -1, tunggu = 0, sibuk = false;
 
-  async function muatJauh() {
-    const per = new Map(await Promise.all(NAMA_DERET.map(async (n) => [n, (await isiBerkas(`${n}_jauh`)).map((o) => [o.material.name, polos(o)])]))), g = [...per.values()].flat(), dinding = g.filter(([k]) => k !== 'Kaca').map((x) => x[1]), jendela = g.filter(([k]) => k === 'Kaca').map((x) => x[1]);
+  function pasangJauh() {
+    const per = new Map(jauhnya.map(([n, l]) => [n, l.map((o) => [o.material.name, polos(o)])])), g = [...per.values()].flat(), dinding = g.filter(([k]) => k !== 'Kaca').map((x) => x[1]), jendela = g.filter(([k]) => k === 'Kaca').map((x) => x[1]);
     const buat = (l, bahan, n) => { const m = new THREE.BatchedMesh(n, l.reduce((a, q) => a + q.attributes.position.count, 0), l.reduce((a, q) => a + q.index.count, 0), bahan); m.sortObjects = false; m.receiveShadow = true; m.matrixAutoUpdate = false; for (const q of l) q.userData.nomor = m.addGeometry(q); return m; };
     jauh = buat(dinding, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, envMapIntensity: .9 }), semua.length * 2);
     kacaJauh = buat(jendela, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, emissive: '#ffc98a', emissiveIntensity: 0 }), semua.length);
@@ -35,11 +43,12 @@ export function buatDeret(scene, renderer, letak, lama) {
   }
   async function muatRinci(nama) {
     const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan'); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }
-    rinci.set(nama, { isi: [], benda: bagian.map((o) => {
+    const bayang = pembuatBayangan(bagian.filter((o) => /^(Cat|Zinc|Tiles|Atap|Wood)$/.test(o.material.name)).map((o) => ({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld })), MUAT); for (const m of bayang) { m.count = 0; m.userData = { asal: new THREE.Matrix4() }; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); }
+    rinci.set(nama, { isi: [], benda: [...bayang, ...bagian.map((o) => {
       const m = new THREE.InstancedMesh(o.geometry, o.material, MUAT), nm = o.material.name; m.count = 0; m.userData = { asal: o.matrixWorld.clone(), cat: nm === 'Cat' ? 1 : nm === 'Cat bawah' ? .62 : 0 }; m.material.envMapIntensity = .9; if (m.userData.cat) m.material.color.set('#ffffff');
       if (nm === 'Kaca') { kaca.push(m.material); m.material.emissive.set('#ffffff'); m.material.emissiveIntensity = Math.max(0, malam); }
-      m.castShadow = /^(Cat|Zinc|Tiles|Atap|Wood)$/.test(nm); m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m;
-    }) });
+      m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m;
+    })] });
   }
   const T = new THREE.Matrix4(), C = new THREE.Color();
   function susun(x, z) {
@@ -48,12 +57,11 @@ export function buatDeret(scene, renderer, letak, lama) {
       const isi = pilih.filter((s) => s.nama === nama);
       if (isi.length === r.isi.length && isi.every((s) => s.rinci)) continue;
       for (const s of r.isi) if (!isi.includes(s)) { s.rinci = false; for (const [m, i] of s.nomor) m.setVisibleAt(i, true); } for (const s of isi) if (!s.rinci) { s.rinci = true; for (const [m, i] of s.nomor) m.setVisibleAt(i, false); }
-      r.isi = isi; for (const m of r.benda) { m.count = isi.length; m.visible = isi.length > 0; isi.forEach((s, i) => { m.setMatrixAt(i, T.multiplyMatrices(s.M, m.userData.asal)); m.setColorAt(i, m.userData.cat ? C.copy(s.cat).multiplyScalar(m.userData.cat) : putih); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
+      r.isi = isi; for (const m of r.benda) { m.count = isi.length; m.visible = isi.length > 0; isi.forEach((s, i) => { m.setMatrixAt(i, T.multiplyMatrices(s.M, m.userData.asal)); if (m.name !== 'bayangan') m.setColorAt(i, m.userData.cat ? C.copy(s.cat).multiplyScalar(m.userData.cat) : putih); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
     }
   }
+  if (jauhnya) pasangJauh();
   return {
-    /** Mulai mengunduh. Dipanggil sesudah game bisa dimainkan. */
-    async mulai() { if (mulai || !semua.length || !location.protocol.startsWith('http') || navigator.connection?.saveData) return; mulai = true; try { await muatJauh(); } catch (e) { console.warn('rumah lama dipakai:', e); } },
     malam(n) { if (Math.abs(n - malam) < .004) return; malam = n; for (const m of kaca) m.emissiveIntensity = n; if (kacaJauh) kacaJauh.material.emissiveIntensity = n * .55; },
     update(dt, x, z) {
       if (!jauh || (tunggu -= dt) > 0) return; tunggu = .4; susun(x, z); if (sibuk) return;
