@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { rp } from './data.js';
 import { alatBentuk, lukisBaris } from './momen.js';
 import { titikGedung, kursiGedung } from './gedung-data.js';
-import { TEMPAT } from './peta.js';
+import { CERITA_JALAN, TERIAKAN, suaraPasangan, suaraSapaan } from './obrolan-data.js';
+import { TEMPAT, jalanDi } from './peta.js';
 
 // Kegiatan sehari-hari: orang berangkat kerja, belanja, menongkrong, main bola, dan mengobrol. Tidak ada cerita di sini.
 
@@ -17,7 +18,10 @@ export const PEJALAN = [
   { jumlah: 26, jam: BELANJA, bawa: ['kresek', 'karung', 'kresek'], t: (t) => (t.datar ? t.p > 0 && t.a < 0 : t.p === -60 && t.a > 0) },
 ];
 /** Orang yang berdiri atau duduk di satu tempat: [x, z, arah, gaya]. gaya 8 berdiri, 9 menatap ponsel, 10 duduk. */
+/** Berdua di pinggir trotoar: [x, z, 1 kalau berjajar ke timur]. Tempatnya sudah diperiksa kosong. */
+const BERDUA = [[-120, -115.1, 1], [-66, -115.1, 1], [-42, -115.1, 1], [36, -115.1, 1], [60, -115.1, 1], [-100, -60.1, 1], [-38, -60.1, 1], [18, -60.1, 1], [100, -60.1, 1], [-100, 1.1, 1], [-48, 1.1, 1], [10, 1.1, 1], [44, 1.1, 1], [69, 15.1, 1], [100, 1.1, 1], [-32, 79.9, 1], [88, 79.9, 1], [-134.9, -35, 0], [-134.9, 59, 0], [-65.1, -24, 0], [-54.9, 59, 0], [54.9, -82, 0], [54.9, 36, 0], [65.1, -35, 0], [134.9, -80, 0], [134.9, 14, 0]];
 export const BERDIAM = [
+  { jam: [[6.3, 21.8]], di: BERDUA.flatMap(([x, z, mendatar]) => (mendatar ? [[x - .5, z, Math.PI / 2 - .35, 8], [x + .5, z, -Math.PI / 2 + .35, 8]] : [[x, z - .5, .35, 8], [x, z + .5, Math.PI - .35, 8]])) },
   { jam: KERJA, bawa: 'ransel', di: [[31.6, 2.3, 0, 9], [32.7, 1.9, .2, 8], [34.6, 2.4, -.2, 9], [35.7, 2, .1, 9], [37.2, 2.4, 0, 8], [40, 2.2, -.3, 9], [103, 80.6, 0, 9], [105, 81.2, .3, 8], [107.6, 80.9, 0, 9], [109.4, 81.3, -.3, 9]] },
   { jam: [[6.2, 7.4], [11.4, 12.8]], di: [[-111, -54.7, 0, 8], [-112.2, -54.5, .4, 9], [-101.4, -54.6, 0, 8], [-100, -54.8, -.5, 8]] },
   { jam: [[11.3, 13.6], [18.5, 20.5]], di: [3, 5, 8, 10, 1].map((i) => [...meja[i], 10]) },
@@ -101,8 +105,8 @@ const tempatDi = (x, z) => { let id = null, d = 26; for (const [k, t] of Object.
  * Orang-orang yang mengobrol di dekat pemain, main bola sore hari, dan gerobak malam.
  * @param alat { scene, props, ramai, hero, camera, hari(), wadah, cadangan, acak }
  */
-export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah, cadangan = scene, acak = Math.random }) {
-  const gelembung = [0, 1].map(() => { const b = document.createElement('p'); b.className = 'omong'; b.hidden = true; wadah.append(b); return { b, o: null, t: 0, tunda: 0 }; }), P = new THREE.Vector3(), baru = [];
+export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah, cadangan = scene, klakson, ngomong = () => null, kasar = true, acak = Math.random }) {
+  const gelembung = [0, 1, 2].map(() => { const b = document.createElement('p'); b.className = 'omong'; b.hidden = true; wadah.append(b); return { b, o: null, t: 0, suara: null }; }), P = new THREE.Vector3(), baru = [];
   // ---- gerobak nasi goreng: gambar ini tampil sampai asetnya terunduh; malam menyala
   const grup = new THREE.Group(), a = alatBentuk(grup, { props, cetakan: {} }); grup.position.set(...GEROBAK.di); grup.rotation.y = Math.PI; cadangan.add(grup);
   a.kotak('#2f8f5b', 0, .55, 0, 1.5, .8, .7); a.kotak('#c9ccce', 0, .97, 0, 1.56, .05, .76); for (const x of [-.55, .55]) a.tabung('#22242a', x, .2, .38, .2, .06, [Math.PI / 2, 0, 0], .2); for (const x of [-.7, .7]) for (const z of [-.3, .3]) a.kotak('#6f6a62', x, 1.5, z, .04, 1.1, .04); a.kotak('#c9302c', 0, 2.08, 0, 1.8, .06, 1.1);
@@ -120,28 +124,59 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
     }
   }
   // ---- obrolan
-  let jeda = 3;
-  const kelihatan = (o, r) => !o.jauh && !o.ambil && o.hadir !== false && Math.hypot(o.x - hero.position.x, o.z - hero.position.z) < r;
-  const pilihBaru = (l) => { const s = l.filter((q) => !baru.includes(q)), p = (s.length ? s : l), khusus = p.filter(([q]) => q), k = khusus.length && acak() < .75 ? khusus : p, q = k[Math.floor(acak() * k.length)]; if (q) { baru.push(q); if (baru.length > 14) baru.shift(); } return q; };
-  function ucap(n, o, teks, tunda) { const g = gelembung[n]; g.o = o; g.teks = teks; g.tunda = tunda; g.t = 1.9 + teks.length * .05; }
-  function mulai() {
-    const g = hari(), jam = g.jam(), l = ramai.orang.filter((o) => kelihatan(o, 11)), t = tempatDi(hero.position.x, hero.position.z);
-    for (const o of l) for (const q of l) { if (o === q || Math.hypot(o.x - q.x, o.z - q.z) > 2.6 || pemain.includes(o)) continue; const c = pilihBaru(cocok(OBROLAN, g, t, jam)); if (!c) return; ucap(0, o, c[1], 0); ucap(1, q, c[2], gelembung[0].t * .75); const lama = gelembung[1].tunda + gelembung[1].t; for (const [m, n] of [[o, q], [q, o]]) if (!m.diam && !m.nama) { m.henti = lama; m.hadap = Math.atan2(n.x - m.x, n.z - m.z); } return true; }
-    const o = l.find((q) => !q.diam && !q.nama && kelihatan(q, 4)), c = o && acak() < .5 && pilihBaru(cocok(SAPAAN, g, t, jam)); if (c) { ucap(0, o, c[1], 0); o.henti = gelembung[0].t; o.hadap = Math.atan2(hero.position.x - o.x, hero.position.z - o.z); return true; }
+  let jeda = 3, obrolan = null, jedaTeriak = 0, tertahan = 0;
+  const jarakHero = (o) => Math.hypot(o.x - hero.position.x, o.z - hero.position.z), kelihatan = (o, r) => !o.jauh && !o.ambil && o.hadir !== false && jarakHero(o) < r;
+  const jenis = (o) => (ramai.perempuan?.has(o.rupa) ? 'p' : 'l'), orangBiasa = (o) => !o.nama && !o.aman && !o.bola;
+  const pilihBaru = (l) => { const s = l.filter((q) => !baru.includes(q)), q = (s.length ? s : l)[Math.floor(acak() * (s.length || l.length))]; if (q) { baru.push(q); if (baru.length > 34) baru.shift(); } return q; };
+  /** Tampilkan satu kalimat di atas kepala seseorang, dengan rekamannya kalau ada. Mengembalikan lamanya. */
+  function ucap(n, o, teks, suara) {
+    const g = gelembung[n]; g.suara?.henti(); g.suara = suara ? ngomong(suara, teks) : null; g.o = o; g.teks = teks; const lama = g.suara ? g.suara.lama + .35 : 1.5 + teks.length * .05; g.t = lama + .5; o.tubuh?.talk?.(lama); return lama;
   }
-  function diam() { for (const g of gelembung) { g.o = null; g.b.hidden = true; } }
-  /** boleh: tidak sedang berbicara, menyetir, atau dikejar. */
+  const tutup = (g) => { g.o = null; g.b.hidden = true; g.suara?.henti(); g.suara = null; };
+  function lanjut() {
+    const c = obrolan, [i, teks] = c.baris[c.n++], o = c.orang[i]; c.t = ucap(i, o, teks, c.siapa?.[i]) + .25;
+    c.orang.forEach((m, k) => { if (m.diam || m.nama) return; const n = c.orang[1 - k] ?? (c.sapa ? { x: hero.position.x, z: hero.position.z } : null); m.henti = c.t + .4; if (n) m.hadap = Math.atan2(n.x - m.x, n.z - m.z); });
+  }
+  /** Cari orang yang bisa mengobrol di dekat pemain, lalu mulai. */
+  function mulai() {
+    const g = hari(), jam = g.jam(), t = tempatDi(hero.position.x, hero.position.z), l = ramai.orang.filter((o) => !o.bola && kelihatan(o, 13)).sort((a, b) => jarakHero(a) - jarakHero(b)), boleh = CERITA_JALAN.filter((c) => (kasar || !c.kasar) && (!c.bila || c.bila(g, t, jam)));
+    const jadi = (orang, c, sapa) => { obrolan = { orang, n: 0, t: 0, sapa, ...c }; lanjut(); return true; }, cukup = (c, ...o) => o.every((m, i) => orangBiasa(m) && jenis(m) === c.siapa[i][0]);
+    for (const o of l) for (const q of l) {
+      if (o === q || Math.hypot(o.x - q.x, o.z - q.z) > 2.6) continue; const dua = (c) => c.siapa.length === 2 && (cukup(c, o, q) || cukup(c, q, o)), panjang = boleh.filter(dua);
+      if (panjang.length && acak() < .65) { const c = pilihBaru(panjang); return jadi(cukup(c, o, q) ? [o, q] : [q, o], c); }
+      // yang dua kalimat: kabar tentang pemain dan tempatnya didahulukan, dan disuarakan kalau tubuhnya cocok
+      const s = cocok(OBROLAN, g, t, jam).map(([syarat, a, b]) => ({ syarat, siapa: suaraPasangan(a), baris: [[0, a], [1, b]] })), khusus = s.filter((c) => c.syarat), c = pilihBaru(khusus.length && acak() < .75 ? khusus : s); if (!c) return false;
+      baru[baru.length - 1] = c.baris[0][1]; const p = [[o, q], [q, o]].find((p) => cukup(c, ...p)); return jadi(p ?? [o, q], { baris: c.baris, siapa: p && c.siapa });
+    }
+    const o = l.find((q) => !q.diam && orangBiasa(q) && kelihatan(q, 5)), sapa = o && acak() < .4 && pilihBaru(cocok(SAPAAN, g, t, jam)); if (sapa) { const s = suaraSapaan(sapa[1]); return jadi([o], { baris: [[0, sapa[1]]], siapa: s[0] === jenis(o) ? [s] : null }, true); }
+    const sendiri = l.find(orangBiasa), c = sendiri && acak() < .6 && pilihBaru(boleh.filter((c) => c.siapa.length === 1 && cukup(c, sendiri))); if (c) return jadi([sendiri], c);
+    return false;
+  }
+  function diam() { obrolan = null; for (const g of gelembung) tutup(g); }
+  /** Satu kalimat dari orang yang terganggu pemain. o: orang di jalan, atau pengendara. */
+  function teriak(apa, o) {
+    if (jedaTeriak > 0) return; const l = TERIAKAN[apa].filter(([s, , k]) => (kasar || !k) && (apa === 'jalan' ? s[0] === 'l' : orangBiasa(o) && s[0] === jenis(o))), c = l[Math.floor(acak() * l.length)]; if (!c) return; jedaTeriak = 14; if (obrolan?.orang.includes(o)) diam(); ucap(2, o, c[1], c[0]);
+  }
+  /** Kendaraan yang berhenti karena pemain berdiri di depannya. */
+  function periksaTertahan(dt) {
+    const c = jalanDi(hero.position.x, hero.position.z) && ramai.kendaraan.find((c) => { if (c.v > .5 || c.ambil || c.henti > 0) return false; const dx = hero.position.x - c.x, dz = hero.position.z - c.z, maju = dx * Math.sin(c.h) + dz * Math.cos(c.h), samping = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); return maju > 0 && maju < 9 && samping < 1.6; });
+    tertahan = c ? tertahan + dt : 0; if (tertahan > 1.6 && jedaTeriak <= 0) { klakson?.(); teriak('jalan', c); }
+  }
+  /** boleh: tidak sedang berbicara, dikejar, atau ngebut. */
   function update(dt, boleh) {
     const jam = hari().jam(), malam = jam >= GEROBAK.jam[0] && jam < GEROBAK.jam[1]; lampu.visible = malam; cahaya.intensity = malam ? 9 : 0;
     const main = jam >= BOLA[0] && jam < BOLA[1]; bola.visible = main; if (main && Math.hypot(hero.position.x + 4, hero.position.z + 82) < 90) mainBola(dt);
-    if (!boleh) return diam(); if ((jeda -= dt) < 0) jeda = gelembung.some((g) => g.o) ? 2 : mulai() ? 9 + acak() * 6 : 1.5;
+    if (!boleh) return diam(); jedaTeriak -= dt; periksaTertahan(dt);
+    if (obrolan) { if (obrolan.orang.some((o) => !kelihatan(o, 19))) { obrolan = null; tutup(gelembung[0]); tutup(gelembung[1]); jeda = 2; } else if ((obrolan.t -= dt) < 0) { if (obrolan.n < obrolan.baris.length) lanjut(); else { obrolan = null; jeda = 4 + acak() * 5; } } } else if ((jeda -= dt) < 0) jeda = mulai() ? 0 : 1.5;
     for (const g of gelembung) {
-      if (!g.o) continue; if (g.tunda > 0) { g.tunda -= dt; continue; } g.t -= dt; if (g.t < 0 || !kelihatan(g.o, 17)) { g.o = null; g.b.hidden = true; continue; }
-      P.set(g.o.x, (g.o.gaya === 10 ? 1.55 : 2) * (g.o.skala ?? 1), g.o.z).project(camera); if (P.z > 1 || Math.abs(P.x) > .96 || Math.abs(P.y) > .92) { g.b.hidden = true; continue; }
+      if (!g.o) continue; g.t -= dt; const d = jarakHero(g.o); if (g.t < 0 || d > 24) { tutup(g); continue; }
+      P.set(g.o.x, (g.o.gaya === 10 ? 1.55 : 2) * (g.o.skala ?? 1), g.o.z).project(camera); const depan = P.z < 1; g.suara?.atur(Math.max(0, 1 - Math.max(0, d - 2.5) / 17) ** 1.6, depan ? Math.max(-.7, Math.min(.7, P.x * .7)) : 0);
+      if (g === gelembung[2]) { if (!depan) P.x = P.x > 0 ? -.8 : .8; P.x = Math.max(-.8, Math.min(.8, P.x)); P.y = depan ? Math.max(-.2, Math.min(.7, P.y)) : -.1; }      // teriakan dari belakang tetap kelihatan di tepi layar
+      else if (!depan || Math.abs(P.x) > .96 || Math.abs(P.y) > .92) { g.b.hidden = true; continue; }
       if (g.b.hidden || g.b.textContent !== g.teks) { g.b.textContent = g.teks; g.b.hidden = false; } g.b.style.transform = `translate(-50%, -100%) translate(${((P.x * .5 + .5) * innerWidth).toFixed(1)}px, ${((-P.y * .5 + .5) * innerHeight).toFixed(1)}px)`;
     }
   }
-  return { update, diam, mulai, gelembung, bola };
+  return { update, diam, mulai, teriak, gelembung, bola, get obrolan() { return obrolan; }, aturKasar(ya) { kasar = ya; if (!ya) diam(); } };
 }
 export const GEROBAK = { di: [16.4, 0, 14.4], jam: [18, 24] };
 const BOLA = [15, 17.9];
