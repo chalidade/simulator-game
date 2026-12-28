@@ -179,10 +179,10 @@ h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -we
 #akhir.tamat #a-ingat li { border: 0; padding: 0; } #akhir.tamat #a-ingat button { margin: 4px 0 0; background: rgba(255, 255, 255, .14); color: #fff; }
 #akhir.tamat small { color: rgba(255, 255, 255, .8); } #akhir.tamat footer { background: none; border: 0; padding: 4px 0 0; position: static; border-radius: 0; }
 #akhir.tamat #a-kartu { background: var(--p-terang); color: #14101c; font: 23px/1 var(--spanduk); padding: 16px 26px 14px; } #akhir.tamat #a-kartu:hover { background: #fff; } #akhir.tamat #unduh-koper { background: rgba(255, 255, 255, .14); } #akhir.tamat #unduh-koper:hover { background: rgba(255, 255, 255, .28); } #akhir.tamat #lagi { background: none; color: #ffb4a6; margin-left: 0; }
-@media (max-width: 860px) {
+@media (max-width: 860px) and (orientation: portrait) {
   #akhir.tamat { place-items: start center; } #akhir.tamat .isi { display: block; max-width: 560px; } #akhir.tamat .isi::before { content: ''; display: block; width: 100%; aspect-ratio: 2 / 3; margin-bottom: 22px; }
   #akhir.tamat :is(.a-kepala, #a-poster) { position: absolute; inset: 0 0 auto; width: 100%; height: auto; }
   #akhir.tamat footer { position: sticky; bottom: calc(-1 * clamp(14px, 3vh, 32px)); background: var(--p-gelap); margin-inline: -14px; padding: 12px 14px 16px; }
   #akhir.tamat #a-kartu { font-size: 18px; padding: 14px 12px 12px; } #akhir.tamat #unduh-koper { font-size: 14px; padding: 8px 10px; } #akhir.tamat #lagi { min-height: 36px; padding: 4px; }
 }
-@media (max-width: 1100px) and (min-width: 861px) { #akhir.tamat #a-kolom { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 1100px) and (orientation: landscape), (max-width: 1100px) and (min-width: 861px) { #akhir.tamat #a-kolom { grid-template-columns: 1fr; gap: 18px; } }

@@ -45,7 +45,7 @@ export const POSTER = {
   kabur: { warna: ['#14040f', '#e2062f', '#ffc914', '#ffc914'], judul: ['Kaya, dan', 'tidak bisa', 'pulang'],
     kota: { di: [112, 84], jam: 20, dari: [112.4, .9, 90], ke: [112, 3, 84], fov: 58 }, studio: { dari: [1.3, .62, 5.2], ke: [.05, 1.3, 0], fov: 32 },
     gaya: ({ hero, langkah, koper, tambah }) => { langkah(.6, .12, true); hero.express('surprised'); tambah(koper(), [-.62, .16, -.42], [-.5, .5, .12]); for (let i = 0; i < 13; i++) tambah(uang(i), [(acak(i + 7) - .5) * 2.5, .25 + acak(i + 40) * 1.9, -.7 + acak(i + 80) * 1.6], [acak(i) * 6, acak(i + 3) * 6, acak(i + 9) * 6]); },
-    belakang: (g, w) => bulat(g, 540, 860, 430, w[2]) },
+    belakang: (g, w) => bulat(g, 540, 860, 430, w[1]) },
 };
 /** Kabur dengan uang curian punya poster sendiri, karena judulnya juga lain. */
 export const idPoster = (s) => (s.tanda.kabur ? 'kabur' : s.ending);
