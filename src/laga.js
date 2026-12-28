@@ -60,7 +60,8 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
   }
   function serang(jenis) {
     if (pemain.aksi || pemain.kena > .15 || pemain.jatuh) return; const t = sasaran(2.2), q = t?.f?.p.position ?? t?.o ?? (t?.id && warga[t.id].position);
-    if (q) hero.heading = Math.atan2(q.x - hero.position.x, q.z - hero.position.z); pemain.aksi = { jenis, t: 0, kena: false }; hero.speed = 0; hero.move(0, 0); jenis === 'pukul' ? hero.punch() : hero.kick(); tenang = 0; kabari.lelah(L[jenis].tenaga);
+    // sambil jalan, kakinya terus melangkah dan arahnya tetap di tangan pemain
+    if (hero.wish.length() < .1) { if (q) hero.heading = Math.atan2(q.x - hero.position.x, q.z - hero.position.z); hero.speed = 0; hero.move(0, 0); } pemain.aksi = { jenis, t: 0, kena: false }; jenis === 'pukul' ? hero.punch() : hero.kick(); tenang = 0; kabari.lelah(L[jenis].tenaga);
   }
   /** Gerak pukul: mengembalikan true tepat saat tangannya sampai. */
   function maju(a, dt) { a.t += dt; if (!a.kena && a.t > L[a.jenis].sampai) { a.kena = true; return true; } return false; }

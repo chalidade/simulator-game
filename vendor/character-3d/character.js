@@ -38,6 +38,13 @@ function reach(root, mid, end, goal) {
   end.updateWorldMatrix(false, true);
 }
 
+/** Turn a bone about an axis given in world space, on top of the pose it is in. */
+function tilt(bone, axis, angle) {
+  const up = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  const q = new THREE.Quaternion().setFromAxisAngle(axis, angle).multiply(up);
+  bone.quaternion.premultiply(up.invert().multiply(q));
+}
+
 /** Weights of the face shapes in the model for each named expression. */
 export const EXPRESSIONS = {
   neutral: { smile: 0.05, browInnerUp: 0.05 },
@@ -294,6 +301,9 @@ export class Character extends THREE.EventDispatcher {
     this.#start(clip);
     this.state = 'riding';
     this.holds = [];
+    this.sway = { pitch: 0, roll: 0 }; // lean of the upper body on the vehicle, in radians: forward, and to his right; the hands stay on the grips
+    this.spine = ['Spine', 'Spine1', 'Spine2', 'Head'].map((n) => this.object.getObjectByName(n)).filter(Boolean).map((bone) => ({ bones: [bone], share: bone.name === 'Head' ? -0.8 : 0 }));
+    for (const b of this.spine) b.share ||= 1 / (this.spine.length - 1);
     const { kind, grips, feet } = vehicle.getObjectByName('Vehicle')?.userData ?? {};
     if (kind === 'motorbike' && clip !== 'RidePillion' && grips && feet) {
       const steer = vehicle.getObjectByName('Steer'), angle = steer.rotation.y;
@@ -467,8 +477,18 @@ export class Character extends THREE.EventDispatcher {
       if (left < 0.02 || !['free', 'action'].includes(this.state)) { this.striking.stop(); this.striking = null; }
       else this.striking.setEffectiveWeight(30 * THREE.MathUtils.smoothstep(Math.min(this.striking.time / 0.12, left / 0.25), 0, 1) ** 3);
     }
+    // the mixer only writes bones whose clip value changed, so give it back the clip's own pose before reaching again
+    if (this.state === 'riding') for (const h of [...this.holds, ...this.spine]) h.clip?.forEach((q, i) => h.bones[i].quaternion.copy(q));
     this.mixer.update(dt);
-    if (this.state === 'riding') for (const { bones, on, at } of this.holds) reach(...bones, on.localToWorld(at.clone()));
+    if (this.state === 'riding') {
+      for (const h of [...this.holds, ...this.spine]) h.clip = h.bones.map((b) => b.quaternion.clone());
+      if (this.sway.pitch || this.sway.roll) {
+        this.object.updateWorldMatrix(true, true);
+        const [side, , ahead] = [0, 1, 2].map((k) => new THREE.Vector3().setFromMatrixColumn(this.object.matrixWorld, k).normalize());
+        for (const { bones: [b], share } of this.spine) { tilt(b, side, this.sway.pitch * share); tilt(b, ahead, this.sway.roll * share); b.updateWorldMatrix(false, true); }
+      }
+      for (const h of this.holds) reach(...h.bones, h.on.localToWorld(h.at.clone()));
+    }
     this.#animateFace(dt);
     const activity = this.activity;
     if (activity !== this.reported) {

@@ -193,11 +193,15 @@ export class Hari extends EventTarget {
   ambilTitipan() { const s = this.s; if (!s.motor.misi) return; s.motor.ada = s.motor.misi = false; this.#umum('motor'); }
   /** Motor cicilan sudah milik sendiri, jadi tanpa setoran. */
   setoran() { return this.s.cerita.kerja === 'ojol' ? 0 : setoranYanto(this, ATUR.setoran); }
+  /** Biaya memperbaiki motor pinjaman bekas jatuh, dibayar waktu motornya kembali. */
+  servis() { return Math.min(ATUR.jatuh.maksServis, (this.s.motor.lecet ?? 0) * ATUR.jatuh.servis); }
+  /** Jatuh dari motor. punya: 'yanto' kalau motornya pinjaman Mas Yanto. */
+  jatuhMotor(yanto) { const s = this.s; this.lelah(ATUR.jatuh.tenaga); s.jatuh = (s.jatuh ?? 0) + 1; if (s.jatuh % 2 === 0) s.sehat = Math.max(1, s.sehat - 1); if (yanto) { s.motor.lecet = (s.motor.lecet ?? 0) + 1; this.kabar(`Kamu jatuh dan motornya lecet. Biaya servisnya ${rp(this.servis())}, dibayar waktu motor dikembalikan.`, 'buruk'); } else this.kabar(s.jatuh % 2 ? 'Kamu jatuh dari motor. Tenagamu berkurang.' : 'Kamu jatuh dari motor lagi. Badanmu memar, sehatmu turun.', 'buruk'); }
   /** Bayar setoran; yang kurang jadi utang. Mengembalikan kekurangannya. */
   kembaliMotor(denda = 0) {
-    const s = this.s, harga = this.setoran() + denda, bayar = Math.min(harga, this.s.uang);
+    const s = this.s, harga = this.setoran() + this.servis() + denda, bayar = Math.min(harga, this.s.uang);
     if (bayar) this.bayar(bayar, 'Setoran motor'); if (bayar < harga) this.utang(harga - bayar, 'Setoran, Mas Yanto');
-    s.motor.ada = false; s.ojek = null; if (!denda) this.dekat('yanto', 1); this.#umum('motor'); return harga - bayar;
+    s.motor.ada = false; s.motor.lecet = 0; s.ojek = null; if (!denda) this.dekat('yanto', 1); this.#umum('motor'); return harga - bayar;
   }
   /** Yang menyimpan bensin motor yang sedang dipakai: motor pinjaman atau motor curian. */
   tangki() { const s = this.s; return s.pakaiCuri && s.curian ? s.curian : s.sewaan && !s.motor.ada ? s.sewaan : s; }

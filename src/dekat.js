@@ -11,7 +11,7 @@ const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp'];
 const PONSEL = new THREE.BoxGeometry(.075, .15, .01), HITAM = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 });      // ponsel orang yang sedang merekam
 
 export function buatDekat(scene) {
-  const kolam = new Map(), calon = [];
+  const kolam = new Map(), calon = [], asli = new Map();
   /** Salin satu orang. Bentuk, bahan, dan gambarnya dipakai bersama; hanya tulangnya yang baru. */
   function salin(asal) {
     const b = new Character({ scene: SkeletonUtils.clone(asal.object.children.find((c) => c.getObjectByName('Hips'))), animations: asal.clips.filter((c) => GERAK.includes(c.name)) });
@@ -27,15 +27,16 @@ export function buatDekat(scene) {
   }
   return {
     /** Daftarkan satu rupa. Dipanggil sekali per tubuh supaya pemanggil bisa memberi jeda. Mengembalikan false kalau sudah cukup. */
-    tambah(rupa, asal) { const l = kolam.get(rupa) ?? kolam.set(rupa, []).get(rupa); if (l.length >= PER_RUPA) return false; l.push(salin(asal)); return true; },
+    tambah(rupa, asal) { asli.set(rupa, asal); const l = kolam.get(rupa) ?? kolam.set(rupa, []).get(rupa); if (l.length >= PER_RUPA) return false; l.push(salin(asal)); return true; },
     /** Orang ini cukup dekat? Kalau ya, ikut antre untuk tubuh utuh dan digambar di `selesai`. */
     antre(o, d, y) { if (!kolam.has(o.rupa) || d > (o.tubuh ? LEPAS : JARAK)) return false; calon.push([o, d - (o.tubuh ? 1.5 : 0), y]); return true; },
     /** Bagikan tubuh ke yang terdekat; sisanya digambar dari cetakan lewat `kasar(o, y)`. */
     selesai(dt, kasar) {
-      calon.sort((a, b) => a[1] - b[1]); const dapat = new Set(calon.slice(0, BANYAK).map((c) => c[0]));
+      calon.sort((a, b) => a[1] - b[1]); const dapat = new Set(calon.slice(0, BANYAK).map((c) => c[0])); let baru = false;
       for (const l of kolam.values()) for (const b of l) if (b.o && !dapat.has(b.o)) { b.o.tubuh = null; lepas(b); }
       for (const [o, , y] of calon) {
-        if (dapat.has(o) && !o.tubuh) { const b = kolam.get(o.rupa).find((q) => !q.o); if (b) { o.tubuh = b; pakai(b, o); } }
+        if (dapat.has(o) && !o.tubuh) { const l = kolam.get(o.rupa); let b = l.find((q) => !q.o); if (!b && !baru && l.length < BANYAK) { baru = true; l.push(b = salin(asli.get(o.rupa))); }      // beberapa orang serupa berdekatan: tambah satu tubuh, paling banyak satu per gambar
+          if (b) { o.tubuh = b; pakai(b, o); } }
         const b = o.tubuh; if (!b) { kasar(o, y); continue; }
         if (b.state === 'free') langkah(b, o, dt); else b.update(dt);
         const g = b.geser, c = Math.cos(o.h), s = Math.sin(o.h), k = o.skala; b.object.scale.setScalar(k); b.heading = o.h; b.position.set(o.x + (g ? (g.x * c + g.z * s) * k : 0), y, o.z + (g ? (g.z * c - g.x * s) * k : 0));

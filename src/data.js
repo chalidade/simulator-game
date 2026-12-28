@@ -67,6 +67,7 @@ export const ATUR = {
   // tingkat dicari. lupa, baju, dan pos dalam menit game; laju: seberapa cepat curiga naik di tingkat 3, 4, dan 5
   dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 6, jeda: 45 }, jamMalam: 19.5,
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
+  jatuh: { keras: 5.6, lama: 1.5, tenaga: 12, servis: 15, maksServis: 60 },      // keras: m/s yang hilang saat menabrak; motor pinjaman yang jatuh harus diservis
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
 };
 
@@ -414,7 +415,7 @@ export const DIALOG = {
     const s = g.s, a = s.antar;
     if (a) return { baris: [['yanto', `${PESANAN[a.i].petunjuk}. Cepat, ya, sudah ditunggu.`]] };
     if (s.motor.ada) return {
-      baris: [['yanto', s.ojek ? 'Loh, pesanannya belum sampai. Antar dulu, baru ke sini.' : g.setoran() ? `Motor saya aman? Kembalikan paling malam jam sembilan, sekalian bayar sewa motornya ${rp(g.setoran())}.` : 'Motormu aman? Parkir di sini paling malam jam sembilan, biar ada yang jaga.']],
+      baris: [['yanto', s.ojek ? 'Loh, pesanannya belum sampai. Antar dulu, baru ke sini.' : g.setoran() ? `Motor saya aman? Kembalikan paling malam jam sembilan, sekalian bayar sewa motornya ${rp(g.setoran())}${g.servis() ? `, ditambah servis bekas jatuh ${rp(g.servis())}` : ''}.` : g.servis() ? `Motormu lecet bekas jatuh. Nanti saya servis, biayanya ${rp(g.servis())}.` : 'Motormu aman? Parkir di sini paling malam jam sembilan, biar ada yang jaga.']],
       pilihan: [
         { t: 'Kembalikan motor', kunci: s.ojek ? 'Selesaikan atau batalkan dulu pesanannya' : !g.motorDekat && 'Bawa motornya ke pangkalan', aksi: () => {
           const kurang = g.kembaliMotor(); return { baris: [['yanto', kurang ? `Kurang ${rp(kurang)}. Saya catat jadi utang, ya.` : 'Uangnya pas. Motornya juga aman. Makasih.'], ...(s.bintang.length ? [['yanto', `Bintangmu ${g.bintang().toFixed(1).replace('.', ',')}. ${g.bintang() >= 4 ? 'Saya saja belum pernah segitu.' : 'Di bawah empat, besok pesanannya sedikit.'}`]] : [])] };
