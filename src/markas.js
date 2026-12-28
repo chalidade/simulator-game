@@ -20,13 +20,13 @@ export function buatMarkas({ kini, mulai, bubar, usai, taruh, sembunyikan, gerak
   }
   function lepasRani() { if (raniHadir) { raniHadir = false; sembunyikan('rani'); pinjam('rani', false); } }
   async function masuk() {
-    lepasRani(); const g = hari();
+    lepasRani(); const g = hari(), perabot = ruangan.siapkan();
     await gelap('Lantai 3', 700, () => {
       siapkanStaf(); ruangan.grup.visible = true; kemeja(true); H.set(DENAH.tangga[0], 0, DENAH.tangga[1] - .5); hero.heading = PI; arahKamera(0);
       const m = mulai({ id: 'markas', tahap: 'dalam', t: 0, orang: ['pengawas', 'satpam'], jejak: [[H.x, H.z]], curiga: 0, puncak: 0, hasil: null, lepas: 0, naskah: false, arsip: false, bicaraT: 6, diamT: 0 });
       m.jaga = [['pengawas', DENAH.pengawas, 0], ['satpam', DENAH.satpam, 1]].map(([id, rutin, k]) => ({ id, rutin, n: 1, p: taruh(id, ...rutin[0], 0), i: 0, diam: 1, kipas: kipas[k] })); g.s.tenaga = max(g.s.tenaga, 60);
     });
-    const m = kini(); if (m?.id !== 'markas') return; const p = m.jaga[0].p, [x0, z0] = ruang(17.8, 15.2), [x1, z1] = ruang(5, 7);
+    await Promise.race([perabot, new Promise((r) => setTimeout(r, 4000))]); const m = kini(); if (m?.id !== 'markas') return; const p = m.jaga[0].p, [x0, z0] = ruang(17.8, 15.2), [x1, z1] = ruang(5, 7);
     await adegan([
       { lama: 3, teks: BUKA_MARKAS[0], dari: [x0, 2.7, z0], ke: [x0 - 1.6, 2.5, z0 - .6], lihat: [x1, 1.5, z1], tiap(t, dt) { ruangan.update(waktu += dt); for (const j of m.jaga) gerak(j.p, ...j.rutin[1], .3, dt); } },
       { lama: 2, teks: BUKA_MARKAS[1], dari: () => [p.position.x + 1.7, 1.55, p.position.z - .8], ke: () => [p.position.x + 1.4, 1.55, p.position.z - .6], lihat: () => muka(p)(), mulai() { p.talk(2); }, tiap(t, dt) { ruangan.update(waktu += dt); gerak(p, 0, 0, 0, dt); } },
@@ -98,7 +98,7 @@ export function buatMarkas({ kini, mulai, bubar, usai, taruh, sembunyikan, gerak
     diMarkas: () => diMarkas(H.x), alarm, mulai: masuk,
     coba(hasil) { pinjam('rani', true); taruh('rani', H.x - 1.2, H.z + .6, PI / 2); return adegan(hasil ? penutup({ hasil }) : buka()); },
     /** Rani menunggu di depan ruko selama misinya bisa dimulai dan pemain cukup dekat. */
-    tunggu() { const g = hari(), mau = markasTerbuka(g) && dekat(MARKAS.di, 40), r = warga.rani; if (mau && !raniHadir && !r.laga && (!r.object.visible || jarak(r.position) > 12)) { raniHadir = true; pinjam('rani', true); taruh('rani', ...MARKAS.di, PI / 5); } else if (!mau) lepasRani(); if (raniHadir) r.position.set(MARKAS.di[0], r.position.y, MARKAS.di[1]); },
+    tunggu() { const g = hari(), mau = markasTerbuka(g) && dekat(MARKAS.di, 40), r = warga.rani; if (mau && !raniHadir && !r.laga && (!r.object.visible || jarak(r.position) > 12)) { raniHadir = true; ruangan.siapkan(); pinjam('rani', true); taruh('rani', ...MARKAS.di, PI / 5); } else if (!mau) lepasRani(); if (raniHadir) r.position.set(MARKAS.di[0], r.position.y, MARKAS.di[1]); },
     napas(dt) { if (raniHadir) { const r = warga.rani; if (dekat(MARKAS.di, 6)) hadap(r, H.x, H.z, dt, 3); gerak(r, 0, 0, 0, dt); } },
     tawaran() { let hasil = null; return raniHadir && dekat(MARKAS.di, 2.4) ? { aksi: 'Temui Rani', siapa: 'rani', adegan: hari().s.misi.tonton.markas ? null : () => { hari().s.misi.tonton.markas = true; return adegan(buka()); }, node: () => diajakRani(hari(), (c) => { hasil = c; }), beres: () => { if (hasil === 'masuk') masuk(); } } : null; },
     update(m, dt) { if (m.pindah) return; if (m.tahap === 'dalam' || m.tahap === 'lari') dalam(m, dt); else if (m.tahap === 'luar') luar(m, dt); },
