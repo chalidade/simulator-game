@@ -13,10 +13,11 @@ const M = 56, ISI = LEBAR - M * 2;
  * warna: [gelap, tengah, terang, judul]. judul: baris-baris yang ditarik selebar poster.
  * kota: { di: [x, z], jam, dari, ke, fov } tempat latarnya dipotret; bangunan di sekitar `di` dimuat dulu.
  * studio: { dari, ke, fov } kamera untuk pemain yang berdiri di titik nol, menghadap +z. gaya(alat): menata pemain dan bendanya.
+ * turun: gambar buatan sendiri digeser sekian piksel ke bawah supaya judulnya tidak menutupi yang penting.
  * belakang(g, w): bentuk besar di belakang judul. depan(g, w): yang jatuh di depan pemain.
  */
 export const POSTER = {
-  naik: { warna: ['#063b52', '#f0701a', '#ffd84a', '#fff6d6'], judul: ['Naik satu', 'anak tangga'],
+  naik: { warna: ['#063b52', '#f0701a', '#ffd84a', '#fff6d6'], judul: ['Naik satu', 'anak tangga'], turun: 70,
     kota: { di: [0, -9], jam: 6.4, dari: [-.35, .7, -9.5], ke: [-.1, 2.1, -15], fov: 56 }, studio: { dari: [1.5, .9, 6.1], ke: [.05, 1.2, 0], fov: 33 },
     gaya: ({ hero, langkah, koper, tambah }) => { langkah(.34, .5); hero.express('happy'); tambah(tangga()); hero.object.position.y = .5; tambah(koper(), [-.5, .5, -.05], [0, .35, 0]); pose(hero, 'tarik'); },
     belakang: (g, w) => bulat(g, 700, 760, 420, w[2]) },
@@ -24,7 +25,7 @@ export const POSTER = {
     kota: { di: [0, 9], jam: 7, dari: [.4, .9, 5], ke: [0, 2.6, 11], fov: 58 }, studio: { dari: [0, 1.25, 4.5], ke: [0, 1.2, 0], fov: 31 },
     gaya: ({ hero, langkah }) => { langkah(0, 0); hero.express('neutral'); },
     belakang(g, w) { g.fillStyle = w[2]; g.fillRect(0, 610, LEBAR, 190); g.fillRect(0, 900, LEBAR, 190); } },
-  berutang: { warna: ['#16063a', '#8a1c8c', '#ff8a5c', '#ffe3cf'], judul: ['Masih', 'berutang'],
+  berutang: { warna: ['#16063a', '#8a1c8c', '#ff8a5c', '#ffe3cf'], judul: ['Masih', 'berutang'], turun: 125,
     kota: { di: [0, 2], jam: 20, dari: [.25, 1.1, 1.5], ke: [.05, 2.0, -6], fov: 58 }, studio: { dari: [.25, 1.5, 3.7], ke: [0, 1.38, 0], fov: 32 },
     gaya: ({ hero, langkah, tambah, cahaya }) => { langkah(0, 0); hero.express('sad'); pose(hero, 'ponsel'); const hp = ponsel(); hero.object.add(hp); pegangPipih(hero, 'Right', hp); hp.rotateY(Math.PI); cahaya('#ffd9e8', 2.2, [-.25, 1.25, .75]); return () => hp.removeFromParent(); },
     belakang(g) { smile(g, LEBAR / 2, 900, 560); },
@@ -34,7 +35,7 @@ export const POSTER = {
     gaya: ({ hero, duduk, koper, tambah }) => { duduk(); hero.express('sad'); tambah(koper(), [.62, 0, .15], [0, .35, 0]); tambah(peti(), [0, 0, -.12]); },
     belakang: (g, w) => gembok(g, 560, 830, w[3]),
     depan(g) { g.strokeStyle = 'rgba(214, 236, 255, .5)'; g.lineCap = 'round'; for (let i = 0; i < 190; i++) { const x = acak(i) * 1300 - 60, y = acak(i + 500) * TINGGI, p = 30 + acak(i + 900) * 90; g.lineWidth = 1 + acak(i + 300) * 2.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - p * .22, y + p); g.stroke(); } } },
-  tangan: { warna: ['#1d0410', '#b50f2a', '#ff9d2e', '#ffe9b8'], judul: ['Tangan', 'kanan'],
+  tangan: { warna: ['#1d0410', '#b50f2a', '#ff9d2e', '#ffe9b8'], judul: ['Tangan', 'kanan'], turun: 130,
     kota: { di: [0, 2], jam: 18.2, dari: [.4, .5, 1.5], ke: [0, 3, -6], fov: 58 }, studio: { dari: [-.5, .6, 3.6], ke: [0, 1.4, 0], fov: 33 },
     gaya: ({ hero, langkah }) => { langkah(0, 0); hero.express('angry'); },
     belakang(g, w) { g.fillStyle = w[2]; g.fillRect(170, 560, 740, 760); g.fillStyle = w[0]; g.fillRect(526, 560, 28, 760); g.fillRect(170, 880, 740, 28); } },
@@ -109,6 +110,8 @@ function cetakWarna(foto, w) {
   for (let i = 0; i < a.length; i += 4) { const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11 | 0) * 3; a[i] = tabel[l]; a[i + 1] = tabel[l + 1]; a[i + 2] = tabel[l + 2]; } g.putImageData(d, 0, 0); return c;
 }
 function penuhi(g, gambar) { const s = Math.max(LEBAR / gambar.width, TINGGI / gambar.height), l = gambar.width * s, t = gambar.height * s; g.drawImage(gambar, (LEBAR - l) / 2, (TINGGI - t) / 2, l, t); }
+/** Bagian atas yang kosong setelah digeser diisi dengan menarik tepi atas gambarnya. */
+function pasangGambar(g, gambar, turun) { if (turun) g.drawImage(gambar, 0, 0, gambar.width, 6, 0, 0, LEBAR, turun + 2); g.save(); g.translate(0, turun); penuhi(g, gambar); g.restore(); }
 /** Tiap baris judul ditarik selebar poster. Kembali: batas bawahnya. */
 function judulBesar(g, baris, y, warna, tinggi = 1) {
   g.fillStyle = warna; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -124,7 +127,7 @@ function butir(g) {
 /** @param isi { id, foto, orang, gambar, teks, angka: [[nama, nilai]...], pemeran, laman } gambar: buatan sendiri, menggantikan foto dan orang. */
 export function gambarPoster({ id, foto, orang, gambar, teks, angka, pemeran, laman }) {
   const P = POSTER[id], w = P.warna, [c, g] = makeCanvas(LEBAR, TINGGI); g.fillStyle = w[0]; g.fillRect(0, 0, LEBAR, TINGGI);
-  if (gambar) penuhi(g, gambar); else { g.drawImage(cetakWarna(foto, w), 0, 0); P.belakang?.(g, w); }
+  if (gambar) pasangGambar(g, gambar, P.turun ?? 0); else { g.drawImage(cetakWarna(foto, w), 0, 0); P.belakang?.(g, w); }
   const atas = g.createLinearGradient(0, 0, 0, 620); atas.addColorStop(0, w[0]); atas.addColorStop(1, `${w[0]}00`); g.fillStyle = atas; g.fillRect(0, 0, LEBAR, 620);
   g.fillStyle = w[3]; g.textBaseline = 'alphabetic'; g.font = `34px ${FONT}`; g.textAlign = 'left'; g.fillText('Gang Sempit', M, 84); g.textAlign = 'right'; g.fillText('Season 1 tamat', LEBAR - M, 84);
   judulBesar(g, P.judul, 122, w[3], P.judul.length === 1 ? 1.45 : 1);
