@@ -27,7 +27,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
     },
     pesan() {
       const g = hari(), s = g.s; if (obrolan) return percakapan(g); const l = [...new Set([...s.pesan].reverse().map((m) => cariPesan(m.id).dari))];
-      if (!l.length) return [el('p', 'hp-kosong', 'Belum ada pesan. Iklan pinjaman pun belum.')];
+      if (!l.length) return [el('p', 'hp-kosong', 'Belum ada pesan.')];
       return l.map((dari) => { const m = s.pesan.filter((q) => cariPesan(q.id).dari === dari), b = el('button', 'hp-orang'), baru = m.filter((q) => !q.baca).length; const i = el('i', '', ORANG[dari].nama[0]); i.style.background = ORANG[dari].warna; const t = el('span'); t.append(el('b', '', ORANG[dari].nama), el('small', '', m.at(-1).teks ?? cariPesan(m.at(-1).id).teks)); b.append(i, t); if (baru) b.append(el('em', '', String(baru))); b.onclick = () => { obrolan = dari; gambar(); }; return b; });
     },
     peta() { peta(); return []; },
@@ -44,7 +44,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
       if (halaman === 'usaha') return [tab, ...usaha(g, besar)];
       if (s.sewa.status === 'jalan') { const li = baris('Sewa kamar, malam ini', rp(g.sisaSewa())), b = el('button', 'hp-bayar', 'Bayar'); b.disabled = s.uang < g.sisaSewa(); b.onclick = () => { g.bayarSewa(g.sisaSewa()); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); }
       s.utang.forEach(([k, n, tempo], i) => { const li = baris(k, rp(n)), b = el('button', 'hp-bayar', s.uang >= n || n <= 20 ? 'Bayar' : `Cicil ${rp(20)}`); if (tempo) li.firstChild.append(el('small', '', `Jatuh tempo hari ke-${tempo}`)); b.disabled = s.uang < Math.min(n, 20) || !!s.buron; b.onclick = () => { g.lunasi(i, s.uang >= n ? n : 20); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); });
-      if (!ul.children.length) ul.append(baris('Tidak ada. Nikmati selagi bisa.', ''));
+      if (!ul.children.length) ul.append(baris('Tidak ada.', ''));
       return [tab, besar(g.totalUtang(), 'merah'), ul, ...pinjol(g)];
     },
     loker() {
@@ -56,8 +56,8 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
         return [el('h3', '', `${L.posisi}, ${L.perusahaan}`), el('p', 'hp-kecil', s.hari < k.mulai ? `Mulai hari ke-${k.mulai}, jam 08.00` : 'Senin sampai Jumat, jam 08.00 sampai 17.00. Bolos tanpa izin dapat SP.'), ul, kotak];
       }
       if (K.ijazah) { const kotak = el('div', 'hp-pinjol kerja'); kotak.append(el('b', '', 'Ijazahmu ditahan'), tombol('Tebus', () => ambilIjazah(g, true), s.uang < KANTOR.ijazah.tebus && 'Uangmu kurang', rp(KANTOR.ijazah.tebus)), tombol(K.ijazah.lapor === null ? 'Lapor ke dinas' : 'Tanya lagi ke dinas', () => ambilIjazah(g, false), K.ijazah.lapor !== null && s.hari - K.ijazah.lapor < KANTOR.ijazah.laporHari && `Diproses sampai hari ke-${K.ijazah.lapor + KANTOR.ijazah.laporHari}`, 'gratis, satu setengah jam')); l.push(kotak); }
-      const daftar = lowonganHari(s); if (!daftar.length) return [el('p', 'hp-kosong', 'Belum ada lowongan baru. Yang lama sudah terisi sebelum dipasang. Coba lagi besok.')];
-      const STATUS = { kirim: 'Terkirim, sedang ditinjau', tolak: 'Ditolak', lewat: 'Kamu tidak datang', tunggu: 'Sudah wawancara, tunggu kabar', kandas: 'Tidak lolos wawancara', terima: 'Pernah diterima', dipecat: 'Kartumu sudah tidak berbunyi', bayar: 'Seragam dibayar. Kantornya tidak ada', lapor: 'Dilaporkan sebagai penipuan' };
+      const daftar = lowonganHari(s); if (!daftar.length) return [el('p', 'hp-kosong', 'Belum ada lowongan baru. Coba lagi besok.')];
+      const STATUS = { kirim: 'Terkirim, sedang ditinjau', tolak: 'Ditolak', lewat: 'Kamu tidak datang', tunggu: 'Sudah wawancara, tunggu kabar', kandas: 'Tidak lolos wawancara', terima: 'Pernah diterima', dipecat: 'Kamu sudah dipecat', bayar: 'Seragam dibayar. Kantornya tidak ada', lapor: 'Dilaporkan sebagai penipuan' };
       for (const L of daftar) {
         const q = K.lamar[L.id], kotak = el('div', 'hp-pinjol kerja'); kotak.append(el('b', '', L.posisi), el('small', '', `${L.perusahaan}. ${L.gaji ? `${rp(L.gaji)} sehari${L.id === 'sales' ? ' dan komisi' : ''}, cair ${kapanGajian(L.id)}` : 'Gaji besar, dibicarakan nanti'}`), el('p', '', L.iklan));
         if (q) kotak.append(el('p', 'hp-status', q.status === 'panggil' ? `Wawancara hari ke-${q.pada} jam ${String(q.jam).padStart(2, '0')}.00, di ruko Jalan Raya` : q.status === 'palsu' ? 'Selamat, Anda diterima! Tinggal bayar seragamnya.' : STATUS[q.status]));
@@ -85,7 +85,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
   }
   /** Pilih jumlah, lalu ditanya untuk apa. Jawabannya dipakai orang untuk menyapa, bukan untuk menolak. */
   function pinjol(g) {
-    const kotak = el('div', 'hp-pinjol'), lama = g.pinjaman(); kotak.append(el('b', '', 'SenyumCash'), el('small', '', 'Cair sepuluh detik. Menyesalnya menyusul.')); if (!g.bukaPinjol()) { kotak.append(el('p', '', 'Akunmu sedang diperiksa. Buka lagi besok.')); return [kotak]; }
+    const kotak = el('div', 'hp-pinjol'), lama = g.pinjaman(); kotak.append(el('b', '', 'SenyumCash'), el('small', '', 'Cair sepuluh detik, tapi bunganya tinggi.')); if (!g.bukaPinjol()) { kotak.append(el('p', '', 'Akunmu sedang diperiksa. Buka lagi besok.')); return [kotak]; }
     if (pilih !== null) {
       const [cair, kembali] = ATUR.pinjol.pilihan[pilih], n = g.cairPinjol(pilih); kotak.append(el('p', '', `${lama ? `${rp(cair)}, dipakai menutup yang lama. Sampai di tanganmu ${rp(n)}.` : `Dapat ${rp(cair)}.`} Kembali ${rp(kembali)} sebelum hari ke-${g.s.hari + ATUR.pinjol.tempo}, lalu naik 10% tiap minggu. Untuk apa?`));
       for (const [id, t] of [['usaha', 'Modal usaha'], ['hidup', 'Biaya hidup']]) { const b = el('button', '', t); b.onclick = () => { g.pinjol(pilih, id); pilih = null; play.kata(); simpan(); gambar(); }; kotak.append(b); } const x = el('button', 'batal', 'Tidak jadi'); x.onclick = () => { pilih = null; gambar(); }; kotak.append(x); return [kotak];

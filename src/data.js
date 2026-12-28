@@ -198,19 +198,19 @@ export const MOTOR_YANTO = ['motor-matic', '#3c5878'];
 // Motor yang diparkir di pinggir jalan, bergiliran. `kunci`: gantung (tinggal ambil), stang (perlu waktu), gembok (tidak bisa).
 export const PARKIRAN = [
   { rupa: ['motor-matic', '#4a4f57'], lihat: 'Rantainya lebih mahal daripada motornya.', kunci: 'gembok', bensin: 50, harga: 900, besok: '' },
-  { rupa: ['motor-matic', '#2f7d5b'], lihat: 'Di belakangnya ada keranjang sayur. Masih ada satu ikat kangkung.', kunci: 'gantung', bensin: 45, harga: 1700, besok: 'Seorang tukang sayur mendorong gerobak pinjaman besok pagi.' },
-  { rupa: ['motor-matic', '#e3a7b4'], lihat: 'Ada helm kecil bergambar kelinci digantung di setang.', kunci: 'stang', bensin: 60, harga: 2400, besok: 'Seorang anak jalan kaki ke sekolah, membawa helm kelinci.' },
-  { rupa: ['motor-matic', '#e9e7e0'], lihat: 'Di setangnya tergantung kantong obat dari puskesmas.', kunci: 'stang', bensin: 25, harga: 1400, besok: 'Obat seseorang terlambat satu malam.' },
-  { rupa: ['motor-matic', '#23262d'], lihat: 'Jaket ojol dilipat rapi di atas jok. Cicilannya masih ditempel di spidometer: bulan ke-7 dari 36.', kunci: 'gantung', bensin: 80, harga: 2800, besok: 'Seorang tukang ojek masih mencicil motor yang sudah tidak ada. Sisa 29 bulan.' },
-  { rupa: ['motor-trail', '#b3161c'], lihat: 'Ada stiker: “Hasil keringat sendiri.”', kunci: 'stang', bensin: 35, harga: 1900, besok: 'Seseorang mencopot stiker “Hasil keringat sendiri” dari pintu rumahnya.' },
+  { rupa: ['motor-matic', '#2f7d5b'], lihat: 'Di belakangnya ada keranjang sayur. Masih ada satu ikat kangkung.', kunci: 'gantung', bensin: 45, harga: 1700, besok: 'Pemilik motor yang kamu ambil ternyata tukang sayur. Besok dia jualan pakai gerobak pinjaman.' },
+  { rupa: ['motor-matic', '#e3a7b4'], lihat: 'Ada helm kecil bergambar kelinci digantung di setang.', kunci: 'stang', bensin: 60, harga: 2400, besok: 'Pemilik motor yang kamu ambil punya anak kecil. Besok anaknya jalan kaki ke sekolah.' },
+  { rupa: ['motor-matic', '#e9e7e0'], lihat: 'Di setangnya tergantung kantong obat dari puskesmas.', kunci: 'stang', bensin: 25, harga: 1400, besok: 'Di motor yang kamu ambil ada obat dari puskesmas. Malam ini ada orang sakit yang tidak minum obat.' },
+  { rupa: ['motor-matic', '#23262d'], lihat: 'Jaket ojol dilipat rapi di atas jok. Cicilannya masih ditempel di spidometer: bulan ke-7 dari 36.', kunci: 'gantung', bensin: 80, harga: 2800, besok: 'Pemilik motor yang kamu ambil ternyata tukang ojek. Cicilan motornya masih 29 bulan lagi.' },
+  { rupa: ['motor-trail', '#b3161c'], lihat: 'Ada stiker: “Hasil keringat sendiri.”', kunci: 'stang', bensin: 35, harga: 1900, besok: 'Pemilik motor yang kamu ambil menabung bertahun-tahun untuk membelinya.' },
 ];
 // Mobil yang diparkir di halaman. di: [x, z, arah hadap], hidungnya ke jalan.
 export const MOBIL_PARKIR = [
-  { rupa: ['mobil-hatchback', '#e0a514'], di: [-78, 16.6, Math.PI], lihat: 'Stikernya: “Anak Jalan Tol”. Di kursi belakang ada kursi bayi.', kunci: 'stang', bensin: 55, harga: 7000, besok: 'Sebuah kursi bayi ditemukan di bengkel, tanpa mobilnya.' },
+  { rupa: ['mobil-hatchback', '#e0a514'], di: [-78, 16.6, Math.PI], lihat: 'Stikernya: “Anak Jalan Tol”. Di kursi belakang ada kursi bayi.', kunci: 'stang', bensin: 55, harga: 7000, besok: 'Di mobil yang kamu ambil ada kursi bayi. Penadah membuangnya di depan bengkel.' },
   { rupa: ['mobil-keluarga', '#1d1f23'], di: [-83, 16.6, Math.PI], lihat: 'Pelat dinasnya ditutup kresek. Kreseknya tembus pandang.', kunci: 'gembok', bensin: 90, harga: 10000, besok: '' },
-  { rupa: ['mobil-keluarga', '#b9bcc0'], di: [66.4, -26, -Math.PI / 2], lihat: 'Di dasbornya ada hasil laboratorium, belum dibuka.', kunci: 'stang', bensin: 40, harga: 8500, besok: 'Seorang ayah pulang dari puskesmas naik angkot, menggendong anaknya.' },
-  { rupa: ['mobil-hatchback', '#7a1016'], di: [-116, -49.4, 0], lihat: 'Tumpukan rapor di jok depan. Kuncinya tertinggal di pintu.', kunci: 'gantung', bensin: 35, harga: 6000, besok: 'Tiga puluh dua rapor SD hilang. Bu guru menulis ulang semuanya.' },
-  { rupa: ['mobil-hatchback', '#2c4a73'], di: [129.5, 78, 0], lihat: 'Mobil taksi online. Di spion ada foto dua anak dan jadwal cicilan.', kunci: 'stang', bensin: 65, harga: 7500, besok: 'Seorang sopir taksi online masih mencicil mobil yang sudah tidak ada. Sisa 41 bulan.' },
+  { rupa: ['mobil-keluarga', '#b9bcc0'], di: [66.4, -26, -Math.PI / 2], lihat: 'Di dasbornya ada hasil laboratorium, belum dibuka.', kunci: 'stang', bensin: 40, harga: 8500, besok: 'Pemilik mobil yang kamu ambil sedang mengantar anaknya berobat. Mereka pulang naik angkot.' },
+  { rupa: ['mobil-hatchback', '#7a1016'], di: [-116, -49.4, 0], lihat: 'Tumpukan rapor di jok depan. Kuncinya tertinggal di pintu.', kunci: 'gantung', bensin: 35, harga: 6000, besok: 'Mobil yang kamu ambil milik seorang guru. Rapor 32 muridnya ikut hilang dan harus ditulis ulang.' },
+  { rupa: ['mobil-hatchback', '#2c4a73'], di: [129.5, 78, 0], lihat: 'Mobil taksi online. Di spion ada foto dua anak dan jadwal cicilan.', kunci: 'stang', bensin: 65, harga: 7500, besok: 'Pemilik mobil yang kamu ambil ternyata sopir taksi online. Cicilan mobilnya masih 41 bulan lagi.' },
 ];
 /** Data kendaraan parkir nomor i. Mobil dinomori mulai dari 100. */
 export const parkiran = (i) => (i >= 100 ? MOBIL_PARKIR[i - 100] : PARKIRAN[i % PARKIRAN.length]);
@@ -274,13 +274,13 @@ export const daftarPesanan = (kerja = 'ojek') => DAFTAR_PESANAN[kerja];
 
 // Preman memalak warga: muncul sekali sehari di tiap tempat. geser: letak korban dari titik tempatnya, dan arah hadapnya.
 export const ADEGAN = [
-  { id: 'pasar', di: 'pasar', geser: [7, .6, Math.PI / 2], jam: [7.5, 12.5], korban: 'wati', jumlah: 1, kata: 'Uang keamanan, Bu. Biar aman dari saya.', terima: 'Itu uang belanja sampai Kamis. Makasih, ya, Nak. Tangannya tidak apa-apa?', ingat: 'Bu Wati pulang dengan uang belanjanya, dan bercerita ke seluruh pasar.' },
-  { id: 'terminal', di: 'terminal', geser: [-7, 1.2, -Math.PI / 2], jam: [12.5, 17.5], korban: 'slamet', jumlah: 2, kata: 'Duduk di terminal bayar, Pak. Berdiri juga bayar.', terima: 'Saya kira tidak ada yang mau berhenti. Biasanya orang tiba-tiba sibuk melihat ponsel.', ingat: 'Pak Slamet masih punya ongkos ke puskesmas.' },
-  { id: 'halte', di: 'halte', geser: [-9, -1.8, -Math.PI / 2], jam: [17.8, 22], korban: 'sinta', jumlah: 1, kata: 'Ponselnya bagus, Mbak. Pinjam. Selamanya.', terima: 'Tadi ada tiga orang lewat. Kamu yang keempat. Makasih.', ingat: 'Mbak Sinta sampai rumah, dengan ponselnya.' },
+  { id: 'pasar', di: 'pasar', geser: [7, .6, Math.PI / 2], jam: [7.5, 12.5], korban: 'wati', jumlah: 1, kata: 'Uang keamanan, Bu. Biar aman dari saya.', terima: 'Itu uang belanja sampai Kamis. Makasih, ya, Nak. Tangannya tidak apa-apa?', ingat: 'Bu Wati bercerita ke seluruh pasar bahwa kamu menolongnya dari preman.' },
+  { id: 'terminal', di: 'terminal', geser: [-7, 1.2, -Math.PI / 2], jam: [12.5, 17.5], korban: 'slamet', jumlah: 2, kata: 'Duduk di terminal bayar, Pak. Berdiri juga bayar.', terima: 'Saya kira tidak ada yang mau berhenti. Biasanya orang tiba-tiba sibuk melihat ponsel.', ingat: 'Uang Pak Slamet tidak jadi diambil preman, karena kamu menolongnya.' },
+  { id: 'halte', di: 'halte', geser: [-9, -1.8, -Math.PI / 2], jam: [17.8, 22], korban: 'sinta', jumlah: 1, kata: 'Ponselnya bagus, Mbak. Pinjam. Selamanya.', terima: 'Tadi ada tiga orang lewat. Kamu yang keempat. Makasih.', ingat: 'Ponsel Mbak Sinta tidak jadi diambil preman, karena kamu menolongnya.' },
   // mulai minggu kedua
-  { id: 'puskesmas', hari: 8, di: 'puskesmas', geser: [-1.4, 7, 0], jam: [8, 12], korban: 'wati', jumlah: 2, kata: 'Obatnya gratis, kan, Bu? Berarti uangnya masih ada.', terima: 'Obat saya masih utuh. Yang gemetar cuma tangannya.', ingat: 'Bu Wati sampai rumah dengan obat dan uangnya.' },
-  { id: 'kafe', hari: 8, di: 'kafe', geser: [6, -1.6, Math.PI / 2], jam: [13, 17.5], korban: 'raka', jumlah: 1, kata: 'Laptopnya berat, ya? Sini, dibawakan. Sampai rumah saya.', terima: 'Skripsi saya di situ semua. Bab empat. (memeluk tasnya) Bab empat, Bang.', ingat: 'Raka masih punya bab empat.' },
-  { id: 'ruko', hari: 8, di: 'ruko', geser: [9, -1.4, Math.PI / 2], jam: [18, 22], korban: 'slamet', jumlah: 2, kata: 'Lewat sini malam-malam kena tarif malam, Pak.', terima: 'Tadi saya sudah siap kehilangan sandal juga. Makasih, Nak.', ingat: 'Pak Slamet pulang lewat jalan yang sama, sengaja.' },
+  { id: 'puskesmas', hari: 8, di: 'puskesmas', geser: [-1.4, 7, 0], jam: [8, 12], korban: 'wati', jumlah: 2, kata: 'Obatnya gratis, kan, Bu? Berarti uangnya masih ada.', terima: 'Obat saya masih utuh. Yang gemetar cuma tangannya.', ingat: 'Obat dan uang Bu Wati tidak jadi diambil preman, karena kamu menolongnya.' },
+  { id: 'kafe', hari: 8, di: 'kafe', geser: [6, -1.6, Math.PI / 2], jam: [13, 17.5], korban: 'raka', jumlah: 1, kata: 'Laptopnya berat, ya? Sini, dibawakan. Sampai rumah saya.', terima: 'Skripsi saya di situ semua. Bab empat. (memeluk tasnya) Bab empat, Bang.', ingat: 'Laptop Raka yang berisi skripsinya tidak jadi diambil preman, karena kamu menolongnya.' },
+  { id: 'ruko', hari: 8, di: 'ruko', geser: [9, -1.4, Math.PI / 2], jam: [18, 22], korban: 'slamet', jumlah: 2, kata: 'Lewat sini malam-malam kena tarif malam, Pak.', terima: 'Tadi saya sudah siap kehilangan sandal juga. Makasih, Nak.', ingat: 'Pak Slamet berani pulang lewat ruko lagi, karena kamu mengusir premannya.' },
 ];
 
 const NGOBROL = {
@@ -666,7 +666,7 @@ export const DIALOG = {
   kabur: (g) => ({ baris: [['layar', 'Bus malam ke timur, berangkat sebentar lagi. Petugasnya tidak menanyakan nama.']], pilihan: [
     { t: 'Beli tiket dan pergi', harga: ATUR.ongkosKabur, aksi: () => ({ baris: [['layar', 'Kopermu ketinggalan di kamar. Foto keluarganya ikut di dalam.'], ['layar', 'Ponselmu bergetar. Ibu. Kamu mematikannya, karena nomor bisa dilacak.']], selesai: () => g.kabur() }) },
     { t: 'Belum' }] }),
-  serah: (g) => ({ baris: [['layar', 'Pos polisi ada di sebelah loket. Kamu bisa langsung masuk, tidak ada antrean.']], pilihan: [
+  serah: (g) => ({ baris: [['layar', 'Pos polisi ada di sebelah loket Layanan warga. Kamu bisa langsung masuk, tidak ada antrean.']], pilihan: [
     { t: 'Menyerahkan diri', aksi: () => ({ baris: [['kamu', g.s.maling.dijual ? 'Motor yang hilang itu. Saya yang ambil.' : 'Orang yang dipukul itu. Saya yang pukul.'], ['polisi', '(menutup koran) Duduk dulu. Sudah makan?']], selesai: () => g.dipenjara(true) }) },
     { t: 'Pergi' }] }),
   telepon: (g) => (g.s.buron ? DIALOG.ditangkap(g, true) : g.s.hari > 1 ? malam(g) : {

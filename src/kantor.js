@@ -94,7 +94,7 @@ function pulang(g, k) {
   if (k.naik || !kerja.naik && kerja.kinerja >= K.naikGaji && kerja.kali >= K.hariKerja) { kerja.naik = true; kerja.gaji = Math.round(kerja.gaji * (1 + K.naik)); baris.push(['bos', `Gajimu naik jadi ${rp(kerja.gaji)} sehari. Jangan bilang yang lain. Mereka sudah tahu.`]); }
   if (kerja.kinerja <= 0) { kerja.kinerja = 2; beriSP(g, 'Kinerja'); }
   if (g.s.kantor.kerja && s.hari >= KANTOR.phk.mulaiHari && g.acak() < KANTOR.phk.peluang) { const n = kerja.gaji * KANTOR.phk.pesangonHari; keluar(g); g.dapat(n, 'Pesangon'); return { baris: [...baris, ['hrd', 'Perusahaan sedang merampingkan diri. Maaf, kamu kami berhentikan.'], ['layar', `Pesangonnya ${rp(n)}, dua hari gaji. Kardusnya disediakan.`]] }; }
-  const cair = gajian(g, true); baris.push(['layar', cair ? `Ponselmu berbunyi. Gajimu masuk, ${rp(cair)}. Hari gajian!` : g.s.kantor.kerja ? `Jam ${Math.floor(g.jam())}.00. Gaji terkumpul ${rp(Math.max(0, kerja.tunggak))}, cair ${kapanGajian(kerja.id)}.` : 'Kartumu sudah tidak berbunyi.']);
+  const cair = gajian(g, true); baris.push(['layar', cair ? `Ponselmu berbunyi. Gajimu masuk, ${rp(cair)}. Hari gajian!` : g.s.kantor.kerja ? `Jam ${Math.floor(g.jam())}.00. Gaji terkumpul ${rp(Math.max(0, kerja.tunggak))}, cair ${kapanGajian(kerja.id)}.` : 'Kamu sudah dipecat.']);
   return { baris };
 }
 export const kapanGajian = (id) => (lowongan(id).gajian === 'Jumat' ? 'tiap Jumat sore' : 'tanggal 25');

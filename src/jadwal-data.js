@@ -20,20 +20,20 @@ export const KELUAR = {
 };
 /** Jawaban untuk “lagi apa?”. */
 export const KATA = {
-  ida: ["Menyapu. Besok kotor lagi, besok saya sapu lagi.", "Mengurus pajak. Rumahnya bocor, pajaknya enggak."],
+  ida: ["Menyapu. Besok kotor lagi, besok saya sapu lagi.", "Mengurus pajak rumah. Tiap tahun naik terus."],
   kakek: ["Duduk. Capek juga, lama-lama.", "Lihat anak-anak main bola. Saya wasitnya, tapi mereka enggak tahu."],
-  rompal: ["Jalan-jalan. Gang ini kalau enggak dijalani, kangen.", "Ketemu teman. Kamu punya teman juga, kan? Dijaga."],
-  rt: ["Mau rapat. Bahasannya kapan rapat.", "Mengantar surat. Suratnya kurang satu surat."],
-  sum: ["Mencuci. Baju orang wangi, baju saya nanti.", "Antar cucian. Yang dibayar cuma yang licin."],
+  rompal: ["Keliling. Ada yang utangnya jatuh tempo hari ini.", "Ketemu teman. Kamu kalau butuh uang, bilang Abang, ya."],
+  rt: ["Mau rapat warga. Yang datang biasanya cuma tiga orang.", "Mengantar surat warga ke kelurahan."],
+  sum: ["Mencuci baju orang. Baju saya sendiri belum sempat.", "Antar cucian yang sudah disetrika."],
   ucup: ["Main bola. Bang ikut? Jadi gawang.", "Tugas sekolah. Disuruh gambar rumah. Rumahnya boleh tingkat, enggak?"],
-  gino: ["Hitung karung. Karungnya pas, orangnya kurang.", "Nunggu truk. Truknya nunggu onderdil."],
-  udin: ["Menata barang. Yang rusak di depan, yang rusak sekali di belakang.", "Cari barang di kali. Orang membuang, saya menemukan."],
-  rini: ["Jaga konter sambil belajar. Dua-duanya nanggung.", "Nunggu bis. Dosen saya juga nunggu, tapi nunggu saya."],
-  lastri: ["Kunjungan rumah. Obatnya enggak ada, jadi saya bawa nasihat.", "Pulang. Besok pasiennya sama, antreannya beda."],
-  heru: ["Istirahat. Tadi sudah melayani satu orang.", "Loket tutup jam tiga. Dari jam dua juga sudah siap-siap."],
-  cepat: ["Berdiri. Kelihatannya santai, padahal kantor saya ini.", "Nunggu orang yang capek nunggu."],
+  gino: ["Hitung karung. Yang angkut kurang orang.", "Nunggu truk saya dibetulkan."],
+  udin: ["Menata barang dagangan. Semuanya barang bekas.", "Cari barang bekas di kali. Lumayan, bisa dijual lagi."],
+  rini: ["Jaga konter sambil belajar. Dua-duanya nanggung.", "Nunggu bis. Saya sudah telat kuliah."],
+  lastri: ["Mengunjungi pasien di rumah. Obat di puskesmas lagi habis.", "Mau pulang. Tadi pasiennya banyak sekali."],
+  heru: ["Istirahat. Tadi sudah melayani satu orang.", "Mau pulang. Loketnya sudah tutup dari jam tiga."],
+  cepat: ["Menunggu orang yang mau urus surat cepat. Saya bantu, tapi bayar.", "Cari orang yang capek antre. Lewat saya lebih cepat."],
   wulan: ["Keliling. Target saya dua belas rumah, yang buka pintu dua.", "Nunggu bis. Motor saya ditarik minggu lalu."],
-  rani: ["Cari kerja. Sekarang saya baca lowongannya dua kali.", "Mengadu. Disuruh isi formulir, formulirnya habis."],
+  rani: ["Cari kerja. Sekarang saya lebih hati-hati sama lowongan palsu.", "Mau melapor soal lowongan palsu. Tapi formulirnya habis."],
 };
 
 /**
@@ -61,7 +61,7 @@ export const BANTU = {
     { t: 'Jagakan, sambil isi pulsa sendiri', akibat: { menit: 30, uang: 15, jejak: 1 }, jawab: 'Makasih! Enggak ada yang beli, kan? (membuka catatan)', sebut: 'Rini mengganti lima belas ribu dari uang makannya.' }] },
   lastri: { minta: 'Tas saya isinya timbangan bayi, talinya putus. Bawakan sampai depan, ya.', pilih: [
     { t: 'Bawakan', akibat: { menit: 25, lelah: 6, nama: 1, dekat: 1 }, jawab: 'Makasih, ya. Kamu kelihatan pucat. Jangan lupa makan.' },
-    { t: 'Bawakan, minta sepuluh ribu', akibat: { menit: 25, lelah: 6, uang: 10 }, jawab: 'Boleh. Ini. Uang ongkos saya memang tinggal sepuluh ribu.', sebut: 'Bidan Lastri pulang jalan kaki, karena uang ongkosnya kamu minta.' }] },
+    { t: 'Bawakan, minta sepuluh ribu', akibat: { menit: 25, lelah: 6, uang: 10 }, jawab: 'Boleh. Ini, uang ongkos saya memang tinggal sepuluh ribu.', sebut: 'Bidan Lastri pulang jalan kaki, karena uang ongkosnya kamu minta.' }] },
   heru: { minta: 'Kamu bisa tolong ambilkan kopi saya? Saya tidak bisa meninggalkan meja. Meja saya di sana.', pilih: [
     { t: 'Ambilkan, sekalian tanya nomor antrean', akibat: { menit: 20, uang: -3, dekat: 1 }, jawab: 'Nomormu belum dipanggil hari ini. Tapi nanti saya ingat kamu.', sebut: 'Pak Heru tahu namamu. Loketnya tetap tutup jam tiga.' },
     { t: '“Antreannya panjang, Pak.”', akibat: { nama: 1, dekat: -1 }, jawab: 'Ya, sabar. Semua orang juga antre.' }] },
