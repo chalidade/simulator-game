@@ -52,6 +52,9 @@ export const POSTER = {
 export const idPoster = (s) => (s.tanda.kabur ? 'kabur' : s.ending);
 export const namaPoster = (id) => { const t = POSTER[id].judul.join(' ').toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
 
+/** Tiga angka di kaki poster. Yang jadi inti endingnya ditulis paling depan. */
+export const angkaPoster = (id, uang, utang, nama) => (id === 'berutang' ? [['Utang', utang], ['Uang di tangan', uang], ['Nama baik', nama]] : [['Uang', uang], ['Utang', utang], ['Nama baik', nama]]);
+
 const acak = (i) => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 const bulat = (g, x, y, r, w) => { g.fillStyle = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 function gembok(g, x, y, w) {

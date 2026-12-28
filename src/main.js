@@ -49,7 +49,7 @@ import { cuacaPada } from './cuaca.js';
 import { buatPartikel } from './partikel.js';
 import { aturVolume, diamkan, dodiDiLuar, volumeSuara } from './suara.js';
 import { LAMAN, gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
-import { LEBAR, POSTER, TINGGI, gambarPoster as gambarPosterEnding, gambarSendiri, idPoster, namaPoster, potretPemain } from './poster.js';
+import { LEBAR, POSTER, TINGGI, angkaPoster, gambarPoster as gambarPosterEnding, gambarSendiri, idPoster, namaPoster, potretPemain } from './poster.js';
 import { gantiKoper, koperBerdiri } from './panggung.js';
 import { JUMLAH_MOMEN, TINGKAT, bawaan } from './momen.js';
 import { nasib } from './ponsel-data.js';
@@ -543,7 +543,7 @@ async function start(panas) {
       try { orang = potretPemain({ renderer, hero, lingkungan: sky.light, koper: koperPoster, props, id }); } finally { resize(); }
     }
     const s = h.s, dekat = Object.entries(s.dekat).filter(([k, n]) => n > 0 && ORANG[k]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => ORANG[k].nama), nama = ['kamu', ...dekat];
-    const c = gambarPosterEnding({ id, foto, orang, gambar, teks: $('#a-teks').textContent, angka: [['Uang', rp(s.uang)], ['Utang', rp(h.totalUtang())], ['Nama baik', `${s.nama}`]], pemeran: `Dibintangi ${nama.length > 2 ? `${nama.slice(0, -1).join(', ')}, dan ${nama.at(-1)}` : nama.join(' dan ')}`, laman: LAMAN });
+    const c = gambarPosterEnding({ id, foto, orang, gambar, teks: $('#a-teks').textContent, angka: angkaPoster(id, rp(s.uang), rp(h.totalUtang()), `${s.nama}`), pemeran: `Dibintangi ${nama.length > 2 ? `${nama.slice(0, -1).join(', ')}, dan ${nama.at(-1)}` : nama.join(' dan ')}`, laman: LAMAN });
     tampilkanPoster(c); return c;
   }
   const tempatTerdekat = () => { const [, t] = Object.entries(TEMPAT).map(([, t]) => [jarakKe(...t.di), t]).sort((a, b) => a[0] - b[0])[0]; return hero.position.x > -8 && hero.position.x < 14 && hero.position.z < 0 && hero.position.z > -36 ? 'Gang Sempit' : `dekat ${t.nama}`; };
