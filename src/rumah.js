@@ -1,5 +1,6 @@
 import { gantiBaju, cuciBaju, BAJU } from './baju.js';
 import { ATUR, DIALOG, rp } from './data.js';
+import { tidurAwal } from './tidur.js';
 
 // Tempat tinggal: dari bangku terminal sampai kontrakan petak. Sewanya mingguan, dan yang menunggak dua minggu menemukan kuncinya diganti.
 /** di: pintu atau tempat tidurnya; panjar: dibayar sekali di depan; pagi: tenaga waktu bangun. */
@@ -26,7 +27,7 @@ export function pulang(g) {
     { t: 'Mandi di toilet terminal', harga: 2, kunci: s.tanda.mandi && 'Hari ini sudah', aksi: () => { s.tanda.mandi = true; g.bayar(2, 'Toilet terminal'); g.lewat(15); g.istirahat(8); return { baris: [['layar', 'Dua ribu, tisu tidak termasuk. Air dinginnya tidak menanyakan alamat.']] }; } },
     { t: 'Kumpulkan botol bekas, dua jam', kunci: s.tanda.pulung ? 'Hari ini sudah' : s.tenaga < 15 && 'Badanmu tidak kuat', aksi: () => { s.tanda.pulung = true; g.lewat(120); g.lelah(14); const n = 25 + Math.floor(g.acak() * 21); g.dapat(n, 'Botol bekas'); return { baris: [['bocah', 'Bang, yang tutupnya biru lebih mahal. Pisahin.'], ['layar', `Dia mengajarimu tanpa ditanya. Timbangannya ${rp(n)}.`]] }; } },
     { t: 'Minta pada orang yang lewat, satu jam', kunci: s.tanda.minta ? 'Hari ini sudah' : j < 7 || j > 20 ? 'Belum ada orang' : false, aksi: () => { s.tanda.minta = true; g.lewat(60); const n = 25 + Math.floor(g.acak() * 21); g.dapat(n, 'Dari orang yang lewat'); g.namaBaik(-1); return { baris: [['layar', `Sebelas orang melihat ponselnya. Tiga orang berhenti. ${rp(n)}.`], ['layar', 'Satu di antaranya memberi roti, lalu duduk sebentar, dan bertanya namamu.']] }; } }] : [];
-  if (j < 19) return { baris: [['layar', jalanan ? 'Bangku panjang di terminal. Kopermu jadi bantal, supaya tidak pergi tanpa kamu.' : `${R.nama}. Di sini pintunya menutup sampai rapat.`]], pilihan: [...isi, ganti, cuci, { t: 'Istirahat satu jam', aksi: () => { g.lewat(60); g.istirahat(jalanan ? 6 : 14); return null; } }, { t: 'Pergi lagi' }] };
+  if (j < 19) return { baris: [['layar', jalanan ? 'Bangku panjang di terminal. Kopermu jadi bantal, supaya tidak pergi tanpa kamu.' : `${R.nama}. Di sini pintunya menutup sampai rapat.`]], pilihan: [...isi, ganti, cuci, { t: 'Istirahat satu jam', aksi: () => { g.lewat(60); g.istirahat(jalanan ? 6 : 14); return null; } }, tidurAwal(g), { t: 'Pergi lagi' }] };
   return { baris: [['layar', jalanan ? 'Lampu terminal tidak pernah mati. Kamu tidur menghadap kopermu.' : `Tidur sekarang? Hari ke-${s.hari} selesai.`]], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, ...isi, ganti, cuci, { t: 'Nanti dulu' }] };
 }
 /** Pilihan di percakapan Bu Ida waktu kamu tinggal di tempat lain. */
