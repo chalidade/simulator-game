@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
-import { LUKISAN, urutan } from '../src/layar-muat.js';
+import { urutan } from '../src/layar-muat.js';
 
 const di = (p) => new URL(`../${p}`, import.meta.url);
-test('semua lukisan ada, ringan, dan yang pertama sudah tertulis di halaman', () => {
-  assert.deepEqual(readdirSync(di('muat/')).filter((f) => f.endsWith('.webp')).sort(), LUKISAN.map(([n]) => `${n}.webp`).sort());
-  for (const [n] of LUKISAN) assert.ok(statSync(di(`muat/${n}.webp`)).size < 150e3, n);
-  assert.ok(readFileSync(di('index.html'), 'utf8').includes(`src="./muat/${LUKISAN[0][0]}.webp"`));
+test('semua lukisan di halaman ada berkasnya, dan ringan', () => {
+  const isi = readFileSync(di('index.html'), 'utf8').match(/data-isi="([^"]+)"/)[1].split(',').map((t) => t.split(' '));
+  assert.deepEqual(readdirSync(di('muat/')).filter((f) => f.endsWith('.webp')).sort(), isi.map(([n]) => `${n}.webp`).sort());
+  for (const [n, x] of isi) { assert.ok(statSync(di(`muat/${n}.webp`)).size < 150e3, n); assert.ok(x >= 0 && x <= 100, n); }
 });
-test('mulai dari yang pertama, lalu lanjut dari yang belum terlihat, tanpa ada yang terlewat', () => {
-  assert.deepEqual(urutan(NaN, 6), [0, 1, 2, 3, 4, 5]); assert.deepEqual(urutan(2, 6), [0, 3, 4, 5, 1, 2]); assert.deepEqual(urutan(5, 6), [0, 1, 2, 3, 4, 5]); assert.deepEqual(urutan(99, 6), [0, 1, 2, 3, 4, 5]);
-  for (let k = 0; k < 7; k++) assert.equal(new Set(urutan(k, 6)).size, 6);
+test('dimulai dari yang sudah tampil, sisanya acak tanpa ada yang terlewat', () => {
+  for (let k = 0; k < 6; k++) { const u = urutan(k, 6); assert.equal(u[0], k); assert.deepEqual([...u].sort(), [0, 1, 2, 3, 4, 5]); }
+  assert.notDeepEqual(urutan(0, 6, () => 0), urutan(0, 6, () => .99));
 });

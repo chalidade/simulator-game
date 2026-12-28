@@ -1,34 +1,31 @@
 import { alamat } from './perangkat.js';
 
-// Layar tunggu: lukisan yang berganti pelan sambil gang diunduh dan dibangun. Lukisan pertama sudah ada di index.html, jadi tampil sebelum kode ini sampai.
+// Layar tunggu: lukisan yang berganti pelan sambil gang diunduh dan dibangun. Lukisan pertama dipilih acak oleh index.html, jadi tampil sebelum kode ini sampai.
 // Yang bergerak cuma opacity dan transform di style.css, supaya tetap halus waktu kodenya sibuk membangun gang.
-const DIAM = 3400, PUDAR = 1400, INGAT = 'gang-sempit-lukisan', DUNIA = .15;      // DUNIA: bagian garis untuk membangun gang sesudah unduhan selesai
+const DIAM = 3400, PUDAR = 1400, DUNIA = .15;      // DUNIA: bagian garis untuk membangun gang sesudah unduhan selesai
 
-/** [berkas di folder muat/, titik tengah tokohnya dalam persen: di layar tegak bagian ini yang terlihat] */
-export const LUKISAN = [['baru-tiba', 52], ['ngojek-hujan', 48], ['warung-malam', 59], ['tagihan', 54], ['dikejar', 54], ['penagih-utang', 52]];
-
-/** Urutan tampil: selalu mulai dari yang pertama, lalu lanjut dari yang belum sempat terlihat waktu terakhir membuka game. */
-export function urutan(terakhir, banyak = LUKISAN.length) {
-  const n = banyak - 1, awal = Number.isInteger(terakhir) && terakhir > 0 && terakhir < banyak ? terakhir : 0;
-  return [0, ...Array.from({ length: n }, (_, i) => 1 + (awal + i) % n)];
+/** Urutan tampil: `awal` yang sudah terlihat, lalu sisanya diacak. */
+export function urutan(awal, banyak, acak = Math.random) {
+  const sisa = Array.from({ length: banyak }, (_, i) => i).filter((i) => i !== awal);
+  for (let i = sisa.length - 1; i > 0; i--) { const j = Math.floor(acak() * (i + 1)); [sisa[i], sisa[j]] = [sisa[j], sisa[i]]; }
+  return [awal, ...sisa];
 }
 
 export function pasangLayarMuat() {
   const wadah = document.querySelector('#lukisan'), kotak = document.querySelector('#muat'), kata = kotak.querySelector('p'), garis = kotak.querySelector('i'), hemat = !!navigator.connection?.saveData, siap = new Map();
-  let jam = 0, usai = false, terakhir = 0; try { terakhir = Number(localStorage.getItem(INGAT)); } catch { /* tanpa simpanan: mulai dari awal */ }
-  const urut = urutan(terakhir);
+  const lukisan = wadah.dataset.isi.split(',').map((t) => t.split(' ')), urut = urutan(Number(wadah.dataset.awal), lukisan.length); let jam = 0, usai = false;
   async function ambil(k) {
-    if (siap.has(k)) return siap.get(k); const [nama, x] = LUKISAN[k], i = new Image(); i.alt = ''; i.fetchPriority = 'high'; i.style.objectPosition = `${x}% 50%`; i.src = alamat(`muat/${nama}.webp`);
+    if (siap.has(k)) return siap.get(k); const [nama, x] = lukisan[k], i = new Image(); i.alt = ''; i.fetchPriority = 'high'; i.style.objectPosition = `${x}% 50%`; i.src = alamat(`muat/${nama}.webp`);
     await i.decode(); siap.set(k, i); return i;
   }
   const susul = (n) => { ambil(urut[n % urut.length]).catch(() => { /* dicoba lagi waktu gilirannya */ }); };      // diunduh selagi yang sebelumnya masih tampil
   async function ganti(n) {
     const k = urut[n % urut.length], lama = wadah.lastElementChild; let baru = null;
-    try { baru = k ? await ambil(k) : siap.get(0); } catch { /* gambarnya gagal diunduh: lewati */ } if (usai) return;
-    if (baru && baru !== lama) { baru.classList.remove('tampak'); wadah.append(baru); void baru.offsetWidth; baru.classList.add('tampak'); if (k) try { localStorage.setItem(INGAT, k); } catch { /* tidak apa-apa */ } setTimeout(() => { if (wadah.lastElementChild === baru) for (const e of [...wadah.children]) if (e !== baru) e.remove(); }, PUDAR + 100); }
+    try { baru = await ambil(k); } catch { /* gambarnya gagal diunduh: lewati */ } if (usai) return;
+    if (baru && baru !== lama) { baru.classList.remove('tampak'); wadah.append(baru); void baru.offsetWidth; baru.classList.add('tampak'); setTimeout(() => { if (wadah.lastElementChild === baru) for (const e of [...wadah.children]) if (e !== baru) e.remove(); }, PUDAR + 100); }
     jam = setTimeout(ganti, DIAM + PUDAR, n + 1); susul(n + 1);
   }
-  siap.set(0, wadah.firstElementChild); if (!hemat) { jam = setTimeout(ganti, Math.max(300, DIAM - performance.now()), 1); susul(1); }
+  siap.set(urut[0], wadah.firstElementChild); if (!hemat) { jam = setTimeout(ganti, Math.max(300, DIAM - performance.now()), 1); susul(1); }
   const isi = (b) => { garis.style.transform = `scaleX(${b})`; };
   return {
     /** Unduhan, 0 sampai 1. */

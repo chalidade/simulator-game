@@ -95,7 +95,12 @@
     <p id="dukung-menu" hidden></p>
     <button id="ulang" class="bahaya">Mulai ulang dari hari pertama</button></section></div>
 
-<div id="judul"><div id="lukisan" aria-hidden="true"><picture class="tampak"><source media="(pointer: coarse)" srcset="./muat/baru-tiba.webp"><img src="./muat/baru-tiba.webp" alt="" fetchpriority="high"></picture></div><div>
+<div id="judul"><div id="lukisan" aria-hidden="true" data-isi="baru-tiba 52,ngojek-hujan 48,warung-malam 59,tagihan 54,dikejar 54,penagih-utang 46"></div><script>{
+  // Lukisan pertama layar tunggu, dipilih acak dan langsung diunduh sebelum kode game sampai. Lanjutannya di src/layar-muat.js. data-isi: berkas di muat/ dan titik tengah tokohnya dalam persen.
+  const w = document.querySelector('#lukisan'), l = w.dataset.isi.split(','), S = window.ASET, hp = S && matchMedia('(pointer: coarse)').matches; let lalu = -1; try { lalu = Number(localStorage.getItem('gang-sempit-lukisan') ?? -1); } catch { /* tanpa simpanan */ }
+  let k = Math.floor(Math.random() * l.length); if (k === lalu) k = (k + 1) % l.length; try { localStorage.setItem('gang-sempit-lukisan', k); } catch { /* tanpa simpanan */ }
+  const [nama, x] = l[k].split(' '), b = `muat/${nama}.webp`, i = new Image(); i.alt = ''; i.fetchPriority = 'high'; i.className = 'tampak'; i.style.objectPosition = `${x}% 50%`; i.src = `./${hp ? 'hp/' : ''}${b}${S ? `?v=${S[hp ? 'hp' : 'penuh'][b]}` : ''}`; w.dataset.awal = k; w.append(i);
+}</script><div>
   <h1>Disuruh Sabar</h1>
   <p id="season">Season 1: Gang Sempit</p>
   <p class="hanya-baru">Kamu lulus kuliah, lalu dapat kerja di Jakarta. Kantornya ternyata ruko, kerjanya ternyata beli seragam, dan kamarnya belum dibayar.</p>
