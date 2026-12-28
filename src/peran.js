@@ -57,7 +57,7 @@ export function mainkan(p, dt) {
     const d = m.morphTargetDictionary, f = m.morphTargetInfluences, isi = (n, v) => { if (d[n] !== undefined) f[d[n]] = v; }, kedip = f[d.blinkL] ?? 0;
     // yang bentuk wajahnya cuma lima meminjam arah sebaliknya: senyum terbalik jadi murung, alis turun terbalik jadi alis cemas
     if (d.frown === undefined) { isi('smile', senyum - w.frown * .95); isi('browDown', w.browDown - w.browInnerUp * .75 - w.browUp * .6); }
-    else { isi('smile', senyum); isi('frown', w.frown); isi('browDown', w.browDown); isi('browInnerUp', w.browInnerUp); isi('browUp', w.browUp); isi('squint', w.squint * (1 - kedip)); isi('eyesWide', w.eyesWide * (1 - kedip)); isi('pucker', w.pucker + q.mulut * .12); isi('sneer', w.sneer); isi('mouthWide', q.mulut * .12); }
+    else { isi('smile', senyum); isi('frown', w.frown * .6);      /* penuh: ujung bibirnya jatuh terlalu tajam */ isi('browDown', w.browDown); isi('browInnerUp', w.browInnerUp); isi('browUp', w.browUp); isi('squint', w.squint * (1 - kedip)); isi('eyesWide', w.eyesWide * (1 - kedip)); isi('pucker', w.pucker + q.mulut * .12); isi('sneer', w.sneer); isi('mouthWide', q.mulut * .12); }
     isi('mouthOpen', buka); const tutup = Math.max(kedip, Math.min(1, w.kelopak + (d.squint === undefined ? w.squint * .35 : 0))); isi('blinkL', tutup); isi('blinkR', tutup);
   }
   // kepala: menoleh ke yang dipandang, dibagi antara leher dan kepala

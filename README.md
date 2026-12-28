@@ -44,7 +44,7 @@ Semua alamat ada di `src/laman.js`. Poster dan kartu bagikan memakai alamat yang
 
 ## Layar tunggu
 
-Selama gang diunduh, layar awal menampilkan lukisan dari folder `muat/` yang berganti pelan (`src/layar-muat.js`). Gambarnya mendatar 16:9, 1600 × 900 piksel, WebP di bawah 150 KB; versi kecil untuk HP dibuat saat build. Yang pertama ditulis di `index.html` supaya langsung tampil. Untuk menambah gambar, taruh berkasnya di `muat/` lalu tulis namanya di `LUKISAN`.
+Selama gang diunduh, layar awal menampilkan lukisan dari folder `muat/` yang berganti pelan (`src/layar-muat.js`). Gambarnya mendatar 16:9, 1600 × 900 piksel, WebP di bawah 150 KB; versi kecil untuk HP dibuat saat build. Urutannya acak, dan yang pertama tidak sama dengan kunjungan sebelumnya. Yang pertama dipilih oleh skrip pendek di `index.html` supaya langsung tampil. Untuk menambah gambar, taruh berkasnya di `muat/` lalu tulis namanya di `data-isi` pada `#lukisan`.
 
 ## Simpan dan muat
 
