@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, FONT, acak, benihkan, board, kakiDinding, makeCanvas, pick, rnd, smile, texture } from './bahan.js';
+import { HP } from './perangkat.js';
 import { buildTown } from './kota.js';
 import { buatRuangMarkas } from './ruang-markas.js';
 import { diMarkas } from './markas-data.js';
@@ -272,7 +273,7 @@ export function buildWorld(scene, props, photo) {
 
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 4.5;
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(HP ? 1024 : 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; sun.shadow.radius = 4.5;
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
   scene.add(hemi, sun, sun.target);
   // lima lampu titik untuk seluruh kota: empat mengikuti lampu terdekat, satu untuk lampu motor

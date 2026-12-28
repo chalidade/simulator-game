@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { glbLoader, tertanam } from './loader.js';
+import { ambilGlb } from './loader.js';
 import { tembusCahaya } from './bahan.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -16,10 +16,11 @@ const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0
 for (const k in POLOS) POLOS[k] = Object.assign(new THREE.MeshStandardMaterial({ ...POLOS[k], vertexColors: true }), { name: k });
 
 /** Load every prop as one geometry per material, so many copies stay cheap to draw. */
-export async function loadProps() {
-  const loader = glbLoader(), out = {};
-  await Promise.all([...NAMES, ...KENDARAAN].map(async (name) => {
-    const isi = await tertanam(`glb-${name}`), gltf = isi ? await loader.parseAsync(isi, '') : await loader.loadAsync(new URL(`../vendor/${KENDARAAN.includes(name) ? 'kendaraan' : 'asia-3d-assets'}/${name}.glb`, import.meta.url).href);
+/** @param selesai dipanggil tiap satu benda sampai, dengan bagian yang sudah selesai 0..1 */
+export async function loadProps(selesai) {
+  const out = {}, semua = [...NAMES, ...KENDARAAN]; let n = 0;
+  await Promise.all(semua.map(async (name) => {
+    const gltf = await ambilGlb(`vendor/${KENDARAAN.includes(name) ? 'kendaraan' : 'asia-3d-assets'}/${name}.glb`); selesai?.(++n / semua.length);
     if (KENDARAAN.includes(name)) return kendaraan(out, name, gltf.scene);
     const by = new Map();
     gltf.scene.updateMatrixWorld(true);
@@ -50,7 +51,7 @@ export async function loadProps() {
 export async function muatBis(nama) {
   const out = {}; let info;
   for (const n of [nama, `${nama}_jauh`]) {
-    const r = await fetch(`./bis/${n}.glb`); if (!r.ok) throw new Error(`${n}: ${r.status}`); const { scene } = await glbLoader().parseAsync(await r.arrayBuffer(), '');
+    const { scene } = await ambilGlb(`bis/${n}.glb`);
     info ??= scene.getObjectByName('Vehicle').userData; kendaraan(out, n, scene);
     for (const { material: m } of out[n]) if (m.name.startsWith('stiker')) Object.assign(m, { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   }

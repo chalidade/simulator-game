@@ -1,34 +1,41 @@
-// Bundle the game into one self-contained page: dist/index.html
+// Susun game siap terbit di dist/: halaman kecil, kode, dan aset. Aset disalin dua kali: penuh, dan versi kecil untuk HP di dist/hp/.
 import { build } from 'esbuild';
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { kecilkan, kecilkanLangit, mampatkan } from './mampat.mjs';
 
-// dimampatkan supaya halamannya tetap di bawah 16 MB; src/loader.js membukanya lagi
-const pak = async (p) => gzipSync(await readFile(at(p)), { level: 9 }).toString('base64');
-const at = (p) => new URL(`../${p}`, import.meta.url);
+const at = (p) => new URL(`../${p}`, import.meta.url), baca = (p) => readFile(at(p));
+const tulis = async (p, isi) => { await mkdir(dirname(at(`dist/${p}`).pathname), { recursive: true }); await writeFile(at(`dist/${p}`), isi); return isi.length; };
+await rm(at('dist/'), { recursive: true, force: true });
 const js = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, minify: true, format: 'esm', write: false });
-const glb = await pak('vendor/character-3d/character.glb');
-const props = (await Promise.all(['asia-3d-assets', 'kendaraan'].map(async (d) => Promise.all((await readdir(at(`vendor/${d}/`))).filter((f) => f.endsWith('.glb')).map(async (f) => `<script type="application/octet-stream" id="glb-${f.slice(0, -4)}">${await pak(`vendor/${d}/${f}`)}</script>`))))).flat();
-const sky = await pak('vendor/character-3d/park.hdr.jpg');
+const kode = js.outputFiles[0].text, namaKode = `main.js?v=${createHash('sha256').update(kode).digest('hex').slice(0, 10)}`; await tulis('main.js', kode);      // namanya tetap, supaya halaman yang masih tersimpan di browser tidak kehilangan kodenya sesudah terbit baru
+
+// aset: [folder, sisi gambar terpanjang di HP]
+const ASET = [['karakter', 1024], ['pemeran', 1024], ['bis', 1024], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512]], ukuran = { penuh: 0, hp: 0 }, antre = [];
+for (const [d, sisi] of ASET) for (const f of await readdir(at(`${d}/`))) {
+  const p = `${d}/${f}`, jenis = f.split('.').at(-1); if (!['glb', 'webp', 'jpg'].includes(jenis)) continue;
+  antre.push(async () => {
+    const b = await baca(p); let penuh = b, hp = b;
+    if (jenis === 'glb') [penuh, hp] = [await mampatkan(b), await mampatkan(b, sisi)]; else if (p.endsWith('.hdr.jpg')) hp = await kecilkanLangit(b, 2048); else hp = await kecilkan(b, sisi) ?? b;
+    ukuran.penuh += await tulis(p, penuh); ukuran.hp += await tulis(`hp/${p}`, hp);
+  });
+}
+await Promise.all(Array.from({ length: 4 }, async () => { while (antre.length) await antre.pop()(); }));
 // gambar sponsor dari folder iklan/
 const jenis = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }, iklan = {};
 for (const f of await readdir(at('iklan/'))) { const j = jenis[f.split('.').at(-1)]; if (j) iklan[f] = `data:${j};base64,${(await readFile(at(`iklan/${f}`))).toString('base64')}`; }
 // gambar poster ending dari folder poster/
 const poster = (await readdir(at('poster/'))).filter((f) => jenis[f.split('.').at(-1)]);
 const css = await readFile(at('src/style.css'), 'utf8');
+// dua unduhan terbesar dimulai bersamaan dengan kodenya
+const awal = `window.ADA_HP = true; window.IKLAN = ${JSON.stringify(iklan)}; window.POSTER_SENDIRI = ${JSON.stringify(poster)};
+window.UNDUH_AWAL = {}; for (const b of ['vendor/character-3d/character.glb', 'vendor/character-3d/park.hdr.jpg']) (UNDUH_AWAL[b] = fetch((matchMedia('(pointer: coarse)').matches ? './hp/' : './') + b)).catch(() => {});`;
 const html = (await readFile(at('index.html'), 'utf8'))
-  .replace('<link rel="stylesheet" href="./src/style.css">', () => `<style>\n${css}</style>`)
-  .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="application/octet-stream" id="glb">${glb}</script>\n<script type="application/octet-stream" id="sky">${sky}</script>\n${props.join('\n')}\n<script>window.IKLAN = ${JSON.stringify(iklan)}; window.POSTER_SENDIRI = ${JSON.stringify(poster)}</script>\n<script type="module">${js.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
-await mkdir(at('dist/'), { recursive: true });
+  .replace('<link rel="stylesheet" href="./src/style.css">', () => `<style>\n${css}</style>\n<link rel="modulepreload" href="./${namaKode}">\n<script>${awal}</script>`)
+  .replace('<script type="module" src="./src/main.js"></script>', () => `<script type="module" src="./${namaKode}"></script>`);
+await tulis('index.html', html);
 await cp(at('poster/'), at('dist/poster/'), { recursive: true });      // gambar poster buatan sendiri, diambil di layar tamat
-await writeFile(at('dist/index.html'), html);
 await cp(at('suara/'), at('dist/suara/'), { recursive: true });      // suara tokoh diambil saat dibutuhkan, tidak ditanam
-await cp(at('karakter/'), at('dist/karakter/'), { recursive: true });      // begitu juga karakter ringannya
-await cp(at('bis/'), at('dist/bis/'), { recursive: true });
-await cp(at('perabot/'), at('dist/perabot/'), { recursive: true });      // koper dan isi kamar di video pembuka
-await cp(at('pemeran/'), at('dist/pemeran/'), { recursive: true });      // pemeran video pembuka yang dilihat dari dekat
-await cp(at('tanaman/'), at('dist/tanaman/'), { recursive: true });      // pohon, pot, dan tiang listrik
-await cp(at('gedung/'), at('dist/gedung/'), { recursive: true });      // bangunan, diambil saat pemain mendekat
-await cp(at('permukaan/'), at('dist/permukaan/'), { recursive: true });      // foto aspal, semen, tembok
 await cp(at('musik/'), at('dist/musik/'), { recursive: true });      // lagu radio, mengalir saat diputar
-console.log('dist/index.html', (html.length / 1e6).toFixed(1), 'MB');
+console.log(`dist/: kode ${(kode.length / 1e6).toFixed(1)} MB, aset ${(ukuran.penuh / 1e6).toFixed(1)} MB, aset HP ${(ukuran.hp / 1e6).toFixed(1)} MB`);

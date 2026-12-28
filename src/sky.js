@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { UltraHDRLoader } from 'three/addons/loaders/UltraHDRLoader.js';
-import { tertanam } from './loader.js';
+import { ambil } from './loader.js';
 
 // The photographed sky from the character's demo, so that he is lit here exactly as he is there.
 
@@ -10,7 +10,7 @@ const picture = (data, width, height, type) => Object.assign(new THREE.DataTextu
 
 /** Returns the photo and a softer copy of it to use as a light source. */
 export async function loadSky() {
-  const bytes = await tertanam('sky') ?? await (await fetch(new URL('../vendor/character-3d/park.hdr.jpg', import.meta.url))).arrayBuffer();
+  const bytes = await ambil('vendor/character-3d/park.hdr.jpg');
   const d = await new Promise((done, fail) => new UltraHDRLoader().parse(bytes, done, fail));
   return { photo: picture(d.data, d.width, d.height, d.type), light: skyLight(d) };
 }

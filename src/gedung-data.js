@@ -1,4 +1,5 @@
 // Bangunan dan lapak dari aset character-3d: letaknya di kota, dan jarak kapan dimuat. Tidak tahu apa-apa soal tampilan.
+import { HP } from './perangkat.js';
 import { BLOK_GEDUNG, KURSI_GEDUNG, LANTAI_GEDUNG } from './gedung-blok.js';
 
 const U = Math.PI, T = Math.PI / 2;      // muka ke utara (U) atau timur (T); tanpa putaran mukanya ke selatan
@@ -44,7 +45,7 @@ export const TEMBOK = [
   [-64.85, -64.7, 37.6, 40.9, 1.8, '#d8c3a5'], [-64.85, -64.7, 53.9, 57.4, 1.8, '#d8c3a5'], [-84.8, -64.7, 57.3, 57.45, 1.8, '#d8c3a5'], [-84.8, -64.7, 37.55, 37.7, 1.8, '#d8c3a5'],
 ];
 /** Yang detail diunduh pada jarak MUAT, dan baru dihapus pada jarak LEPAS supaya tidak bolak-balik di batasnya. */
-export const MUAT = 70, LEPAS = 100;
+export const MUAT = HP ? 45 : 70, LEPAS = HP ? 62 : 100;
 /** Gerobak dan lapak kecil baru terlihat bedanya dari dekat. */
 const KECIL = { muat: 35, lepas: 50 }, kecil = new Set(['gerobak-es', 'gerobak-bakso', 'gerobak-nasi-goreng', 'stand-teh', 'booth-risol', 'kios-kopi']);
 

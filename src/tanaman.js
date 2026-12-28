@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { glbLoader } from './loader.js';
+import { ambilGlb } from './loader.js';
 import { tembusCahaya } from './bahan.js';
 
 // Pohon, pot tanaman, dan tiang listrik dari aset character-3d (salinan ringannya dibuat tools/ambil-tanaman.mjs).
@@ -25,7 +25,7 @@ function goyang(m) {
 export async function muatTanaman(scene, letak, daftarkan) {
   if (!location.protocol.startsWith('http')) return null;
   const ambil = async (n) => {
-    const r = await fetch(`./tanaman/${n}.glb`); if (!r.ok) throw new Error(`${n}: ${r.status}`); const { scene: isi } = await glbLoader().parseAsync(await r.arrayBuffer(), ''), l = []; isi.updateMatrixWorld(true);
+    const { scene: isi } = await ambilGlb(`tanaman/${n}.glb`), l = []; isi.updateMatrixWorld(true);
     isi.traverse((o) => { if (!o.isMesh) return; const m = o.material; m.envMapIntensity = .9; if (m.map) m.map.anisotropy = 4; if (m.name === 'Daun') goyang(m); l.push({ geometry: o.geometry, material: m, matrix: o.matrixWorld.clone() }); }); return l;
   };
   const nama = ['pohon-mangga', 'pohon-mangga_jauh', 'tiang-listrik', 'tiang-listrik_jauh', ...POT], isi = Object.fromEntries((await Promise.all(nama.map(ambil))).map((v, i) => [nama[i], v]));

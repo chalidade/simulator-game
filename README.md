@@ -12,7 +12,7 @@ Yang sudah jalan: kamar kos, warung Bu Tini, pangkalan ojol, warga yang bisa dia
 npm install
 npm run dev      # main sambil mengubah kode
 npm test         # aturan hari: uang, sewa, antar, utang
-npm run build    # satu file siap main: dist/index.html
+npm run build    # siap terbit di dist/, termasuk aset kecil untuk HP di dist/hp/
 ```
 
 Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M` peta, `Esc` menu, `T` dan `X` untuk menerima atau melewati pesanan ojol, `X` juga membatalkan pesanan yang sudah diterima, `F` pukul, `G` tendang. Di motor: `W` gas, `S` rem, `A` `D` belok, `Spasi` klakson, `E` turun. Juga: seret layar untuk memutar kamera. Di layar sentuh muncul stik dan tombol.
