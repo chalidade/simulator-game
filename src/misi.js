@@ -135,11 +135,11 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
 
   /** Om Gun di terminal: sebelum tawarannya, dan sesudah jawabanmu. */
   function adeganGun(nama) {
-    const g = hari(), T = GUN[nama], buka = nama === 'gun-undang'; if (buka && g.s.misi.tonton.gun) return; pinjam('heru', true); const p = panggil('heru', ...GUN_DI, 0), diam = (t, dt) => gerak(p, 0, 0, 0, dt); p.heading = atan2(H.x - p.position.x, H.z - p.position.z); hero.heading = p.heading + PI;
+    const g = hari(), T = GUN[nama], buka = nama === 'gun-undang'; if (buka && g.s.misi.tonton.gun) return; const p = panggil('gun', ...GUN_DI, 0), diam = (t, dt) => gerak(p, 0, 0, 0, dt); p.heading = atan2(H.x - p.position.x, H.z - p.position.z); hero.heading = p.heading + PI;
     const kamu = (teks, rasa, lalu) => ({ lama: 5, teks, pudar: buka ? 0 : 1, get wajah() { return [hero, [-.36, .02, 1.05], [-.26, .02, .78]]; }, rasa: () => [[hero, rasa, .9, p]], saat: [[2.6, () => { rasakan(hero, lalu); if (!buka) tatap(hero, null); }]], tiap: diam });
     if (buka) g.s.misi.tonton.gun = true;
     return adegan(buka ? [{ lama: 4.6, teks: T[0], hitam: .5, dari: sekitar(p, 3.4, -1.3, 1.25), ke: sekitar(p, 2.3, -.8, 1.3), lihat: muka(p, 1.4), fov: [40, 34], fokus: () => p, rasa: () => [[p, 'senyum', .7, null]], tiap: diam }, kamu(T[1], 'cemas', 'tahan')]
-      : [...nama === 'gun-pegang' ? [{ lama: 2.6, dari: sekitar(p, 1.5, .4, 1.5), ke: sekitar(p, 1.2, .3, 1.5), lihat: muka(p, 1.45), fov: [34, 32], buka: .01, rasa: () => [[p, 'senang', .8, hero]], tiap: diam }] : [], { ...kamu(T[0], nama === 'gun-pegang' ? 'kecut' : 'cemas', 'tahan'), lagu: .6 }]).then(() => { sembunyikan('heru'); pinjam('heru', false); });
+      : [...nama === 'gun-pegang' ? [{ lama: 2.6, dari: sekitar(p, 1.5, .4, 1.5), ke: sekitar(p, 1.2, .3, 1.5), lihat: muka(p, 1.45), fov: [34, 32], buka: .01, rasa: () => [[p, 'senang', .8, hero]], tiap: diam }] : [], { ...kamu(T[0], nama === 'gun-pegang' ? 'kecut' : 'cemas', 'tahan'), lagu: .6 }]).then(() => sembunyikan('gun'));
   }
 
   // ---- warga dan teman --------------------------------------------------------------------------------------
@@ -198,7 +198,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   /** Mas Yanto menitipkan motornya di depan pasar, kalau kalian cukup akrab dan kamu sedang tidak punya motor. */
   function titipan(g) { const s = g.s; if (s.motor.ada || s.curian || s.sewaan || s.dekat.yanto < YANTO.dekat) return; g.titipMotor(MISI.dodi.masuk[0], 10.2, -PI / 2); setTimeout(() => m?.id === 'dodi' && celetuk('yanto', YANTO.siap), 2600); }
   /** Tahap kedua: copetnya ditandai di peta. */
-  function keCopet() { bubar(); const g = hari(); if (g.s.misi.bukan !== 'copet') lepasPolisi(g, 'jelas'); g.s.tuju = { nama: 'Kotak Merah', di: MISI.copet[g.s.misi.gagal % 2][0] }; kabar('Cari si Kotak Merah. Tempatnya ditandai di peta', 'baik'); }
+  function keCopet() { bubar(); const g = hari(); if (g.s.misi.bukan !== 'copet') lepasPolisi(g, 'jelas'); g.s.tuju = { nama: 'Tudung Hijau', di: MISI.copet[g.s.misi.gagal % 2][0] }; kabar('Cari si Tudung Hijau. Tempatnya ditandai di peta', 'baik'); }
   function copet(dt) {
     const c = m.copet, d = jarak(c.position), kini = m, g = hari();
     if (m.tahap === 'intai') { gerak(c, 0, 0, 0, dt); if (d < 14) hadap(c, hero.position.x, hero.position.z, dt, 2); if (d < 9) { m.tahap = 'lari'; m.t = 0; celetuk('copet', 'Waduh. Bukan saya, Bang! Eh, belum ditanya, ya?'); kabar('Kejar!'); g.s.tenaga = max(g.s.tenaga, 45); g.s.tuju = null; } else if (d > 60) bubar(); return; }
@@ -207,7 +207,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     const [x, z] = m.jalur[m.i], a = c.position.x, b = c.position.z, sisa = gerak(c, x, z, k, dt); if (sisa < 1.1 && m.i < m.jalur.length - 1) m.i++; else if (sisa < 1.1) m.habis = true;
     m.macet = hypot(c.position.x - a, c.position.z - b) < .3 * dt ? (m.macet ?? 0) + dt : 0; if (m.macet > .8 && !m.habis) { m.macet = 0; const n = 1.2 / max(1.2, sisa); c.position.x += (x - c.position.x) * n; c.position.z += (z - c.position.z) * n; }
     if (d < (naik() ? 2.3 : 1.25)) { play.bentur(); c.move(0, 0); c.handsUp(); hadap(c, hero.position.x, hero.position.z, 1); return void ajakMisi(copetKena(g, (isi) => { kini.isi = isi; }), 'copet', () => { if (m === kini) usai('Misi selesai: Bukan Aku', kini.isi, tutupCopet(g.s.misi.bukan)); }); }
-    if (d > 60 || m.t > 80) { g.s.misi.gagal++; bubar(); g.s.tuju = { nama: 'Kotak Merah', di: MISI.copet[g.s.misi.gagal % 2][0] }; spanduk('Dia lolos', 'Udin menandai tempat sembunyinya yang lain', false); }
+    if (d > 60 || m.t > 80) { g.s.misi.gagal++; bubar(); g.s.tuju = { nama: 'Tudung Hijau', di: MISI.copet[g.s.misi.gagal % 2][0] }; spanduk('Dia lolos', 'Udin menandai tempat sembunyinya yang lain', false); }
   }
   function dodi(dt) {
     const g = hari(), kini = m, d = m.dodi, lari = !naik() && hero.speed > 2.4; rekam(); let kelihatan = false; m.puncak = 0; if (m.alarm) m.tA += dt; m.tutup = max(0, (m.tutup ?? 0) - dt);
@@ -275,7 +275,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     ulang() { if (m?.id !== 'dodi') return false; bubar(); hero.position.set(...[-38, 0, 11.6]); hero.heading = 0; spanduk('Misi gagal', 'Bu Tini masih menunggu. Coba lagi', false); return true; },
     orangnya: () => (m ? m.orang.filter((id) => warga[id].object.visible && warga[id].state !== 'riding').map((id) => warga[id].position) : []),
     sasaran() {
-      if (!m) return null; if (m.id === 'markas') return markas.sasaran(m); if (m.id === 'balap') return balap.sasaran(m); if (m.id === 'bukan') return m.pengejar.map((q) => q.p?.position ?? new THREE.Vector3(q.x, 0, q.z)).sort((a, b) => jarak(a) - jarak(b)).slice(0, 2).map((p) => ['Polisi', p, 2]); if (m.id === 'copet') return [['Kotak Merah', m.copet.position, 1.95]];
+      if (!m) return null; if (m.id === 'markas') return markas.sasaran(m); if (m.id === 'balap') return balap.sasaran(m); if (m.id === 'bukan') return m.pengejar.map((q) => q.p?.position ?? new THREE.Vector3(q.x, 0, q.z)).sort((a, b) => jarak(a) - jarak(b)).slice(0, 2).map((p) => ['Polisi', p, 2]); if (m.id === 'copet') return [['Tudung Hijau', m.copet.position, 1.95]];
       if (m.tahap !== 'susup') return [['Warung Bu Tini', new THREE.Vector3(MISI.dodi.pulang[0], 0, MISI.dodi.pulang[1]), 2.2]]; const [x0, x1, z0, z1] = tempatPasar, p = hero.position; return p.x > x0 - 3 && p.x < x1 + 3 && p.z > z0 - 1 && p.z < z1 + 2 ? [['Dodi', m.dodi.position, 1.95]] : [['Pasar', new THREE.Vector3(MISI.dodi.masuk[0], 0, MISI.dodi.masuk[1]), 2.4]];
     },
     /** Kendaraan milik misi, supaya lalu lintas mengerem. */
@@ -283,7 +283,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     /** Untuk layar: { tugas, bar: [nama, isi 0..1, gawat] }. */
     layar() {
       if (!m) return null; if (m.id === 'markas') return markas.layar(m); if (m.id === 'balap') return balap.layar(m); if (m.id === 'bukan') return { tugas: m.terlihat ? 'Putuskan pandangan polisi. Belok atau masuk lorong' : 'Mereka kehilangan kamu. Terus menjauh', bar: ['Lolos', m.lolos, m.terlihat] };
-      if (m.id === 'copet') return { tugas: m.tahap === 'intai' ? 'Dekati si Kotak Merah' : 'Kejar si Kotak Merah', bar: m.tahap === 'intai' ? null : ['Waktu', jepit(1 - m.t / 80, 0, 1), false] };
+      if (m.id === 'copet') return { tugas: m.tahap === 'intai' ? 'Dekati si Tudung Hijau' : 'Kejar si Tudung Hijau', bar: m.tahap === 'intai' ? null : ['Waktu', jepit(1 - m.t / 80, 0, 1), false] };
       return { tugas: m.tahap !== 'susup' ? 'Bawa Dodi ke warung Bu Tini' : m.alarm && !m.bebasJaga ? 'Ketahuan! Lawan, atau sembunyi dulu' : 'Lepaskan Dodi. Jauhi pandangan penjaga', bar: m.tahap === 'susup' && !m.bebasJaga ? ['Curiga', m.alarm ? 1 : m.puncak, m.alarm || m.puncak > .5] : null };
     },
     coba: { kabur: () => mulaiKabur(), copet: mulaiCopet, dodi: mulaiDodi, markas: markas.mulai, balap: balap.mulai, bukaBukan: () => adegan(bukaBukan()), bukaDodi: () => adegan(bukaDodi()), tutupCopet(cara) { mulaiCopet(); return adegan(tutupCopet(cara)); }, tutupDodi() { m = { id: 'dodi', orang: ['dodi'], jaga: [], dodi: taruh('dodi', H.x + 1.2, H.z, 0) }; return adegan(tutupDodi()).then(bubar); }, tutupMarkas: markas.coba, tutupBalap: balap.coba },

@@ -486,7 +486,8 @@ export const LOOKS_HANSIP = { hansip: { height: .98, wide: .022, belly: .05, ski
 /** Orang yang hanya muncul di misi, lihat misi.js. Dodi memakai rupa ini sampai rupanya sendiri selesai dibuat. */
 export const LOOKS_MISI = {
   dodi: { height: .98, wide: -.004, skin: '#cfa78c', hair: 'full', face: { cheek: -.02, jaw: .02, brow: [548, 566, 550, 10], stubble: .5 }, shirt: '#2f6fb0', cuff: '#2f6fb0', pants: '#5a5348' },
-  copet: { height: .97, wide: -.004, skin: '#b98a6d', hair: 'cap', face: { cheek: -.04, jaw: .04, brow: [546, 564, 552, 11], stubble: .4 }, shirtMap: 'kotak:#c9302c:#7a1418:#f2d3c0', shirt: '#ffffff', cuff: '#c9302c', pants: '#2b2d33' },
+  copet: { height: .97, wide: -.004, skin: '#b98a6d', hair: 'cap', face: { cheek: -.04, jaw: .04, brow: [546, 564, 552, 11], stubble: .4 }, shirt: '#4d5a41', cuff: '#4d5a41', sleeve: '#4d5a41', pants: '#34435c' },
+  gun: { height: 1, wide: .02, belly: .03, skin: '#c0906f', hair: 'full', face: { cheek: .04, jaw: .12, brow: [544, 558, 552, 13], age: .5 }, moustache: '#1c1715', shirt: '#7a2420', cuff: '#7a2420', pants: '#1f2126' },
   polisi: { height: 1.0, wide: .014, skin: '#c79f86', hair: 'cap', face: { jaw: .1, brow: [544, 560, 552, 12] }, peci: '#23262d', shirt: '#a8987a', cuff: '#a8987a', sleeve: '#a8987a', pants: '#4a3d2c' },
 };
 LOOKS_MISI.pengawas = { height: 1.0, wide: .02, belly: .035, skin: '#d6b096', hair: 'full', face: { cheek: .06, jaw: .1, brow: [544, 558, 552, 12], age: .6 }, shirt: '#f2f2ee', cuff: '#f2f2ee', sleeve: '#f2f2ee', pants: '#23262d', lanyard: '#a8283a', glasses: { frame: '#222' } };

@@ -9,7 +9,7 @@ import { glbLoader } from './loader.js';
 export const RUPA_BARU = {
   tini: 'bu-tini', yanto: 'pengantar-makanan', sinta: 'karyawati', slamet: 'bapak-koko', wati: 'ibu-mukena', kantoran: 'karyawan', rt: 'bapak-rompi', lastri: 'mbak-hijab', heru: 'pegawai-negeri',
   ucup: 'anak-sd-cepak', sum: 'mbak-bergo', wulan: 'mbak-kemeja', rini: 'mbak-pink', rani: 'mbak-rambut-panjang', cepat: 'pria-batik', codet: 'pria-bertato', gondrong: 'pria-topi',
-  ida: 'ibu-kos', kakek: 'kakek-darmo', rompal: 'bang-rompal', pelamar: 'karyawan', raka: 'karyawan', udin: 'bang-udin', gino: 'mandor-gino', hansip: 'pak-hansip', dodi: 'dodi', pengawas: 'karyawan', satpam: 'penjaga-safari',
+  ida: 'ibu-kos', kakek: 'kakek-darmo', rompal: 'bang-rompal', pelamar: 'karyawan', raka: 'karyawan', udin: 'bang-udin', gino: 'mandor-gino', hansip: 'pak-hansip', dodi: 'dodi', copet: 'pencopet', gun: 'om-gun', pengawas: 'karyawan', satpam: 'penjaga-safari',
 };
 /** Warga berjadwal yang rupanya juga dipakai orang lewat, supaya jalanan tidak berisi orang kembar. */
 export const IKUT_LEWAT = ['lastri', 'rani', 'cepat'];
@@ -24,6 +24,10 @@ export const PENJAGA_JALAN = [
 ];
 /** Yang dipakai selain sebagai warga: ojol aplikasi sebelah, polisi razia, hantu, dan kucing. */
 export const RUPA_LAIN = { ojolLain: 'pengemudi-ojol', polisi: 'polisi-lalu-lintas', polisi2: 'polisi-lalu-lintas', kucing: 'kucing-oren', kuntilanak: 'kuntilanak', pocong: 'pocong' };
+/** Orang lewat yang tidak punya nama. jam: hanya terlihat di jam itu; aman: masih anak sekolah, jadi tidak pernah dilibatkan dalam perkelahian atau dipalak. */
+export const ORANG_LEWAT = [
+  { nama: 'ibu-belanja', perempuan: true }, { nama: 'bapak-kuli' }, { nama: 'pemulung' }, { nama: 'anak-sma', jam: [[6, 8], [11.5, 17.5]], aman: true },
+];
 const KASAR = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/;
 const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong'];
 
@@ -41,7 +45,7 @@ export async function muatKarakter(nama, pemain, folder = 'karakter') {
 }
 
 /** Yang bajunya lebar: lengannya direnggangkan sekian radian, supaya tangannya tidak tenggelam di dalam rok. */
-const LENGAN_RENGGANG = { 'ibu-kos': .2, 'mbak-bergo': .18, 'bu-tini': .18, 'ibu-mukena': .15 };
+const LENGAN_RENGGANG = { 'ibu-kos': .2, 'mbak-bergo': .18, ibu: .18, 'bu-tini': .18, 'ibu-mukena': .15 };
 function renggang(klip, rangka, sudut) {
   if (/^(Ride|Drive|Sit|Pedal|Stand)/.test(klip.name)) return klip; const c = klip.clone(), q = new Quaternion(), putar = new Quaternion(); rangka.updateMatrixWorld(true);
   for (const [tulang, s] of [['LeftArm', 1], ['RightArm', -1]]) {

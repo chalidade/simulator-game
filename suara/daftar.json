@@ -639,14 +639,6 @@
   "berkas": "warga-8f4856aa.mp3",
   "durasi": 3.58
  },
- "polisi|(menurunkan tangannya) Kotak merah, ya? Yang itu memang langganan kami.": {
-  "berkas": "polisi-1a8260cc.mp3",
-  "durasi": 3.14
- },
- "udin|(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Kotak Merah. Dia selalu sembunyi di tempat yang sama, karena belum pernah dicari.": {
-  "berkas": "udin-65ce1ccd.mp3",
-  "durasi": 7.08
- },
  "udin|Sudah saya tandai di petamu. Jangan bilang dari saya. Bilang dari peta.": {
   "berkas": "udin-04a300e5.mp3",
   "durasi": 3.43
@@ -1931,6 +1923,14 @@
   "berkas": "yanto-4ce3904c.mp3",
   "durasi": 2.45
  },
+ "polisi|(menurunkan tangannya) Tudung hijau, ya? Yang itu memang langganan kami.": {
+  "berkas": "polisi-44ee24d0.mp3",
+  "durasi": 3.91
+ },
+ "udin|(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Tudung Hijau. Dia selalu sembunyi di tempat yang sama, karena belum pernah dicari.": {
+  "berkas": "udin-af395e22.mp3",
+  "durasi": 7.1
+ },
  "l2|Pak, kapan sih hidup mulai enak?": {
   "berkas": "l2-36ce1160.mp3",
   "durasi": 1.51
@@ -2610,5 +2610,13 @@
  "l1|Kita ke sini mau rapat apa?": {
   "berkas": "l1-4788a21a.mp3",
   "durasi": 1.22
+ },
+ "l3|Itu harga kopi atau nomor telepon?": {
+  "berkas": "l3-de063ae8.mp3",
+  "durasi": 2.45
+ },
+ "p2|Yang di bawahnya baru nomor telepon.": {
+  "berkas": "p2-bbaaa4ce.mp3",
+  "durasi": 1.99
  }
 }
