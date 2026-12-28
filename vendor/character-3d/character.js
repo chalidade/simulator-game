@@ -6,6 +6,7 @@ const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTowards = (from, to, step) => from + THREE.MathUtils.clamp(wrap(to - from), -step, step);
 
+const UPPER = /^(Spine|Neck|Head|(Left|Right)(Shoulder|Arm|ForeArm|Hand))/; // bones a punch moves while the legs do something else
 const RUN_SPEED = 3.9; // of people; an animal goes at the speed its clips were made for
 const WALK_SPEED = 1.45;
 const TURN_RATE = 9; // rad/s while moving
@@ -90,6 +91,13 @@ export class Character extends THREE.EventDispatcher {
     gltf.scene.updateMatrixWorld(true);
     this.height = gltf.scene.getObjectByName('Head')?.getWorldPosition(new THREE.Vector3()).y ?? 1.5; // of the head's joint, for cameras
     this.weights = Object.fromEntries(Object.keys(this.actions).map((n) => [n, n === 'Idle' ? 1 : 0]));
+    this.striking = null; // the upper-body punch while it plays over the legs' own movement
+    const punch = gltf.animations.find((c) => c.name === 'Punch');
+    if (punch) {
+      const upper = new THREE.AnimationClip('PunchUpper', punch.duration, punch.tracks.filter((t) => UPPER.test(t.name)));
+      this.actions.PunchUpper = this.mixer.clipAction(upper).setLoop(THREE.LoopOnce);
+      this.actions.PunchUpper.clampWhenFinished = true;
+    }
     this.state = 'free'; // free | action | approach | sitDown | sitting | standUp | down | getUp | pose | riding
     this.speed = 0;
     this.phase = 0;
@@ -124,6 +132,7 @@ export class Character extends THREE.EventDispatcher {
 
   /** What he is doing, for a HUD or game logic. */
   get activity() {
+    if (this.striking) return 'Punch';
     if (this.state === 'action') return this.current;
     if (this.state === 'sitting') return 'SitIdle';
     if (this.state === 'sitDown') return 'SitDown';
@@ -151,7 +160,10 @@ export class Character extends THREE.EventDispatcher {
     if (this.state === 'sitting') this.stand();
     else if (this.state === 'down') this.getUp();
     else if (this.state === 'approach' || this.state === 'pose') this.state = 'free';
-    else if (this.state === 'action' && this.current !== 'Jump') this.state = 'free';
+    else if (this.state === 'action' && this.current === 'Punch' && this.actions.PunchUpper) { // the arms go on by themselves
+      this.#strike(this.actions.Punch.time);
+      this.state = 'free';
+    } else if (this.state === 'action' && this.current !== 'Jump' && this.current !== 'Kick') this.state = 'free';
   }
 
   jump() {
@@ -169,8 +181,17 @@ export class Character extends THREE.EventDispatcher {
   /** The cat's long stretch. */
   stretch() { return this.#play('Stretch'); }
 
-  /** Hit and kick with the right hand and foot. They land `info.Punch.hit` and `info.Kick.hit` seconds in. */
-  punch() { return this.#play('Punch'); }
+  /**
+   * Hit and kick with the right hand and foot. They land `info.Punch.hit` and `info.Kick.hit` seconds in.
+   * Both work on the move, and he can hit in the middle of a kick.
+   */
+  punch() {
+    const busy = this.state === 'action' && this.current === 'Kick';
+    if (!this.actions.PunchUpper || !(busy || (this.state === 'free' && !this.floating && !this.crawling && this.wish.length() > 0.1))) return this.#play('Punch');
+    this.spinLeft = 0;
+    this.#strike(0);
+    return true;
+  }
   kick() { return this.#play('Kick'); }
   /** Stagger back from a blow. */
   hit() { return this.#play('HitReact'); }
@@ -321,6 +342,14 @@ export class Character extends THREE.EventDispatcher {
     return true;
   }
 
+  /** The punch of the upper body alone, on top of whatever the legs do. */
+  #strike(at) {
+    this.striking = this.actions.PunchUpper;
+    this.striking.reset().play();
+    this.striking.time = at;
+    this.striking.setEffectiveWeight(0);
+  }
+
   #done(margin = 0) {
     const a = this.actions[this.current];
     return a.time >= this.info[this.current].duration - margin - 1e-3;
@@ -356,10 +385,10 @@ export class Character extends THREE.EventDispatcher {
           this.state = 'sitDown';
         }
       }
-    } else if (this.state === 'free' || this.current === 'Jump') {
+    } else if (this.state === 'free' || this.current === 'Jump' || (this.state === 'action' && this.current === 'Kick')) {
       const k = this.wish.length();
       if (k > 0.1) {
-        target = k * (this.crawling ? this.info.Crawl.speed * 1.5 : this.running ? this.pace.run : this.pace.walk);
+        target = k * (this.current === 'Kick' && this.state === 'action' ? this.pace.walk * 0.7 : this.crawling ? this.info.Crawl.speed * 1.5 : this.running ? this.pace.run : this.pace.walk);
         face = Math.atan2(this.wish.x, this.wish.z);
       }
     }
@@ -389,6 +418,11 @@ export class Character extends THREE.EventDispatcher {
     }
 
     this.#blend(dt, turning);
+    if (this.striking) { // the mixer averages clips by weight, so a heavy one takes over the bones it moves
+      const left = this.info.Punch.duration - this.striking.time;
+      if (left < 0.02 || !['free', 'action'].includes(this.state)) { this.striking.stop(); this.striking = null; }
+      else this.striking.setEffectiveWeight(30 * THREE.MathUtils.smoothstep(Math.min(this.striking.time / 0.12, left / 0.25), 0, 1) ** 3);
+    }
     this.mixer.update(dt);
     this.#animateFace(dt);
     const activity = this.activity;

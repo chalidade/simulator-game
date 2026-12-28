@@ -138,8 +138,8 @@ function refine(m, textures) {
     const weave = textures.weave ??= weaveTexture();
     m.onBeforeCompile = (s) => addDetail(s, weave, 90, 0.0003, 0.5);
   } else if (m.name === 'Eyes') {
-    m.envMapIntensity = 2.2; // wet
-    m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is
+    m.envMapIntensity = m.userData.glint ? 0.7 : 2.2; // wet
+    if (!m.userData.glint) m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is
       s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 bounce = reflect(-normalize(vViewPosition), normal);
         totalEmissiveRadiance += 0.8 * smoothstep(0.984, 0.994, dot(bounce, normalize(vec3(-0.22, -0.24, 0.94)))) * vColor.r;`);
@@ -150,7 +150,7 @@ function refine(m, textures) {
     Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor,
       blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor }); // but keep the canvas itself opaque
   } else return;
-  m.customProgramCacheKey = () => `character-${m.name}`;
+  m.customProgramCacheKey = () => `character-${m.name}${m.userData.glint ? '-glint' : ''}`;
   refined.add(m);
   m.needsUpdate = true;
 }

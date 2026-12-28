@@ -77,13 +77,13 @@ export function buatMarkas({ kini, mulai, bubar, usai, taruh, sembunyikan, gerak
     if (dekat(MARKAS.pulang, 2.8) && !naik()) { m.tahap = 'pulang'; m.terlihat = false; for (const q of m.pengejar) sembunyikan(q.id); m.orang = ['rani']; pinjam('rani', true); const r = taruh('rani', MARKAS.pulang[0] - 1.6, MARKAS.pulang[1] + .9, 0); hadap(r, H.x, H.z, 9); ajakMisi(markasPulang(hari(), m.hasil, (isi) => { m.isi = isi; }), 'rani', () => { if (kini() === m) usai(`Misi selesai: ${MARKAS.nama}`, m.isi, penutup(m)); }); }
   }
 /** Potongan dekat Rani. */
-  const rani = (teks, lama, rasa, lain) => { const r = warga.rani; return { lama, teks, lagu: .7, hening: 1, get wajah() { return [r, [-.36, .03, 1.0], [-.27, .02, .78]]; }, rasa: () => [[r, rasa, 1, null]], tiap(q, dt) { gerak(r, 0, 0, 0, dt); }, ...lain }; };
+  const rani = (teks, lama, rasa, lain) => { const r = warga.rani; return { lama, teks, lagu: .7, hening: 1, get wajah() { return [r, [-.17, .02, 1.0], [-.1, .01, .78]]; }, rasa: () => [[r, rasa, 1, null]], tiap(q, dt) { gerak(r, 0, 0, 0, dt); }, ...lain }; };
   /** Kenapa Rani berdiri di seberang ruko itu. */
   function buka() {
     const r = warga.rani, T = RANI.buka, bawah = () => new THREE.Vector3(...sekitar(r, .5, .1, 1.0)()); return [
-      { lama: 4.6, teks: T[0], lagu: .6, hitam: .5, dari: sekitar(r, 2.6, 1.3, 1.6), ke: sekitar(r, 1.9, .9, 1.52), lihat: muka(r, 1.35), rasa: () => [[r, 'tahan', .9, bawah()]], saat: [[.8, () => play.bunyi()], [2.4, () => play.bunyi()]], tiap(q, dt) { gerak(r, 0, 0, 0, dt); } },
-      rani(T[1], 5, 'sedih', { rasa: () => [[r, 'sedih', .9, bawah()]], saat: [[1.8, () => { rasakan(r, 'tahan'); tatap(r, hero); }]] }),
-      rani(T[2], 5, 'tahan', { hening: 1.6, rasa: () => [[r, 'tahan', 1, new THREE.Vector3(...sekitar(r, 8, 2, 7)())]], saat: [[2.6, () => { rasakan(r, 'sedih'); tatap(r, null); }]] }),
+      { lama: 4.6, teks: T[0], lagu: .6, hitam: .5, dari: sekitar(r, 1.3, -2.2, 1.55), ke: sekitar(r, 1.1, -1.6, 1.5), lihat: muka(r, 1.35), rasa: () => [[r, 'tahan', .9, bawah()]], saat: [[.8, () => play.bunyi()], [2.4, () => play.bunyi()]], tiap(q, dt) { gerak(r, 0, 0, 0, dt); } },
+      rani(T[1], 5, 'sedih', { rasa: () => [[r, 'sedih', .5, bawah()]], saat: [[1.8, () => { rasakan(r, 'tahan'); tatap(r, hero); }]] }),
+      rani(T[2], 5, 'tahan', { hening: 1.6, rasa: () => [[r, 'tahan', 1, new THREE.Vector3(...sekitar(r, 8, 2, 7)())]], saat: [[2.6, () => { rasakan(r, 'sedih', .6); tatap(r, null); }]] }),
     ];
   }
   function penutup(m) {
@@ -96,7 +96,7 @@ export function buatMarkas({ kini, mulai, bubar, usai, taruh, sembunyikan, gerak
 
   return {
     diMarkas: () => diMarkas(H.x), alarm, mulai: masuk,
-    coba(hasil) { pinjam('rani', true); taruh('rani', H.x - 1.2, H.z + .6, PI / 2); return adegan(penutup({ hasil })); },
+    coba(hasil) { pinjam('rani', true); taruh('rani', H.x - 1.2, H.z + .6, PI / 2); return adegan(hasil ? penutup({ hasil }) : buka()); },
     /** Rani menunggu di depan ruko selama misinya bisa dimulai dan pemain cukup dekat. */
     tunggu() { const g = hari(), mau = markasTerbuka(g) && dekat(MARKAS.di, 40), r = warga.rani; if (mau && !raniHadir && !r.laga && (!r.object.visible || jarak(r.position) > 12)) { raniHadir = true; pinjam('rani', true); taruh('rani', ...MARKAS.di, PI / 5); } else if (!mau) lepasRani(); if (raniHadir) r.position.set(MARKAS.di[0], r.position.y, MARKAS.di[1]); },
     napas(dt) { if (raniHadir) { const r = warga.rani; if (dekat(MARKAS.di, 6)) hadap(r, H.x, H.z, dt, 3); gerak(r, 0, 0, 0, dt); } },

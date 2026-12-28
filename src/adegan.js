@@ -41,7 +41,7 @@ export function buatAdegan({ camera, pandang, orang = () => null }) {
   /** Kamera di depan wajah p, sejauh j[2] menurut arah hadapnya. */
   function depan(p, j) { const s = Math.sin(p.heading), c = Math.cos(p.heading); A.set(W.x + s * j[2] + c * j[0], W.y + j[1], W.z + c * j[2] - s * j[0]); arah.set(W.x - c * j[0] * .12, W.y - .035, W.z + s * j[0] * .12); }
   function kamera(p, k) {
-    if (p.wajah) { const [o, a, b = a] = p.wajah; depan(o, a.map((v, i) => v + (b[i] - v) * k)); }
+    if (p.wajah) { const [o, a, b = a] = p.wajah; if (kini.t < 1.2) { if (kepala(o, B).distanceTo(W) > .12) { W.copy(B); kini.baru = true; } else W.lerp(B, .06); } depan(o, a.map((v, i) => v + (b[i] - v) * k)); }      // kepalanya bisa baru saja pindah
     else { A.set(...titik(p.dari)); if (p.ke) A.lerp(B.set(...titik(p.ke)), k); arah.set(...titik(p.lihat)); if (p.lihatKe) arah.lerp(B.set(...titik(p.lihatKe)), k); }
     if (!p.latar) { B.copy(A).sub(arah); const d = B.length(); B.normalize(); A.copy(arah).addScaledVector(B, Math.max(Math.min(.7, d), Math.min(d, pandang(arah, B, d) - .12))); }
     camera.position.copy(A); camera.position.x += Math.sin(goyang * .9) * .003; camera.position.y += Math.sin(goyang * 1.3 + 1) * .003;      // dipegang tangan, bukan tiang

@@ -60,7 +60,8 @@ export function buatTeleponRumah({ mainkan: putarDaftar, hero, props, cahayaLang
   const diKos = (teks, lama, rasa, lain) => ({ lama, teks, lagu: .7, cahaya: .62, wajah: [hero, [.34, .02, .95], [.24, .03, .74]], rasa: () => [[hero, rasa, .9, null]], ...lain });
   // sudut kamera di meja: dari balik kursi yang kosong, wajah Ibu, wajah Sari, dan bendanya
   const luas = (teks, lama, lain) => ({ get latar() { return R; }, lama, teks, lagu: .8, dari: [-.55, 1.42, 1.75], ke: [-.42, 1.36, 1.5], lihat: [.12, 1.0, -.35], fov: [40, 37], buka: .008, get fokus() { return R.orang.ibu; }, ...lain });
-  const dekat = (siapa, teks, lama, rasa, lain) => ({ get latar() { return R; }, lama, teks, lagu: .8, get wajah() { return siapa === 'ibu' ? [R.orang.ibu, [.34, .03, .95], [.26, .02, .74]] : [R.orang.sari, [-.3, .05, .9], [-.24, .04, .76]]; }, rasa: () => rasa(R.orang), ...lain });
+  // Ibu yang menoleh ke Sari dilihat dari sisi Sari, supaya mukanya tidak tertutup kerudung
+  const dekat = (siapa, teks, lama, rasa, lain) => ({ get latar() { return R; }, lama, teks, lagu: .8, get wajah() { return siapa === 'ibu' ? [R.orang.ibu, ...(rasa(R.orang)[0][3] === R.orang.sari ? [[.72, .04, .72], [.64, .03, .6]] : [[.34, .03, .95], [.26, .02, .74]])] : [R.orang.sari, [-.3, .05, .9], [-.24, .04, .76]]; }, rasa: () => rasa(R.orang), ...lain });
   const barang = (teks, lama, lihat, lain) => ({ get latar() { return R; }, lama, teks, lagu: .8, dari: [lihat[0] - .3, lihat[1] + .34, lihat[2] + .5], ke: [lihat[0] - .2, lihat[1] + .28, lihat[2] + .38], lihat, fov: [34, 31], buka: .012, ...lain });
 
   const NASKAH = {

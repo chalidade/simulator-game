@@ -1794,5 +1794,141 @@
  "sari|Dadah, Kakak! Cepat pulang, ya!": {
   "berkas": "sari-ea6fe8d9-r2.mp3",
   "durasi": 2.78
+ },
+ "sari|Bilang saja lagi sakit, Bu.": {
+  "berkas": "sari-8249a14b.mp3",
+  "durasi": 1.66
+ },
+ "ibu|Jangan. Nanti dia pulang.": {
+  "berkas": "ibu-7c8be8aa.mp3",
+  "durasi": 2.11
+ },
+ "ibu|Halo, Nak. Ibu sehat.": {
+  "berkas": "ibu-6fb1c112.mp3",
+  "durasi": 1.97
+ },
+ "sari|Kakak bilang apa?": {
+  "berkas": "sari-6519fdcc.mp3",
+  "durasi": 1.25
+ },
+ "ibu|Kerjanya baik, katanya. Suaranya rapi sekali.": {
+  "berkas": "ibu-34ce85f4.mp3",
+  "durasi": 4.18
+ },
+ "ibu|Dia mau cerita. Berarti dia masih kuat.": {
+  "berkas": "ibu-12e8f57e.mp3",
+  "durasi": 2.83
+ },
+ "sari|Kata Bu Bidan sehari tiga, Bu.": {
+  "berkas": "sari-1307bf0d.mp3",
+  "durasi": 2.09
+ },
+ "ibu|Ini juga tiga. Cuma kecil-kecil.": {
+  "berkas": "ibu-505a6328.mp3",
+  "durasi": 3.02
+ },
+ "sari|Kenapa tidak bilang, Bu?": {
+  "berkas": "sari-e6fd5b46.mp3",
+  "durasi": 1.34
+ },
+ "ibu|Kalau Ibu bilang, dia kirim uang. Kalau dia kirim uang, dia makan apa?": {
+  "berkas": "ibu-a28f3b23.mp3",
+  "durasi": 5.76
+ },
+ "ibu|Geser embernya, Ri. Biar kedengarannya bocor sedikit.": {
+  "berkas": "ibu-ff432a18.mp3",
+  "durasi": 3.89
+ },
+ "ibu|Kebanyakan ini. Dia makan apa, ya, hari ini?": {
+  "berkas": "ibu-f05b92dc.mp3",
+  "durasi": 4.06
+ },
+ "ibu|Separuh. Berarti dia juga makan. Bagus.": {
+  "berkas": "ibu-b9a9d740.mp3",
+  "durasi": 3.74
+ },
+ "sari|Ibu percaya?": {
+  "berkas": "sari-70f1e0ba.mp3",
+  "durasi": 1.13
+ },
+ "ibu|Percaya itu pekerjaan Ibu.": {
+  "berkas": "ibu-b58bdc94.mp3",
+  "durasi": 1.66
+ },
+ "ibu|Kalau lapar, makan. Kalau capek, duduk. Kalau malu pulang, telepon.": {
+  "berkas": "ibu-ce8b8017.mp3",
+  "durasi": 7.58
+ },
+ "wati|Itu uang sekolah anak saya, Mas.": {
+  "berkas": "wati-d3709533.mp3",
+  "durasi": 2.45
+ },
+ "kamu|Bukan saya, Bu.": {
+  "berkas": "kamu-0b681db2.mp3",
+  "durasi": 1.08
+ },
+ "copet|Lewat belakang saja, Pak. Anak saya sekolahnya di depan.": {
+  "berkas": "copet-369c371a.mp3",
+  "durasi": 2.95
+ },
+ "wati|Maaf, ya, Mas. Tadi saya teriaknya ke Mas.": {
+  "berkas": "wati-0cc6a4f6.mp3",
+  "durasi": 3.5
+ },
+ "wati|Fotonya masih ada. Uang bisa dicari. Foto ini cuma satu.": {
+  "berkas": "wati-a5dd8ee1.mp3",
+  "durasi": 5.35
+ },
+ "wati|Fotonya masih ada. Yang buat sekolahnya yang tidak ada.": {
+  "berkas": "wati-c11f6414.mp3",
+  "durasi": 3.22
+ },
+ "dodi|Nyokap gue kira gue kerja di bank.": {
+  "berkas": "dodi-31546905.mp3",
+  "durasi": 2.98
+ },
+ "kamu|Ibuku juga kira aku baik-baik saja.": {
+  "berkas": "kamu-9e04db45.mp3",
+  "durasi": 3.43
+ },
+ "kamu|Ibuku sudah tahu. Ternyata enggak kiamat.": {
+  "berkas": "kamu-531c98e3.mp3",
+  "durasi": 3.24
+ },
+ "dodi|Besok gue telepon dia. Besok.": {
+  "berkas": "dodi-651cfae3.mp3",
+  "durasi": 2.78
+ },
+ "rani|Itu Mama. Setiap habis ditelepon mereka, Mama menelepon saya.": {
+  "berkas": "rani-e411286f.mp3",
+  "durasi": 5.09
+ },
+ "rani|Dulu saya yang duduk di sana. Saya yang menelepon mamanya orang.": {
+  "berkas": "rani-e9c61ce4.mp3",
+  "durasi": 5.16
+ },
+ "rani|Halo, Ma? Enggak, enggak ada apa-apa. Cuma mau menelepon duluan.": {
+  "berkas": "rani-29340203.mp3",
+  "durasi": 4.39
+ },
+ "rani|Sepuluh menit. Enggak bunyi sama sekali.": {
+  "berkas": "rani-11f14340.mp3",
+  "durasi": 2.47
+ },
+ "yanto|Anak saya lahir diantar motor ini. Lampu merahnya dua, saya terobos satu.": {
+  "berkas": "yanto-15aad73d.mp3",
+  "durasi": 4.2
+ },
+ "yanto|Besok dia ujian. Saya sudah janji mengantar.": {
+  "berkas": "yanto-a5f09a1e.mp3",
+  "durasi": 3.43
+ },
+ "yanto|Besok jam enam, ya, Nak. Bapak antar.": {
+  "berkas": "yanto-35f8e4be.mp3",
+  "durasi": 2.62
+ },
+ "yanto|Jalan kaki juga bisa, Nak. Kita berangkat jam lima.": {
+  "berkas": "yanto-4ce3904c.mp3",
+  "durasi": 2.45
  }
 }

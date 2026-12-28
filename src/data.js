@@ -1,6 +1,7 @@
 // Semua isi hari pertama ada di sini: nama, harga, jam, dan dialog.
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
+import { malamGantung } from './gantung.js';
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { motorKredit } from './usaha-besar.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
@@ -368,7 +369,7 @@ export const DIALOG = {
     if (g.s.musuh.tini) return DIALOG.musuh(g, 'tini');
     const s = g.s;
     const salam = !s.tanda.kenalTini
-      ? [['tini', 'Heh, jangan berdiri di situ, menghalangi rezeki.'], ['kamu', 'Maaf, Bu.'], ['tini', 'Sudah makan belum? (menyodorkan teh tanpa menunggu jawaban) Tehnya gratis. Hari ini saja.']]
+      ? [['tini', 'Heh, jangan berdiri di situ, menghalangi rezeki.'], ['kamu', 'Maaf, Bu.'], ['tini', 'Sudah makan belum? (menyodorkan teh tanpa menunggu jawaban) Tehnya gratis. Hari ini saja.'], ...(s.hari === 1 && !s.misi.bukan && g.jam() < 16 ? [['tini', 'Butuh uang, kan? Kelihatan dari cara duduknya. Di pasar ada kerja angkut, bayarannya harian. Bilang saja dari saya.']] : [])]
       : s.tanda.galon === 'pintu' && !s.tanda.dimarahi
         ? [['tini', 'Galonnya masih di depan pintu Kakek. Saya lewat, dia lagi dorong pakai kaki.'], ['tini', 'Saya kan sudah bilang.']]
         : s.tanda.galon === 'dalam' && !s.tanda.dipuji
@@ -638,7 +639,7 @@ export const DIALOG = {
     const s = g.s, butuh = g.sisaSewa() > s.uang;
     if (s.tanda.rompal) return { baris: [['rompal', 'Santai. Abang ingat, kok. Abang selalu ingat.']] };
     return {
-      baris: [['layar', 'Lelaki berkemeja bunga berhenti di depan tiap pintu, lalu mencentang buku kecil.'], ['rompal', 'Orang baru, ya? Santai, enggak usah takut. Yang takut biasanya yang punya salah.'], ...(butuh ? [['rompal', 'Bu Ida galak soal sewa. Abang enggak. Butuh berapa?']] : [])],
+      baris: [['layar', 'Lelaki berkemeja bunga berhenti di depan tiap pintu, lalu mencentang buku kecil.'], ['rompal', s.cerita.q?.kenalan ? 'Ketemu lagi. Santai, enggak usah takut. Yang takut biasanya yang punya salah.' : 'Orang baru, ya? Santai, enggak usah takut. Yang takut biasanya yang punya salah.'], ...(butuh ? [['rompal', 'Bu Ida galak soal sewa. Abang enggak. Butuh berapa?']] : [])],
       pilihan: [
         butuh && { t: `Pinjam ${rp(ATUR.rompalPinjam)}, kembali ${rp(ATUR.rompalKembali)}`, aksi: () => { s.tanda.rompal = 'pinjam'; g.dapat(ATUR.rompalPinjam, 'Pinjaman Bang Rompal'); g.utang(ATUR.rompalKembali, 'Bang Rompal, minggu depan', s.hari + 7); return { baris: [['layar', 'Uangnya diserahkan dengan dua tangan, sopan sekali.'], ['rompal', 'Enggak usah kuitansi. Kita kan keluarga.']] }; } },
         { t: 'Enggak dulu, Bang', aksi: () => { s.tanda.rompal = 'tolak'; return { baris: [['rompal', 'Bagus. (mencentang sesuatu) Abang suka yang hati-hati.']] }; } },
@@ -672,8 +673,8 @@ export const DIALOG = {
     adegan: 'rumah-1',
     baris: [['layar', 'Kamu baru merebahkan badan waktu ponsel bergetar.'], ['ibu', 'Bagaimana kerjanya, Nak?']],
     pilihan: [
-      { t: '“Baik, Bu.”', aksi: () => { g.s.tanda.ibu = 'baik'; return { sesudah: 'rumah-1-baik', baris: [['ibu', 'Suaramu capek. Tapi baik, ya. Ya sudah, baik.'], ['ibu', '(batuk) Debu. Di sini debunya banyak.']], selesai: () => g.tamat() }; } },
-      { t: '“Kantornya bohong, Bu.”', aksi: () => { g.s.tanda.ibu = 'jujur'; return { sesudah: 'rumah-1-jujur', baris: [['ibu', '(diam lama) Pulang juga enggak apa-apa.'], ['ibu', 'Tapi jangan malam ini, busnya mahal. (batuk) Debu.']], selesai: () => g.tamat() }; } },
+      { t: '“Baik, Bu.”', aksi: () => { g.s.tanda.ibu = 'baik'; return { sesudah: 'rumah-1-baik', sesudahBaris: 2, baris: [['ibu', 'Suaramu capek. Tapi baik, ya. Ya sudah, baik.'], ['ibu', '(batuk) Debu. Di sini debunya banyak.'], ...malamGantung(g)], selesai: () => g.tamat() }; } },
+      { t: '“Kantornya bohong, Bu.”', aksi: () => { g.s.tanda.ibu = 'jujur'; return { sesudah: 'rumah-1-jujur', sesudahBaris: 2, baris: [['ibu', '(diam lama) Pulang juga enggak apa-apa.'], ['ibu', 'Tapi jangan malam ini, busnya mahal. (batuk) Debu.'], ...malamGantung(g)], selesai: () => g.tamat() }; } },
     ],
   }),
   bangku: (g) => ({

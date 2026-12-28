@@ -117,8 +117,8 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     ];
     return [
       { lama: 3.4, teks: T[0], dari: jauh(9.5, 1.75, .9), ke: jauh(8.6, 1.7, .5), lihat: [H.x, 1.2, H.z], mulai() { a = panggil('codet', ...di(7.6, .9), s + PI); b = panggil('gondrong', ...di(7.6, -.5), s + PI); }, tiap(t, dt) { for (const p of [a, b, c]) gerak(p, 0, 0, 0, dt); }, akhir() { for (const id of ['copet', 'codet', 'gondrong']) sembunyikan(id); } },
-      bicaraWati({ lama: 5.4, teks: T[1], hitam: .6, mulai() { w = panggil('wati', ...di(6), s + 1.2); }, rasa: () => [[w, 'cemas', .9, sekitar(w, .4, 0, 1.0)().reduce((v, n, i) => v.setComponent(i, n), new THREE.Vector3())]], saat: [[2.4, () => { rasakan(w, 'sedih'); tatap(w, null); }]] }),
-      kamu(T[2], 'tahan', { mulai() { hero.heading = s; }, rasa: () => [[hero, 'tahan', 1, w]], saat: [[2.6, () => tatap(hero, null)]] }),
+      bicaraWati({ lama: 5.4, teks: T[1], hitam: .6, mulai: datang, rasa: () => [[w, 'cemas', .9, sekitar(w, .4, 0, 1.0)().reduce((v, n, i) => v.setComponent(i, n), new THREE.Vector3())]], saat: [[2.4, () => { rasakan(w, 'sedih'); tatap(w, null); }]] }),
+      kamu(T[2], 'tahan', { rasa: () => [[hero, 'tahan', 1, w]], saat: [[2.6, () => tatap(hero, null)]] }),
     ];
   }
   function tutupDodi() {
@@ -241,7 +241,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   return {
     update(dt) {
       const g = hari();
-      if (!m) { markas.napas(dt); balap.napas(); if ((tik -= dt) > 0) return; tik = .5; markas.tunggu(); const id = misiTerbuka(g); if (id === 'copet' && hypot(MISI.copet[g.s.misi.gagal % 2][0][0] - hero.position.x, MISI.copet[g.s.misi.gagal % 2][0][1] - hero.position.z) < 45) mulaiCopet(); if (id && id !== 'copet' && ditawarkan !== id + g.s.hari) { ditawarkan = id + g.s.hari; kabar({ bukan: 'Ada keributan di pasar. Tandanya ★ di peta', dodi: 'Kamar Dodi terbuka dan kosong. Tanya Bu Tini', markas: 'Rani menunggu di depan ruko. Tandanya ★ di peta', balap: 'Mas Yanto masih di pangkalan. Ada yang tidak beres' }[id]); } return; }
+      if (!m) { markas.napas(dt); balap.napas(); if ((tik -= dt) > 0) return; tik = .5; markas.tunggu(); const id = misiTerbuka(g); if (id === 'copet' && hypot(MISI.copet[g.s.misi.gagal % 2][0][0] - hero.position.x, MISI.copet[g.s.misi.gagal % 2][0][1] - hero.position.z) < 45) mulaiCopet(); if (id && id !== 'copet' && ditawarkan !== id + g.s.hari) { ditawarkan = id + g.s.hari; if (id !== 'bukan' || g.s.hari > 1) kabar({ bukan: 'Ada keributan di pasar. Tandanya ★ di peta', dodi: 'Kamar Dodi terbuka dan kosong. Tanya Bu Tini', markas: 'Rani menunggu di depan ruko. Tandanya ★ di peta', balap: 'Mas Yanto masih di pangkalan. Ada yang tidak beres' }[id]); } return; }
       m.t += dt; if (m.id === 'markas') markas.update(m, dt); else if (m.id === 'balap') balap.update(m, dt); else ({ bukan: kabur, copet, dodi })[m.id](dt);
       if (m && (m.terlihat || m.puncak > .15) && (degup -= dt) < 0) { degup = m.terlihat ? .42 : .8 - .4 * m.puncak; play.degup(); }
     },
