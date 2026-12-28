@@ -205,7 +205,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   return {
     update(dt) {
       const g = hari();
-      if (!m) { markas.napas(dt); balap.napas(); if ((tik -= dt) > 0) return; tik = .5; markas.tunggu(); const id = misiTerbuka(g); if (id === 'copet' && hypot(MISI.copet[g.s.misi.gagal % 2][0][0] - hero.position.x, MISI.copet[g.s.misi.gagal % 2][0][1] - hero.position.z) < 45) mulaiCopet(); if (id && id !== 'copet' && ditawarkan !== id + g.s.hari) { ditawarkan = id + g.s.hari; kabar({ bukan: 'Ada keributan di pasar. Tandanya ★ di peta', dodi: 'Kamar Dodi terbuka dan kosong. Tanya Bu Tini', markas: 'Rani menunggu di depan ruko. Tandanya ★ di peta', balap: 'Mas Yanto masih di pangkalan. Ada yang tidak beres' }[id]); } return; }
+      if (!m) { markas.napas(dt); balap.napas(); if ((tik -= dt) > 0) return; tik = .5; markas.tunggu(); const id = misiTerbuka(g); if (id === 'copet' && hypot(MISI.copet[g.s.misi.gagal % 2][0][0] - hero.position.x, MISI.copet[g.s.misi.gagal % 2][0][1] - hero.position.z) < 45) mulaiCopet(); if (id && id !== 'copet' && ditawarkan !== id + g.s.hari) { ditawarkan = id + g.s.hari; if (id !== 'bukan' || g.s.hari > 1) kabar({ bukan: 'Ada keributan di pasar. Tandanya ★ di peta', dodi: 'Kamar Dodi terbuka dan kosong. Tanya Bu Tini', markas: 'Rani menunggu di depan ruko. Tandanya ★ di peta', balap: 'Mas Yanto masih di pangkalan. Ada yang tidak beres' }[id]); } return; }
       m.t += dt; if (m.id === 'markas') markas.update(m, dt); else if (m.id === 'balap') balap.update(m, dt); else ({ bukan: kabur, copet, dodi })[m.id](dt);
       if (m && (m.terlihat || m.puncak > .15) && (degup -= dt) < 0) { degup = m.terlihat ? .42 : .8 - .4 * m.puncak; play.degup(); }
     },

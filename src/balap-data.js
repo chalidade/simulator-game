@@ -18,7 +18,7 @@ const layar = (t) => ['layar', t], q = (g) => g.s.misi, catat = (g, hasil) => { 
 export const balapTerbuka = (g) => { const s = g.s; return !q(g).balap && !!q(g).dodi && s.hari >= Math.max(BALAP.hari, q(g).balapLagi ?? 0) && g.jam() >= BALAP.jam[0] && g.jam() < BALAP.jam[1] && !s.antar && !s.sewaan && !s.musuh.yanto && (!s.ojek || s.ojek.tahap === 'tawar'); };
 export function questBalap(g) {
   if (q(g).balap || !q(g).dodi || g.s.musuh.yanto || g.s.hari < Math.max(BALAP.hari, q(g).balapLagi ?? 0) || g.jam() >= BALAP.jam[1]) return null; const nanti = !balapTerbuka(g);
-  return { nama: BALAP.nama, ket: nanti ? g.s.sewaan ? 'Mas Yanto butuh bantuan malam ini. Kembalikan dulu sewaanmu.' : 'STNK Mas Yanto ditahan preman. Temui dia di pangkalan mulai jam 18.30.' : 'Mas Yanto masih di pangkalan, dan motornya tidak boleh jalan.', di: BALAP.di, nanti };
+  return { id: 'balap', nama: BALAP.nama, ket: nanti ? g.s.sewaan ? 'Mas Yanto butuh bantuan malam ini. Kembalikan dulu sewaanmu.' : 'STNK Mas Yanto ditahan preman. Temui dia di pangkalan mulai jam 18.30.' : 'Mas Yanto masih di pangkalan, dan motornya tidak boleh jalan.', di: BALAP.di, nanti };
 }
 
 /** @param pilih('balap' | 'lapor' | 'bayar' | 'biar') */

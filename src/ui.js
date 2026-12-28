@@ -188,7 +188,8 @@ export function akhir(g) {
   ].filter(Boolean);
   const lanjut = g.bisaLanjut(), AWAL = 4, sisa = ingat.length - AWAL; $('#a-ingat').replaceChildren(...(ingat.length ? ingat : ['Tidak ada yang berubah karena kamu. Itu juga pilihan.']).map((t, i) => { const l = el('li', '', t); l.hidden = sisa > 1 && i >= AWAL; return l; }));
   if (sisa > 1) { const b = el('button', '', `Lihat ${sisa} lagi`), l = el('li'); b.onclick = () => { l.remove(); for (const q of $('#a-ingat').children) q.hidden = false; }; l.append(b); $('#a-ingat').append(l); }
-  const b = lanjut && besok(g), kata = b ? [b.cerita, b.tagihan].filter(Boolean) : []; $('#a-besok').hidden = !kata.length; $('#a-besok').replaceChildren(el('b', '', 'Besok'), el('span', '', kata.join(' ')));
+  const b = lanjut && besok(g), kata = b ? [b.cerita, b.tagihan].filter(Boolean) : [], isi = el('div'); if (b?.tanya) isi.append(el('strong', '', b.tanya)); if (kata.length) isi.append(el('span', '', kata.join(' ')));
+  $('#a-besok').hidden = !isi.childElementCount; $('#a-besok').replaceChildren(el('b', '', b?.kata ? `Besok: “${b.kata}”` : 'Besok'), isi);
   $('#besok').hidden = !lanjut; $('#besok').textContent = `Lanjut ke hari ke-${s.hari + 1}`; $('#a-nanti').textContent = lanjut ? 'Tersimpan otomatis di browser ini.' : s.tanda.kabur ? 'Ceritamu di gang berakhir di sini.' : s.ditangkap > 2 ? 'Tertangkap tiga kali. Bu Ida sudah menyewakan kamarmu ke orang lain.' : `${ENDING[s.ending].lanjut} Season 2 belum dibuat; kopermu tersimpan di browser ini, dan bisa diunduh.`;
   $('#akhir').hidden = false; $('#akhir').scrollTop = 0; $(lanjut ? '#besok' : s.ending ? '#a-kartu' : '#lagi').focus({ preventScroll: true });
 }

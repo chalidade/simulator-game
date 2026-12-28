@@ -10,7 +10,7 @@ import { TEMPAT } from './peta.js';
 // s.misi.kabur: jelas | lolos | tertangkap | damai. s.misi.dodi: null | bebas | tebus | biar
 export const MISI = {
   uang: { imbalan: 40, bagi: 90, damai: 50, tebus: 150 }, periksa: 120, percaya: 4,
-  bukan: { nama: 'Bukan Aku', jam: [8, 17], di: [-38, 13.4] },
+  bukan: { nama: 'Bukan Aku', jam: [7.5, 17], di: [-38, 13.4] },
   dodi: { nama: 'Jemput Dodi', jam: [18, 22.5], di: [1.2, -3.3], hari: 2, kursi: [-21.6, 44.6, Math.PI], masuk: [-38, 14.5], pulang: [.6, -2.6] },
   // tempat copet itu bersembunyi, dan ke mana dia lari
   copet: [[[57.8, 44], [-22, 82.6]], [[-14, -57.4], [62.2, -32]]],
@@ -31,9 +31,9 @@ export function misiTerbuka(g) {
 }
 /** Untuk daftar quest dan peta. */
 export function questMisi(g) {
-  const q = g.s.misi, id = misiTerbuka(g); if (id === 'bukan') return { nama: M.bukan.nama, ket: 'Ada keributan di depan pasar. Orang-orang menoleh ke arahmu.', di: M.bukan.di, nanti: false };
-  if (id === 'copet') return { nama: 'Kejar copet aslinya', ket: 'Kemeja kotak merah. Dekati pelan-pelan, lalu lari.', di: M.copet[q.gagal % 2][0], nanti: false };
-  if (id === 'dodi') return { nama: M.dodi.nama, ket: 'Kamar Dodi terbuka dan kosong. Bu Tini melihat siapa yang membawanya.', di: M.dodi.di, nanti: false };
+  const q = g.s.misi, id = misiTerbuka(g); if (id === 'bukan') return { id, nama: M.bukan.nama, ket: 'Ada keributan di depan pasar. Orang-orang menoleh ke arahmu.', di: M.bukan.di, nanti: false };
+  if (id === 'copet') return { id, nama: 'Kejar copet aslinya', ket: 'Kemeja kotak merah. Dekati pelan-pelan, lalu lari.', di: M.copet[q.gagal % 2][0], nanti: false };
+  if (id === 'dodi') return { id, nama: M.dodi.nama, ket: 'Kamar Dodi terbuka dan kosong. Bu Tini melihat siapa yang membawanya.', di: M.dodi.di, nanti: false };
   if (q.dodi) return g.s.buron ? null : id === 'balap' ? questBalap(g) : questMarkas(g) ?? questBalap(g);
   return q.bukan && q.bukan !== 'copet' && !q.dodi && !g.s.buron && !dodiPergi(g) && g.jam() < M.dodi.jam[0] && g.s.hari >= M.dodi.hari ? { nama: M.dodi.nama, ket: 'Dodi tidak menjawab ketukan sejak pagi. Tanya Bu Tini, mulai jam 18.00.', di: M.dodi.di, nanti: true } : null;
 }
