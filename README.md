@@ -38,6 +38,10 @@ Yang berhenti di hari ke-3 adalah `hari-03` dikurangi `hari-04`. Game tidak meng
 
 Semua alamat ada di `src/laman.js`. Poster dan kartu bagikan memakai alamat yang sedang dibuka pemain. Simpanan dari `chalidade.github.io` dijemput lewat `demo/pindah.html` di repo character-3d, karena browser menyimpan per alamat.
 
+## Simpan dan muat
+
+Selain simpan otomatis, ada lima slot dan simpanan pagi tiap hari (`src/simpanan.js`, layarnya `src/layar-simpanan.js`). Menyimpan ke slot ditahan selama misi, dikejar, atau berkelahi. Simpanan dari `VERSI` lain di `src/state.js` dianggap kosong.
+
 ## Mengubah isi
 
 Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih usulan. Uang awal Rp65 ribu sengaja kecil untuk contoh satu hari ini, lebih kecil daripada modal di rancangan 31 hari.
