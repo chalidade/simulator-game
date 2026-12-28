@@ -9,6 +9,7 @@ import { RUMAH } from './rumah.js';
 import { LAPAK } from './usaha.js';
 import { LAPAK_PASAR } from './usaha-besar.js';
 import { dandani } from './muka-rumah.js';
+import { MEJA_BENSIN, MEJA_JAJAN } from './jajanan.js';
 import { GEDUNG, TEMBOK, kotakGedung, titikGedung } from './gedung-data.js';
 import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
@@ -273,6 +274,7 @@ export function buildTown(scene, props, { inti, solid, lamps }) {
   // bangunan dari aset: tabrakannya menggantikan rumah kotak, dan tanaman di atasnya dicabut
   const tapak = GEDUNG.filter((g) => g.ganti).map((g) => g.ganti), tercabut = ([x, , z]) => tapak.some(([a, b, c, d]) => x > a - .4 && x < b + .4 && z > c && z < d);
   { const cabut = [...pisang, ...kelapa].filter(tercabut), sisa = solid.filter((o) => !usang.has(o) && !o.lama && !cabut.some(([x, , z]) => Math.abs(o.x0 + .2 - x) < .01 && Math.abs(o.z0 + .2 - z) < .01)); solid.splice(0, solid.length, ...sisa); }
+  for (const [x, z, h] of [...MEJA_BENSIN, ...MEJA_JAJAN]) { const melintang = Math.abs(Math.sin(h)) > .5, a = melintang ? .27 : .62, b = melintang ? .62 : .27; block(x - a, x + a, z - b, z + b, 1); }
   for (const g of GEDUNG) for (const o of kotakGedung(g)) block(o.x0, o.x1, o.z0, o.z1, o.h); for (const [x0, x1, z0, z1, h, warna] of TEMBOK) { box('plaster', warna, x0, x1, 0, h, z0, z1); if (Math.min(x1 - x0, z1 - z0) > 1) box('zinc', '#8f8a80', x0, x1, h, h + .08, z0, z1); block(x0, x1, z0, z1, h); }
   for (const [x, , z, , s = 1] of mangga) block(x - .25 * s, x + .25 * s, z - .25 * s, z + .25 * s, 3);
   sebar(props.banana_plant, pisang.filter((p) => !tercabut(p))); sebar(props.coconut_palm, kelapa.filter((p) => !tercabut(p))); place(tanamLama, props.mango_tree, mangga);

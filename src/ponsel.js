@@ -5,6 +5,7 @@ import { ambilIjazah, izin, kapanGajian, lamar, lawanPalsu, lowongan, lowonganHa
 import { ATUR, ORANG, rp } from './data.js';
 import { JUMLAH_MOMEN, MOMEN, TINGKAT } from './momen.js';
 import { cariPesan } from './ponsel-data.js';
+import { TITIPAN, takBisaTitip } from './jajanan.js';
 import { play } from './sound.js';
 
 // Ponsel bekas Bapak. Waktu berhenti selama dibuka.
@@ -13,10 +14,10 @@ const SIMPAN = 'gang-sempit-album';
 /** Foto momen, disimpan di browser terpisah dari simpanan hari supaya tidak hilang waktu mengulang. */
 export const album = { isi: (() => { try { return JSON.parse(localStorage.getItem(SIMPAN)) ?? {}; } catch { return {}; } })(), tambah(id, foto) { const k = document.createElement('canvas'); k.width = 360; k.height = 640; k.getContext('2d').drawImage(foto, 0, 0, 360, 640); this.isi[id] = k.toDataURL('image/jpeg', .72); try { localStorage.setItem(SIMPAN, JSON.stringify(this.isi)); } catch { /* penuh, atau jendela pribadi */ } }, banyak() { return MOMEN.filter((m) => this.isi[m.id]).length; } };
 
-const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['Peta', '#1762a8', 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'], kamera: ['Kamera', '#a81d30', 'M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1zm4 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'], dompet: ['Dompet', '#6b3fa0', 'M3 6a2 2 0 0 1 2-2h12v3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zm2 0v1h10V6zm11 6v3h5v-3z'], loker: ['Loker', '#0f7c8a', 'M9 3h6a2 2 0 0 1 2 2v2h4v13H3V7h4V5a2 2 0 0 1 2-2zm0 4h6V5H9zm-6 5v2h18v-2z'], catatan: ['Catatan', '#8a6a1f', 'M5 2h14v20H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z'] };
+const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['Peta', '#1762a8', 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'], kamera: ['Kamera', '#a81d30', 'M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1zm4 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'], dompet: ['Dompet', '#6b3fa0', 'M3 6a2 2 0 0 1 2-2h12v3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zm2 0v1h10V6zm11 6v3h5v-3z'], loker: ['Loker', '#0f7c8a', 'M9 3h6a2 2 0 0 1 2 2v2h4v13H3V7h4V5a2 2 0 0 1 2-2zm0 4h6V5H9zm-6 5v2h18v-2z'], titip: ['Titip', '#b5541a', 'M7 8V7a5 5 0 0 1 10 0v1h3l1 13H3L4 8zm2 0h6V7a3 3 0 0 0-6 0z'], catatan: ['Catatan', '#8a6a1f', 'M5 2h14v20H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z'] };
 
 /** @param alat { hari(), peta(), foto(swafoto), tujuan(): string } */
-export function buatPonsel({ hari, peta, foto, simpan }) {
+export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar }) {
   let kini = 'depan', obrolan = null, halaman = 'uang', pilih = null; const isi = $('#hp-isi');
   const baris = (a, b) => { const li = el('li'); li.append(el('span', '', a), el('b', '', b)); return li; };
   const LAYAR = {
@@ -64,6 +65,14 @@ export function buatPonsel({ hari, peta, foto, simpan }) {
         l.push(kotak);
       }
       return [el('p', 'hp-kecil', 'Paling banyak dua lamaran sehari. Balasannya satu atau dua hari, atau tidak sama sekali.'), ...l];
+    },
+    /** Makanan atau bensin diantar kurir ke tempat pemain berdiri. */
+    titip() {
+      const g = hari(), t = g.s.titip, kotak = el('div', 'hp-pinjol kerja');
+      if (t) return [el('h3', '', TITIPAN[t.id].nama), el('p', '', t.datang ? 'Kurirnya sudah sampai di dekatmu. Bayar ke orangnya.' : `Sampai sekitar jam ${g.jamTeks(t.tiba)}. Kamu boleh jalan terus, dia menyusul.`)];
+      if (!luar()) return [el('p', 'hp-kosong', 'Kurirnya tidak menemukan alamat ini. Keluar dulu ke jalan.')];
+      const menit = lamaTitip(); kotak.append(el('b', '', 'Diantar ke tempatmu')); for (const [id, i] of Object.entries(TITIPAN)) { const kunci = takBisaTitip(g, id), b = el('button', '', i.nama); b.append(el('small', '', kunci || `${rp(i.harga)} + ongkir ${rp(i.ongkir)}`)); b.disabled = !!kunci; b.onclick = () => { titip(id); play.kata(); simpan(); gambar(); }; kotak.append(b); }
+      return [kotak, el('p', 'hp-kecil', `Kira-kira ${menit} menit dari sini. Dibayar waktu sampai. Kalau tidak kamu temui sampai malam, namamu yang kena.`)];
     },
     catatan() { const g = hari(), s = g.s, ul = el('ul'); if (s.sewa.status === 'jalan') ul.append(baris('Sewa kamar, malam ini', rp(g.sisaSewa()))); for (const [k, , tempo] of s.utang) if (tempo) ul.append(baris(k, `hari ke-${tempo}`)); if (!ul.children.length) ul.append(baris('Tidak ada yang jatuh tempo.', '')); return [el('h3', '', 'Sekarang'), el('p', '', g.tujuan()), el('h3', '', 'Yang jatuh tempo'), ul]; },
   };

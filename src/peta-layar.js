@@ -25,6 +25,7 @@ function lukis(g, w, h, lihat, s, besar) {
   if (besar && k > 4.6) for (const r of BIS) for (const [, p] of r.halte) { const [x, y] = ke(p); g.fillStyle = '#1762a8'; g.beginPath(); g.roundRect(x - 7, y - 7, 14, 14, 3); g.fill(); g.fillStyle = '#ffc914'; g.font = `10px ${FONT}`; g.fillText(r.nama, x, y + .5); }
   const tempat = !besar ? [] : Object.values(TEMPAT).map((t) => [t, ke(tengah(t))]).filter(([, p]) => dalam(p));
   for (const [t, [x, y]] of tempat) { const r = 9.5 * u; bulat(x, y, r, t === TEMPAT.gang ? '#d9871a' : 'rgba(18,20,34,.8)'); g.fillStyle = '#fff'; g.font = `${12 * u}px ${FONT}`; g.fillText(t.ikon, x, y + .5); isi.push([x, y, r, r]); }
+  const jual = []; for (const q of s.jual ?? []) { const [x, y] = ke(q.di), r = (besar ? 8.5 : 8) * u; if (!dalam([x, y])) continue; bulat(x, y, r, q.jenis === 'makan' ? '#b5541a' : '#1d7d4c', 1.5); g.fillStyle = '#fff'; g.font = `${11 * u}px ${FONT}`; g.fillText(q.jenis === 'makan' ? 'M' : 'B', x, y + .5); isi.push([x, y, r, r]); jual.push([x, y, { nama: q.nama, di: q.di }]); }
   // tanda quest: yang utama digambar terakhir supaya selalu di atas; yang menumpuk digeser ke samping
   const quest = [], urutan = { kerja: 0, sampingan: 1, utama: 2 }; for (const q of [...s.quest].filter((q) => q.di).sort((a, b) => urutan[a.jenis] - urutan[b.jenis])) { if (!besar && q.jenis === 'kerja') continue; let [x, y] = ke(q.di); if (!dalam([x, y])) continue; y -= 13 * u; while (quest.some((p) => Math.hypot(p[0] - x, p[1] - y) < 17 * u)) x += 18 * u; quest.push([x, y, q]); }
   for (const [x, y, q] of quest) { const J = JENIS[q.jenis], r = (q.jenis === 'utama' ? 13 : 10.5) * u; g.globalAlpha = q.nanti ? .6 : 1; g.fillStyle = J.warna; g.beginPath(); g.moveTo(x - 5 * u, y + r - 3); g.lineTo(x + 5 * u, y + r - 3); g.lineTo(x, y + r + 6 * u); g.fill(); bulat(x, y, r, J.warna, 2); g.fillStyle = q.jenis === 'utama' ? '#ffc914' : '#fff'; g.font = `${(J.tanda.length > 1 ? 10 : q.jenis === 'utama' ? 18 : 14) * u}px ${FONT}`; g.fillText(J.tanda, x, y + 1); g.globalAlpha = 1; isi.push([x, y, r, r]); }
@@ -33,13 +34,13 @@ function lukis(g, w, h, lihat, s, besar) {
     for (const [teks, x, y, warna, z] of nama) { g.font = `${z}px ${FONT}`; const l = g.measureText(teks).width / 2; for (const [a, b] of [[0, 21], [l + 15, 0], [-l - 15, 0], [0, -27], [0, 34]]) { if (!muat(x + a, y + b, l + 2, 8) || !dalam([x + a, y + b], -6)) continue; g.lineWidth = 3.5; g.strokeStyle = 'rgba(14,16,30,.92)'; g.strokeText(teks, x + a, y + b); g.fillStyle = warna; g.fillText(teks, x + a, y + b); isi.push([x + a, y + b, l + 2, 8]); break; } }
   }
   if (s.motor) { const [x, y] = ke(s.motor); bulat(x, y, 6 * u, '#f07a13', 2.5); } if (s.tujuan) { const [x, y] = ke(s.tujuan); bulat(x, y, 7.5 * u, '#ffc914', 3); }
-  const [x, y] = ke([s.x, s.z]); g.save(); g.translate(x, y); g.rotate(Math.PI - s.h); g.fillStyle = '#fff'; g.strokeStyle = '#12141f'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -12 * u); g.lineTo(9 * u, 9 * u); g.lineTo(0, 4.5 * u); g.lineTo(-9 * u, 9 * u); g.closePath(); g.stroke(); g.fill(); g.restore(); return [...tempat.map(([t, [x, y]]) => [x, y, { nama: t.nama, di: t.di }]), ...quest];
+  const [x, y] = ke([s.x, s.z]); g.save(); g.translate(x, y); g.rotate(Math.PI - s.h); g.fillStyle = '#fff'; g.strokeStyle = '#12141f'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -12 * u); g.lineTo(9 * u, 9 * u); g.lineTo(0, 4.5 * u); g.lineTo(-9 * u, 9 * u); g.closePath(); g.stroke(); g.fill(); g.restore(); return [...tempat.map(([t, [x, y]]) => [x, y, { nama: t.nama, di: t.di }]), ...jual, ...quest];
 }
 
 let terakhir = '';
 /** Peta kecil: potongan sekitar pemain. Tidak dilukis ulang selama tidak ada yang bergeser. */
 export function petaKecil(c, s) {
-  const kunci = `${s.x.toFixed(1)},${s.z.toFixed(1)},${s.h.toFixed(1)},${s.tujuan},${s.motor},${s.quest.length}`; if (kunci === terakhir) return; terakhir = kunci;
+  const kunci = `${s.x.toFixed(1)},${s.z.toFixed(1)},${s.h.toFixed(1)},${s.tujuan},${s.motor},${s.quest.length},${s.jual?.length}`; if (kunci === terakhir) return; terakhir = kunci;
   if (!dasar) buatDasar(); const w = c.width / 2, h = c.height / 2, g = c.getContext('2d'), k = 2; g.setTransform(2, 0, 0, 2, 0, 0); lukis(g, w, h, { x: s.x, z: s.z, k }, s, false);
   // tujuan di luar bingkai menempel di tepi, sebagai penunjuk arah
   const utama = s.tujuan ? null : s.quest.find((q) => q.jenis === 'utama' && q.di), t = s.tujuan ?? utama?.di; if (!t) return;
