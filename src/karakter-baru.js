@@ -31,7 +31,9 @@ export const ORANG_LEWAT = [
 const KASAR = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/;
 /** Hewan di kota, lihat hewan.js. */
 export const HEWAN = ['ayam-jago', 'ayam-betina', 'anak-ayam-kuning', 'anak-ayam-belang', 'anjing-kampung', 'anak-anjing', 'kambing-kacang', 'anak-kambing', 'bebek-jawa', 'bebek-putih', 'anak-bebek', 'burung-gereja', 'burung-perkutut'];
-const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong', ...HEWAN];
+/** Pemeran satu misi, di folder angker/. Baru diunduh waktu misinya dekat. */
+export const PEMERAN_ANGKER = { sri: 'mbak-jamu', broto: 'pemuda-batik', suster: 'suster-ngesot-klasik', tuyul: 'tuyul-klasik', genderuwo: 'genderuwo-hutan' };
+const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong', 'suster-ngesot-klasik', 'tuyul-klasik', 'genderuwo-hutan', ...HEWAN];
 
 /**
  * @param {Character} pemain yang gerakannya dipinjam oleh karakter manusia

@@ -38,6 +38,7 @@ export const DAFTAR = {
   'kantor-lurah': { masuk: true, dekat: .012, jauh: .14 },
   'masjid-kampung': { masuk: true, dekat: .012, jauh: .12 },
   'rental-mobil': { masuk: true, dekat: .008, jauh: .12 },
+  'rumah-angker-belanda': { masuk: true, utuh: /^(Jaring|Pecahan|Rumput)/, dekat: .042, jauh: .25 },
   // hanya untuk video pembuka: dilihat dari luar. Isi ruang tamunya dibuang karena dapur dan perabotnya sudah ada di panggung.js
   'rumah-ibu': { masuk: true, hanyaDekat: true, dekat: .006, buang: (x, y, z) => y > .3 && y < 3.12 && x > -3.42 && x < 5.62 && z > -5.52 && z < (x > 3.5 ? -2.46 : -.16) || y > 3 && y < 3.2 && z < -.2 && z > -5.5 && x > -3.4 && x < 3.4 || z < -5.7 && y < 3 },
   // yang dibawa hanya perabotnya, untuk lantai 3 di misi bongkar markas

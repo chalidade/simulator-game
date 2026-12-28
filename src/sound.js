@@ -41,6 +41,11 @@ export const play = {
   pukul: () => { hit(150, 1.4, .09); hit(700, .6, .04); },
   peluit: () => { tone(2300, 0, .3, .1, 'square', 2500); tone(2300, .36, .5, .1, 'square', 2500); },
   degup: () => { tone(62, 0, .1, .3, 'sine'); tone(54, .14, .12, .24, 'sine'); },
+  tawa: (k = 1) => { for (let i = 0; i < 5; i++) tone(980 + (i % 2) * 210 + Math.random() * 60, i * .11, .09, .07 * k, 'triangle', 760); },
+  tangis: (k = 1) => { for (let i = 0; i < 3; i++) { tone(520 - i * 34, i * .95, .8, .05 * k, 'sine', 390 - i * 24); tone(527 - i * 34, i * .95 + .02, .78, .03 * k, 'triangle', 394 - i * 24); } },
+  bisik: () => { hit(1900, .5, .5); setTimeout(() => hit(2600, .35, .4), 260); },
+  geram: () => { tone(58, 0, 1.1, .3, 'sawtooth', 38); tone(87, .05, .9, .12, 'sawtooth', 52); hit(140, 1, .5); },
+  jerit: () => { tone(1500, 0, .55, .13, 'sawtooth', 620); tone(1130, 0, .6, .1, 'square', 480); hit(2400, 1, .3); },
   bunyi: () => { tone(988, 0, .1, .12, 'square'); tone(1319, .12, .22, .1, 'square'); },
 };
 /** Suara mesin motor. laju dalam meter per detik, null untuk mati. */

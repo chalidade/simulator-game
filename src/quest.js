@@ -1,4 +1,5 @@
 import { questAtap } from './atap.js';
+import { questAngker } from './angker-data.js';
 import { questMakam } from './makam-data.js';
 import { ATUR, ORANG, rp } from './data.js';
 import { ceritaBerikut } from './babak.js';
@@ -45,6 +46,7 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   }
   { const q = questMisi(g); if (q) tambah('misi', q.nama, q.ket, q.di, q.nanti); }
   { const q = questMakam(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
+  { const q = questAngker(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAtap(g, letak('kakek') ?? [12.4, -16.6]); if (q) tambah('sampingan', q.nama, q.ket, q.di); }
   // ---- sampingan
   if (s.curian) { tambah('sampingan', `Jual ${g.kataCurian()} curian`, `Bengkel tanpa papan di Tepi kali. Masuk pelan-pelan, dan jangan sambil dikejar. Bisa ada polisi.`, TEMPAT.kali.di); if (s.curian.asal) tambah('sampingan', `Kembalikan ${g.kataCurian()}nya`, 'Parkir lagi di tempat asalnya sebelum pemiliknya sadar.', s.curian.asal); }
