@@ -44,7 +44,7 @@ function loket(g) {
 function kerjaPertama(g) {
   const s = g.s, c = s.cerita, masuk = (k) => { c.kerja = k; }, tambah = c.surat ? 0 : C.tanpaSurat;
   return {
-    baris: [['tini', 'Teh yang kemarin belum kamu bayar, ya. Makanya, cepat cari kerja.'], ['dodi', 'Jadi ojol saja. Motornya bisa dicicil, dan uangnya dapat tiap hari.'], ['tini', 'Di pasar juga ada kerja mengangkut barang. Capek, tapi bayarannya pasti.'], ['layar', 'Bang Rompal, lelaki berkemeja bunga, duduk di sebelahmu. Orang-orang di warung langsung diam.'], ['rompal', 'Kerja sama Abang saja, jaga parkir di depan ruko. Tidak ada izinnya, tapi uangnya paling besar.']],
+    baris: [['tini', 'Teh yang kemarin belum kamu bayar, ya. Makanya, cepat cari kerja.'], ['dodi', 'Jadi ojol saja. Motornya bisa dicicil, dan uangnya dapat tiap hari.'], ['tini', 'Di pasar juga ada kerja mengangkut barang. Capek, tapi bayarannya pasti.'], ['layar', 'Bang Rompal, lelaki berkemeja bunga, datang mendekatimu. Orang-orang di warung langsung diam.'], ['rompal', 'Kerja sama Abang saja, jaga parkir di depan ruko. Tidak ada izinnya, tapi uangnya paling besar.']],
     pilihan: [
       { t: `Ojol, motornya cicil ${rp(C.cicilan)} seminggu`, harga: tambah || undefined, aksi: () => {
         if (tambah) g.bayar(tambah, 'Biaya tanpa surat domisili'); masuk('ojol');
@@ -89,13 +89,13 @@ function upah(g) {
 
 // ---- semua yang bisa didatangi ---------------------------------------------------------------
 const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
-/** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. */
+/** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. hadir: warga yang menunggu di situ dan letaknya, null kalau di mana saja di dekatnya. */
 export function titikCerita(g) {
   const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g));
   if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Urus surat domisili', di: MEJA.kelurahan, r: 1.9, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
-  if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [2.3, -3.3], r: 1.5, siapa: 'tini', node: kerjaPertama, wajib: !s.kantor.kerja });
-  if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], node: upah, wajib: s.hari === 6 });
-  const K = C.giliran[c.kerja]; if (K && s.hari >= 4 && c.giliran !== s.hari && j >= K.jam[0] && j <= K.jam[1]) l.push({ id: 'giliran', nama: c.kerja === 'pasar' ? 'Angkut karung' : 'Jaga parkir', di: bosDi[c.kerja], r: 3.2, siapa: c.kerja === 'pasar' ? 'gino' : 'rompal', node: (h) => giliran(h, c.kerja), wajib: true });
+  if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [1.0, -2.2], r: 2, siapa: 'tini', hadir: { rompal: [-.75, -3.1], dodi: [-.6, -1.2] }, node: kerjaPertama, wajib: !s.kantor.kerja });
+  if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], hadir: c.kerja === 'parkir' ? { rompal: null } : undefined, node: upah, wajib: s.hari === 6 });
+  const K = C.giliran[c.kerja]; if (K && s.hari >= 4 && c.giliran !== s.hari && j >= K.jam[0] && j <= K.jam[1]) l.push({ id: 'giliran', nama: c.kerja === 'pasar' ? 'Angkut karung' : 'Jaga parkir', di: bosDi[c.kerja], r: 3.2, siapa: c.kerja === 'pasar' ? 'gino' : 'rompal', hadir: c.kerja === 'pasar' ? undefined : { rompal: null }, node: (h) => giliran(h, c.kerja), wajib: true });
   return l;
 }
 /** Kalimat tujuan dari cerita, atau null kalau hari ini bebas. */

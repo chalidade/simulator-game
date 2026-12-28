@@ -1,4 +1,4 @@
-// Buat salinan ringan tanaman dan tiang listrik dari proyek character-3d untuk dipajang banyak-banyak di kota.
+// Buat salinan ringan tanaman, tiang listrik, dan perabot kecil dari proyek character-3d untuk dipajang banyak-banyak di kota.
 //   node tools/ambil-tanaman.mjs <folder berisi pohon-mangga.glb dan lainnya> [nama]
 // Yang dekat membawa gambarnya; `_jauh` hanya bentuk kasar dengan warna di titiknya. Letaknya diatur src/tanaman.js.
 import { createHash } from 'node:crypto';
@@ -14,6 +14,9 @@ export const DAFTAR = {
   'paku-hias': { salah: .004 },
   bougenville: { salah: .004, daun: /^(Leaf|Petal|Bloom)/, dekat: [2, 1.3] },
   'sirih-gading': { salah: .004 },
+  'pohon-pisang': { salah: .012, daun: /^Leaf|^Dry/, dekat: [1, 1], jauhSalah: .06, jauh: [1, 1], buang: /Grass/ },
+  // isi kamar kos dan perlengkapan gang
+  'kasur-busa': { salah: .003 }, 'kipas-berdiri': { salah: .003 }, 'koper-lawas': { salah: .003 }, 'rice-cooker': { salah: .003 }, 'galon-air': { salah: .003 }, 'blower-ac': { salah: .005, buang: /^(Fin|Wire)$/ },
   'tiang-listrik': { salah: .012, jauhSalah: .05, jauh: [1, 1], buang: /^(Cable|Soil|Kertas4|Bahaya)$/ },
 };
 const rata = (b) => { const { data } = jpeg.decode(b, { useTArray: true }), n = [0, 0, 0]; let k = 0; for (let i = 0; i < data.length; i += 4 * 17, k++) for (let q = 0; q < 3; q++) n[q] += (data[i + q] / 255) ** 2.2; return n.map((v) => v / k); };

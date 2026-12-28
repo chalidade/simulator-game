@@ -13,16 +13,16 @@ const dadu = (a, b, k) => { const v = Math.sin(a * 12.9898 + b * 78.233 + k * 37
 
 /**
  * Bangunan untuk satu kapling, atau [] kalau tidak ada bentuk yang pas dan rumah lamanya dipakai terus.
- * @param o { u0, u1: tepi muka, w: garis muka, s: arah hadap 1 atau -1, d: panjang ke belakang, toko }
+ * @param o { rupa: nama berkas kalau sudah ditentukan, u0, u1: tepi muka, w: garis muka, s: arah hadap 1 atau -1, d: panjang ke belakang, toko }
  * @param tukar mukanya memanjang di sumbu z, bukan x
  * @returns { nama, x, z, putar, skala: [x, y, z], cat, papan? }[]
  */
-export function pilihDeret({ u0, u1, w, s, d, toko }, tukar = false) {
+export function pilihDeret({ u0, u1, w, s, d, toko, rupa }, tukar = false) {
   const W = u1 - u0, m = (u0 + u1) / 2, a = (k) => dadu(m, w, k); let jenis, bagi = 1;
   if (toko) { if (W < 6.2) jenis = 'ruko'; else if (W > 7.4) { jenis = 'ruko'; bagi = 2; } else return []; } else { jenis = W < 7.4 || W > 10.4 ? 'padat' : 'kampung'; if (W > 10.4) bagi = 2; }
   const U = UKUR[jenis], lebar = W / bagi, panjang = d / (U.depan + U.belakang), mulai = Math.floor(a(1) * RUPA[jenis].length), putar = tukar ? (s > 0 ? Math.PI / 2 : -Math.PI / 2) : s > 0 ? 0 : Math.PI;
   return Array.from({ length: bagi }, (_, i) => {
-    const nama = RUPA[jenis][(mulai + i) % RUPA[jenis].length], u = u0 + lebar * (i + .5), v = w - s * U.depan * panjang, skala = [lebar / U.lebar, .95 + a(5 + i) * .1, panjang];
+    const nama = rupa ?? RUPA[jenis][(mulai + i) % RUPA[jenis].length], u = u0 + lebar * (i + .5), v = w - s * U.depan * panjang, skala = [lebar / U.lebar, .95 + a(5 + i) * .1, panjang];
     const o = { nama, x: tukar ? v : u, z: tukar ? u : v, putar, skala, cat: CAT[Math.floor(a(9 + i) * CAT.length)] }, P = PAPAN[nama];
     if (P) { const c = Math.cos(putar), e = Math.sin(putar), p = (P[0] + P[1]) / 2 * skala[0], q = P[4] * panjang; o.papan = { x: o.x + p * c + q * e, y: (P[2] + P[3]) / 2 * skala[1], z: o.z - p * e + q * c, putar, lebar: (P[1] - P[0]) * skala[0], tinggi: (P[3] - P[2]) * skala[1] }; }
     return o;

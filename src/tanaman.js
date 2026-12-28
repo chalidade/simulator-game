@@ -7,7 +7,7 @@ import { tembusCahaya } from './bahan.js';
 
 const POT = ['lidah-mertua', 'paku-hias', 'bougenville', 'sirih-gading'];
 /** Jarak ganti dari bentuk rinci ke bentuk jauh, dalam meter. Pot tidak punya bentuk jauh: dari sana sudah tidak kelihatan. */
-const GANTI = { 'pohon-mangga': 26, 'tiang-listrik': 22, pot: 32 };
+const GANTI = { 'pohon-mangga': 26, 'pohon-pisang': 24, 'tiang-listrik': 22, pot: 32 };
 
 /** Dahan yang menjulur ke jalan bergoyang pelan; batangnya diam. */
 const angin = { value: 0 };
@@ -19,7 +19,7 @@ function goyang(m) {
 }
 
 /**
- * @param letak { mangga: [x, y, z, putar, s, tinggi?][], pot: [x, z][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
+ * @param letak { mangga, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, pot: [x, z][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
  * @param daftarkan (mesh) => void, supaya penghemat gambar ikut mengaturnya
  */
 export async function muatTanaman(scene, letak, daftarkan) {
@@ -34,6 +34,12 @@ export async function muatTanaman(scene, letak, daftarkan) {
   const dua = (n, di) => { const g = GANTI[n]; tanam(n, di, [0, g], true); tanam(`${n}_jauh`, di, [g, 1e9], false); };
   for (const p of letak.mangga) dua('pohon-mangga', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
   letak.pot.forEach(([x, z], i) => tanam(POT[Math.abs(Math.round(x * 7 + z * 13) + i) % 3], [x, 0, z, x + z, 1.05], [0, GANTI.pot], true));
-  scene.add(akar); akar.updateMatrixWorld(true); akar.traverse((o) => { if (o.isMesh) daftarkan(o); }); for (const o of letak.lama) o.visible = false;
-  return { update(t) { angin.value = t; } };
+  const terdaftar = new Set(), pajang = (lama) => { akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); daftarkan(o); } }); for (const o of lama) o.visible = false; };
+  scene.add(akar); akar.updateMatrixWorld(true); pajang(letak.lama);
+  return {
+    /** Pohon pisang dan perabot kecil. Diunduh sesudah game bisa dimainkan. */
+    async susul() {
+      const n = ['pohon-pisang', 'pohon-pisang_jauh', ...new Set(letak.benda.map(([q]) => q))]; for (const q of n) isi[q] = await ambil(q);
+      for (const p of letak.pisang) dua('pohon-pisang', p); for (const [q, di, jarak] of letak.benda) tanam(q, di, [0, jarak], true); pajang(letak.susulLama);
+    }, update(t) { angin.value = t; } };
 }

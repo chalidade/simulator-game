@@ -40,16 +40,21 @@ export async function muatKarakter(nama, pemain, folder = 'karakter') {
   const anak = gltf.animations.some((c) => c.userData?.peaceful);
   if (!PUNYA_TULANG_SENDIRI.includes(nama)) gltf.animations.push(...pemain.lend(gltf.scene).filter((c) => !gltf.animations.some((q) => q.name === c.name) && !(anak && KASAR.test(c.name))));
   if (LENGAN_RENGGANG[nama]) gltf.animations = gltf.animations.map((c) => renggang(c, gltf.scene, LENGAN_RENGGANG[nama]));
+  gltf.animations = gltf.animations.map((c) => (c.name === 'RidePillion' ? putarTulang(c, gltf.scene, BONCENG) : c));
   const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
 }
 
 /** Yang bajunya lebar: lengannya direnggangkan sekian radian, supaya tangannya tidak tenggelam di dalam rok. */
 const LENGAN_RENGGANG = { 'ibu-kos': .2, 'mbak-bergo': .18, ibu: .18, 'bu-tini': .18, 'ibu-mukena': .15 };
-function renggang(klip, rangka, sudut) {
-  if (/^(Ride|Drive|Sit|Pedal|Stand)/.test(klip.name)) return klip; const c = klip.clone(), q = new Quaternion(), putar = new Quaternion(); rangka.updateMatrixWorld(true);
-  for (const [tulang, s] of [['LeftArm', 1], ['RightArm', -1]]) {
+const renggang = (klip, rangka, sudut) => (/^(Ride|Drive|Sit|Pedal|Stand)/.test(klip.name) ? klip : putarTulang(klip, rangka, [['LeftArm', [0, 0, 1], sudut], ['RightArm', [0, 0, 1], -sudut]]));
+/** Yang dibonceng: pahanya sedikit lebih terbuka dan tangannya mundur ke pahanya sendiri, supaya tidak menembus pengemudi. */
+const BONCENG = [['LeftUpLeg', [0, 0, 1], .13], ['RightUpLeg', [0, 0, 1], -.13], ['LeftArm', [1, 0, 0], .34], ['RightArm', [1, 0, 0], .34]];
+/** Putar beberapa tulang sepanjang klip. putaran: [tulang, sumbu, radian][] */
+function putarTulang(klip, rangka, putaran) {
+  const c = klip.clone(), q = new Quaternion(), putar = new Quaternion(); rangka.updateMatrixWorld(true);
+  for (const [tulang, sumbu, sudut] of putaran) {
     const t = c.tracks.find((x) => x.name === `${tulang}.quaternion`), b = rangka.getObjectByName(tulang); if (!t || !b) continue;
-    putar.setFromAxisAngle(new Vector3(0, 0, 1).applyQuaternion(b.parent.getWorldQuaternion(q).invert()).normalize(), sudut * s);
+    putar.setFromAxisAngle(new Vector3(...sumbu).applyQuaternion(b.parent.getWorldQuaternion(q).invert()).normalize(), sudut);
     for (let i = 0; i < t.values.length; i += 4) q.fromArray(t.values, i).premultiply(putar).toArray(t.values, i);
   }
   return c;

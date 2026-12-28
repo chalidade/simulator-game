@@ -5,6 +5,7 @@ import { tinggi } from './peta.js';
 
 // klip: gerak pengemudinya; tamu: gerak penumpangnya dan tempat duduknya (null: kursi bawaan klip).
 // titik: lingkaran tabrakan sepanjang badan, r jari-jarinya; panjang dipakai lalu lintas; dekat: jarak bisa dinaiki; samping: tempat berdiri setelah turun
+const MUNDUR = .09;      // yang dibonceng duduk sedikit di belakang kursinya, supaya tidak menempel di punggung pengemudi
 const RODA2 = { jenis: 'motor', tamu: ['RidePillion', null], titik: [.55, -.5], r: .32, panjang: 2, dekat: 1.5, samping: .75 };
 export const MODEL = {
   'motor-matic': { ...RODA2, klip: 'RideScooter' }, 'motor-trail': { ...RODA2, klip: 'RideTrail' },
@@ -71,7 +72,7 @@ export class Motor {
   dudukkan(orang, tamu = false) {
     const klip = orang.info[orang.current], asal = Array.isArray(klip.seat) ? klip.seat : [0, klip.seat, klip.back], s = orang.look?.height ?? 1, kursi = (this.model.kursi ? this.info[tamu ? 'pillion' : 'seat'] : tamu ? this.model.tamu[1] === null ? null : this.info.passengers[this.model.tamu[1]] : this.nama === 'mobil-keluarga' ? this.info.seat : null) ?? asal, o = orang.object;
     if (this.pedal && !tamu) { const a = orang.actions.Pedal; a.timeScale = 0; a.time = this.kayuh * orang.info.Pedal.duration; }
-    const depan = tamu && this.model.jenis === 'becak'; PUTAR.set((depan ? 0 : kursi[0]) - asal[0] * s, kursi[1] - asal[1] * s, kursi[2] - asal[2] * s); let h = this.h;
+    const depan = tamu && this.model.jenis === 'becak'; PUTAR.set((depan ? 0 : kursi[0]) - asal[0] * s, kursi[1] - asal[1] * s, kursi[2] - asal[2] * s - (tamu && this.model.jenis === 'motor' ? MUNDUR : 0)); let h = this.h;
     if (depan) { const p = this.setang[0].getWorldPosition(new THREE.Vector3()), c = Math.cos(this.h), d = Math.sin(this.h), lx = (p.x - this.x) * c - (p.z - this.z) * d, lz = (p.x - this.x) * d + (p.z - this.z) * c; PUTAR.x -= lx; PUTAR.z -= lz; PUTAR.applyAxisAngle(o.up, this.sudut); PUTAR.x += lx; PUTAR.z += lz; h += this.sudut; }      // kabin depan ikut berbelok
     const sx = Math.sin(this.h), sz = Math.cos(this.h); o.position.set(this.x + PUTAR.x * sz + PUTAR.z * sx, this.y + PUTAR.y, this.z - PUTAR.x * sx + PUTAR.z * sz); o.rotation.set(0, h, this.miring);
   }
