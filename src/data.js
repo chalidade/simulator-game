@@ -670,10 +670,11 @@ export const DIALOG = {
     { t: 'Menyerahkan diri', aksi: () => ({ baris: [['kamu', g.s.maling.dijual ? 'Motor yang hilang itu. Saya yang ambil.' : 'Orang yang dipukul itu. Saya yang pukul.'], ['polisi', '(menutup koran) Duduk dulu. Sudah makan?']], selesai: () => g.dipenjara(true) }) },
     { t: 'Pergi' }] }),
   telepon: (g) => (g.s.buron ? DIALOG.ditangkap(g, true) : g.s.hari > 1 ? malam(g) : {
+    adegan: 'rumah-1',
     baris: [['layar', 'Kamu baru merebahkan badan waktu ponsel bergetar.'], ['ibu', 'Bagaimana kerjanya, Nak?']],
     pilihan: [
-      { t: '“Baik, Bu.”', aksi: () => { g.s.tanda.ibu = 'baik'; return { baris: [['ibu', 'Suaramu capek. Tapi baik, ya. Ya sudah, baik.'], ['ibu', '(batuk) Debu. Di sini debunya banyak.'], ...malamGantung(g)], selesai: () => g.tamat() }; } },
-      { t: '“Kantornya bohong, Bu.”', aksi: () => { g.s.tanda.ibu = 'jujur'; return { baris: [['ibu', '(diam lama) Pulang juga enggak apa-apa.'], ['ibu', 'Tapi jangan malam ini, busnya mahal. (batuk) Debu.'], ...malamGantung(g)], selesai: () => g.tamat() }; } },
+      { t: '“Baik, Bu.”', aksi: () => { g.s.tanda.ibu = 'baik'; return { sesudah: 'rumah-1-baik', sesudahBaris: 2, baris: [['ibu', 'Suaramu capek. Tapi baik, ya. Ya sudah, baik.'], ['ibu', '(batuk) Debu. Di sini debunya banyak.'], ...malamGantung(g)], selesai: () => g.tamat() }; } },
+      { t: '“Kantornya bohong, Bu.”', aksi: () => { g.s.tanda.ibu = 'jujur'; return { sesudah: 'rumah-1-jujur', sesudahBaris: 2, baris: [['ibu', '(diam lama) Pulang juga enggak apa-apa.'], ['ibu', 'Tapi jangan malam ini, busnya mahal. (batuk) Debu.'], ...malamGantung(g)], selesai: () => g.tamat() }; } },
     ],
   }),
   bangku: (g) => ({

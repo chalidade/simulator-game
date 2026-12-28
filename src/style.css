@@ -161,6 +161,7 @@ h1 { font: clamp(56px, 11vw, 128px)/.88 var(--spanduk); color: var(--merah); -we
 
 /* adegan pendek di misi */
 #adegan { position: fixed; inset: 0; pointer-events: none; color: #fff; --pita: clamp(28px, 9vh, 92px); } #adegan::before, #adegan::after { content: ''; position: absolute; left: 0; right: 0; height: var(--pita); background: #0b0d14; } #adegan::before { top: 0; } #adegan::after { bottom: 0; }
+#adegan i { position: absolute; inset: 0; background: #05060a; opacity: 0; }
 #adegan p { position: absolute; left: 50%; bottom: calc(var(--pita) + 16px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(760px, calc(100vw - 32px)); padding: 9px 16px 10px; border-radius: 8px; background: rgba(11, 13, 20, .72); font-size: clamp(17px, 2.2vw, 20px); line-height: 1.35; text-align: center; text-wrap: balance; } #adegan b { margin-right: 8px; } #adegan b::after { content: ':'; }
 #adegan button { position: absolute; right: calc(16px + env(safe-area-inset-right)); top: calc(var(--pita) + 12px + env(safe-area-inset-top)); pointer-events: auto; background: rgba(255, 255, 255, .92); } .beradegan #hud { visibility: hidden; }
 

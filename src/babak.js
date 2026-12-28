@@ -24,7 +24,7 @@ const diGang = (g) => g.s.rumah.id === 1;
 export function sambung(g, node, lalu) {
   if (!node) return lalu();
   if (node.pilihan) return { ...node, pilihan: node.pilihan.filter(Boolean).map((p) => ({ ...p, aksi: () => sambung(g, p.aksi?.(g), lalu) })) };
-  const n = lalu(); return { ...n, baris: [...node.baris, ...n.baris], selesai: () => { node.selesai?.(); n.selesai?.(); } };
+  const n = lalu(); return { ...n, adegan: node.adegan ?? n.adegan, ...(node.sesudah ? { sesudah: node.sesudah, sesudahBaris: node.sesudahBaris ?? node.baris.length } : {}), baris: [...node.baris, ...n.baris], selesai: () => { node.selesai?.(); n.selesai?.(); } };
 }
 /** Utang yang dihapus Bang Rompal: utang kepadanya dulu, lalu yang paling besar. Mengembalikan jumlah yang hilang. */
 export function hapusUtang(g, n) {
@@ -69,11 +69,12 @@ const slotDodi = (g) => ({
 });
 
 const teleponKampung = (g) => ({
+  adegan: 'rumah-19',
   baris: [layar('Tanggal 19. Di papan harga warung, angka telur dicoret tiga kali. Ponsel bergetar.'), ['ibu', 'Sudah makan, Nak?'], ['kamu', 'Sudah, Bu.'], ['ibu', 'Makan apa?'], layar('Kamu melihat mi instan yang dibagi untuk siang dan malam.'), ['kamu', 'Lengkap, Bu.'], ['ibu', 'Bagus. Di sini juga baik. Atap bocor sedikit, tapi enak, jadi adem. Sari minta uang buku, sudah Ibu bilang bukunya dibayangkan dulu. (batuk)'], ...(g.s.ibu === 'jujur' ? [['ibu', 'Kalau berat, jangan dipaksa. Ibu cuma cerita.']] : []), ['kamu', 'Ibu butuh berapa?'], ['ibu', 'Enggak butuh. (diam) Kalau ada saja.']],
   pilihan: [
-    { t: 'Kirim penuh', harga: B.kampung, aksi: () => { pilih(g, 'kampung', 'penuh'); g.bayar(B.kampung, 'Kiriman ke kampung'); g.dekat('ibu', 2); return { baris: [layar('Transfer berhasil. Biaya transfer: harga makan malammu.'), ['ibu', 'Kebanyakan ini. Ya sudah, sekalian Ibu periksa batuknya.']] }; } },
-    { t: 'Kirim separuh, dan jujur', harga: B.kampung / 2, aksi: () => { pilih(g, 'kampung', 'separuh'); g.bayar(B.kampung / 2, 'Kiriman ke kampung'); g.dekat('ibu', 2); return { baris: [['kamu', 'Baru ada separuh, Bu. Di sini juga lagi seret.'], ['ibu', 'Nah, begitu. Ibu lebih suka uang separuh daripada cerita penuh.']] }; } },
-    { t: 'Bilang belum gajian', aksi: () => { pilih(g, 'kampung', 'belum'); return { baris: [['kamu', 'Belum gajian, Bu.'], ['ibu', 'Oh, iya. Kantor besar memang lama hitungnya.'], layar('Dia tahu. Kamu tahu dia tahu. Telepon ditutup dengan sopan.')] }; } }],
+    { t: 'Kirim penuh', harga: B.kampung, aksi: () => { pilih(g, 'kampung', 'penuh'); g.bayar(B.kampung, 'Kiriman ke kampung'); g.dekat('ibu', 2); return { sesudah: 'rumah-19-penuh', baris: [layar('Transfer berhasil. Biaya transfer: harga makan malammu.'), ['ibu', 'Kebanyakan ini. Ya sudah, sekalian Ibu periksa batuknya.']] }; } },
+    { t: 'Kirim separuh, dan jujur', harga: B.kampung / 2, aksi: () => { pilih(g, 'kampung', 'separuh'); g.bayar(B.kampung / 2, 'Kiriman ke kampung'); g.dekat('ibu', 2); return { sesudah: 'rumah-19-separuh', baris: [['kamu', 'Baru ada separuh, Bu. Di sini juga lagi seret.'], ['ibu', 'Nah, begitu. Ibu lebih suka uang separuh daripada cerita penuh.']] }; } },
+    { t: 'Bilang belum gajian', aksi: () => { pilih(g, 'kampung', 'belum'); return { sesudah: 'rumah-19-belum', baris: [['kamu', 'Belum gajian, Bu.'], ['ibu', 'Oh, iya. Kantor besar memang lama hitungnya.'], layar('Dia tahu. Kamu tahu dia tahu. Telepon ditutup dengan sopan.')] }; } }],
 });
 
 const dodiHilang = (g) => ({

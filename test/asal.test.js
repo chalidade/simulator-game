@@ -37,6 +37,6 @@ test('kabar dari kampung datang, dan berhenti kalau utangnya lunas; pilihannya i
 test('naskah video: urut, semua tokohnya dikenal, dan dua jeda untuk memilih', () => {
   assert.deepEqual(ADEGAN.filter((a) => a.jeda).map((a) => a.jeda), ['ongkos', 'bawa']); assert.ok(JEDA.ongkos && JEDA.bawa);
   for (const a of ADEGAN) { assert.ok(a.id && a.lama > 0); let t = -1; for (const [d, siapa, teks] of a.teks ?? []) { assert.ok(d > t && d < a.lama && ORANG[siapa] && teks, a.id); t = d; } }
-  const lama = ADEGAN.filter((a) => !a.cabang).reduce((n, a) => n + a.lama, 0); assert.ok(lama > 85 && lama < 130, `${lama} detik`);
+  const lama = ADEGAN.filter((a) => !a.cabang).reduce((n, a) => n + a.lama, 0); assert.ok(lama > 85 && lama < 145, `${lama} detik`);
   for (const id of Object.keys(ONGKOS)) assert.ok(ADEGAN.some((a) => a.cabang === id)); assert.equal(JUMLAH_BAWAAN, 3);
 });

@@ -18,6 +18,7 @@ export const ADEGAN = [
   { id: 'koper', lama: 9.5, hitam: .6, jeda: 'bawa', cahaya: 'malam', bidik: [[0, { wajah: 'ibu', jarak: [.5, .03, 1.15] }, null, 34, { wajah: 'ibu', jarak: [.42, .02, .9] }, null, 31], [4.6, [.5, 1.62, 2.5], [-.1, .85, -.35], 42, [.12, 1.68, 1.55], [-.05, .62, -.42], 42]], teks: [[.8, 'ibu', 'Punya Bapakmu. Dulu dia juga pernah ke Jakarta.'], [5.6, 'layar', 'Di balik tutupnya ada stiker yang dikerok. Tersisa satu lengkungan merah, seperti separuh senyum.']] },
   { id: 'halte', lama: 9.5, hitam: .8, cahaya: 'subuh', bidik: [[0, [2.9, 1.5, 4.6], [-.2, 1.2, .3], 40, [2.7, 1.5, 4.4], [-.2, 1.2, .3], 39], [3.6, { wajah: 'sari', jarak: [.34, .02, .95] }, null, 33, { wajah: 'sari', jarak: [.3, .02, .8] }, null, 30], [6.9, [.95, 1.5, -.95], [-.34, 1.4, .41], 33, [.8, 1.5, -.8], [-.34, 1.42, .41], 31]], teks: [[.8, 'kernet', 'Rodanya lepas satu. Nih, kenang-kenangan.'], [3.8, 'sari', 'Kak, kalau sudah punya kantor, foto di depannya, ya!']] },
   { id: 'lambai', lama: 11.5, cahaya: 'subuh', bidik: [[0, [-1.6, 1.75, 2], [-1.4, 1.2, -4], 44]], teks: [[.8, 'ibu', 'Hati-hati sama orang. (diam) Tapi jangan curiga terus. Capek.'], [5.6, 'sari', 'Dadah, Kakak! Cepat pulang, ya!'], [7.9, 'layar', 'Ibu menunggu sampai kamu menghadap ke depan. Baru setelah itu dia batuk.']] },
+  { id: 'surat', lama: 12.5, hitam: .5, cahaya: 'bis', bidik: [[0, [-1.0, 1.36, .8], [-.1, 1.1, -.1], 38, [-.9, 1.34, .7], [-.1, 1.12, -.1], 35], [4, { surat: [.03, .13, .4] }, null, 34, { surat: [.02, .11, .35] }, null, 32], [8.1, { wajah: 'kamu', jarak: [.34, .02, .92] }, null, 32, { wajah: 'kamu', jarak: [.24, .02, .7] }, null, 29]], teks: [[.7, 'layar', 'Di saku jaketmu ada sobekan kalender. Kamu tidak menaruhnya di situ.'], [4.2, 'ibu', 'Kalau lapar, makan. Kalau capek, duduk. Kalau malu pulang, telepon.']] },
   { id: 'bis', lama: 13.5, cahaya: 'bis', judul: [4.6, 9.4], bidik: [[0, [-1.0, 1.36, .8], [-.14, 1.24, -.16], 38, [-.88, 1.34, .66], [-.14, 1.25, -.16], 35]], teks: [[9.4, 'kernet', 'Terminal, terminal! Yang turun, turun! Yang tidur, turun juga!']] },
   { id: 'injak', di: 'kota', lama: 8, hitam: .5, teks: [[3.6, 'layar', 'Selamat datang di Jakarta. Toilet Rp2.000. Keluar terminal lewat toilet.']] },
   { id: 'jek', di: 'kota', lama: 5, teks: [[.4, 'jek', 'Saya bantu, ya!'], [2.4, 'kamu', 'Eh. Bang? Bang!']] },
@@ -27,7 +28,7 @@ export const ADEGAN = [
 export const LAMARAN = [[2.8, 'Lamaran terkirim: 12'], [4.6, 'Lamaran terkirim: 38'], [6.4, 'Lamaran terkirim: 67. Dibalas: 1'], [8.6, 'Isi balasannya: “Maaf, salah kirim.”']];
 export const PESAN_RANI = ['Rani HRD', 'Selamat! Profil Kakak terpilih dari ribuan kandidat. Penempatan Jakarta. Mulai minggu depan. Kuota tinggal 1.'];
 /** Yang bertulisan di panggung. */
-export const TULISAN = { spanduk: ['WISUDA SARJANA', 'Gedung Olahraga Serbaguna Ganda'], bis: 'JAKARTA', kalender: 'KAMU, 60 RIBU' };
+export const TULISAN = { spanduk: ['WISUDA SARJANA', 'Gedung Olahraga Serbaguna Ganda'], bis: 'JAKARTA', kalender: 'KAMU, 60 RIBU', surat: ['Kalau lapar, makan.', 'Kalau capek, duduk.', 'Kalau malu pulang,', 'telepon.'] };
 
 export const JEDA = { ongkos: 'Ongkosnya dari mana?', bawa: 'Pilih tiga yang dibawa' };
 

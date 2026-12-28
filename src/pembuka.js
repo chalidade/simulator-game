@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ASAL_BIASA, BAWAAN, JUMLAH_BAWAAN, ONGKOS, periksaAsal } from './asal.js';
 import { bahanKarung, bentukKarung, fotoSiap, smile } from './bahan.js';
 import { ORANG } from './data.js';
-import { buatPanggung, gantiKoper } from './panggung.js';
+import { buatPanggung, gantiKoper, kertasIbu } from './panggung.js';
 import { ADEGAN, JEDA, LAMARAN, PESAN_RANI } from './pembuka-data.js';
 import { LOOKS_KOTA, LOOKS_PEMBUKA, genggam, makePerson, pegangPipih, pose, rompiJuru, toga } from './people.js';
 import { cetak } from './ramai.js';
@@ -31,7 +31,7 @@ const WAKTU_TERAS = [['siang', 0], ['larut', 4.4], ['hujan', 6.3], ['siang', 8.4
  */
 export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, selesai }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .05, 300);
-  let T = null, orang = null, foto = null, kini = -1, t = 0, dt0 = 0, asal, ulangan = false, menunggu = null, jatuhTempo = 0, langkahLagu = 0, ucapanKe = 0, selesaiBicara = 0, kilat = 0, pulang = null, sebelum = '', telepon, karung, lenganBatuk = 0, geser = 0;
+  let T = null, orang = null, foto = null, kini = -1, t = 0, dt0 = 0, asal, ulangan = false, menunggu = null, jatuhTempo = 0, langkahLagu = 0, ucapanKe = 0, selesaiBicara = 0, kilat = 0, pulang = null, sebelum = '', telepon, karung, surat, lenganBatuk = 0, geser = 0;
   const sorot = new THREE.SpotLight('#ffd49a', 0, 9, 1.12, .55, 1.5), pantul = new THREE.PointLight('#ffb98a', 0, 3.2, 1.6), tepi = new THREE.DirectionalLight('#9fb8ff', 0);      // lampu gantung, pantulannya dari taplak, dan cahaya tepi dari jendela
   sorot.castShadow = true; sorot.shadow.mapSize.set(1024, 1024); sorot.shadow.bias = -.0004; sorot.shadow.normalBias = .02; sorot.shadow.radius = 5; sorot.shadow.camera.near = .15;
   const sun = new THREE.DirectionalLight('#fff', 2), hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), lampu = new THREE.PointLight('#ffd9a0', 0, 12, 1.6);
@@ -68,6 +68,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     foto = new THREE.WebGLRenderTarget(960, 640, { type: THREE.HalfFloatType, samples: 4 }); T = buatPanggung({ props, orangToga: cetakan, foto: foto.texture, aset }); for (const k in T) scene.add(T[k].grup);
     telepon = new THREE.Group(); const badan = new THREE.Mesh(new THREE.BoxGeometry(.068, .145, .009), new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 })), layar = new THREE.Mesh(new THREE.PlaneGeometry(.06, .13), new THREE.MeshBasicMaterial({ color: '#cfe4ff' })); layar.position.z = .0052; telepon.add(badan, layar); telepon.visible = false; hero.object.add(telepon);
     karung = new THREE.Mesh(bentukKarung(.24), bahanKarung()); karung.castShadow = karung.receiveShadow = true; karung.visible = false; hero.object.add(karung);
+    surat = kertasIbu(); surat.visible = false; hero.object.add(surat);
     siapkan(BATUK.map((b) => ['ibu', b])); tinggi = {}; potret();
   }
 
@@ -92,9 +93,10 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     koper() { pilih.clear(); berdiri(ibu(), -1.62, .5, 2.2); berdiri(hero, 1.45, .62, -2.35); berdiri(sari(), -1.05, .95, 2.7); rasakan(ibu(), 'haru'); rasakan(hero, 'senyum', .6); rasakan(sari(), 'tahan', .7); tatap(ibu(), V(-.7, .7, -.3)); tatap(hero, ibu()); tatap(sari(), V(-.6, .6, -.3)); tampil(hero, ibu(), sari()); T.kamar.koper.position.y = .55; for (const [id, b] of Object.entries(T.kamar.barang)) { b.userData.asal ??= b.position.clone(); b.position.copy(b.userData.asal); b.scale.setScalar(1); b.visible = true; b.userData.masuk = 0; b.userData.id = id; } },
     halte() { berdiri(kernet(), -1.02, 1.5, 2.2); berdiri(hero, -.55, .2, .75); berdiri(ibu(), .3, .75, -2.0); berdiri(sari(), .85, .2, -1.8); rasakan(kernet(), 'jail'); rasakan(ibu(), 'cemas', .8); rasakan(sari(), 'tahan'); rasakan(hero, 'kecut'); tatap(sari(), hero); tatap(ibu(), hero); tatap(kernet(), hero); tatap(hero, kernet()); tampil(kernet(), hero, ibu(), sari()); T.halte.bis.visible = T.halte.kopernya.visible = true; T.halte.jendela.visible = false; T.halte.roda.visible = true; },
     lambai() { berdiri(ibu(), -1.75, -2.1, 0); berdiri(sari(), -.95, -2.0, 0); rasakan(ibu(), 'haru'); rasakan(sari(), 'haru'); tampil(ibu(), sari()); T.halte.bis.visible = T.halte.kopernya.visible = T.halte.roda.visible = false; T.halte.jendela.visible = true; camera.add(T.halte.jendela); scene.add(camera); },
+    surat() { duduk(hero, .1, 0, -PI / 2 - .32); rasakan(hero, 'sedih', .7); tampil(hero); },
     bis() { duduk(hero, .1, 0, -PI / 2 - .32); rasakan(hero, 'sedih'); tatap(hero, V(-1.6, 1.32, -1.9)); tampil(hero); },
   };
-  const PANGGUNG = { aula: 'aula', bangga: 'aula', foto: 'foto', teras: 'rumah', batuk: 'rumah', kabar: 'rumah', karung: 'rumah', meja: 'meja', kaleng: 'meja', kalender: 'meja', koper: 'kamar', halte: 'halte', lambai: 'halte', bis: 'bis' };
+  const PANGGUNG = { aula: 'aula', bangga: 'aula', foto: 'foto', teras: 'rumah', batuk: 'rumah', kabar: 'rumah', karung: 'rumah', meja: 'meja', kaleng: 'meja', kalender: 'meja', koper: 'kamar', halte: 'halte', lambai: 'halte', surat: 'bis', bis: 'bis' };
   const sekali = (d) => t >= d && t - dt0 < d;      // tepat di gambar pertama sesudah detik itu
   const BATUK = ['(batuk)', '(batuk) (batuk)'], batukkan = (i = 1, keras = 1) => { suarakan(orang.ibu, semua()); mulaiBatuk(orang.ibu, ucapkan('ibu', BATUK[i], keras) || [.8, 1.6][i]); };
   const semua = () => [hero, ...Object.values(orang)], naikTurun = (a, b, c, d) => halus(t, a, b) * (1 - halus(t, c, d));
@@ -131,12 +133,17 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
       if (sekali(6.8)) { letak(ibu(), -.13, .62, -2.36); tatap(hero, ibu()); rasakan(ibu(), 'haru'); rasakan(hero, 'haru', .8); } pose(ibu(), 'kerah', halus(t, 6.8, 7.1)); if (t > 7.1) ibu().object.position.y = Math.abs(Math.sin(t * 5)) * .002;
     },
     lambai(dt) { const k = Math.max(0, t - 1.2), jauh = .5 * .4 * k * k; dengungBis(Math.min(.7, .3 + k * .1)); camera.position.z += jauh; for (const p of [ibu(), sari()]) tatap(p, sini.copy(camera.position)); camera.position.y += Math.sin(t * 21) * .004 * Math.min(1, k); if (sekali(.9) || sekali(3.1)) ibu().wave(); if (sekali(.4) || sekali(2.4) || sekali(4.6)) sari().wave(); if (sekali(5.8) || sekali(7.4)) sari().wave(); if (sekali(8.4)) { batukkan(1, .45); tatap(sari(), ibu()); rasakan(sari(), 'cemas'); } if (sekali(5.4)) rasakan(ibu(), 'tahan'); const f = 44 - 24 * halus(t, 2.4, 8.4); camera.fov = f * (camera.aspect < .8 ? 1.35 : 1); T.halte.jendela.scale.set(camera.aspect / 1.78, 1, 1).multiplyScalar(Math.tan(camera.fov * PI / 360) / .404); T.halte.jendela.scale.z = 1; camera.lookAt(-1.4, 1.2 + .1 * halus(t, 2, 6), -2.05); camera.updateProjectionMatrix(); },
+    surat() {
+      gulirkan('sawah'); hero.position.y = Math.sin(t * 17) * .003; const k = halus(t, .8, 1.8); if (t > .8) { pose(hero, 'ponsel', k); genggam(hero, 'Right', [.74, .6, .3], [.1, .42, -.9], [.05, .35, .5, .45], .9); surat.visible = true; pegangPipih(hero, 'Right', surat, .03, .075, -.8); surat.translateY(.05); tatap(hero, surat.getWorldPosition(suratnya)); }
+      if (sekali(2.4)) rasakan(hero, 'kaget', .3); if (sekali(3.4)) rasakan(hero, 'haru', .8); if (sekali(9.6)) rasakan(hero, 'tahan'); if (sekali(11)) rasakan(hero, 'haru');
+    },
     bis(dt) {
       const B = T.bis, fase = t < 3.4 ? 'sawah' : t < 6.2 ? 'tol' : 'gedung'; dengungBis(.55); const kabut = halus(t, 5.4, 7); if (sebelum !== fase) { sebelum = fase; terang(fase === 'gedung' ? 'mendung' : 'bis'); scene.fog.far = 130; kilat = Math.max(kilat, .12); }
-      for (const l of B.gulir) { l.l.visible = l.nama === fase; l.l.position.x = (t * l.laju) % l.jarak; }
+      gulirkan(fase);
       hero.position.y = Math.sin(t * 17) * .003; pose(hero, 'usap', naikTurun(1, 1.7, 2.3, 3)); if (sekali(3)) rasakan(hero, 'tahan'); if (sekali(6.4)) { rasakan(hero, 'kaget', .35); } if (sekali(8)) rasakan(hero, 'senyum', .8); const O = benda; for (let i = 0; i < 90; i++) { const umur = (t * .22 + i * .618) % 1, ada = kabut * ((i * 13) % 10 < 3 + 7 * kabut); O.position.set(((i * 37) % 97) / 97 * 2.2 - 1.25, 1.8 - ((i * 53) % 89) / 89 * .8 - umur * umur * .12, -.592); O.scale.set(.011, .013 + umur * .02, .004).multiplyScalar(ada ? 1 : .001); O.updateMatrix(); B.tetes.setMatrixAt(i, O.matrix); } B.tetes.instanceMatrix.needsUpdate = true;
     },
   };
+  const gulirkan = (fase) => { dengungBis(.55); for (const l of T.bis.gulir) { l.l.visible = l.nama === fase; l.l.position.x = (t * l.laju) % l.jarak; } }, suratnya = V(0, 0, 0);
   const benda = new THREE.Object3D(), sini = V(0, 0, 0), pilih = new Set(), dari = V(0, 0, 0), ke = V(0, 0, 0), q = V(0, 0, 0);
 
   // di bawah lampu meja rambutnya jadi pirang, jadi selama adegan malam warnanya digelapkan
@@ -145,7 +152,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
 
   function pasang(a) {
     gelapkan(PANGGUNG[a.id] === 'meja' ? .3 : 1);
-    for (const k in T) T[k].grup.visible = k === PANGGUNG[a.id]; T.rumah.karung.visible = false; T.rumah.air.visible = false; if (telepon) telepon.visible = karung.visible = false; camera.remove(T.halte.jendela); camera.fov = 40; hero.position.y = 0;
+    for (const k in T) T[k].grup.visible = k === PANGGUNG[a.id]; T.rumah.karung.visible = false; T.rumah.air.visible = false; if (telepon) telepon.visible = karung.visible = surat.visible = false; camera.remove(T.halte.jendela); camera.fov = 40; hero.position.y = 0;
     toge(PANGGUNG[a.id] === 'aula' || a.id === 'foto'); sebelum = a.cahaya; terang(a.cahaya); lampu.position.set(...{ rumah: [0, 2.5, -1.4], meja: [0, 1.95, 0], kamar: [.2, 2.4, .6], halte: [3, 2.3, -.2] }[PANGGUNG[a.id]] ?? [0, 3, 0]); potonganKe = -1; scene.fog.near = 40; scene.fog.far = 130;
     const rumahan = a.cahaya === 'malam', meja = PANGGUNG[a.id] === 'meja'; lampu.intensity = rumahan ? (meja ? .9 : 2.2) : lampu.intensity; sorot.visible = pantul.visible = tepi.visible = rumahan; sorot.intensity = rumahan ? 10 : 0; pantul.intensity = meja ? .16 : .2; tepi.intensity = rumahan ? .5 : 0; tepi.position.set(1.5, 2.2, -3);
     if (meja) { sorot.position.set(0, 2.2, 0); sorot.target.position.set(0, 0, 0); pantul.position.set(0, .95, 0); } else { sorot.position.set(.2, 2.75, .7); sorot.target.position.set(-.1, 0, -.1); pantul.position.set(-.2, .9, .3); }
@@ -161,10 +168,10 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   }
   /** Lepaskan dari kartu grafis. Properti jalan dipakai bersama dengan gangnya, jadi tidak ikut. */
   const buang = (grup, milik) => { grup.traverse((o) => { if (!o.geometry) return; if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); if (milik.has(o.geometry)) return; o.geometry.dispose(); if (o.isSkinnedMesh || o.material.map?.isCanvasTexture) for (const m of [o.material].flat()) { if (m.map?.isCanvasTexture) m.map.dispose(); m.dispose(); } }); grup.removeFromParent(); };
-  const keluarPanggung = () => { toge(false); telepon.visible = karung.visible = false; lupakan(hero); hero.express(null); hero.talk(0); hero.state = 'free'; hero.speed = 0; hero.position.y = 0; pulang.add(hero.object); dengungBis(0); air(0); };
+  const keluarPanggung = () => { toge(false); telepon.visible = karung.visible = surat.visible = false; lupakan(hero); hero.express(null); hero.talk(0); hero.state = 'free'; hero.speed = 0; hero.position.y = 0; pulang.add(hero.object); dengungBis(0); air(0); };
   function kejar() { const a = ADEGAN[kini]; if (a?.di !== 'kota') { keluarPanggung(); kota.masuk(); } bersih(); kota.kejar(); }
   function tamat() { gelapkan(1); keluarPanggung(); bersih(); selesai(); }
-  function bersih() { kini = -1; menunggu = null; aset = { orang: {} }; diamkan(); teks(null); $('#film').hidden = true; if (T) { const milik = new Set(Object.values(props).flat().map((b) => b.geometry)); camera.remove(T.halte.jendela); for (const k in T) buang(T[k].grup, milik); buang(T.halte.jendela, milik); for (const p of Object.values(orang)) buang(p.object, milik); foto.dispose(); telepon.removeFromParent(); karung.removeFromParent(); T = orang = null; } }
+  function bersih() { kini = -1; menunggu = null; aset = { orang: {} }; diamkan(); teks(null); $('#film').hidden = true; if (T) { const milik = new Set(Object.values(props).flat().map((b) => b.geometry)); camera.remove(T.halte.jendela); for (const k in T) buang(T[k].grup, milik); buang(T.halte.jendela, milik); for (const p of Object.values(orang)) buang(p.object, milik); foto.dispose(); telepon.removeFromParent(); karung.removeFromParent(); surat.removeFromParent(); T = orang = null; } }
 
   // ---- tulisan, layar hitam, dan pilihan ---------------------------------------------------------------
   function teks(b) { const e = $('#f-teks'); e.hidden = !b; if (!b) return; const [siapa, kata] = b, o = ORANG[siapa]; e.className = siapa === 'layar' ? 'layar-teks' : ''; e.replaceChildren(...(siapa === 'layar' ? [] : [el('b', o.nama)]), ...kata.split(/(\([^)]*\))/).filter(Boolean).map((k) => (k[0] === '(' ? el('i', k) : document.createTextNode(k)))); }
@@ -189,7 +196,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
 
   let potonganKe = -1, tinggi = {}, fokusKini = 2; const titik = { kamu: () => hero, ibu: () => orang.ibu, sari: () => orang.sari }, arahOrang = V(0, 0, 0);
   /** Letak kamera dari satu ujung potongan. Yang dihitung dari wajah memakai letak wajahnya di awal potongan, supaya tidak ikut bergoyang. */
-  function letakKamera(d, l, ke, lihat) { if (Array.isArray(d)) { ke.set(...d); lihat.set(...l); return; } const p = titik[d.wajah](), w = tinggi[d.wajah], [x, y, z] = d.jarak, h = p.heading; arahOrang.set(Math.sin(h), 0, Math.cos(h)); ke.copy(w).addScaledVector(arahOrang, z); ke.x += Math.cos(h) * x; ke.z -= Math.sin(h) * x; ke.y += y; lihat.copy(w); lihat.x -= Math.cos(h) * x * .12; lihat.z += Math.sin(h) * x * .12; lihat.y -= .035; }
+  function letakKamera(d, l, ke, lihat) { if (Array.isArray(d)) { ke.set(...d); lihat.set(...l); return; } if (d.surat) { surat.getWorldPosition(lihat); surat.localToWorld(ke.set(...d.surat)); return; } const p = titik[d.wajah](), w = tinggi[d.wajah], [x, y, z] = d.jarak, h = p.heading; arahOrang.set(Math.sin(h), 0, Math.cos(h)); ke.copy(w).addScaledVector(arahOrang, z); ke.x += Math.cos(h) * x; ke.z -= Math.sin(h) * x; ke.y += y; lihat.copy(w); lihat.x -= Math.cos(h) * x * .12; lihat.z += Math.sin(h) * x * .12; lihat.y -= .035; }
   function kameranya(a) {
     let i = a.bidik.findLastIndex(([d]) => t >= d); if (i < 0) i = 0; const [d0, dariS, lihatS, f, dariE = dariS, lihatE = lihatS, f2 = f, x7, x8] = a.bidik[i], habis = a.bidik[i + 1]?.[0] ?? a.lama, tegak = camera.aspect < .8;
     if (i !== potonganKe) { potonganKe = i; tinggi = Object.fromEntries(Object.entries(titik).map(([n, p]) => [n, kepala(p())])); }
@@ -219,7 +226,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
       $('#f-judul').className = a.judul && t > a.judul[0] ? (t > a.judul[1] - 1.6 ? 'hapus' : 'muncul') : '';
       if (a.id === 'teras') { const n = LAMARAN.findLast(([d]) => t >= d); $('#f-angka').hidden = !n; if (n) $('#f-angka').textContent = n[1]; }
       // musik kampung berhenti waktu pintu bis terbuka
-      if (kini > 1 && !a.di && !(a.id === 'bis' && t > 9.2)) { langkahLagu += dt; const n = Math.floor(langkahLagu / .46); if (Math.floor((langkahLagu - dt) / .46) !== n) { petik(n, a.id === 'lambai' || a.id === 'bis' ? 1.25 : .8); if (n % 8 === 0) alunan(n / 8, { meja: 1, koper: .9, halte: .9, lambai: 1.3, kabar: .8, bis: 1 }[a.id] ?? .5); } }
+      if (kini > 1 && !a.di && !(a.id === 'bis' && t > 9.2)) { langkahLagu += dt; const n = Math.floor(langkahLagu / .46); if (Math.floor((langkahLagu - dt) / .46) !== n) { petik(n, a.id === 'lambai' || PANGGUNG[a.id] === 'bis' ? 1.25 : .8); if (n % 8 === 0) alunan(n / 8, { meja: 1, koper: .9, halte: .9, lambai: 1.3, kabar: .8, surat: 1.1, bis: 1 }[a.id] ?? .5); } }
       const selesaiAdegan = t >= (jatuhTempo || a.lama);
       if (a.di) { if (selesaiAdegan) adegan(kini + 1); return false; }
       kameranya(a); for (const p of [hero, ...Object.values(orang)]) if (p.object.visible) { pulihkan(p); p.update(dt); mainkan(p, dt); } 

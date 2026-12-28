@@ -51,11 +51,11 @@ export function mainkan(p, dt) {
   for (const n of MATI) q.w[n] = damp(q.w[n], (rasa[n] ?? 0) * k, batuk ? 18 : 5.5, dt);
   // mulut: dari kerasnya rekaman; tanpa rekaman, dari gerak bicara karakternya sendiri
   const keras = q.bicara || batuk ? kerasSuara() : null, denyut = batuk ? keras ?? Math.max(0, Math.sin(q.batuk * 15)) ** 2 : 0; q.mulut = damp(q.mulut, keras ?? (p.talkLeft > 0 ? .1 + p.face.mouthOpen : 0), 26, dt);
-  const w = q.w, buka = Math.min(1, w.mouthOpen + q.mulut * (batuk ? .5 : .62)), senyum = w.smile * (1 - q.mulut * .35);
+  const w = q.w, buka = Math.min(1, w.mouthOpen + q.mulut * (batuk ? .5 : p.faces[0]?.morphTargetDictionary.frown === undefined ? .42 : .62)), senyum = w.smile * (1 - q.mulut * .35);
   for (const m of p.faces) {
     const d = m.morphTargetDictionary, f = m.morphTargetInfluences, isi = (n, v) => { if (d[n] !== undefined) f[d[n]] = v; }, kedip = f[d.blinkL] ?? 0;
     // yang bentuk wajahnya cuma lima meminjam arah sebaliknya: senyum terbalik jadi murung, alis turun terbalik jadi alis cemas
-    if (d.frown === undefined) { isi('smile', senyum - w.frown * .95); isi('browDown', w.browDown - w.browInnerUp * 1.15 - w.browUp * .7); }
+    if (d.frown === undefined) { isi('smile', senyum - w.frown * .95); isi('browDown', w.browDown - w.browInnerUp * .75 - w.browUp * .6); }
     else { isi('smile', senyum); isi('frown', w.frown); isi('browDown', w.browDown); isi('browInnerUp', w.browInnerUp); isi('browUp', w.browUp); isi('squint', w.squint * (1 - kedip)); isi('eyesWide', w.eyesWide * (1 - kedip)); isi('pucker', w.pucker + q.mulut * .12); isi('sneer', w.sneer); isi('mouthWide', q.mulut * .12); }
     isi('mouthOpen', buka); const tutup = Math.max(kedip, Math.min(1, w.kelopak + (d.squint === undefined ? w.squint * .35 : 0))); isi('blinkL', tutup); isi('blinkR', tutup);
   }

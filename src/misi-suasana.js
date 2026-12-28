@@ -5,14 +5,15 @@ import { rp } from './data.js';
 
 /** Kalimat tiap potongan adegan: [siapa, teks]. siapa null: tulisan saja. */
 export const BUKA = {
-  bukan: [[null, 'Pasar, siang hari. Seseorang menabrakmu dan minta maaf terlalu cepat.'], ['wati', 'Dompet saya! Itu! Itu di sakunya!'], ['polisi', 'Mas. Jangan ke mana-mana.'], [null, 'Sepuluh ponsel terangkat. Yang dipakai menelepon tidak ada.']],
-  dodi: [[null, 'Satu jam sebelumnya. Pintu nomor 9.'], ['preman', 'Ikut sebentar. Cuma mau bicara.'], ['dodi', 'Kalau cuma bicara, kursinya jangan dibawa, dong!'], [null, 'Pojok belakang pasar. Dua penjaga. Satu kursi.']],
+  bukan: [[null, 'Pasar, siang hari. Seseorang menabrakmu dan minta maaf terlalu cepat.'], ['wati', 'Dompet saya! Itu! Itu di sakunya!'], ['polisi', 'Mas. Jangan ke mana-mana.'], ['kamu', 'Bukan saya, Bu.'], ['wati', 'Itu uang sekolah anak saya, Mas.'], [null, 'Sepuluh ponsel terangkat. Yang dipakai menelepon tidak ada.']],
+  dodi: [[null, 'Satu jam sebelumnya. Pintu nomor 9.'], ['preman', 'Ikut sebentar. Cuma mau bicara.'], ['dodi', 'Kalau cuma bicara, kursinya jangan dibawa, dong!'], [null, 'Pojok belakang pasar. Dua penjaga. Satu kursi.'], [null, 'Mereka bertanya siapa yang bisa dihubungi. Dodi lama sekali berpikir.']],
 };
 export const TUTUP = {
-  serah: [['polisi', 'Bubar, bubar. Yang merekam, tolong sekalian rekam bagian ini.']],
-  lepas: [['copet', 'Bang! Lorong mana saja, tinggal bilang!']],
-  bagi: [[null, 'Dua orang di seberang jalan mencatat sesuatu. Kemungkinan besar, kamu.']],
-  dodi: [['dodi', 'Bro. Kursinya masih di sana.'], ['tini', 'Kursi bisa beli lagi, Dod.']],
+  serah: [['polisi', 'Bubar, bubar. Yang merekam, tolong sekalian rekam bagian ini.'], ['copet', 'Lewat belakang saja, Pak. Anak saya sekolahnya di depan.'], ['wati', 'Maaf, ya, Mas. Tadi saya teriaknya ke Mas.'], [null, 'Yang merekam bagian itu tidak ada.']],
+  lepas: [['copet', 'Bang! Lorong mana saja, tinggal bilang!'], ['wati', 'Fotonya masih ada. Uang bisa dicari. Foto ini cuma satu.'], [null, 'Dia tidak menghitung uangnya. Dia membersihkan plastik fotonya dengan ujung kerudung.']],
+  bagi: [[null, 'Dua orang di seberang jalan mencatat sesuatu. Kemungkinan besar, kamu.'], ['wati', 'Fotonya masih ada. Yang buat sekolahnya yang tidak ada.'], [null, 'Kamu tahu persis berapa yang kurang.']],
+  dodi: [['dodi', 'Bro. Kursinya masih di sana.'], ['tini', 'Kursi bisa beli lagi, Dod.'], ['dodi', 'Nyokap gue kira gue kerja di bank.'], ['dodi', 'Besok gue telepon dia. Besok.'], [null, 'Bu Tini menambah nasi ke dua piring itu, lalu pura-pura sibuk mencari sendok.']],
+  dodiKamu: { baik: ['kamu', 'Ibuku juga kira aku baik-baik saja.'], jujur: ['kamu', 'Ibuku sudah tahu. Ternyata enggak kiamat.'] },
 };
 
 /** Teriakan orang yang kamu lewati waktu dikejar. */
