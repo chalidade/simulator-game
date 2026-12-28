@@ -74,6 +74,7 @@ Toko dan produk memakai nama parodi sampai ada kerja sama. Semuanya ada di `src/
 
 ## Memperbarui karakter dan properti
 
+- Ruko dan rumah di pinggir jalan (`deret/`) dibuat `tools/ambil-deret.mjs`; kapling mana memakai bentuk apa ada di `src/deret-data.js`, tampilannya di `src/deret.js`. Diunduh sesudah game bisa dimainkan, dan ikut disamakan setiap jam.
 - Bangunan dan lapak dari `character-3d` dibuat salinan ringannya oleh `tools/ambil-bangunan.mjs` ke folder `gedung/`. Letaknya di `src/gedung-data.js`. Bentuk jauhnya selalu ada; yang detail diunduh saat pemain mendekat (70 m) dan dihapus dari memori saat sudah jauh (100 m), lihat `src/gedung.js`. Ikut disamakan setiap jam.
 - Pohon, pot tanaman, dan tiang listrik di `tanaman/` dibuat `tools/ambil-tanaman.mjs` dari aset `character-3d`.
 - Adegan (cutscene) diputar `src/adegan.js` di dalam game, naskahnya di `src/adegan-teks.js` dan `src/misi-suasana.js`. Percakapan memasangnya lewat `adegan` (sebelum) dan `sesudah`; `sesudahBaris` menentukan setelah baris keberapa. Kalimat yang diucapkan harus punya rekaman di `suara/`.

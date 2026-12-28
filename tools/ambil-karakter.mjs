@@ -39,6 +39,10 @@ try {
   const catatanTanaman = join(akar, 'tanaman/asal.json'), tanaman = JSON.parse(readFileSync(catatanTanaman)); let tumbuh = false;
   for (const n of Object.keys(tanaman)) { const sidik = execFileSync('git', ['-C', dir, 'hash-object', `assets/${n}.glb`]).toString().trim(); if (sidik === tanaman[n]) continue; try { execFileSync(process.execPath, [join(akar, 'tools/ambil-tanaman.mjs'), join(dir, 'assets'), n], { stdio: 'pipe' }); tanaman[n] = sidik; tumbuh = true; berubah.push(n); } catch (e) { execFileSync('git', ['-C', akar, 'checkout', '--', 'tanaman']); ditolak.push(`${n}: ${e.message.split('\n')[0]}`); break; } }
   if (tumbuh) writeFileSync(catatanTanaman, `${JSON.stringify(tanaman, null, 1)}\n`);
+  // ruko dan rumah di pinggir jalan
+  const catatanDeret = join(akar, 'deret/asal.json'), deret = JSON.parse(readFileSync(catatanDeret));
+  for (const n of Object.keys(deret)) { const sidik = execFileSync('git', ['-C', dir, 'hash-object', `assets/ringan/${n}.glb`]).toString().trim(); if (sidik === deret[n]) continue; try { execFileSync(process.execPath, [join(akar, 'tools/ambil-deret.mjs'), join(dir, 'assets/ringan'), n], { stdio: 'pipe' }); deret[n] = sidik; berubah.push(n); } catch (e) { execFileSync('git', ['-C', akar, 'checkout', '--', `deret/${n}.glb`, `deret/${n}_jauh.glb`]); ditolak.push(`${n}: ${e.message.split('\n')[0]}`); } }
+  writeFileSync(catatanDeret, `${JSON.stringify(deret, null, 1)}\n`);
   const commit = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD']).toString().trim();
   writeFileSync(join(out, 'VERSI'), `${repo} ${branch} ${commit}\n`);
   console.log(`karakter ${branch} ${commit.slice(0, 7)}: ${berubah.length ? berubah.join(', ') : 'tidak ada yang berubah'}`);
