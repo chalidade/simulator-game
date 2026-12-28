@@ -193,15 +193,15 @@ export const OJEK = [
     turun: [['raka', 'Doain ya, Mas!'], ['layar', 'Dia berlari ke dalam ruko. Kopernya mirip kopermu.']] },
 ];
 
-/** Motor pinjaman Mas Yanto. rupa: [model di vendor/kendaraan, warna cat] */
+/** Motor pinjaman Mas Yanto. rupa: [model di vendor/kendaraan atau motor/, warna cat] */
 export const MOTOR_YANTO = ['motor-matic', '#3c5878'];
 // Motor yang diparkir di pinggir jalan, bergiliran. `kunci`: gantung (tinggal ambil), stang (perlu waktu), gembok (tidak bisa).
 export const PARKIRAN = [
-  { rupa: ['motor-matic', '#4a4f57'], lihat: 'Rantainya lebih mahal daripada motornya.', kunci: 'gembok', bensin: 50, harga: 900, besok: '' },
-  { rupa: ['motor-matic', '#2f7d5b'], lihat: 'Di belakangnya ada keranjang sayur. Masih ada satu ikat kangkung.', kunci: 'gantung', bensin: 45, harga: 1700, besok: 'Pemilik motor yang kamu ambil ternyata tukang sayur. Besok dia jualan pakai gerobak pinjaman.' },
-  { rupa: ['motor-matic', '#e3a7b4'], lihat: 'Ada helm kecil bergambar kelinci digantung di setang.', kunci: 'stang', bensin: 60, harga: 2400, besok: 'Pemilik motor yang kamu ambil punya anak kecil. Besok anaknya jalan kaki ke sekolah.' },
-  { rupa: ['motor-matic', '#e9e7e0'], lihat: 'Di setangnya tergantung kantong obat dari puskesmas.', kunci: 'stang', bensin: 25, harga: 1400, besok: 'Di motor yang kamu ambil ada obat dari puskesmas. Malam ini ada orang sakit yang tidak minum obat.' },
-  { rupa: ['motor-matic', '#23262d'], lihat: 'Jaket ojol dilipat rapi di atas jok. Cicilannya masih ditempel di spidometer: bulan ke-7 dari 36.', kunci: 'gantung', bensin: 80, harga: 2800, besok: 'Pemilik motor yang kamu ambil ternyata tukang ojek. Cicilan motornya masih 29 bulan lagi.' },
+  { rupa: ['motor-bebek-standar', '#7a1f2b'], lihat: 'Rantainya lebih mahal daripada motornya.', kunci: 'gembok', bensin: 50, harga: 900, besok: '' },
+  { rupa: ['motor-bebek-pedagang', '#2f7d5b'], lihat: 'Di belakangnya ada keranjang sayur. Masih ada satu ikat kangkung.', kunci: 'gantung', bensin: 45, harga: 1700, besok: 'Pemilik motor yang kamu ambil ternyata tukang sayur. Besok dia jualan pakai gerobak pinjaman.' },
+  { rupa: ['motor-matic-ramping', '#e3a7b4'], lihat: 'Ada helm kecil bergambar kelinci digantung di setang.', kunci: 'stang', bensin: 60, harga: 2400, besok: 'Pemilik motor yang kamu ambil punya anak kecil. Besok anaknya jalan kaki ke sekolah.' },
+  { rupa: ['motor-bebek-harian', '#3c5878'], lihat: 'Di setangnya tergantung kantong obat dari puskesmas.', kunci: 'stang', bensin: 25, harga: 1400, besok: 'Di motor yang kamu ambil ada obat dari puskesmas. Malam ini ada orang sakit yang tidak minum obat.' },
+  { rupa: ['motor-ojek-paket', '#23262d'], lihat: 'Jaket ojol dilipat rapi di atas jok. Cicilannya masih ditempel di spidometer: bulan ke-7 dari 36.', kunci: 'gantung', bensin: 80, harga: 2800, besok: 'Pemilik motor yang kamu ambil ternyata tukang ojek. Cicilan motornya masih 29 bulan lagi.' },
   { rupa: ['motor-trail', '#b3161c'], lihat: 'Ada stiker: “Hasil keringat sendiri.”', kunci: 'stang', bensin: 35, harga: 1900, besok: 'Pemilik motor yang kamu ambil menabung bertahun-tahun untuk membelinya.' },
 ];
 // Mobil yang diparkir di halaman. di: [x, z, arah hadap], hidungnya ke jalan.

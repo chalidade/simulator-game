@@ -58,6 +58,10 @@ export async function muatBis(nama) {
   return { info, dekat: out[nama], jauh: out[`${nama}_jauh`] };
 }
 
+export const MOTOR_BARU = ['motor-ojek-paket', 'motor-bebek-harian', 'motor-matic-ramping', 'motor-bebek-standar', 'motor-bebek-pedagang', 'motor-anti-banjir'];
+/** Motor yang menyusul, diunduh belakangan dari folder motor/ ke daftar benda yang sudah ada. */
+export async function muatMotor(out, nama) { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`motor/${n}.glb`)).scene); }
+
 /** Kendaraan: bahannya diganti dengan yang dipakai bersama. Yang bisa bergerak disimpan utuh di out.rakitan. */
 function kendaraan(out, name, scene) {
   scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });

@@ -4,6 +4,7 @@
 // menjadi beberapa kelompok (cat, logam, licin, kasar, kaca) dan warnanya pindah ke titik.
 // Kelompok `cat` sengaja putih: warnanya dipilih game per kendaraan.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { buka, ringkas } from './glb-ringan.mjs';
 
@@ -13,6 +14,8 @@ const RODA4 = ['SteerL', 'SteerR', 'WheelFrontL', 'WheelFrontR', 'WheelRearL', '
 const DAFTAR = {
   'motor-matic': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint'] },
   'motor-trail': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint', 'Seat'] },
+  // motor yang menyusul: folder motor/, diunduh sesudah gamenya bisa dimainkan
+  ...Object.fromEntries(['bebek-standar', 'bebek-pedagang', 'bebek-harian', 'matic-ramping', 'anti-banjir', 'ojek-paket'].map((n) => [`motor-${n}`, { dekat: .004, jauh: .02, gerak: RODA2, cat: ['Paint'], ke: 'motor' }])),
   becak: { dekat: .004, jauh: .02, gerak: RODA3, cat: [], putar: { Crank: -4.169 } },
   'mobil-hatchback': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
   'mobil-keluarga': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
@@ -24,9 +27,10 @@ const RATA = { Plate: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03,
 const KACA_JAUH = [.035, .04, .05], DALAM = /^(Seat|Gauges|Radio|Light)$/;
 
 const [, , asal, hanya] = process.argv, tujuan = new URL('../vendor/kendaraan/', import.meta.url);
-await mkdir(tujuan, { recursive: true }); await mkdir(new URL('../../bis/', tujuan), { recursive: true });
+await mkdir(tujuan, { recursive: true }); for (const f of ['bis', 'motor']) await mkdir(new URL(`../../${f}/`, tujuan), { recursive: true });
 
 function kelompok(m, aturan, jauh) {
+  if (jauh && aturan.ke === 'motor' && !aturan.cat.includes(m.name)) return 'licin';      // dua kali gambar saja per model
   const p = m.pbrMetallicRoughness ?? {}, M = p.metallicFactor ?? 1, R = p.roughnessFactor ?? 1;
   if (aturan.cat.includes(m.name)) return 'cat';
   if (m.alphaMode === 'BLEND') return jauh ? 'licin' : 'kaca';
@@ -62,7 +66,8 @@ function tulis(simpul, extras, gambar) {
 }
 
 for (const [nama, aturan] of Object.entries(DAFTAR)) {
-  if (hanya && !nama.startsWith(hanya)) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${nama}.glb`));
+  if (hanya && (DAFTAR[hanya] ? nama !== hanya : !nama.startsWith(hanya))) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${nama}.glb`));
+  const rata = {}; if (aturan.ke === 'motor') for (const b of j.materials) { const t = b.pbrMetallicRoughness?.baseColorTexture; if (t && !RATA[b.name]) rata[b.name] = (await sharp(gambar(j.textures[t.index].source)).stats()).channels.slice(0, 3).map((c, i) => (c.mean / 255) ** 2.2 * (b.pbrMetallicRoughness.baseColorFactor?.[i] ?? 1)); }      // gambar diganti warna rata-ratanya
   for (const jauh of [false, true]) {
     const gerak = jauh ? [] : aturan.gerak ?? [], salah = jauh ? aturan.jauh : aturan.dekat, pics = {};
     const memuat = (i) => gerak.includes(j.nodes[i].name) || (j.nodes[i].children ?? []).some(memuat);     // bagian lain, seperti pintu, menyatu dengan badannya
@@ -74,7 +79,7 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
         const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, f = pbr.baseColorFactor ?? [1, 1, 1, 1]; if (jauh && DALAM.test(b.name) && /^(mobil|bus)/.test(nama)) continue; if (jauh && b.alphaMode === 'BLEND' && f[3] < .3) continue;
         if (aturan.buang?.includes(b.name) || jauh && aturan.stiker?.includes(b.name) && !/Name|Big|Stripe/.test(b.name)) continue;
         const stiker = aturan.stiker?.includes(b.name), batik = stiker || b.name === 'Batik' && !jauh, k = stiker ? `stiker-${b.name}` : batik ? 'gambar' : kelompok(b, aturan, jauh), P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = baca(p.attributes.COLOR_0), v = new Vector3();
-        const warna = k === 'cat' ? [1, 1, 1] : b.name === 'Batik' ? (batik ? [1, 1, 1] : [.24, .12, .06]) : RATA[b.name] ?? (b.alphaMode === 'BLEND' && jauh ? KACA_JAUH : f), pos = [], nor = [], war = []; if (batik) { const g = j.textures[pbr.baseColorTexture.index].source; pics[k] = Object.assign(gambar(g), { mime: mime(g) }); }
+        const warna = k === 'cat' ? [1, 1, 1] : b.name === 'Batik' ? (batik ? [1, 1, 1] : [.24, .12, .06]) : RATA[b.name] ?? rata[b.name] ?? (b.alphaMode === 'BLEND' && jauh ? KACA_JAUH : f), pos = [], nor = [], war = []; if (batik) { const g = j.textures[pbr.baseColorTexture.index].source; pics[k] = Object.assign(gambar(g), { mime: mime(g) }); }
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push(C.d[q * C.u + w] * warna[w]); }
         const r = ringkas({ pos, nor, war, uv: batik && baca(p.attributes.TEXCOORD_0).d, idx: p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d] }, stiker ? .002 : k === 'cat' && !jauh ? salah * .5 : salah, k === 'cat');      // cat paling kelihatan, jadi jangan sampai retak
         const isi = s.isi.get(k); if (!isi) s.isi.set(k, r); else { const g = isi.pos.length / 3; for (const a of ['pos', 'nor', 'war']) for (const x of r[a]) isi[a].push(x); for (const x of r.idx) isi.idx.push(x + g); }
