@@ -53,6 +53,7 @@ export const ATUR = {
   kerja: { ojek: { catat: 'Ngojek' }, taksi: { catat: 'Narik taksi online', dasar: 40, per100m: 10, tip: 10, laju: 4.8 }, becak: { catat: 'Narik becak', dasar: 10, per100m: 4, tip: 5, laju: 2.5 } },
   // menabrak orang: di bawah `pelan` (meter per detik) cuma dimarahi
   tabrak: { pelan: 2.8, obat: 300, menit: 120, damai: 100, damaiMau: .5, nama: 3, jejak: 2, lapor: [.75, .4] },   // lapor: peluang jadi buronan kalau kabur, dilihat orang atau tidak
+  rampas: { melawan: .3, lapor: 90, nama: 3 },      // mencegat mobil di jalan. melawan: peluang sopirnya tancap gas. lapor: menit sampai polisi mencarimu
   curiMobil: { alarm: .8, bobol: 35, lapor: 20, jebakan: [.55, .75], bocor: .8, ganti: 1000, laju: 11.5 },
   bis: { ongkos: 4, buka: 5, tutup: 22, gelapPeluang: .5 },
   // kerja tanpa kendaraan, lihat shift.js
@@ -87,7 +88,7 @@ export const ORANG = {
   slamet: { nama: 'Pak Slamet', warna: '#3f6b48' },
   raka: { nama: 'Raka', warna: '#a8690c' },
   putih: { nama: 'Mbak Putih', warna: '#6f7f8f' },
-  warga: { nama: 'Warga', warna: '#8a4b14' },
+  warga: { nama: 'Warga', warna: '#8a4b14' }, sopir: { nama: 'Sopir mobil', warna: '#8a4b14' },
   penadah: { nama: 'Bengkel tanpa papan', warna: '#4a4a52' },
   rental: { nama: 'Rental Sampai Rumah', warna: '#2c4a73' },
   juragan: { nama: 'Juragan becak', warna: '#7a4a1a' },
@@ -213,8 +214,19 @@ export const MOBIL_PARKIR = [
   { rupa: ['mobil-hatchback', '#7a1016'], di: [-116, -49.4, 0], lihat: 'Tumpukan rapor di jok depan. Kuncinya tertinggal di pintu.', kunci: 'gantung', bensin: 35, harga: 6000, besok: 'Mobil yang kamu ambil milik seorang guru. Rapor 32 muridnya ikut hilang dan harus ditulis ulang.' },
   { rupa: ['mobil-hatchback', '#2c4a73'], di: [129.5, 78, 0], lihat: 'Mobil taksi online. Di spion ada foto dua anak dan jadwal cicilan.', kunci: 'stang', bensin: 65, harga: 7500, besok: 'Pemilik mobil yang kamu ambil ternyata sopir taksi online. Cicilan mobilnya masih 41 bulan lagi.' },
 ];
-/** Data kendaraan parkir nomor i. Mobil dinomori mulai dari 100. */
-export const parkiran = (i) => (i >= 100 ? MOBIL_PARKIR[i - 100] : PARKIRAN[i % PARKIRAN.length]);
+/** Cat mobil yang lewat di jalan, bergiliran. */
+export const CAT_JALAN = ['#e8e8e6', '#b9bcc0', '#1d1f23', '#7a1016', '#e0a514', '#5b6670', '#2c4a73', '#8a7a62'];
+// Sopir mobil yang dicegat di jalan. mohon: yang dia katakan waktu disuruh turun.
+export const SOPIR_JALAN = [
+  { mohon: [['sopir', 'Mas, jangan. Saya narik taksi online pakai mobil ini.'], ['sopir', 'Kalau hilang, cicilannya tetap harus saya bayar.']], besok: 'Sopir taksi online yang mobilnya kamu rampas tidak bisa kerja. Cicilannya tetap jalan.' },
+  { mohon: [['sopir', 'Ambil dompet saya saja, Mas. Mobilnya punya kantor.'], ['sopir', 'Kalau mobilnya hilang, saya yang dipecat.']], besok: 'Orang yang mobilnya kamu rampas dipecat, karena mobil itu milik kantornya.' },
+  { mohon: [['sopir', 'Tolong, Mas. Di belakang ada obat buat ibu saya.'], ['sopir', 'Obatnya harus diminum malam ini.']], besok: 'Di mobil yang kamu rampas ada obat untuk ibu sopirnya. Dia harus menebus obat itu lagi.' },
+];
+/** Nomor mobil yang dirampas di jalan: 200 ke atas, supaya bisa disimpan sebagai satu angka. */
+export const mobilJalan = (jenis, cat, sopir) => 200 + jenis * 100 + cat * 10 + sopir;
+const dariJalan = (i) => { const n = i - 200, j = Math.floor(n / 100), s = SOPIR_JALAN[n % 10]; return { rupa: [['mobil-hatchback', 'mobil-keluarga'][j], CAT_JALAN[Math.floor(n / 10) % 10]], lihat: '', kunci: 'gantung', bensin: 35 + n % 7 * 6, harga: [6000, 8000][j], besok: s.besok }; };
+/** Data kendaraan nomor i. Mobil parkir dinomori mulai dari 100, mobil rampasan mulai dari 200. */
+export const parkiran = (i) => (i >= 200 ? dariJalan(i) : i >= 100 ? MOBIL_PARKIR[i - 100] : PARKIRAN[i % PARKIRAN.length]);
 
 /** Orang lewat yang bisa dipalak. kuat: berapa pukulan sampai jatuh. berani: peluang melawan. */
 export const KORBAN = {
@@ -521,8 +533,8 @@ export const DIALOG = {
     { t: `Jual ${g.kataCurian()}nya, ${rp(g.hargaCurian())}`, aksi: () => { if (g.jebakan()) return { baris: [['penadah', 'Sebentar, saya ambil uangnya di belakang.'], ['layar', 'Dua orang di pojok berdiri. Ternyata mereka polisi.'], ['polisi', 'Jangan bergerak!']], selesai: () => g.digerebek() }; g.jualCurian(); return { baris: [['penadah', 'Ini uangnya. Jangan bilang siapa-siapa kamu pernah ke sini.'], ['layar', 'Sebelum kamu sampai di jalan, spionnya sudah dilepas.']] }; } },
     { t: 'Tidak jadi' }] }),
   tertangkap: (g) => {
-    const kedua = g.s.ditangkap > 0, akibat = (bohong) => () => {
-      const hasil = kedua ? [['warga', 'Orang ini sudah pernah ketahuan mencuri. Bawa ke kantor polisi saja.'], ['layar', 'Malam ini kamu tidur di sel.']]
+    const rampas = g.s.curian.rampas, kedua = rampas || g.s.ditangkap > 0, akibat = (bohong) => () => {
+      const hasil = kedua ? [['warga', rampas ? 'Orang ini merampas mobil di jalan. Bawa ke kantor polisi!' : 'Orang ini sudah pernah ketahuan mencuri. Bawa ke kantor polisi saja.'], ['layar', 'Malam ini kamu tidur di sel.']]
         : [bohong ? ['warga', 'Pinjam? Pinjam sama siapa?'] : ['warga', 'Nah, mengaku. Yang sudah pukul, cukup. Sudah.'], ['layar', `Dua jam di pos RW. Ganti rugi ${rp(g.gantiCurian())}. Fotomu masuk grup warga.`]];
       return { baris: hasil, selesai: () => g.tertangkap(bohong) };
     };
