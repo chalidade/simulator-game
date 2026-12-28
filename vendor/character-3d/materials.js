@@ -131,7 +131,7 @@ function refine(m) {
   if (m.name === 'Skin') {
     const pores = textures.pores ??= poreTexture();
     m.onBeforeCompile = (s) => {
-      addDetail(s, pores, 60, 0.00012, 0.06);
+      addDetail(s, pores, 60, 0.00005, 0.025);
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', SCATTER);
     };
   } else if (m.name === 'Clothes') {
@@ -139,10 +139,11 @@ function refine(m) {
     m.onBeforeCompile = (s) => addDetail(s, weave, 90, 0.0003, 0.5);
   } else if (m.name === 'Eyes') {
     m.envMapIntensity = m.userData.glint ? 0.7 : 2.2; // wet
-    if (!m.userData.glint) m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is
-      s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    if (!m.userData.glint) m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is, as bright as the light that falls on the eye
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 bounce = reflect(-normalize(vViewPosition), normal);
-        totalEmissiveRadiance += 0.8 * smoothstep(0.984, 0.994, dot(bounce, normalize(vec3(-0.22, -0.24, 0.94)))) * vColor.r;`);
+        float lit = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.01);
+        reflectedLight.directSpecular += 0.8 * min(1.4 * lit, 1.0) * smoothstep(0.984, 0.994, dot(bounce, normalize(vec3(-0.22, -0.24, 0.94)))) * vColor.r;`);
     };
   } else if (m.name === 'Hair' || m.name === 'HairCap') {
     if (m.name === 'Hair') m.onBeforeCompile = addShine;
