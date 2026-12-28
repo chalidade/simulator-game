@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { glbLoader, tertanam } from './loader.js';
+import { tembusCahaya } from './bahan.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Everyday Indonesian props from "Asia 3D Assets" by PandhuWibowo (CC BY 4.0), pictures reduced.
@@ -41,7 +42,7 @@ export async function loadProps() {
   }));
   // the far copies come without pictures: borrow them from the detailed ones
   for (const name of NAMES) if (name.endsWith('_jauh')) for (const p of out[name]) if (p.material.map) p.material = out[name.slice(0, -5)].find((q) => q.material.name === p.material.name)?.material ?? p.material;
-  for (const name of NAMES) for (const p of out[name]) p.geometry.name = name;
+  for (const name of NAMES) for (const p of out[name]) { p.geometry.name = name; if (/^(leaf|umbrella|cloth)_/.test(p.material.name)) tembusCahaya(p.material, /^leaf/.test(p.material.name) ? .9 : .45); }
   return out;
 }
 

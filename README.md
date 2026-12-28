@@ -54,6 +54,7 @@ Bukan open source. Kode boleh dilihat, tapi pemakaian apa pun butuh izin tertuli
 
 ## Kredit
 
+- Foto aspal, semen, tembok, bata, dan kawan-kawannya di `permukaan/` dari [ambientCG](https://ambientcg.com) (CC0), diolah oleh `tools/siapkan-permukaan.py`.
 - "Asia 3D Assets" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahannya dicatat di [CREDITS.md](vendor/asia-3d-assets/CREDITS.md).
 - Karakter 3D oleh chalidade, https://github.com/chalidade/character-3d, dengan [lisensinya sendiri](vendor/character-3d/LICENSE.md). Bahan dasar dan gerakannya: lihat [CREDITS.md](vendor/character-3d/CREDITS.md).
 - Motor, becak, dan mobil di `vendor/kendaraan` buatan sendiri dan mengikuti lisensi repo ini.

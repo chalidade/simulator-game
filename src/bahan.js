@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { titipBasah } from './lensa.js';
 
 // Bahan bangunan bersama: permukaan yang digambar sendiri, penggabung bentuk, dan papan tulisan.
 
@@ -102,6 +103,12 @@ function gambarBintik() {
   bintik = new THREE.DataTexture(d, n, n); bintik.wrapS = bintik.wrapT = THREE.RepeatWrapping; bintik.magFilter = THREE.LinearFilter; bintik.minFilter = THREE.LinearMipmapLinearFilter; bintik.generateMipmaps = true; bintik.needsUpdate = true; return bintik;
 }
 const TANAH = `float m = texture2D(bintik, vP.xz * .037).r, n = texture2D(bintik, vP.zx * .23).r; diffuseColor.rgb *= mix(.74, 1.16, m) * mix(.86, 1.08, n);`;
+/** Keadaan jalan: basah 0..1, hujan 0..1 (riak di genangan), waktu untuk geraknya. */
+export const jalan = { basah: { value: .12 }, hujan: { value: 0 }, waktu: { value: 0 } };
+// genangan mengumpul di cekungan yang tetap tempatnya; aspal lembap di sekelilingnya
+const BASAH = `if (vQ.y > .5 && vP.y < .6) { float c = texture2D(bintik, vP.xz * .061 + .37).r * .7 + texture2D(bintik, vP.zx * .27).r * .3, a = mix(.86, .5, basah);
+  c += (texture2D(bintik, vP.xz * .83).r - .5) * .06; genang = smoothstep(a - .01, a + .06, c); lembap = max(genang, clamp(basah * 1.3 - .25, 0., 1.) * mix(.55, 1., smoothstep(a - .3, a, c))); lembap = max(lembap, smoothstep(a - .07, a, c) * .8);
+  diffuseColor.rgb *= mix(1., .5, lembap); }`;
 const DINDING = `if (vQ.y < .5) {
   float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h * .06 + vP.x * .013, vP.y * .07)).r, s = texture2D(bintik, vec2(h * .34 + vP.y * .02, vP.y * .035 + .3)).r, k = texture2D(bintik, vec2(h * .42, vP.y * .42 + h * .05)).r;
   diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, .8) * mix(.8, 1.1, m);
@@ -111,13 +118,28 @@ const DINDING = `if (vQ.y < .5) {
 }`;
 const CUACA = { ground: TANAH, paving: TANAH, aspal: TANAH, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
   plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);') };
+/** Daun, kain jemuran, dan payung ikut menyala saat matahari ada di baliknya. */
+export function tembusCahaya(m, kuat = .55) {
+  if (m.userData.tembus) return m; m.userData.tembus = true;
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS > 0
+    { vec3 arah = directionalLights[0].direction; float balik = max(0., -dot(normal, arah)), lurus = pow(max(0., dot(-geometryViewDir, arah)), 5.);
+      reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(1.1, 1.05, .6) * (balik * .5 + lurus * .7) * RECIPROCAL_PI * ${kuat.toFixed(2)}; }
+    #endif`); };
+  m.customProgramCacheKey = () => `tembus-${kuat}`; return m;
+}
 const bercuaca = new Set(); let cuacaNyala = true;
 function cuaca(m, key) {
   bercuaca.add(m); if (cuacaNyala) m.defines = { ...m.defines, CUACA: 1 };
   m.onBeforeCompile = (s) => {
-    s.uniforms.bintik = { value: gambarBintik() }; const v = 'varying vec3 vP;varying vec3 vQ;\n';
+    const tanah = CUACA[key] === TANAH; Object.assign(s.uniforms, { bintik: { value: gambarBintik() }, ...(tanah && { basah: jalan.basah, hujan: jalan.hujan, waktu: jalan.waktu, titip: titipBasah }) }); const v = 'varying vec3 vP;varying vec3 vQ;\n';
     s.vertexShader = v + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vQ = abs(normal);');
-    s.fragmentShader = 'uniform sampler2D bintik;' + v + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif`);
+    s.fragmentShader = 'uniform sampler2D bintik;' + v + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${tanah ? `\nfloat genang = 0., lembap = 0.;\n${BASAH}` : ''}`);
+    if (tanah) s.fragmentShader = 'uniform float basah;uniform float hujan;uniform float waktu;uniform float titip;' + s.fragmentShader
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(.36, .07, genang), lembap);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec2 r = (texture2D(bintik, vP.xz * 1.3 + waktu * vec2(.31, .17)).rg + texture2D(bintik, vP.zx * 1.9 - waktu * vec2(.23, .37)).rg - 1.) * hujan * .22; normal = normalize(mix(normal, normalize(nonPerturbedNormal + (viewMatrix * vec4(r.x, 0., r.y, 0.)).xyz), genang)); }`)
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = 1. - titip * max(genang, lembap * .4);');
   };
   m.customProgramCacheKey = () => 'cuaca-' + key;
 }
@@ -139,10 +161,11 @@ export function kakiDinding(kotak, y = .006) {
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.renderOrder = 1; m.name = 'kaki-dinding'; return m;
 }
 
+const semuaBuilder = new Set();
 /** Collects static boxes and shapes, then merges them into one mesh per surface. */
 export class Builder {
   /** ringan: tanpa relief, untuk bangunan yang jarang dilihat dari dekat. `dari` meminjamkan gambarnya. */
-  constructor({ ringan = false, dari = null } = {}) { this.parts = {}; this.mats = {}; this.ringan = ringan; this.dari = dari; }
+  constructor({ ringan = false, dari = null } = {}) { semuaBuilder.add(this); this.parts = {}; this.mats = {}; this.ringan = ringan; this.dari = dari; }
   material(key) {
     if (this.mats[key]) return this.mats[key];
     const o = { vertexColors: true, roughness: .92, side: THREE.FrontSide };
@@ -156,7 +179,7 @@ export class Builder {
     if (key === 'cloth' || key === 'leaf') o.side = THREE.DoubleSide;
     const m = this.mats[key] = new THREE.MeshStandardMaterial(o);
     if (key === 'window') { m.emissive = new THREE.Color('#ffc36b'); m.emissiveIntensity = 0; }
-    if (CUACA[key]) cuaca(m, key);
+    if (CUACA[key]) cuaca(m, key); if (o.side === THREE.DoubleSide) tembusCahaya(m, key === 'leaf' ? .8 : .5); m.ringan = this.ringan;
     if (key === 'lamp') { m.emissive = new THREE.Color('#fff0c8'); m.emissiveIntensity = 0; }
     return m;
   }
@@ -184,6 +207,20 @@ export class Builder {
     }
     parent.add(g);
     return g;
+  }
+}
+
+// Foto permukaan asli dari folder permukaan/, dipasang di atas gambar tangan begitu selesai diunduh. Angkanya lebar satu foto dalam meter dan kuatnya relief.
+const FOTO = { aspal: [2.6, 1], ground: [3, .9], paving: [1.35, 1], plaster: [2.4, .8], brick: [1.7, 1], zinc: [1.5, 1], genteng: [1.9, 1], wood: [1.6, .8], rumput: [2.8, 1], tile: [2.4, .6] };
+/** Mengganti gambar tangan di semua Builder dengan foto: warna, relief, celah, dan kasar. `siap(tekstur)` dipanggil sebelum dipasang. */
+export async function pasangFoto(siap = async () => {}) {
+  const ambil = async (n, warna) => { const r = await fetch(`./permukaan/${n}.webp`); if (!r.ok) throw new Error(`${n}: ${r.status}`); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none' })); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (warna) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+  for (const [k, [lebar, relief]] of Object.entries(FOTO)) {
+    const m = [...semuaBuilder].map((b) => b.mats[k]).filter(Boolean); if (!m.length) continue;
+    const gambar = await Promise.all([ambil(`${k}-warna`, true), ambil(`${k}-relief`), ambil(`${k}-kasar`)]); for (const t of gambar) { t.repeat.setScalar(SCALE[k] / lebar); await siap(t); }
+    const [map, normalMap, roughnessMap] = gambar, lama = new Set();
+    for (const q of m) { if (q.map) lama.add(q.map); Object.assign(q, { map, bumpMap: null, roughness: 1, roughnessMap, ...(q.ringan ? {} : { normalMap, aoMap: roughnessMap }) }); if (!q.ringan) q.normalScale.setScalar(relief); q.needsUpdate = true; }
+    for (const t of lama) t.dispose();
   }
 }
 
