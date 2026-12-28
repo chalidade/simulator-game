@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ambil } from './loader.js';
 import { FONT, makeCanvas, smile, texture } from './bahan.js';
 import { SLOT, isiSlot } from './sponsor.js';
 
@@ -15,10 +16,13 @@ export function gambarIklan(isi, w, h) {
 
 /** Poster orang yang dicari polisi. */
 export function gambarPoster() {
-  const [c, g] = makeCanvas(256, 358); g.textAlign = 'center'; g.fillStyle = '#f4efe2'; g.fillRect(0, 0, 256, 358); g.fillStyle = '#a8231f'; g.fillRect(0, 0, 256, 62); g.fillStyle = '#fff'; g.font = `44px ${FONT}`; g.fillText('DICARI', 128, 47);
-  g.fillStyle = '#c9c2b2'; g.fillRect(48, 76, 160, 176); g.fillStyle = '#c99a78'; g.beginPath(); g.ellipse(128, 156, 36, 46, 0, 0, 7); g.fill(); g.fillStyle = '#1b1613'; g.beginPath(); g.ellipse(128, 124, 42, 28, 0, Math.PI, 0); g.fill(); g.fillStyle = '#22242a'; g.fillRect(74, 208, 108, 44);
-  g.fillStyle = '#1b1b2a'; g.font = `21px ${FONT}`; g.fillText('PENDATANG BARU', 128, 284); g.font = '700 16px Figtree, sans-serif'; g.fillText('Membawa koper, beroda tiga.', 128, 310); g.fillText('Imbalan: ucapan terima kasih', 128, 334);
-  return new THREE.MeshStandardMaterial({ map: texture(c), roughness: .8 });
+  const [c, g] = makeCanvas(512, 716), map = texture(c); g.textAlign = 'center'; g.fillStyle = '#ece4ce'; g.fillRect(0, 0, 512, 716); g.fillStyle = '#a8231f'; g.fillRect(0, 0, 512, 118); g.fillStyle = '#fff'; g.font = `88px ${FONT}`; g.fillText('DICARI', 256, 92);
+  g.fillStyle = '#1b1b2a'; g.font = `42px ${FONT}`; g.fillText('PENDATANG BARU', 256, 582); g.font = '700 32px Figtree, sans-serif'; g.fillText('Membawa koper, beroda tiga.', 256, 632); g.fillText('Hadiah: ucapan terima kasih', 256, 680);
+  sketsa('sketsa-pemain', map, 66, 132, 380); return new THREE.MeshStandardMaterial({ map, roughness: .8 });
+}
+/** Sketsa pensil buatan polisi, digambar ke kanvas sebuah poster begitu terunduh. */
+export function sketsa(nama, map, x, y, lebar) {
+  ambil(`permukaan/${nama}.webp`).then((b) => createImageBitmap(new Blob([b]))).then((q) => { map.image.getContext('2d').drawImage(q, x, y, lebar, lebar * q.height / q.width); map.needsUpdate = true; }).catch(() => { /* posternya tetap terbaca */ });
 }
 
 /** Stiker pinjol Senyum Rakyat yang ditempel di dinding kota, sama semua. */

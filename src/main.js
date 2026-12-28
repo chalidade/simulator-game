@@ -229,7 +229,7 @@ async function start(panas) {
   const POS_HANSIP = [-1.75, 2.75, .5]; let idaDi = '';
   const stiker = buatStiker(scene, gambarStiker());
   // poster tingkat lima: di mulut gang dan di halte
-  const poster = new THREE.Group(); poster.visible = false; scene.add(poster); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), gambarPoster()); for (const [x, y, z, h] of [[-1.9, 1.55, .42, 0], [33.4, 1.35, .28, 0]]) { const p = m.clone(); p.position.set(x, y, z); p.rotation.y = h; poster.add(p); } }
+  const poster = new THREE.Group(); poster.visible = false; scene.add(poster); { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .7), gambarPoster()); for (const [x, y, z, h] of [[-2.35, 1.55, .03, 0], [33.4, 1.35, .28, 0]]) { const p = m.clone(); p.position.set(x, y, z); p.rotation.y = h; poster.add(p); } }
   /** Orang yang menunggu di titik cerita. Mereka menghadap ke tempat pemain akan berdiri. */
   const tamu = []; let tamuKini = '', menitTamu = -1;
   function aturTamu() {
