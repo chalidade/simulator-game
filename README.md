@@ -42,6 +42,10 @@ Yang berhenti di hari ke-3 adalah `hari-03` dikurangi `hari-04`. Game tidak meng
 
 Semua alamat ada di `src/laman.js`. Poster dan kartu bagikan memakai alamat yang sedang dibuka pemain. Simpanan dari `chalidade.github.io` dijemput lewat `demo/pindah.html` di repo character-3d, karena browser menyimpan per alamat.
 
+## Layar tunggu
+
+Selama gang diunduh, layar awal menampilkan lukisan dari folder `muat/` yang berganti pelan (`src/layar-muat.js`). Gambarnya mendatar 16:9, 1600 × 900 piksel, WebP di bawah 150 KB; versi kecil untuk HP dibuat saat build. Yang pertama ditulis di `index.html` supaya langsung tampil. Untuk menambah gambar, taruh berkasnya di `muat/` lalu tulis namanya di `LUKISAN`.
+
 ## Simpan dan muat
 
 Selain simpan otomatis, ada lima slot dan simpanan pagi tiap hari (`src/simpanan.js`, layarnya `src/layar-simpanan.js`). Menyimpan ke slot ditahan selama misi, dikejar, atau berkelahi. Simpanan dari `VERSI` lain di `src/state.js` dianggap kosong.
