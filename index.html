@@ -38,6 +38,7 @@
       <div id="badan"><div id="b-tenaga" role="img"><svg><use href="#i-tenaga"/></svg><i><u></u></i></div><div id="b-sehat" role="img"><svg><use href="#i-sehat"/></svg><i><u></u></i></div><div id="b-bensin" role="img" hidden><svg><use href="#i-bensin"/></svg><i><u></u></i></div></div></div></div>
   <p id="siaran" hidden><b></b><span></span></p>
   <div id="bawah">
+  <p id="petunjuk" role="status" hidden></p>
   <p id="celetuk" hidden></p>
   <button id="foto" hidden>Foto momen ini <kbd>C</kbd></button>
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
@@ -61,7 +62,7 @@
   <header><nav id="menu-tab"></nav><p id="menu-ringkas"></p><button id="menu-tutup">Lanjut main <kbd>Esc</kbd></button></header>
   <section class="panel" id="peta" hidden>
   <div class="peta-gambar"><canvas aria-label="Peta kampung. Geser untuk melihat, cubit atau gulir untuk memperbesar"></canvas><div class="zum"><button id="zum-dekat" aria-label="Perbesar">+</button><button id="zum-jauh" aria-label="Perkecil">−</button><button id="zum-aku" aria-label="Ke tempatku"><svg><use href="#i-peta"/></svg></button></div></div>
-  <aside><nav class="tab" id="peta-tab"></nav><div id="tempat"></div></aside></section>
+  <aside><nav class="tab" id="peta-tab"></nav><p id="peta-bantu" hidden>Pilih satu tempat, lalu ikuti tanda dan garisnya.</p><div id="tempat"></div></aside></section>
   <section class="panel gulir" id="koper" hidden><div id="kotak"></div><div id="rinci" aria-live="polite"></div></section>
   <section class="panel gulir" id="diri" hidden>
     <section><h3>Kemampuan</h3><ul id="mahir"></ul></section>
@@ -74,11 +75,15 @@
     <label class="saklar">Hantu boleh muncul<input type="checkbox" id="hantu" checked></label>
     <label class="saklar">Orang di jalan boleh bicara kasar<input type="checkbox" id="kasar" checked></label>
     <label class="saklar" id="s-hitung" hidden>Ikut dihitung sebagai pemain, tanpa nama<input type="checkbox" id="ikut-hitung" checked></label>
-    <details class="kendali"><summary>Tombol permainan</summary>
+    <label class="saklar">Petunjuk untuk pemain baru<input type="checkbox" id="petunjuk-aktif" checked></label>
+    <details class="kendali"><summary>Cara bermain</summary>
+    <div class="cara-hp"><ul><li><span>Jalan dan berkendara</span><b>Lingkaran kiri bawah</b></li><li><span>Lihat sekeliling</span><b>Geser layar</b></li><li><span>Bicara, ambil, naik, turun</span><b>Tombol kuning</b></li><li><span>Lari</span><b>Panah ke kanan</b></li><li><span>Lompat, klakson</span><b>Panah ke atas</b></li><li><span>Peta</span><b>Peta kecil</b></li><li><span>Pesan, uang, foto, loker</span><b>Gambar ponsel</b></li><li><span>Tas dan setelan</span><b>Garis tiga</b></li><li><span>Lihat tujuan</span><b>Sentuh jam</b></li></ul></div>
+    <div class="cara-laptop">
     <h3>Jalan kaki</h3><ul><li><span>Jalan</span><b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></b></li><li><span>Lari</span><b><kbd>Shift</kbd></b></li><li><span>Lompat, naik ke benda</span><b><kbd>Spasi</kbd></b></li><li><span>Bicara, ambil, duduk, naik</span><b><kbd>E</kbd></b></li><li><span>Pukul preman</span><b><kbd>F</kbd></b></li><li><span>Tendang preman</span><b><kbd>G</kbd></b></li></ul>
     <h3>Berkendara</h3><ul><li><span>Gas dan rem</span><b><kbd>W</kbd><kbd>S</kbd></b></li><li><span>Belok</span><b><kbd>A</kbd><kbd>D</kbd></b></li><li><span>Klakson</span><b><kbd>Spasi</kbd></b></li><li><span>Turun</span><b><kbd>E</kbd></b></li><li><span>Batalkan pesanan</span><b><kbd>X</kbd></b></li><li><span>Ganti stasiun radio</span><b><kbd>R</kbd></b></li></ul>
     <h3>Lainnya</h3><ul><li><span>Lihat tujuan</span><b><kbd>Tab</kbd></b></li><li><span>Menu dan peta</span><b><kbd>Esc</kbd></b></li><li><span>Pindah tab menu</span><b><kbd>Q</kbd><kbd>E</kbd></b></li><li><span>Ponsel</span><b><kbd>P</kbd></b></li><li><span>Tas</span><b><kbd>I</kbd></b></li><li><span>Foto</span><b><kbd>C</kbd></b></li></ul>
-    <p>Seret layar untuk memutar kamera, gulir untuk mendekat.</p></details>
+    <p>Tahan klik kiri lalu geser mouse untuk melihat sekeliling. Putar roda mouse untuk mendekat.</p></div>
+    <button id="petunjuk-ulang">Ajari lagi dari awal</button></details>
     <details><summary>Kredit dan lisensi</summary><p class="kredit">Properti jalan: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh PandhuWibowo, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, gambarnya diperkecil dan warna tas antar diubah. Tubuh dasar tokoh: MakeHuman (CC0). Gerakan: mocap.cs.cmu.edu. Langit: Poly Haven (CC0). Suara dibuat dengan AI (VoxCPM2); batuk Ibu rekaman asli oleh SpliceSound di Freesound (CC0). Foto permukaan: ambientCG (CC0). Musik radio: “Naraina”, “Jalandhar”, “Montego”, “Bossa Antigua”, “Airport Lounge”, “Motivator”, “Carefree” oleh <a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod (incompetech.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, dijadikan mono dan dikecilkan.<br>© 2026 Chalid Ade Rahman. Pemakaian ulang wajib izin; pemakaian komersial wajib kredit dan royalti.</p></details>
     <p id="dukung-menu" hidden></p>
     <button id="ulang" class="bahaya">Mulai ulang dari hari pertama</button></section></div>
