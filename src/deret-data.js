@@ -49,4 +49,6 @@ export const RUMAH_GANG = DERET_GANG.flatMap(([sisi, dari, sampai, panjang, isi]
     const [x, z] = di(0), [a, b] = di(B.pelat[0]); return { bentuk, cat, no, x, z, putar, skala: [k, 1 + ((i * 3) % 4) * .015, panjang / 5], pintu: di(B.pintu), pelat: [a, B.pelat[1], b] };
   });
 });
+/** Bangku di teras warung gang: [x, z, arah hadap]. */
+export const KURSI_GANG = RUMAH_GANG.filter((r) => r.bentuk === 'warung').flatMap(({ x, z, putar, skala: [k, , d] }) => [-1.1, -.4].map((a) => [x + a * k * Math.cos(putar) + .88 * d * Math.sin(putar), z - a * k * Math.sin(putar) + .88 * d * Math.cos(putar), putar]));
 export const BERKAS_GANG = Object.keys(BENTUK_GANG);

@@ -71,7 +71,7 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
   if (hanya && nama !== hanya) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${nama}.glb`)), rataan = new Map(), info = j.nodes[j.scenes[0].nodes[0]].extras;
   const pintu = [info.shut ?? []].flat(info.shut?.[0]?.length ? 1 : 0).filter((b) => b.length); blok[nama] = [...info.blocks, ...(aturan.masuk ? [] : pintu)].filter((b) => !(b[5] > 1.6)).map((b) => b.slice(0, 5).map((v) => +v.toFixed(2)));      // [x0, x1, z0, z1, tinggi]
   lantai[nama] = (info.floors ?? []).filter((b) => b[4] > .02 && b[5] === undefined).map((b) => b.map((v) => +v.toFixed(2)));
-  if (aturan.masuk) kursi[nama] = info.seats.map((b) => b.map((v) => +v.toFixed(2)));
+  if (aturan.masuk || nama === 'warung-bu-tini') kursi[nama] = info.seats.map((b) => b.map((v) => +v.toFixed(2)));
   for (const jauh of aturan.hanyaJauh ? [true] : aturan.hanyaDekat ? [false] : [false, true]) {
     const isi = new Map(), salah = jauh ? aturan.jauh : aturan.dekat;
     const telusur = (i, M) => {

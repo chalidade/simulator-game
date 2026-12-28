@@ -74,6 +74,7 @@ import { nasib } from './ponsel-data.js';
 import { album, buatPonsel } from './ponsel.js';
 import { denganNasib, warungTutup } from './nasib-warga.js';
 import { adeganAkhir } from './adegan-akhir.js';
+import { buatCegat } from './cegat.js';
 import { buatKegiatan, jenisKegiatan } from './kegiatan.js';
 import { ENDING, isiKoper, malamPenagihan } from './babak.js';
 import { pagi, titikCerita } from './cerita.js';
@@ -401,7 +402,7 @@ async function start(panas) {
     ...world.seats.map((s) => ({ r: 1.0, berat: .5, kursi: s, di: () => (warga.yanto.object.visible && s.position.x === -4.75 ? null : s.position.x > 12 ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) })),
   ];
   const adaOrang = (x, z) => ramai.orang.some((o) => !o.jauh && Math.hypot(o.x - x, o.z - z) < .5) || Object.values(warga).some((w) => w.object.visible && Math.hypot(w.position.x - x, w.position.z - z) < .5);
-  for (const [x, z, h] of KURSI) { const s = { position: V(x, 0, z), heading: h }; benda.push({ r: 1.1, berat: .5, kursi: s, di: () => (Math.abs(x - hero.position.x) > 1.1 || adaOrang(x, z) ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) }); }
+  for (const [x, z, h] of KURSI) { const s = { position: V(x, 0, z), heading: h }; benda.push({ r: 1.1, berat: () => (Math.hypot(x - hero.position.x, z - hero.position.z) < .62 ? -.9 : .5), kursi: s, di: () => (Math.abs(x - hero.position.x) > 1.1 || adaOrang(x, z) ? null : s.position), aksi: 'Duduk', node: () => DIALOG.bangku(g) }); }
   benda.push({ r: 2.6, berat: -.5, di: () => V(46.1, 0, -4), aksi: 'Bicara dengan orang rental', siapa: 'rental', node: () => DIALOG.rental(g) }, { r: 2.4, berat: -.5, di: () => V(-56.2, 0, 23.9), aksi: 'Bicara dengan juragan becak', siapa: 'juragan', node: () => DIALOG.juragan(g) });
   benda.push({ r: 4, berat: -.8, di: () => (g.jam() >= 16.5 && g.jam() < 19 && !g.s.tanda.masjid ? V(TEMPAT.masjid.di[0], 0, TEMPAT.masjid.di[1]) : null), aksi: 'Nasi kotak di teras masjid', siapa: 'warga', node: () => DIALOG.masjid(g) });
   benda.push({ r: 1.9, berat: -.5, di: () => V(KASIR.toko[0], 0, KASIR.toko[1]), aksi: 'Ke kasir', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
@@ -525,7 +526,8 @@ async function start(panas) {
     const pk = parkirDekat(); let best = null, skor = 1e9; if (pk && hero.state === 'free') { best = { aksi: pk.i >= 100 ? 'Lihat mobil ini' : 'Lihat motor ini', node: () => DIALOG.parkir(g, pk, () => saksiDi(pk.x, pk.z)) }; skor = jarakKe(pk.x, pk.z) + .1; }
     for (const b of benda) { const p = b.di(); if (!p) continue; const d = Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (d > b.r) continue;
       const a = Math.atan2(p.x - hero.position.x, p.z - hero.position.z) - hero.heading, n = d + (1 - Math.cos(a)) * .35 + (typeof b.berat === 'function' ? b.berat() : b.berat ?? 0); if (n < skor) { skor = n; best = b; } }
-    return best && skor < 1.6 ? best : pembeli() ?? best ?? pilihanLaga();
+    if (best && skor < 1.6) return best; const cm = hero.state === 'free' && !g.penuh() && !g.s.ojek && !kejar && cegat.dekat(); if (cm) return cegat.pilihan(cm);
+    return pembeli() ?? best ?? pilihanLaga();
   }
   let pilihan = null;
   async function pakai() {
@@ -540,7 +542,7 @@ async function start(panas) {
   async function ajak(node, siapa = null) {
     if (!node || bicara.aktif) return;
     bicara.siapa = bicara.sorot = siapa; $('#ajak').hidden = true;
-    await dialog(g, node, { ucap: (id, lama, teks) => { if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (/^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa }) });
+    await dialog(g, node, { ucap: (id, lama, teks) => { if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (nama === 'cegat-turun' ? cegat.adegan() : /^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa }) });
     bicara.siapa = bicara.sorot = null; hadir.selesai(); simpan();
     if (larut && !g.s.tamat) { larut = false; if (naik) turun(); if (bis) { bis.c.isi = false; bis = null; } await gelap('24.00', 700, () => { hero.position.copy(bangun); }); await ajak(DIALOG.telepon(g)); }
   }
@@ -728,6 +730,7 @@ async function start(panas) {
   }
   const mainkan = Object.assign(async (daftar) => { const s = sibuk; sibuk = true; keys.clear(); hero.move(0, 0); await adegan.putar(daftar); sibuk = s; }, { di: () => adegan.di });
   const teleponRumah = buatTeleponRumah({ mainkan, hero, props, cahayaLangit: sky.light });
+  const cegat = buatCegat({ ramai, laga, hero, g: () => g, putar: (l) => mainkan(l), saksiDi, bebas: (x, z, r) => { P.set(x, 0, z); tembok(P, r, 0); return Math.hypot(P.x - x, P.z - z) < .01; }, play, jatuh: (x, z, h) => { hero.position.set(x, tinggi(x, z), z); hero.heading = h; hero.object.rotation.set(0, h, 0); keys.clear(); hero.move(0, 0); hero.fall(); terjatuh = ATUR.jatuh.lama; kejut = .7; play.bentur(); } });
   const misi = buatMisi({ adegan: mainkan, dodiDiLuar, scene, hero, warga, laga, ramai, hari: () => g, tembok, pandang, ajak, celetuk, kabar, play, spanduk, naik: () => naik, turun: () => turun(), bis: () => bis, ruangMarkas: world.markas, salin: patung, kemeja: (ya) => lemari(ya ? { ...g.s.baju, pakai: 'kemeja', kotor: [] } : g.s.baju), gelap, arahKamera: (yaw) => { cam.yaw = yaw; cam.bebas = 0; cam.now = 2; }, pinjam: (id, ya) => { const o = jadwal.cari(id); if (o) o.ambil = ya; }, motor: () => (naik ? motor : motorYanto), naikMotor, motorBaru: (rupa) => { const m = new Motor(props, rupa); scene.add(m.object); return m; }, naikkan });
   /** Berkelahi hanya untuk membela diri atau orang yang sedang dipalak. ATUR.laga.bebas membukanya untuk siapa saja. */
   const bolehLaga = () => (ATUR.laga.bebas ? laga.panas || !!laga.sasaran(2.2) : preman.siaga() || misi.siaga());
@@ -993,7 +996,7 @@ async function start(panas) {
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
   rupaBaru().catch(console.warn); deret.mulai(); if (!navigator.connection?.saveData) muatRumahGang(scene, renderer, world.rumahLama).then((r) => { rumahGang = r; }).catch((e) => console.warn('rumah gang lama dipakai:', e)); tanaman.then((t) => navigator.connection?.saveData || t?.susul()).catch((e) => console.warn('perabot lama dipakai:', e)); motorMenyusul().catch(console.warn); sesudahSiap();
-  window.game = { kegiatan, satwa: hewan, hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
+  window.game = { kursi: KURSI, cegat, kegiatan, satwa: hewan, hadir, naikkan, pagi: () => ajak(pagi(g)), petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 
 const gagal = (e) => { console.error(e); $('#muat').hidden = false; $('#muat').textContent = 'Gang gagal dimuat. Coba muat ulang halaman, atau pakai browser yang mendukung WebGL.'; };

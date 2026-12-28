@@ -403,6 +403,13 @@ export class Hari extends EventTarget {
     s.curian = { i, x, z, h, asal: [x, z, h], bensin: parkiran(i).bensin, lapor: s.menit + (mobil ? ATUR.curiMobil.lapor : ATUR.lapor), dicari: saksi > 0, curiga: 0 };
     s.hilang.push(i); s.maling.dicuri++; if (saksi) s.maling.dikenali = true; this.#umum('curian', { baru: true });
   }
+  /** Mobil nomor i dirampas dari sopirnya di jalan. Sopirnya melihat wajahmu, jadi kamu langsung dikejar dan nanti dicari polisi. */
+  rampasMobil(i, { x, z, h }) {
+    const s = this.s; s.curian = { i, x, z, h, asal: [x, z, h], bensin: parkiran(i).bensin, lapor: s.menit + ATUR.curiMobil.lapor, dicari: true, curiga: 0, rampas: true }; s.maling.dicuri++; s.maling.dikenali = true; s.maling.dirampas = (s.maling.dirampas ?? 0) + 1; s.jejakKotor += 2;
+    this.namaBaik(-ATUR.rampas.nama); if (!s.buron && s.buronPada === null) s.buronPada = s.menit + ATUR.rampas.lapor; this.#umum('curian', { baru: true });
+  }
+  batalRampas() { this.s.jejakKotor++; this.namaBaik(-1); }
+  gagalRampas() { const s = this.s; s.sehat = Math.max(1, s.sehat - 1); s.jejakKotor++; this.namaBaik(-2); this.kabar('Kamu gagal merampas mobil. Sopirnya melihat wajahmu', 'buruk'); }
   #lepasCurian(akhir) { const s = this.s, i = s.curian.i, pulang = akhir !== 'dijual'; s.maling.motor.push({ i, akhir, ganti: false }); s.curian = null; s.pakaiCuri = false; if (pulang) s.hilang = s.hilang.filter((n) => n !== i); else s.maling.korban.push(i); this.#umum('curian', {}); }
   hargaCurian() { const c = this.s.curian; return Math.round(parkiran(c.i).harga * (c.dicari ? ATUR.dicariKena : 1) / 10) * 10; }
   jebakan() { const d = this.s.curian.dicari; return this.acak() < (this.mobilCurian() ? ATUR.curiMobil.jebakan[d ? 1 : 0] : d ? ATUR.jebakanDicari : ATUR.jebakan); }
@@ -416,10 +423,10 @@ export class Hari extends EventTarget {
   pulangkanCurian() { const s = this.s, tahu = s.curian.dicari; this.#lepasCurian('kembali'); s.maling.dikembalikan++; if (tahu) this.namaBaik(-1); return tahu; }
   /** Tertangkap warga. Yang kedua berakhir di kantor polisi. */
   tertangkap(bohong) {
-    this.lupakan(); const s = this.s, ganti = this.gantiCurian(), untuk = `Ganti rugi ${this.kataCurian()}`; this.#lepasCurian('tertangkap'); s.maling.tertangkap++; s.ditangkap++; if (bohong) s.jejakKotor++; s.maling.dikenali = true;
+    this.lupakan(); const s = this.s, ganti = this.gantiCurian(), rampas = s.curian.rampas, untuk = `Ganti rugi ${this.kataCurian()}`; this.#lepasCurian('tertangkap'); s.maling.tertangkap++; s.ditangkap++; if (bohong) s.jejakKotor++; s.maling.dikenali = true;
     s.sehat = Math.max(1, s.sehat - (bohong ? 3 : 1)); this.namaBaik(-2); this.dekat('yanto', -1); this.dekat('ida', -1);
     s.maling.motor.at(-1).ganti = s.uang >= ganti; this.bayar(ganti, untuk, 'wajib');
-    if (s.ditangkap > 1) this.dipenjara(false, true); else this.lewat(120);
+    if (rampas) s.buronPada = null; if (s.ditangkap > 1 || rampas) this.dipenjara(false, true); else this.lewat(120);
   }
   // ---- memukul dan memalak ----
   /** Uang hasil kejahatan yang belum disita. */
