@@ -530,15 +530,15 @@ export const DIALOG = {
     { t: `Kembalikan ${g.kataCurian()}nya`, aksi: () => (g.pulangkanCurian() ? { baris: [['warga', 'Itu punya saya! Dari mana saja?'], ['kamu', 'Saya... pinjam sebentar.'], ['warga', 'Pinjam itu bilang dulu. (memeriksa bensinnya) Pergi, sebelum saya panggil yang lain.']] } : { baris: [['layar', 'Semuanya kembali di tempatnya. Tidak ada yang tahu, kecuali kamu.']] }) },
     { t: 'Belum' }] }),
   penadah: (g) => ({ baris: [['layar', 'Bengkel tanpa papan nama. Orang di sini membeli kendaraan curian.'], ['penadah', g.s.curian.dicari ? 'Yang ini lagi dicari orang. Jadi harganya saya turunkan.' : 'Mau jual? Tenang, saya enggak tanya suratnya.']], pilihan: [
-    { t: `Jual ${g.kataCurian()}nya, ${rp(g.hargaCurian())}`, aksi: () => { if (g.jebakan()) return { baris: [['penadah', 'Sebentar, saya ambil uangnya di belakang.'], ['layar', 'Dua orang di pojok berdiri. Ternyata mereka polisi.'], ['polisi', 'Jangan bergerak!']], selesai: () => g.digerebek() }; g.jualCurian(); return { baris: [['penadah', 'Ini uangnya. Jangan bilang siapa-siapa kamu pernah ke sini.'], ['layar', 'Sebelum kamu sampai di jalan, spionnya sudah dilepas.']] }; } },
+    { t: `Jual ${g.kataCurian()}nya, ${rp(g.hargaCurian())}`, aksi: () => { if (g.jebakan()) return { sesudah: 'kisah-gerebek', sesudahBaris: 2, baris: [['penadah', 'Sebentar, saya ambil uangnya di belakang.'], ['layar', 'Dua orang di pojok berdiri. Ternyata mereka polisi.'], ['polisi', 'Jangan bergerak!']], selesai: () => g.digerebek() }; g.jualCurian(); return { baris: [['penadah', 'Ini uangnya. Jangan bilang siapa-siapa kamu pernah ke sini.'], ['layar', 'Sebelum kamu sampai di jalan, spionnya sudah dilepas.']] }; } },
     { t: 'Tidak jadi' }] }),
   tertangkap: (g) => {
     const rampas = g.s.curian.rampas, kedua = rampas || g.s.ditangkap > 0, akibat = (bohong) => () => {
       const hasil = kedua ? [['warga', rampas ? 'Orang ini merampas mobil di jalan. Bawa ke kantor polisi!' : 'Orang ini sudah pernah ketahuan mencuri. Bawa ke kantor polisi saja.'], ['layar', 'Malam ini kamu tidur di sel.']]
         : [bohong ? ['warga', 'Pinjam? Pinjam sama siapa?'] : ['warga', 'Nah, mengaku. Yang sudah pukul, cukup. Sudah.'], ['layar', `Dua jam di pos RW. Ganti rugi ${rp(g.gantiCurian())}. Fotomu masuk grup warga.`]];
-      return { baris: hasil, selesai: () => g.tertangkap(bohong) };
+      return { ...(kedua ? {} : { sesudah: 'kisah-ronda', sesudahBaris: 1 }), baris: hasil, selesai: () => g.tertangkap(bohong) };
     };
-    return { baris: [['warga', `Maling! Itu dia ${g.kataCurian()}nya!`], ['layar', 'Orang datang dari segala arah. Beberapa sudah melepas sandal.']], pilihan: [{ t: 'Mengaku dan minta maaf', aksi: akibat(false) }, { t: '“Saya cuma pinjam!”', aksi: akibat(true) }] };
+    return { sesudah: 'kisah-kepung', sesudahBaris: 1, baris: [['warga', `Maling! Itu dia ${g.kataCurian()}nya!`], ['layar', 'Orang datang dari segala arah. Beberapa sudah melepas sandal.']], pilihan: [{ t: 'Mengaku dan minta maaf', aksi: akibat(false) }, { t: '“Saya cuma pinjam!”', aksi: akibat(true) }] };
   },
   // ---- menabrak orang ---------------------------------------------------------------
   /** saksi: banyaknya yang melihat; hasil(jenis): tolong | damai | lari */
@@ -579,8 +579,8 @@ export const DIALOG = {
   hansip: (g, paksa) => {
     const ikut = [['hansip', 'Ikut saya ke pos ronda. Duduk, minum kopi, dengar nasihat.'], ['layar', 'Satu setengah jam. Tiga orang bergantian menasihatimu, dan dua di antaranya masih berutang ke Bu Tini.']];
     return { baris: [['hansip', paksa ? 'Kena juga. (kehabisan napas) Sebentar. Jangan lari dulu, saya duduk.' : 'Mas yang sedang dicari itu, ya? Fotonya ada di grup warga.']], pilihan: [
-      { t: 'Damai di tempat', harga: g.hargaDamai(), aksi: () => (g.damaiHansip() ? { baris: [['hansip', '(melihat ke kiri dan kanan) Ini buat kas pos ronda. Kasnya saku saya.']] } : { baris: [['hansip', 'Wah, Mas nyogok? (uangnya masuk saku) Ini saya simpan sebagai barang bukti.'], ...ikut], selesai: () => g.posRonda() }) },
-      { t: 'Ikut ke pos ronda', aksi: () => ({ baris: ikut, selesai: () => g.posRonda() }) },
+      { t: 'Damai di tempat', harga: g.hargaDamai(), aksi: () => (g.damaiHansip() ? { baris: [['hansip', '(melihat ke kiri dan kanan) Ini buat kas pos ronda. Kasnya saku saya.']] } : { sesudah: 'kisah-ronda', sesudahBaris: 2, baris: [['hansip', 'Wah, Mas nyogok? (uangnya masuk saku) Ini saya simpan sebagai barang bukti.'], ...ikut], selesai: () => g.posRonda() }) },
+      { t: 'Ikut ke pos ronda', aksi: () => ({ sesudah: 'kisah-ronda', sesudahBaris: 1, baris: ikut, selesai: () => g.posRonda() }) },
       !paksa && { t: '“Bukan, Pak. Saya baru pindah.”', aksi: () => { g.s.lirik.curiga = Math.min(.95, g.s.lirik.curiga + .4); return { baris: [['hansip', 'Orang yang dicari juga baru pindah. Kok sama?']] }; } }] };
   },
   ketahuanBis: (g) => ({ baris: [['kernet', 'Yang belakang! Ongkosnya mana?'], ['kamu', 'Sudah tadi.'], ['kernet', 'Belum. Saya ingat siapa yang sudah bayar. Turun di depan, ya.'], ['layar', 'Satu bis menoleh. Bahkan yang tidur.']], selesai: () => { g.namaBaik(-1); g.naikDicari(1); } }),
@@ -675,7 +675,7 @@ export const DIALOG = {
     return { baris: [['layar', g.s.hari === 1 ? 'Tidur sekarang? Hari pertama selesai.' : `Tidur sekarang? Hari ke-${g.s.hari} selesai.`]], pilihan: [{ t: 'Tidur', aksi: () => DIALOG.telepon(g) }, ganti, cuci, { t: 'Nanti dulu' }] };
   },
   /** Ditangkap polisi, di jalan atau di kamar. */
-  ditangkap: (g, diKamar = false) => ({ baris: [...(diKamar ? [['layar', 'Kamu baru memejamkan mata waktu pintu kamarmu digedor. Ternyata polisi.']] : []), ['polisi', 'Sudah. Tangannya di belakang.'], ['layar', g.hasilKotor() ? `Polisi menyita ${rp(Math.min(g.s.uang, g.hasilKotor()))}, uang hasil kejahatanmu.` : 'Kamu dibawa ke kantor polisi.']], selesai: () => g.dipenjara() }),
+  ditangkap: (g, diKamar = false) => ({ sesudah: 'kisah-borgol', sesudahBaris: diKamar ? 2 : 1, baris: [...(diKamar ? [['layar', 'Kamu baru memejamkan mata waktu pintu kamarmu digedor. Ternyata polisi.']] : []), ['polisi', 'Sudah. Tangannya di belakang.'], ['layar', g.hasilKotor() ? `Polisi menyita ${rp(Math.min(g.s.uang, g.hasilKotor()))}, uang hasil kejahatanmu.` : 'Kamu dibawa ke kantor polisi.']], selesai: () => g.dipenjara() }),
   kabur: (g) => ({ baris: [['layar', 'Bus malam ke timur, berangkat sebentar lagi. Petugasnya tidak menanyakan nama.']], pilihan: [
     { t: 'Beli tiket dan pergi', harga: ATUR.ongkosKabur, aksi: () => ({ baris: [['layar', 'Kopermu ketinggalan di kamar. Foto keluarganya ikut di dalam.'], ['layar', 'Ponselmu bergetar. Ibu. Kamu mematikannya, karena nomor bisa dilacak.']], selesai: () => g.kabur() }) },
     { t: 'Belum' }] }),
