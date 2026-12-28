@@ -25,78 +25,78 @@ function bangku(a) { bangkuKecil(a, 0, -.05); bangkuKecil(a, .6, -.05); }
 
 /** Kejadian dari keresahan warga (kejadian_wni.json di rancangan cerita). Bentuknya sama dengan KEJADIAN_ACAK. */
 export const KEJADIAN_WNI = [
-  { id: 'cabai', nama: 'Harga cabai', tempat: 'pasar', jam: [6, 11], orang: [[1, -1.1, 0.3]], bangun: cabai, buka: 'Penjual menimbang cabai dengan timbangan emas. “Ini bukan gaya, Mas. Ini hitungan.”', pilih: [
-    { t: 'Beli seons', akibat: { uang: -12, makan: 10 }, siapa: 'layar', jawab: 'Dibungkus dua lapis. Yang satu untuk keamanan.', sebut: 'Bu Tini minta sebiji, untuk pajangan.' },
+  { id: 'cabai', nama: 'Harga cabai', tempat: 'pasar', jam: [6, 11], orang: [[1, -1.1, 0.3]], bangun: cabai, buka: 'Harga cabai naik tinggi sekali, sampai penjualnya menimbang pakai timbangan emas.', pilih: [
+    { t: 'Beli seons', akibat: { uang: -12, makan: 10 }, siapa: 'layar', jawab: 'Kamu beli seons cabai. Sedikit sekali, tapi mahal.', sebut: 'Harga cabai naik. Bu Tini sampai minta sebiji cabaimu.' },
     { t: 'Tawar', akibat: { uang: -7, makan: 6 }, jawab: 'Boleh kurang. Cabainya juga kurang.' }] },
   { id: 'paylater_beras', nama: 'Beras dicicil', tempat: 'toko', jam: [9, 20], orang: [[0, 0.9, -0.3]], bangun: beras, buka: 'Kasir menawarkan beras lima kilo dicicil dua belas bulan. Berasnya habis minggu depan.', pilih: [
-    { t: 'Cicil', akibat: { utang: ['Beras paylater', 95], makan: 60 }, jawab: 'Selamat, Kakak resmi berutang nasi.', sebut: 'Berasnya habis. Cicilannya masih sebelas.' },
-    { t: 'Bayar tunai sekilo', akibat: { uang: -15, makan: 20 }, jawab: 'Tunai? (kasirnya mencari laci uang)' }] },
-  { id: 'matel', nama: 'Dicegat penagih', tempat: 'Jalan Raya', jam: [9, 17], orang: [[2, 0.55, 0], [3, -0.6, 1.2], [3, 1.4, -1.2]], benda: 'motor', buka: 'Dua orang mencegat pengendara dan memegang kunci motornya. “Kami cuma menjalankan tugas.” Surat tugasnya fotokopi.', pilih: [
-    { t: 'Minta surat resminya', akibat: { menit: 15, baik: 2 }, siapa: 'layar', jawab: '(fotokopinya dibalik, ada daftar belanja)', sebut: 'Pengendara itu mentraktirmu kopi di pangkalan.' },
-    { t: 'Panggil warga', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Penagihnya tiba-tiba ingat ada janji lain.', sebut: 'Dua orang itu mencatat nomor motormu.' }],
-    lewat: 'Motor itu sudah tidak terlihat di pangkalan.' },
+    { t: 'Cicil', akibat: { utang: ['Beras paylater', 95], makan: 60 }, jawab: 'Selamat, Kakak resmi berutang nasi.', sebut: 'Berasnya sebentar lagi habis, tapi cicilannya masih sebelas bulan.' },
+    { t: 'Bayar tunai sekilo', akibat: { uang: -15, makan: 20 }, jawab: 'Bayar tunai? Wah, sudah jarang, Kak.' }] },
+  { id: 'matel', nama: 'Dicegat penagih', tempat: 'Jalan Raya', jam: [9, 17], orang: [[2, 0.55, 0], [3, -0.6, 1.2], [3, 1.4, -1.2]], benda: 'motor', buka: 'Dua orang mencegat pengendara dan memegang kunci motornya. “Kami cuma menjalankan tugas.” Surat tugasnya meragukan.', pilih: [
+    { t: 'Minta surat resminya', akibat: { menit: 15, baik: 2 }, siapa: 'layar', jawab: 'Mereka tidak punya surat resmi. Motornya batal ditarik, dan mereka pergi.', sebut: 'Pengendara itu mentraktirmu kopi di pangkalan.' },
+    { t: 'Panggil warga', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Warga berdatangan. Penagihnya takut, lalu pergi.', sebut: 'Dua penagih itu kesal padamu, dan mencatat nomor motormu.' }],
+    lewat: 'Motor orang itu diambil paksa oleh penagih.' },
   { id: 'teman_utang', nama: 'Teman yang berutang', tempat: 'kafe', jam: [15, 22], orang: [[3, -0.5, 1.2, 0.25, 10]], bangun: mejaKafe, buka: 'Temanmu yang pinjam Rp50 ribu bulan lalu sedang memesan kopi seharga Rp48 ribu.', pilih: [
-    { t: 'Tagih', akibat: { untung: [0.35, 50], kata: ['Dia membayar. Kopinya dibawa pulang, tidak jadi nongkrong.', 'Dia tidak membayar. Kopinya tetap diminum.'] }, jawab: 'Lho, itu utang? Kirain kenangan.', sebut: 'Dia menulis status tentang teman yang perhitungan.' },
+    { t: 'Tagih', akibat: { untung: [0.35, 50], kata: ['Dia membayar. Kopinya dibawa pulang, tidak jadi nongkrong.', 'Dia tidak membayar. Kopinya tetap diminum.'] }, jawab: 'Lho, itu utang? Kirain dikasih.', sebut: 'Dia menulis status tentang teman yang perhitungan.' },
     { t: 'Sindir halus', akibat: { untung: [0.15, 50], kata: ['Dia tertawa, lalu diam, lalu mengeluarkan uangnya.', 'Dia mengangguk setuju. Uangnya tidak keluar.'] }, jawab: 'Iya, sekarang semua mahal. (menyeruput)' },
-    { t: 'Ikhlaskan', akibat: { sehat: 1 }, siapa: 'layar', jawab: 'Rasanya ringan. Dompetmu juga.' }] },
-  { id: 'phk', nama: 'PHK lewat grup', tempat: 'halte', jam: [10, 17], orang: [[0, -0.2, 0, 0.1, 10]], bangun: kardus, buka: 'Seorang karyawan duduk memangku kardus berisi tanaman dan mug “Karyawan Teladan”. Dia baru dikeluarkan dari kantor dan dari grup.', pilih: [
-    { t: 'Duduk menemani', akibat: { menit: 20, baik: 2 }, jawab: 'Tanamannya titip, ya. Dia belum tahu.', sebut: 'Dia mulai berjualan kopi keliling. Gelas pertamamu gratis.' },
-    { t: 'Beri kontak lowongan', akibat: { menit: 5, baik: 1 }, jawab: 'Usia maksimal dua puluh tiga. Saya dua puluh tiga lebih dua belas.' }] },
+    { t: 'Ikhlaskan', akibat: { sehat: 1 }, siapa: 'layar', jawab: 'Kamu mengikhlaskan uangnya. Rasanya lega.' }] },
+  { id: 'phk', nama: 'PHK lewat grup', tempat: 'halte', jam: [10, 17], orang: [[0, -0.2, 0, 0.1, 10]], bangun: kardus, buka: 'Seorang karyawan duduk memangku kardus berisi tanaman dan mug “Karyawan Teladan”. Dia baru dipecat lewat pesan di grup kantor.', pilih: [
+    { t: 'Duduk menemani', akibat: { menit: 20, baik: 2 }, jawab: 'Makasih sudah ditemani, Mas. Saya bingung mau bilang apa ke istri.', sebut: 'Dia mulai berjualan kopi keliling. Gelas pertamamu gratis.' },
+    { t: 'Beri kontak lowongan', akibat: { menit: 5, baik: 1 }, jawab: 'Usia maksimal dua puluh tiga. Saya sudah tiga puluh lima, Mas. Tapi makasih.' }] },
   { id: 'chat_bos', nama: 'Pesan bos hari Minggu', tempat: 'kafe', jam: [9, 21], orang: [[2, -0.5, 1.2, 0.25, 10]], bangun: laptop, buka: 'Orang di meja sebelah membuka laptop di acara ulang tahun anaknya sendiri. Bosnya menulis: “Santai saja, asal malam ini.”', pilih: [
-    { t: 'Tepuk pundaknya', akibat: { menit: 5, baik: 1 }, jawab: '(menutup laptop) Lima menit. (membuka lagi) Sudah lima menit.', sebut: 'Bosnya mengirim jempol pukul dua pagi.' },
-    { t: 'Pindah meja', akibat: {}, siapa: 'layar', jawab: 'Lilinnya ditiup sambil rapat.' }] },
+    { t: 'Tepuk pundaknya', akibat: { menit: 5, baik: 1 }, jawab: '(menutup laptop) Iya, Mas. Kerjaan bisa nanti. Ini ulang tahun anak saya.', sebut: 'Bapak di kafe berhenti kerja sebentar untuk ulang tahun anaknya.' },
+    { t: 'Pindah meja', akibat: {}, siapa: 'layar', jawab: 'Anaknya meniup lilin sendirian, karena bapaknya masih kerja.' }] },
   { id: 'bis_tangan', nama: 'Penumpang yang terlalu dekat', tempat: 'halte', jam: [7, 20], orang: [[0, -0.5, 1.2], [2, -1.05, 1.2]], wajibPilih: true, buka: 'Di antrean bis, seorang lelaki terus merapat ke perempuan di depannya. Perempuan itu sudah dua kali bergeser.', pilih: [
     { t: 'Berdiri di antara mereka', akibat: { baik: 2 }, jawab: '(perempuan itu mengangguk pelan) Terima kasih.', sebut: 'Dia melapor, dan namamu ditulis sebagai saksi.' },
     { t: 'Tegur keras', akibat: { baik: 2 }, siapa: 'layar', jawab: '“Sempit, Mas.” Haltenya kosong separuh. Semua orang sekarang melihatnya.', sebut: 'Lelaki itu tidak naik bis jam itu lagi.' },
     { t: 'Panggil petugas', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Petugasnya datang dan mencatat ciri-cirinya. Kali ini cepat.' },
-    { t: 'Diam', akibat: { jejak: 1 }, siapa: 'layar', jawab: 'Kamu melihat ke arah lain. Dia melihat kamu melihat ke arah lain.', sebut: 'Perempuan itu berganti halte.' }] },
-  { id: 'galian', nama: 'Galian ketiga', tempat: 'Jalan Kenanga', jam: [8, 17], orang: [[2, 1.9, -0.6], [3, -2.1, 0.6]], bangun: galian, buka: 'Jalan yang sama digali untuk ketiga kalinya bulan ini. Pipa, kabel, lalu mencari alat yang tertinggal di galian kedua.', pilih: [
-    { t: 'Tanya kapan selesai', akibat: { menit: 5 }, jawab: 'Minggu depan, Mas. Minggu depannya digali dinas lain.' },
-    { t: 'Pasang ranting penanda', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Rantingnya sekarang rambu paling jelas di jalan itu.', sebut: 'Rantingmu difoto dan masuk laporan sebagai pagar pengaman.' }] },
+    { t: 'Diam', akibat: { jejak: 1 }, siapa: 'layar', jawab: 'Kamu pura-pura tidak melihat. Perempuan itu tahu kamu melihatnya, tapi diam saja.', sebut: 'Perempuan di antrean bis tidak ada yang menolong. Sekarang dia takut menunggu di halte itu.' }] },
+  { id: 'galian', nama: 'Galian ketiga', tempat: 'Jalan Kenanga', jam: [8, 17], orang: [[2, 1.9, -0.6], [3, -2.1, 0.6]], bangun: galian, buka: 'Jalan yang sama digali untuk ketiga kalinya bulan ini. Pertama untuk pipa, lalu kabel, lalu untuk mencari alat yang tertinggal.', pilih: [
+    { t: 'Tanya kapan selesai', akibat: { menit: 5 }, jawab: 'Minggu depan selesai, Mas. Tapi habis itu digali lagi sama dinas lain.' },
+    { t: 'Pasang ranting penanda', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Sekarang pengendara bisa melihat lubangnya dari jauh.', sebut: 'Kamu memasang tanda di jalan yang digali, supaya tidak ada yang jatuh.' }] },
   { id: 'trotoar', nama: 'Trotoar serbaguna', tempat: 'Jalan Raya', jam: [16, 20], orang: [[1, 1.5, -0.8], [2, -1.5, 0.4]], bangun: trotoar, buka: 'Trotoarnya dipakai motor, tukang martabak, dan tiang listrik. Pejalan kaki berjalan di jalan raya.', pilih: [
     { t: 'Berdiri menghalangi motor', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: '“Trotoar punya siapa?” tanya pengendaranya, dengan sungguh-sungguh.', sebut: 'Dua pejalan kaki ikut berdiri di sebelahmu.' },
-    { t: 'Beli martabak', akibat: { uang: -15, makan: 35 }, jawab: 'Pindah, Mas? Ke mana? Yang beli jalannya di sini.' }] },
+    { t: 'Beli martabak', akibat: { uang: -15, makan: 35 }, jawab: 'Saya mau pindah ke mana lagi, Mas? Yang beli lewatnya di sini.' }] },
   { id: 'bantaran', nama: 'Surat pengosongan', tempat: 'kali', jam: [8, 17], orang: [[1, -1, 0.3], [2, 1.4, -0.5], [0, 2, -0.9]], bangun: bantaran, siapa: 'layar', buka: 'Surat pengosongan ditempel di dua belas rumah panggung. Batas waktunya kemarin. Suratnya baru datang tadi.', pilih: [
-    { t: 'Bantu tulis surat keberatan', akibat: { menit: 45, baik: 3 }, jawab: 'Dua belas cap jempol, satu tanda tangan.', sebut: 'Suratnya diterima. Batas waktunya mundur dua minggu.' },
-    { t: 'Bantu angkut barang', akibat: { menit: 30, lelah: 14, baik: 2 }, jawab: 'Yang pertama diangkat foto keluarga. Yang terakhir jam dinding, masih jalan.' }],
-    lewat: 'Satu rumah sudah tinggal tiangnya.' },
+    { t: 'Bantu tulis surat keberatan', akibat: { menit: 45, baik: 3 }, jawab: 'Dua belas keluarga ikut menandatangani suratnya. Makasih, Mas.', sebut: 'Surat keberatan warga kali diterima. Mereka boleh tinggal dua minggu lagi.' },
+    { t: 'Bantu angkut barang', akibat: { menit: 30, lelah: 14, baik: 2 }, jawab: 'Kamu membantu mereka mengangkut barang ke tempat yang aman.' }],
+    lewat: 'Satu rumah di tepi kali sudah dibongkar.' },
   { id: 'air_mati', nama: 'Keran berbunyi angin', tempat: 'gang', jam: [5, 9], orang: [[1, -0.2, 0.5]], bangun: jeriken, siapa: 'kakek', buka: 'Air mati sejak subuh. Kerannya mengeluarkan angin, dan meterannya tetap berputar.', pilih: [
-    { t: 'Beli air jeriken', akibat: { uang: -8 }, siapa: 'layar', jawab: 'Penjualnya paham jadwal air mati lebih dulu daripada warga.' },
-    { t: 'Antar air ke Kakek Darmo', akibat: { uang: -8, lelah: 6, baik: 2 }, jawab: 'Taruh di situ. Jangan bilang siapa-siapa saya terharu.', sebut: 'Tagihan airnya tetap datang. Ada denda karena boros.' }] },
+    { t: 'Beli air jeriken', akibat: { uang: -8 }, siapa: 'layar', jawab: 'Sekarang kamu punya air untuk hari ini.' },
+    { t: 'Antar air ke Kakek Darmo', akibat: { uang: -8, lelah: 6, baik: 2 }, jawab: 'Taruh di situ, Nak. Makasih, ya. Saya enggak kuat angkat sendiri.', sebut: 'Air di gang mati, tapi tagihannya tetap datang.' }] },
   { id: 'rob', nama: 'Banjir tanpa hujan', tempat: 'kali', jam: [5, 8], orang: [[2, -1, 0.2]], bangun: rob, siapa: 'ucup', buka: 'Langit cerah, jalan terendam. Seorang bocah berangkat sekolah dengan sepatu di kepala.', pilih: [
     { t: 'Gendong menyeberang', akibat: { menit: 10, lelah: 8, baik: 2 }, jawab: 'Abang pelan-pelan, PR saya di saku.', sebut: 'PR-nya selamat. Nilainya tidak.' },
-    { t: 'Tunggu surut', akibat: { menit: 60 }, siapa: 'layar', jawab: 'Bapak di sebelahmu hafal jadwal lautnya, bukan jadwal bisnya.' }] },
+    { t: 'Tunggu surut', akibat: { menit: 60 }, siapa: 'layar', jawab: 'Satu jam kemudian air lautnya surut, dan jalannya bisa dilewati.' }] },
   { id: 'udara', nama: 'Papan kualitas udara', tempat: 'Jalan Raya', jam: [6, 10], orang: [[1, 1.2, -0.4]], bangun: udara, buka: 'Papan kualitas udara menampilkan wajah tersenyum. Tulisannya: “Sensor dalam perbaikan”.', pilih: [
-    { t: 'Beli masker', akibat: { uang: -5 }, jawab: 'Dua lapis, Mas? Tergantung mau lihat atau mau napas.' },
-    { t: 'Hirup saja', akibat: { lelah: 6 }, siapa: 'layar', jawab: 'Rasanya seperti kenalpot dengan catatan akhir sate.', sebut: 'Kamu batuk di depan pelanggan pertama.' }] },
+    { t: 'Beli masker', akibat: { uang: -5 }, jawab: 'Pakai yang dua lapis saja, Mas. Udaranya lagi jelek sekali.' },
+    { t: 'Hirup saja', akibat: { lelah: 6 }, siapa: 'layar', jawab: 'Udaranya bau asap knalpot. Dadamu sesak.', sebut: 'Kamu batuk di depan pelanggan pertama.' }] },
   { id: 'sampah', nama: 'Dilarang buang sampah', tempat: 'pasar', jam: [5, 9], orang: [[2, -1.4, 0.4], [1, 1.5, -0.4]], bangun: sampah, buka: 'Tulisan “DILARANG BUANG SAMPAH DI SINI” sudah tertutup sampah sampai huruf terakhir.', pilih: [
-    { t: 'Ikut kerja bakti', akibat: { menit: 40, lelah: 12, baik: 2 }, siapa: 'layar', jawab: 'Di dasar tumpukan ada papan larangan yang lebih tua.', sebut: 'Tempat itu bersih. Dua hari.' },
-    { t: 'Kumpulkan yang bisa dijual', akibat: { menit: 30, lelah: 8, uang: 18 }, siapa: 'layar', jawab: 'Botolnya laku. Seorang pemulung melihatmu, lalu berjalan ke tempat lain.' }] },
+    { t: 'Ikut kerja bakti', akibat: { menit: 40, lelah: 12, baik: 2 }, siapa: 'layar', jawab: 'Kamu dan warga membersihkan tumpukan sampahnya.', sebut: 'Tempat sampah liar di pasar sudah bersih, setidaknya sampai lusa.' },
+    { t: 'Kumpulkan yang bisa dijual', akibat: { menit: 30, lelah: 8, uang: 18 }, siapa: 'layar', jawab: 'Botolnya laku. Tapi seorang pemulung jadi tidak kebagian.' }] },
   { id: 'desil', nama: 'Terlalu kaya untuk miskin', tempat: 'layanan', jam: [8, 14], orang: [[1, 0, 0.1]], siapa: 'sum', buka: 'Mbak Sum ditolak bantuan karena datanya menulis dia punya kulkas. Kulkasnya rusak, dipakai jadi lemari.', pilih: [
-    { t: 'Bantu urus sanggahan', akibat: { menit: 60, baik: 3 }, jawab: 'Bawa surat keterangan kulkas tidak dingin, dari RT.', sebut: 'Tim survei datang memeriksa kulkasnya. Mereka sempat menaruh minum.' },
-    { t: 'Foto kulkasnya', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Isinya baju sekolah, disusun menurut hari.' }],
-    lewat: 'Mbak Sum mengambil cucian dua rumah lagi.' },
+    { t: 'Bantu urus sanggahan', akibat: { menit: 60, baik: 3 }, jawab: 'Kita minta surat dari Pak RT, ya, kalau kulkasnya memang rusak.', sebut: 'Petugas datang memeriksa kulkas Mbak Sum. Bantuannya sedang diproses lagi.' },
+    { t: 'Foto kulkasnya', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Fotonya jadi bukti kulkas itu cuma dipakai menyimpan baju.' }],
+    lewat: 'Mbak Sum tidak dapat bantuan, jadi dia harus mencuci lebih banyak.' },
   { id: 'zonasi', nama: 'Mengukur jarak ke sekolah', tempat: 'sekolah', jam: [7, 12], orang: [[2, -0.8, 1.2]], bangun: meteran, buka: 'Seorang bapak mengukur jarak rumahnya ke sekolah dengan meteran jahit. Kurang empat meter untuk diterima.', pilih: [
-    { t: 'Bantu ukur ulang', akibat: { menit: 20, baik: 1 }, siapa: 'layar', jawab: 'Lewat jendela belakang ternyata lebih dekat enam meter.', sebut: 'Anaknya diterima. Alamatnya sekarang jendela belakang.' },
-    { t: 'Tawarkan alamatmu', akibat: { jejak: 1, uang: 50 }, jawab: 'Selamat, anak saya sekarang satu kos dengan Mas.', sebut: 'Tujuh anak terdaftar di kamar tiga.' }] },
-  { id: 'aduan', nama: 'Aduan selesai', tempat: 'layanan', jam: [8, 14], orang: [[0, -1, 0.5]], bangun: aduan, siapa: 'petugas', buka: 'Laporan lubang jalan berstatus SELESAI. Fotonya mulus, dan bayangan pohonnya jatuh ke arah matahari.', pilih: [
-    { t: 'Foto lubang aslinya', akibat: { menit: 30, baik: 2 }, siapa: 'layar', jawab: 'Laporannya dibuka lagi. Statusnya sekarang: SELESAI DUA KALI.', sebut: 'Lubangnya ditambal. Yang di sebelahnya tidak dilaporkan.' },
+    { t: 'Bantu ukur ulang', akibat: { menit: 20, baik: 1 }, siapa: 'layar', jawab: 'Lewat jendela belakang ternyata lebih dekat enam meter.', sebut: 'Anak bapak itu diterima di sekolah berkat ukuran barumu.' },
+    { t: 'Tawarkan alamatmu', akibat: { jejak: 1, uang: 50 }, jawab: 'Makasih, Mas. Alamat anak saya sekarang di kos Mas. Ini uangnya.', sebut: 'Alamat kamarmu dipakai anak orang untuk mendaftar sekolah.' }] },
+  { id: 'aduan', nama: 'Aduan selesai', tempat: 'layanan', jam: [8, 14], orang: [[0, -1, 0.5]], bangun: aduan, siapa: 'petugas', buka: 'Laporan lubang jalan berstatus SELESAI. Fotonya mulus, tapi jelas hasil editan. Lubangnya masih ada.', pilih: [
+    { t: 'Foto lubang aslinya', akibat: { menit: 30, baik: 2 }, siapa: 'layar', jawab: 'Laporannya dibuka lagi, dan petugas berjanji memperbaiki lubangnya.', sebut: 'Lubang jalan yang kamu laporkan akhirnya ditambal.' },
     { t: 'Beri bintang satu', akibat: { menit: 5 }, jawab: 'Terima kasih atas bintangnya.' }] },
-  { id: 'proposal', nama: 'Proposal keamanan', tempat: 'pasar', jam: [9, 15], orang: [[2, -0.8, 0.2], [3, 0, 0], [3, 0.8, -0.2]], bangun: proposal, buka: 'Tiga orang berseragam loreng tanpa nama membagikan proposal acara ke pedagang. Acaranya: menjaga keamanan dari orang yang tidak menerima proposal.', pilih: [
-    { t: 'Bayar bagianmu', akibat: { uang: -20 }, jawab: 'Dapat stiker. Berlaku satu minggu.', sebut: 'Minggu depan stikernya ganti warna.' },
-    { t: 'Tanya acaranya di mana', akibat: { baik: 1 }, jawab: 'Di sini. Sekarang. (pedagang lain mulai ikut bertanya)', sebut: 'Rompal menanyakan namamu.' },
-    { t: 'Ajak pedagang menolak', akibat: { menit: 20, baik: 2 }, jawab: 'Kalau semua menolak, yang ditandai semua. Capek juga menandainya.', sebut: 'Lapak-lapak itu buka tanpa stiker.' }] },
+  { id: 'proposal', nama: 'Proposal keamanan', tempat: 'pasar', jam: [9, 15], orang: [[2, -0.8, 0.2], [3, 0, 0], [3, 0.8, -0.2]], bangun: proposal, buka: 'Tiga orang berseragam loreng tanpa nama membagikan proposal acara ke pedagang. Pedagang harus membayar uang keamanan. Kalau tidak, dagangannya diganggu.', pilih: [
+    { t: 'Bayar bagianmu', akibat: { uang: -20 }, jawab: 'Dapat stiker. Berlaku satu minggu.', sebut: 'Minggu depan mereka akan minta uang keamanan lagi.' },
+    { t: 'Tanya acaranya di mana', akibat: { baik: 1 }, jawab: 'Di sini. Sekarang. (pedagang lain mulai ikut bertanya)', sebut: 'Bang Rompal mulai menanyakan namamu, karena kamu bertanya soal uang keamanan.' },
+    { t: 'Ajak pedagang menolak', akibat: { menit: 20, baik: 2 }, jawab: 'Kalau semua pedagang menolak, mereka enggak bisa apa-apa. Ayo!', sebut: 'Pedagang pasar kompak menolak bayar uang keamanan.' }] },
   { id: 'padel', nama: 'Lapangan padel', tempat: 'Jalan Kamboja', jam: [18, 23], orang: [[1, -1.9, 0.4], [0, 1.9, -0.4]], bangun: padel, buka: 'Lapangan padel baru di tengah rumah warga. Bolanya berbunyi sampai jam sebelas malam, dan bayi tetangga sudah hafal skornya.', pilih: [
-    { t: 'Tanda tangan petisi', akibat: { menit: 5, baik: 1 }, siapa: 'layar', jawab: 'Tanda tangan ke-41. Pemiliknya mengundang semua main gratis satu jam.', sebut: 'Jam mainnya dibatasi sampai pukul delapan. Pada hari kerja.' },
-    { t: 'Jadi pemungut bola', akibat: { menit: 60, lelah: 10, uang: 35 }, siapa: 'layar', jawab: 'Tipnya lebih besar dari upah pagimu.', sebut: 'Tetanggamu melihatmu dari jendela.' }] },
+    { t: 'Tanda tangan petisi', akibat: { menit: 5, baik: 1 }, siapa: 'layar', jawab: 'Tanda tangan ke-41. Pemiliknya mengundang semua main gratis satu jam.', sebut: 'Berkat petisi warga, lapangan padel sekarang tutup jam delapan malam.' },
+    { t: 'Jadi pemungut bola', akibat: { menit: 60, lelah: 10, uang: 35 }, siapa: 'layar', jawab: 'Kamu mengambilkan bola selama satu jam. Bayarannya lumayan.', sebut: 'Tetangga yang terganggu lapangan padel melihatmu bekerja di sana.' }] },
   { id: 'batin', nama: 'Yang tidak nongkrong lagi', tempat: 'masjid', jam: [19, 22], orang: [[2, 0, 0, 0, 10]], bangun: bangku, buka: 'Seorang bapak yang biasanya paling ramai di pangkalan duduk sendirian. “Enggak apa-apa,” katanya, sebelum kamu bertanya.', pilih: [
     { t: 'Duduk, tidak usah bertanya', akibat: { menit: 30, baik: 2, sehat: 1 }, siapa: 'layar', jawab: 'Lama tidak ada yang bicara. Lalu dia cerita sedikit.', sebut: 'Dia datang ke pangkalan lagi, belum bercanda, tetapi datang.' },
-    { t: 'Ajak ke puskesmas besok', akibat: { menit: 10, baik: 2 }, jawab: 'Buat yang begini ada juga dokternya? (menyimpan nomornya)', sebut: 'Bidan Lastri bilang dia datang.' }] },
+    { t: 'Ajak ke puskesmas besok', akibat: { menit: 10, baik: 2 }, jawab: 'Memangnya sedih begini bisa diobati di puskesmas? (menyimpan nomornya) Makasih, Mas.', sebut: 'Bidan Lastri bilang dia datang.' }] },
   { id: 'kapan_nikah', nama: 'Kapan nikah', tempat: 'gang', jam: [9, 20], orang: [[1, 0, 0]], buka: 'Seorang tante yang belum pernah kamu temui memegang tanganmu. “Kapan nikah?”', pilih: [
     { t: 'Senyum', akibat: {}, jawab: 'Senyum itu artinya sudah ada. Siapa namanya?', sebut: 'Seluruh gang tahu kamu akan menikah bulan depan.' },
     { t: '“Kapan Tante berhenti tanya?”', akibat: { baik: -1 }, jawab: 'Berani, ya. Saya suka. Saya punya keponakan.' },
     { t: 'Sebut harga gedung', akibat: { baik: 1 }, jawab: '(duduk) Segitu? Untuk sehari? Sudah, kamu sendiri saja dulu.' }] },
-  { id: 'bis_penuh', nama: 'Bis jam tujuh', tempat: 'terminal', jam: [6.5, 9], orang: [[2, -0.9, 0.3], [3, -0.3, -0.2], [0, 0.4, 0.2], [1, 1, -0.3]], siapa: 'kernet', buka: 'Bisnya penuh. Kernet mendorong penumpang terakhir dengan lutut dan doa.', pilih: [
-    { t: 'Ikut masuk', akibat: { uang: -4, lelah: 8 }, siapa: 'layar', jawab: 'Kamu tidak perlu pegangan. Tidak ada tempat untuk jatuh.', sebut: 'Ada jejak sepatu orang lain di punggungmu.' },
-    { t: 'Tunggu yang berikutnya', akibat: { menit: 25 }, siapa: 'layar', jawab: 'Yang berikutnya sama, ditambah orang-orang yang menunggu yang berikutnya.' }] },
+  { id: 'bis_penuh', nama: 'Bis jam tujuh', tempat: 'terminal', jam: [6.5, 9], orang: [[2, -0.9, 0.3], [3, -0.3, -0.2], [0, 0.4, 0.2], [1, 1, -0.3]], siapa: 'kernet', buka: 'Bisnya penuh sesak. Kernet mendorong penumpang terakhir supaya pintunya bisa ditutup.', pilih: [
+    { t: 'Ikut masuk', akibat: { uang: -4, lelah: 8 }, siapa: 'layar', jawab: 'Kamu berdesakan sepanjang jalan, sampai susah bergerak.', sebut: 'Bajumu kotor karena berdesakan di bis pagi.' },
+    { t: 'Tunggu yang berikutnya', akibat: { menit: 25 }, siapa: 'layar', jawab: 'Bis berikutnya sama penuhnya.' }] },
 ];

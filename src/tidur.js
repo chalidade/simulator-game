@@ -8,7 +8,7 @@ export function yangHilang(g) {
   const s = g.s, k = ceritaBerikut(s.hari - 1), hariIni = k?.hari === s.hari && !s.cerita.q?.[k.id] ? k : null, c = tujuanCerita(g);
   return [
     hariIni?.titik && !hariIni.malam ? `Cerita hari ini belum kamu jawab. ${hariIni.tujuan}. Kalau dilewati, kamu dianggap diam.` : !hariIni && c && s.hari < 8 && `Cerita hari ini belum selesai. ${c}.`,
-    hariIni?.malam && 'Ada yang akan membangunkanmu nanti malam. Yang itu tidak bisa ditiduri.',
+    hariIni?.malam && 'Nanti malam ada kejadian penting. Kamu tetap akan dibangunkan.',
     harusMasuk(s) && 'Kantormu menunggu. Tidak masuk berarti surat peringatan.',
     s.sewa.status === 'jalan' && `Sewa ${rp(g.sisaSewa())} jatuh tempo malam ini. Kalau dilewati, jadi utang.`,
     (s.motor.ada || s.sewaan) && 'Kendaraan orang masih padamu. Ada dendanya.',

@@ -13,51 +13,51 @@ import { DATAR, TEGAK, keJalan, lokasi, tinggi } from './peta.js';
  */
 export const KEJADIAN_ACAK = [
   { id: 'mogok', nama: 'Motor mogok', tempat: 'Jalan Melati', jam: [7, 19], orang: [[2, 0, 0]], benda: 'motor', buka: 'Seorang bapak mendorong motor. Anaknya duduk di jok, menikmati.', pilih: [
-    { t: 'Bantu dorong ke SPBU', akibat: { menit: 25, lelah: 10, baik: 1 }, jawab: 'Terima kasih, Mas. (ke anaknya) Turun. Kita sudah sampai dari tadi.', sebut: 'Seorang bapak menyimpan nomormu: “Mas Dorong”.' },
-    { t: 'Beri uang bensin', akibat: { uang: -10, baik: 1 }, jawab: 'Sepuluh ribu? Ini cukup sampai rumah. Kalau turunannya banyak.', sebut: 'Seorang anak melambai tiap melihat jaket hitam.' }] },
+    { t: 'Bantu dorong ke SPBU', akibat: { menit: 25, lelah: 10, baik: 1 }, jawab: 'Terima kasih banyak, Mas. (ke anaknya) Bilang makasih sama Masnya.', sebut: 'Bapak yang motornya mogok menyimpan nomormu dengan nama “Mas Dorong”.' },
+    { t: 'Beri uang bensin', akibat: { uang: -10, baik: 1 }, jawab: 'Sepuluh ribu? Ini cukup sampai rumah. Kalau turunannya banyak.', sebut: 'Bapak yang motornya mogok sampai rumah berkat uang bensinmu.' }] },
   { id: 'copet', nama: 'Tangan di tas orang', tempat: 'halte', jam: [7, 20], orang: [[1, -.5, 0], [3, .5, 0]], buka: 'Tangan seorang pemuda masuk ke tas ibu di depanmu.', pilih: [
     { t: 'Teriak', akibat: { baik: 1 }, jawab: 'Copet! Mana copet? (semua orang memegang dompetnya sendiri) Dia lari!', sebut: 'Seorang copet sekarang hafal wajahmu.' },
-    { t: 'Senggol ibunya pelan', akibat: { baik: 1 }, jawab: '(ibunya menarik tasnya) Eh, maaf, Mas. Saya yang salah berdiri.', sebut: 'Seorang ibu titip salam lewat Bu Tini. Dia tidak tahu salam untuk apa.' }],
-    lewat: 'Seorang ibu menangis di halte. Kamu tahu kenapa.' },
+    { t: 'Senggol ibunya pelan', akibat: { baik: 1 }, jawab: '(ibunya menarik tasnya) Eh, maaf, Mas. Saya yang salah berdiri.', sebut: 'Tas seorang ibu selamat dari copet, dan dia tidak sadar kamu yang menolong.' }],
+    lewat: 'Dompet ibu itu hilang dicopet. Kamu tadi melihatnya, tapi diam saja.' },
   { id: 'hajatan', nama: 'Hajatan', tempat: 'Jalan Kenanga', jam: [9, 22], orang: [[1, -1.4, 0], [0, .2, .4], [2, 1.5, -.4]], benda: 'tenda', buka: 'Tenda biru di pinggir jalan. Organ tunggal sedang cek suara, sudah dua jam.', pilih: [
-    { t: 'Mampir, isi amplop', akibat: { menit: 30, uang: -20, makan: 38, baik: 1 }, jawab: 'Silakan, silakan! Teman pengantin pria? Oh, wanita? Oh, bukan dua-duanya? Silakan!', sebut: 'Kamu masuk di foto keluarga orang.' },
-    { t: 'Mampir, amplopnya kosong', akibat: { menit: 30, makan: 38, ketahuan: [.4, -1], jejak: 1 }, jawab: 'Silakan! (amplopmu ditimbang dengan dua jari)', sebut: 'Amplopnya ternyata bernomor.' }] },
+    { t: 'Mampir, isi amplop', akibat: { menit: 30, uang: -20, makan: 38, baik: 1 }, jawab: 'Silakan, silakan! Teman pengantin pria? Oh, wanita? Oh, bukan dua-duanya? Silakan!', sebut: 'Kamu ikut difoto di hajatan orang yang tidak kamu kenal.' },
+    { t: 'Mampir, amplopnya kosong', akibat: { menit: 30, makan: 38, ketahuan: [.4, -1], jejak: 1 }, jawab: 'Silakan! (amplopmu ditimbang dengan dua jari)', sebut: 'Yang punya hajatan tahu amplopmu kosong.' }] },
   { id: 'razia', nama: 'Razia surat', tempat: 'Jalan Raya', jam: [8, 17], berkendara: true, orang: [['polisi', -.8, 0]], benda: 'kerucut', siapa: 'polisi', buka: 'Polisi memberi tanda berhenti dengan sangat sopan.', pilih: [
-    { t: 'Tunjukkan surat', akibat: { surat: true, menit: 5 }, jawab: 'Lengkap. Jarang ini. (memotret surat-suratmu) Buat contoh.' },
-    { t: 'Damai di tempat', akibat: { uang: -50, jejak: 1 }, jawab: 'Lho, kok tahu? Hati-hati di jalan. Besok saya di sini juga.', sebut: 'Petugas razia yang sama akan menunggumu lagi.' },
+    { t: 'Tunjukkan surat', akibat: { surat: true, menit: 5 }, jawab: 'Suratnya lengkap. Silakan jalan lagi, Mas.' },
+    { t: 'Damai di tempat', akibat: { uang: -50, jejak: 1 }, jawab: 'Lho, kok tahu? Hati-hati di jalan. Besok saya di sini juga.', sebut: 'Kamu menyuap polisi waktu razia. Besok dia bisa minta lagi.' },
     { t: 'Putar balik', akibat: { level: 2, kejar: true }, jawab: '(meniup peluit, lalu mencari motornya)' }] },
-  { id: 'kucing', nama: 'Pak Lurah hilang', tempat: 'gang', jam: [6, 21], orang: [[1, -.4, 1.2]], buka: 'Seluruh gang mencari kucing oranye bernama Pak Lurah. Rapat RT kalah ramai.', pilih: [
+  { id: 'kucing', nama: 'Pak Lurah hilang', tempat: 'gang', jam: [6, 21], orang: [[1, -.4, 1.2]], buka: 'Warga gang mencari kucing oranye yang hilang. Namanya Pak Lurah.', pilih: [
     { t: 'Ikut cari', akibat: { menit: 25, lelah: 4, baik: 1 }, jawab: 'Ketemu! Di atap! Turunnya bagaimana? Dia yang tahu, kita tunggu saja.', sebut: 'Pak Lurah tidur di depan kamarmu.' },
-    { t: 'Bilang sudah ketemu', akibat: { jejak: 1 }, jawab: 'Alhamdulillah! Bubar, bubar! (tidak ada yang bertanya di mana)', sebut: 'Pak Lurah pulang sendiri, dan menatapmu lama.' }] },
+    { t: 'Bilang sudah ketemu', akibat: { jejak: 1 }, jawab: 'Alhamdulillah! Bubar, bubar! (tidak ada yang bertanya di mana)', sebut: 'Kucing Pak Lurah pulang sendiri. Warga tahu kamu berbohong waktu bilang sudah ketemu.' }] },
   { id: 'dompet', nama: 'Dompet jatuh', tempat: 'Jalan Raya', jam: [6, 22], orang: [], benda: 'dompet', siapa: 'layar', buka: 'Dompet tebal. Isinya Rp180 ribu dan 14 kartu diskon.', pilih: [
-    { t: 'Antar ke alamat di KTP', akibat: { menit: 35, lelah: 4, uang: 20, baik: 1 }, jawab: 'Pemiliknya menghitung kartu diskonnya dulu. Lengkap. Kamu diberi dua puluh ribu.', sebut: 'Seorang pemilik dompet jadi langgananmu.' },
-    { t: 'Ambil uangnya', akibat: { uang: 180, jejak: 1 }, jawab: 'Kartu diskonnya kamu taruh lagi di trotoar. Tidak ada yang mau.', sebut: 'Pemilik dompet itu bertanya di warung, di sebelahmu.' },
-    { t: 'Titip ke pos ronda', akibat: { menit: 10 }, jawab: 'Hansipnya mencatat: “satu dompet, tebal”. Lalu menatapmu, lalu dompetnya, lalu kamu.', sebut: 'Uang di dompet itu tinggal separuh. Kartu diskonnya utuh.' }] },
-  { id: 'jatuh', nama: 'Kakek tersandung', tempat: 'puskesmas', jam: [8, 12], orang: [[2, 0, 0]], buka: 'Seorang kakek berpegangan pada pagar, memegang lutut dan harga dirinya.', pilih: [
-    { t: 'Antar masuk', akibat: { menit: 20, baik: 1 }, jawab: 'Saya enggak jatuh, ya. Saya duduknya mendadak.', sebut: 'Seorang kakek menyimpankan nomor antrean untukmu.' },
+    { t: 'Antar ke alamat di KTP', akibat: { menit: 35, lelah: 4, uang: 20, baik: 1 }, jawab: 'Pemiliknya menghitung kartu diskonnya dulu. Lengkap. Kamu diberi dua puluh ribu.', sebut: 'Kamu mengembalikan dompet orang, dan dia berterima kasih.' },
+    { t: 'Ambil uangnya', akibat: { uang: 180, jejak: 1 }, jawab: 'Uangnya kamu ambil. Dompet dan kartunya kamu tinggal di trotoar.', sebut: 'Pemilik dompet itu mencari uangnya di warung. Kamu duduk di sebelahnya.' },
+    { t: 'Titip ke pos ronda', akibat: { menit: 10 }, jawab: 'Dompetnya kamu titipkan ke hansip. Dia berjanji mencari pemiliknya.', sebut: 'Dompet itu sampai ke pemiliknya, tapi uangnya tinggal separuh. Hansip pura-pura tidak tahu.' }] },
+  { id: 'jatuh', nama: 'Kakek tersandung', tempat: 'puskesmas', jam: [8, 12], orang: [[2, 0, 0]], buka: 'Seorang kakek jatuh di depan puskesmas. Dia berpegangan pada pagar sambil menahan sakit lututnya.', pilih: [
+    { t: 'Antar masuk', akibat: { menit: 20, baik: 1 }, jawab: 'Saya enggak jatuh, ya. Saya duduknya mendadak.', sebut: 'Kakek yang jatuh sudah diobati, dan menanyakan namamu.' },
     { t: 'Panggil petugas', akibat: { menit: 5 }, jawab: 'Petugasnya datang. Setelah istirahat. Kakeknya sudah di dalam sendiri.' }] },
   { id: 'sales', nama: 'Sales alat pijat', tempat: 'terminal', jam: [10, 20], orang: [[3, 0, 0]], benda: 'meja', buka: '“Coba dulu, Mas. Gratis.” Tanganmu sudah dipegang.', pilih: [
     { t: 'Coba', akibat: { menit: 15, sehat: 1, uang: -35 }, jawab: 'Enak, kan? Pijatnya gratis. Yang bayar berhentinya, tiga puluh lima ribu.' },
     { t: 'Lari', akibat: { lelah: 5 }, jawab: 'Mas! Mas! Garansinya seumur hidup, Mas! Seumur hidup alatnya!', sebut: 'Seorang sales masih ingat wajahmu.' }] },
   { id: 'taruhan', nama: 'Catur hansip', tempat: 'gang', jam: [20, 23.5], orang: [['hansip', -.7, 1.57], ['hansip', .7, -1.57]], siapa: 'hansip', benda: 'papan', buka: 'Dua hansip bermain catur. Yang kalah keliling.', pilih: [
     { t: 'Main, taruhan sepuluh ribu', akibat: { menit: 30, uang: -10, untung: [.45, 20], hansip: true }, jawab: 'Menang kalah biasa. Yang penting ada yang keliling, dan bukan saya.', sebut: 'Hansip menyapamu dengan nama.' },
-    { t: 'Menonton', akibat: { menit: 20 }, jawab: 'Bang Rompal itu lewat jam segini terus. Bukunya disetor sebelum jam dua belas. Eh, kudanya mana?', sebut: 'Kamu tahu jam berapa buku Bang Rompal disetor.' }] },
+    { t: 'Menonton', akibat: { menit: 20 }, jawab: 'Bang Rompal selalu lewat jam segini. Buku utangnya dia setor ke bosnya sebelum jam dua belas malam. Eh, kudanya mana?', sebut: 'Kata hansip, Bang Rompal menyetor buku utangnya ke bosnya sebelum tengah malam.' }] },
   { id: 'hujan', nama: 'Hujan, neduh dulu', tempat: 'Jalan Raya', jam: [12, 20], orang: [[0, -1, 0], [2, .1, .2], [3, 1.1, -.2]], benda: 'terpal', buka: 'Hujan. Semua orang berteduh di satu terpal, termasuk yang punya payung.', pilih: [
-    { t: 'Ikut neduh', akibat: { menit: 20 }, jawab: 'Katanya loket nomor sembilan itu orangnya ada, Mas. Cuma kursinya yang buka.' },
+    { t: 'Ikut neduh', akibat: { menit: 20 }, jawab: 'Katanya loket di Layanan warga itu buka, Mas. Tapi petugasnya jarang ada.' },
     { t: 'Terobos', akibat: { sehat: -1, basah: true }, jawab: 'Yang sakit nanti jangan nyalahin hujannya, ya!' }] },
-  { id: 'syuting', nama: 'Bikin konten', tempat: 'pasar', jam: [10, 17], orang: [[3, -.8, .5], [0, .8, -.7]], benda: 'kamera', buka: 'Seorang pemuda memberi uang seratus ribu ke pemulung, lalu memintanya kembali karena kameranya belum menyala.', pilih: [
+  { id: 'syuting', nama: 'Bikin konten', tempat: 'pasar', jam: [10, 17], orang: [[3, -.8, .5], [0, .8, -.7]], benda: 'kamera', buka: 'Seorang pembuat video memberi pemulung seratus ribu, lalu memintanya lagi karena kameranya belum menyala.', pilih: [
     { t: 'Suruh ulang, uangnya jangan diambil lagi', akibat: { menit: 15, baik: 1 }, jawab: 'Oke, oke. Tapi Masnya minggir, ya. Mukanya kurang haru.', sebut: 'Videonya viral. Wajahmu diburamkan.' },
-    { t: 'Ikut jadi pemulung', akibat: { menit: 30, uang: 30, jejak: 1 }, jawab: 'Nah, pas. Nunduk dikit. Jangan senyum, ini konten sedih.', sebut: 'Ibu menonton video itu dua kali, lalu tidak jadi menelepon.' }] },
-  { id: 'survei', nama: 'Survei kebahagiaan', tempat: 'layanan', jam: [9, 14], orang: [[0, 0, 0]], benda: 'meja', buka: '“Dari satu sampai lima, seberapa puas Bapak? Tiga, dua, dan satu sedang rusak.”', pilih: [
-    { t: '“Lima.”', akibat: { menit: 5 }, jawab: 'Terima kasih! Ini pulpennya. Tintanya menyusul.', sebut: 'Tingkat kepuasan warga tercatat seratus persen.' },
-    { t: '“Gunanya apa?”', akibat: { menit: 10, baik: 1 }, jawab: '(diam, lalu mencatat namamu) Yang di belakang ikut bertanya. Nanti saya sampaikan. Ke siapa, nanti saya tanyakan.', sebut: 'Antreanmu di Layanan warga mundur satu nomor.' }] },
+    { t: 'Ikut jadi pemulung', akibat: { menit: 30, uang: 30, jejak: 1 }, jawab: 'Nah, pas. Nunduk dikit. Jangan senyum, ini konten sedih.', sebut: 'Kamu jadi pemulung bohongan di video orang. Ibu menontonnya, dan mengira itu sungguhan.' }] },
+  { id: 'survei', nama: 'Survei kebahagiaan', tempat: 'layanan', jam: [9, 14], orang: [[0, 0, 0]], benda: 'meja', buka: '“Dari satu sampai lima, seberapa puas Bapak? Yang bisa dipencet cuma empat dan lima.”', pilih: [
+    { t: '“Lima.”', akibat: { menit: 5 }, jawab: 'Terima kasih! Ini hadiahnya, pulpen.', sebut: 'Tingkat kepuasan warga tercatat seratus persen.' },
+    { t: '“Gunanya apa?”', akibat: { menit: 10, baik: 1 }, jawab: '(diam, lalu mencatat namamu) Baru kali ini ada yang tanya. Nanti saya sampaikan ke atasan.', sebut: 'Kamu berani bertanya soal survei di Layanan warga. Orang lain jadi ikut bertanya.' }] },
   { id: 'polisi_tidur', nama: 'Patungan polisi tidur', tempat: 'Jalan Tikus', jam: [16, 20], orang: [[2, -.6, .3], [1, .6, -.3]], benda: 'kaleng', buka: 'Warga mengumpulkan uang untuk polisi tidur. Sudah ada sebelas di jalan ini.', pilih: [
     { t: 'Patungan', akibat: { uang: -10, baik: 1 }, jawab: 'Terima kasih. Yang kesebelas itu dibuat karena yang kesepuluh kurang terasa.', sebut: 'Sekarang ada dua belas polisi tidur di Jalan Tikus.' },
-    { t: 'Tolak', akibat: {}, jawab: 'Enggak apa-apa. Lewat sini tiap hari, kan? (mencatat jalurmu)', sebut: 'Polisi tidur yang kedua belas tepat di jalurmu.' }] },
+    { t: 'Tolak', akibat: {}, jawab: 'Enggak apa-apa, Mas. Lewat sini tiap hari, kan? Hati-hati, ya.', sebut: 'Polisi tidur yang baru dibuat tepat di jalan yang sering kamu lewati.' }] },
   { id: 'nyasar', nama: 'Pendatang baru', tempat: 'terminal', jam: [6, 22], orang: [[3, 0, 0]], benda: 'koper', buka: 'Seorang pemuda dengan koper menunjukkan pesan lowongan. Ada logo bibir tersenyum.', pilih: [
-    { t: 'Peringatkan dia', akibat: { menit: 15, baik: 1 }, jawab: 'Bohong? Tapi mereka sudah minta fotokopi KTP saya. Tiga lembar. (diam) Oh.', sebut: 'Seorang pemuda bekerja di pasar, dan mengirimimu gorengan.' },
-    { t: 'Tunjukkan jalannya', akibat: {}, jawab: 'Makasih, Bang! Doakan, ya!', sebut: 'Seorang pemuda berdiri di halte, tanpa koper.' },
-    { t: 'Antar, minta ongkos', akibat: { menit: 25, uang: 20, jejak: 1 }, jawab: 'Dua puluh ribu? Boleh. Kan sebentar lagi saya gajian.', sebut: 'Seorang pemuda berdiri di halte, tanpa koper. Dia masih berterima kasih padamu.' }] },
+    { t: 'Peringatkan dia', akibat: { menit: 15, baik: 1 }, jawab: 'Penipuan? Padahal saya sudah kasih fotokopi KTP. (diam) Untung saya belum bayar. Makasih, Bang.', sebut: 'Pemuda yang kamu peringatkan selamat dari penipuan. Sekarang dia kerja di pasar.' },
+    { t: 'Tunjukkan jalannya', akibat: {}, jawab: 'Makasih, Bang! Doakan, ya!', sebut: 'Pemuda yang kamu tunjukkan jalannya kena tipu, sama seperti kamu dulu.' },
+    { t: 'Antar, minta ongkos', akibat: { menit: 25, uang: 20, jejak: 1 }, jawab: 'Dua puluh ribu? Boleh. Kan sebentar lagi saya gajian.', sebut: 'Pemuda yang kamu antar kena tipu. Dia masih mengira kamu orang baik.' }] },
   ...KEJADIAN_WNI, ...KEJADIAN_JALAN,
 ];
 export const cariKejadian = (id) => KEJADIAN_ACAK.find((k) => k.id === id) ?? cariMomen(id);

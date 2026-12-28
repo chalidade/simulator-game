@@ -124,7 +124,7 @@ export class Hari extends EventTarget {
   /** Pinjaman yang lewat tempo: hari pertama ditegur sopan, hari ketiga seisi gang tahu, hari ketujuh didatangi, hari keempat belas barangnya dibawa. */
   #penagih() {
     const s = this.s, p = this.pinjaman(), telat = p ? s.hari - p[2] : 0, kirim = (dari, teks) => s.kantor.surat.push({ dari, hari: s.hari, jam: 9, teks });
-    if (telat === 1) kirim('senyumcash', 'Selamat pagi, Kak! Kemarin jatuh tempo. Mungkin lupa, mungkin sedih. Dua-duanya kami layani.');
+    if (telat === 1) kirim('senyumcash', 'Selamat pagi, Kak! Kemarin jatuh tempo. Tolong segera dibayar, ya.');
     if (telat === 3) { kirim('grup_rt', 'Nomor tidak dikenal: Mohon bantuan warga mengingatkan penghuni kamar 3 soal pinjamannya. 🙏 (foto KTP-mu, buram)'); kirim('ibu', 'Nak, ada yang telepon Ibu. Katanya temanmu. Teman kok tahu nomor KTP kamu.'); this.namaBaik(-1); }
     if (telat === 7) { kirim('penagih', 'Kami tadi ke kos. Kakak tidak ada. Ibu kosnya ada, dan sekarang beliau tahu semuanya.'); this.dekat('ida', -1); }
     if (telat === 14) { const u = s.usaha, lapak = !u.jenis && s.lapak.jenis, n = Math.min(p[1], u.jenis ? ATUR.usaha.modal / 2 : lapak ? ATUR.lapak.modal / 2 : 100), gerobak = !!u.jenis; if (lapak) { s.lapak.jenis = null; this.#umum('gerobak'); } if (u.jenis) { u.jenis = null; this.#umum('gerobak'); } p[1] -= n; if (p[1] <= 0) s.utang.splice(s.utang.indexOf(p), 1); kirim('penagih', `${gerobak ? 'Gerobaknya' : lapak ? 'Lapaknya' : 'Kasur dan kipasnya'} kami bawa, dihitung ${rp(n)}. Sisanya masih ada. Sisanya selalu ada.`); s.sehat = Math.max(1, s.sehat - 1); }
@@ -211,7 +211,7 @@ export class Hari extends EventTarget {
   // ---- bensin botolan dan titipan kurir, lihat jajanan.js ----
   beliEceran(botol = 1) { this.bayar(ATUR.eceran.harga * botol, 'Bensin eceran', 'pokok'); this.#tuang(ATUR.eceran.isi * botol, this.tangkiKu()); }
   beliBotol() { this.bayar(ATUR.eceran.harga, 'Bensin eceran', 'pokok'); this.ambil('botol'); }
-  tuangBotol() { this.buang('botol'); this.#tuang(ATUR.eceran.isi, this.tangkiKu()); this.kabar('Bensinnya masuk. Mesinnya batuk, lalu ingat pekerjaannya.', 'baik'); }
+  tuangBotol() { this.buang('botol'); this.#tuang(ATUR.eceran.isi, this.tangkiKu()); this.kabar('Bensinnya masuk. Mesinnya menyala lagi.', 'baik'); }
   titip(id, menit) { this.s.titip = { id, tiba: this.s.menit + menit, datang: false, di: null }; this.kabar(`Kurirnya berangkat. Sampai sekitar jam ${this.jamTeks(this.s.titip.tiba)}`); }
   selesaiTitip(n) { this.bayar(n, 'Titip kurir', 'pokok'); this.batalTitip(); }
   batalTitip() { this.s.titip = null; this.#umum('titip'); }
@@ -311,7 +311,7 @@ export class Hari extends EventTarget {
     const s = this.s, u = s.usaha, A = ATUR.usaha; if (!u.jenis) return;
     if (u.buka === 'titip') {
       const upah = A.upah[u.upah], kotor = Math.round((A.titip[0] + this.acak() * (A.titip[1] - A.titip[0])) * A.titip[2]);
-      if (!u.upah && this.acak() < A.kabur) { u.kabar = 'Mas Wawan pulang membawa hasil jualannya. Di laci ada kertas: “Merintis, Mas.”'; this.hasilUsaha(0); }
+      if (!u.upah && this.acak() < A.kabur) { u.kabar = 'Mas Wawan kabur membawa hasil jualan kemarin, karena upahnya terlalu kecil.'; this.hasilUsaha(0); }
       else if (this.acak() < A.sial) { const jas = this.punya('jashujan'), rugi = jas ? Math.round(A.rugi * EFEK.jashujan) : A.rugi; this.bayar(rugi, 'Rugi gerobak', 'wajib'); u.buku[s.hari] = (u.buku[s.hari] ?? 0) - rugi; u.kabar = `Kemarin hujan seharian dan bahannya basi.${jas ? ' Separuhnya selamat di bawah jas hujan dari Ibu.' : ''} Rugi ${rp(rugi)}. ${u.upah === 2 ? 'Dodi' : 'Mas Wawan'} minta maaf, padahal bukan dia yang hujan.`; }
       else { this.hasilUsaha(kotor - upah); u.kabar = u.upah === 2 ? `Dodi setor ${rp(kotor)}, upahnya ${rp(upah)}. Dia menghitungnya di depanmu, dua kali, tanpa diminta.` : `Mas Wawan setor ${rp(kotor)}, upahnya ${rp(upah)}.${u.upah ? ' Laci dan lantainya disapu.' : ''}`; }
     }
@@ -358,11 +358,11 @@ export class Hari extends EventTarget {
     const s = this.s, p = k.pilih[i], a = p.akibat, baris = [], untuk = k.nama; let kejar = false; (k.langka ? s.momen.temu : s.acak.hasil)[k.id] = i;
     if (a.surat && s.pakaiCuri) return { baris: [['polisi', 'Nama di surat sama nama di KTP kok beda jenis kelamin?']], kejar: 'gerebek', ganti: true };
     if (a.uang > 0) this.dapat(a.uang, untuk); else if (a.uang) this.bayar(-a.uang, untuk, a.makan > 0 ? 'pokok' : 'biasa'); if (a.lelah) this.lelah(a.lelah); if (a.makan) this.makan(a.makan, 1); if (a.jejak) s.jejakKotor += a.jejak; if (a.menit) this.lewat(a.menit);
-    const kering = a.basah && this.punya('jashujan'); if (kering) baris.push(['layar', 'Jas hujan dari Ibu kebesaran dan bocor di satu jahitan. Kamu tetap sampai dalam keadaan kering.']);
+    const kering = a.basah && this.punya('jashujan'); if (kering) baris.push(['layar', 'Jas hujan dari Ibu kebesaran dan bocor di satu jahitan. Tapi bajumu tidak basah.']);
     if (a.sehat && !kering) { s.sehat = jepit(s.sehat + a.sehat, 1, 10); this.kabar(a.sehat > 0 ? 'Sehatmu naik' : 'Sehatmu turun', a.sehat > 0 ? 'baik' : 'buruk'); }
-    if (a.baik > 0) { const lama = Math.floor(s.acak.baik / 2); s.acak.baik += a.baik; const naik = Math.floor(s.acak.baik / 2) - lama; if (naik) this.namaBaik(naik); else this.kabar('Ada yang mengingat kebaikanmu', 'baik'); }
-    if (a.baik < 0) { s.acak.baik += a.baik; this.kabar('Ceritanya sampai ke ujung gang lebih dulu daripada kamu', 'buruk'); } if (a.utang) this.utang(a.utang[1], a.utang[0]);
-    if (a.untung) { const kena = this.acak() < a.untung[0], [ya, tidak] = a.kata ?? ['Kamu menang. Skakmatnya baru dia sadari dua langkah kemudian.', 'Kamu kalah. Rajamu ternyata sudah tidak di papan dari tadi.']; if (kena) this.dapat(a.untung[1], untuk); baris.push(['layar', kena ? ya : tidak]); }
+    if (a.baik > 0) { const lama = Math.floor(s.acak.baik / 2); s.acak.baik += a.baik; const naik = Math.floor(s.acak.baik / 2) - lama; if (naik) this.namaBaik(naik); else this.kabar('Nama baikmu naik', 'baik'); }
+    if (a.baik < 0) { s.acak.baik += a.baik; this.kabar('Nama baikmu turun. Kabarnya sudah menyebar di gang', 'buruk'); } if (a.utang) this.utang(a.utang[1], a.utang[0]);
+    if (a.untung) { const kena = this.acak() < a.untung[0], [ya, tidak] = a.kata ?? ['Kamu menang. Hansipnya mengaku kalah.', 'Kamu kalah. Hansipnya memang jago.']; if (kena) this.dapat(a.untung[1], untuk); baris.push(['layar', kena ? ya : tidak]); }
     if (a.hansip && s.lirik.n) this.lupakan();
     if (a.basah && !kering) this.kotori(); if (a.ketahuan && s.baju.pakai !== 'batik' && this.acak() < a.ketahuan[0]) { baris.push(['warga', 'Yang amplopnya kosong siapa, ya? Nomor tujuh belas?']); this.namaBaik(a.ketahuan[1]); }
     if (a.nama) this.namaBaik(a.nama); if (a.lamar) s.lamar = true; if (p.jalur) { const l = (s.cerita.arah ??= { baik: 0, gelap: 0 }); l[p.jalur]++; }
@@ -515,10 +515,10 @@ export class Hari extends EventTarget {
         const m = Math.ceil(this.sisaOjek()); return `Antar ${p.jenis === 'penumpang' ? ORANG[p.siapa].nama : p.barang} ke ${lokasi(p.ke).nama}. ${m > 0 ? `Sisa ${m} menit` : 'Sudah telat'}`;
       }
       if (isi < 12) return isi <= 0 && this.punya('botol') ? 'Tuang bensin botolnya di dekat kendaraanmu' : isi <= 0 ? 'Bensin habis. Dorong ke penjual eceran, beli sebotol jalan kaki, atau titip lewat ponsel' : 'Bensinnya tipis. Isi di SPBU, atau beli botolan di pinggir jalan';
-      if (becak && s.tenaga < 12) return 'Kakimu hampir habis. Makan di penjual terdekat, atau titip makanan lewat ponsel';
+      if (becak && s.tenaga < 12) return 'Tenagamu hampir habis. Makan di penjual terdekat, atau titip makanan lewat ponsel';
       if (!k) return `Mobil rental. Kembalikan sebelum jam ${ATUR.mobil.tutup}, atau jalan-jalan dulu`;
       if (!o && !this.adaPesanan(k)) return `Pesanan hari ini habis. Kembalikan ${{ ojek: 'motor ke Mas Yanto', taksi: 'mobil ke rental', becak: 'becak ke juragannya' }[k]}, atau jalan-jalan dulu`;
-      return o ? 'Ada pesanan masuk. Terima atau lewati' : becak ? 'Tunggu ada yang memanggil. Keliling jalan samping dulu juga boleh' : 'Tunggu ponselmu berbunyi. Keliling dulu juga boleh';
+      return o ? 'Ada pesanan masuk. Terima atau lewati' : becak ? 'Tunggu penumpang. Boleh sambil keliling di jalan samping' : 'Tunggu ponselmu berbunyi. Keliling dulu juga boleh';
     }
     if (s.tanda.galon === 'bawa') return 'Antar galon ke Kakek Darmo, belok di gang samping';
     const kantor = !(s.sewa.status === 'jalan' && this.jam() >= 18) && tujuanKantor(this); if (kantor) return kantor;

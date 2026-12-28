@@ -4,42 +4,42 @@
 /** Yang tidak diceritakan Ibu di telepon. Kuncinya malam, lalu jawaban pemain. */
 export const RUMAH = {
   1: {
-    kos: [null, 'Malam pertama. Kipas kamar sebelah terdengar lebih jelas daripada kipasmu sendiri.'],
-    buka: [[null, 'Empat ratus kilometer dari situ, Ibu sedang menghabiskan batuknya dulu.'], ['sari', 'Bilang saja lagi sakit, Bu.'], ['ibu', 'Jangan. Nanti dia pulang.'], ['ibu', 'Halo, Nak. Ibu sehat.'], [null, 'Dia berlatih dua kali. Baru setelah itu dia menelepon.']],
-    baik: [['sari', 'Kakak bilang apa?'], ['ibu', 'Kerjanya baik, katanya. Suaranya rapi sekali.'], [null, 'Malam itu dua orang berbohong. Dua-duanya supaya yang lain bisa tidur.']],
-    jujur: [['sari', 'Kakak bilang apa?'], ['ibu', 'Dia mau cerita. Berarti dia masih kuat.'], [null, 'Tidak ada yang berubah malam itu. Cuma lebih ringan.']],
+    kos: [null, 'Malam pertama di Jakarta. Kamu tidur sendirian, jauh dari rumah.'],
+    buka: [[null, 'Di kampung, Ibu batuk-batuk. Dia tidak mau kamu tahu.'], ['sari', 'Bilang saja lagi sakit, Bu.'], ['ibu', 'Jangan. Nanti dia pulang.'], ['ibu', 'Halo, Nak. Ibu sehat.'], [null, 'Ibu berlatih bicara dulu supaya terdengar sehat. Baru setelah itu dia menelepon.']],
+    baik: [['sari', 'Kakak bilang apa?'], ['ibu', 'Kerjanya baik, katanya. Suaranya rapi sekali.'], [null, 'Kamu berbohong soal kerja, Ibu berbohong soal sakitnya. Dua-duanya supaya yang lain tidak khawatir.']],
+    jujur: [['sari', 'Kakak bilang apa?'], ['ibu', 'Dia mau cerita. Berarti dia masih kuat.'], [null, 'Masalahnya belum selesai. Tapi sesudah bercerita, kalian merasa lebih lega.']],
   },
   7: {
-    kos: [null, 'Malam ketujuh. Ponselmu belum berbunyi. Biasanya jam segini.'],
-    buka: [[null, 'Di kampung, Ibu memotong obat batuknya.'], ['sari', 'Kata Bu Bidan sehari tiga, Bu.'], ['ibu', 'Ini juga tiga. Cuma kecil-kecil.']],
-    tutup: [['sari', 'Kenapa tidak bilang, Bu?'], ['ibu', 'Kalau Ibu bilang, dia kirim uang. Kalau dia kirim uang, dia makan apa?'], [null, 'Obatnya dibungkus lagi. Yang setengah untuk besok.']],
+    kos: [null, 'Malam ketujuh. Ibu belum menelepon, padahal biasanya jam segini.'],
+    buka: [[null, 'Di kampung, Ibu memotong obat batuknya supaya tidak cepat habis.'], ['sari', 'Kata Bu Bidan sehari tiga, Bu.'], ['ibu', 'Ini juga tiga. Cuma kecil-kecil.']],
+    tutup: [['sari', 'Kenapa tidak bilang, Bu?'], ['ibu', 'Kalau Ibu bilang, dia kirim uang. Kalau dia kirim uang, dia makan apa?'], [null, 'Ibu minum setengah obat saja. Setengahnya lagi disimpan untuk besok.']],
   },
   19: {
-    kos: [null, 'Tanggal 19. Hujan turun di dua tempat.'],
-    buka: [[null, 'Di rumah Ibu, hujannya sampai ke dalam.'], ['ibu', 'Geser embernya, Ri. Biar kedengarannya bocor sedikit.']],
-    penuh: [['ibu', 'Kebanyakan ini. Dia makan apa, ya, hari ini?'], [null, 'Uangnya dimasukkan ke kaleng. Separuhnya diberi nama: ongkos dia pulang.']],
-    separuh: [['ibu', 'Separuh. Berarti dia juga makan. Bagus.'], [null, 'Malam itu Ibu menambah nasinya sedikit.']],
-    belum: [['sari', 'Ibu percaya?'], ['ibu', 'Percaya itu pekerjaan Ibu.'], [null, 'Embernya penuh jam dua malam. Ibu yang bangun.']],
+    kos: [null, 'Malam kesembilan belas. Di Jakarta dan di kampung sama-sama hujan.'],
+    buka: [[null, 'Atap rumah Ibu bocor, dan air hujannya masuk.'], ['ibu', 'Geser embernya, Ri. Jangan sampai Kakak dengar rumah kita bocor.']],
+    penuh: [['ibu', 'Kebanyakan ini. Dia makan apa, ya, hari ini?'], [null, 'Ibu tidak memakai semua uang kirimanmu. Separuhnya ditabung untuk ongkosmu pulang.']],
+    separuh: [['ibu', 'Separuh. Berarti dia juga makan. Bagus.'], [null, 'Malam itu Ibu bisa makan lebih banyak.']],
+    belum: [['sari', 'Ibu percaya?'], ['ibu', 'Ibu harus percaya sama anak sendiri.'], [null, 'Jam dua malam embernya penuh. Ibu bangun sendirian untuk membuang airnya.']],
   },
 };
 
 export const RANI = {
-  buka: [[null, 'Seberang ruko. Ponsel Rani bergetar. Hari ini sudah empat puluh tiga kali.'], ['rani', 'Itu Mama. Setiap habis ditelepon mereka, Mama menelepon saya.'], ['rani', 'Dulu saya yang duduk di sana. Saya yang menelepon mamanya orang.']],
+  buka: [[null, 'Rani menunggu di seberang ruko. Hari ini ponselnya sudah berbunyi empat puluh tiga kali.'], ['rani', 'Itu Mama. Tiap habis ditagih pinjol, Mama menelepon saya.'], ['rani', 'Dulu saya kerja di sana. Saya yang menagih mamanya orang lain.']],
   salin: [['rani', 'Halo, Ma? Enggak, enggak ada apa-apa. Cuma mau menelepon duluan.']],
-  hapus: [['rani', 'Sepuluh menit. Enggak bunyi sama sekali.'], [null, 'Untuk pertama kalinya hari ini, ponsel itu cuma ponsel.']],
-  jual: [[null, 'Di jalan, ponselnya bergetar lagi. Tulisannya masih sama: Mama.']],
+  hapus: [['rani', 'Sepuluh menit. Enggak bunyi sama sekali.'], [null, 'Untuk pertama kalinya hari ini, tidak ada penagih yang menelepon.']],
+  jual: [[null, 'Di jalan, ponsel Rani berbunyi lagi. Mamanya masih ditagih.']],
 };
 
 export const BAPAK = {
-  buka: [[null, 'Pangkalan, habis magrib. Mas Yanto mengelap motor yang tidak boleh jalan.'], ['yanto', 'Anak saya lahir diantar motor ini. Lampu merahnya dua, saya terobos satu.'], ['yanto', 'Besok dia ujian. Saya sudah janji mengantar.']],
-  antar: [['yanto', 'Besok jam enam, ya, Nak. Bapak antar.'], [null, 'Di seberang telepon ada yang bersorak. Kecil, tapi seluruh pangkalan mendengar.']],
-  uang: [['yanto', 'Besok jam enam, ya, Nak. Bapak antar.'], [null, 'Dia mengelap spionnya sekali lagi. Yang terlihat di situ kamu.']],
-  biar: [['yanto', 'Jalan kaki juga bisa, Nak. Kita berangkat jam lima.'], [null, 'Dia menutup teleponnya pelan-pelan. Lalu mengelap motornya lagi.']],
+  buka: [[null, 'Habis magrib di pangkalan. Mas Yanto tidak bisa ngojek, karena surat motornya ditahan preman.'], ['yanto', 'Waktu anak saya mau lahir, istri saya diantar ke rumah sakit pakai motor ini.'], ['yanto', 'Besok dia ujian. Saya sudah janji mengantar.']],
+  antar: [['yanto', 'Besok jam enam, ya, Nak. Bapak antar.'], [null, 'Anaknya bersorak di telepon. Semua orang di pangkalan ikut tersenyum.']],
+  uang: [['yanto', 'Besok jam enam, ya, Nak. Bapak antar.'], [null, 'Mas Yanto senang. Tapi dia tahu uang teman-temannya ada di sakumu.']],
+  biar: [['yanto', 'Jalan kaki juga bisa, Nak. Kita berangkat jam lima.'], [null, 'Dia menutup telepon pelan-pelan. Motornya tetap tidak bisa dipakai.']],
 };
 
 /** Bos preman terminal. Kuncinya nama adegan di jalan.js. */
 export const GUN = {
-  'gun-undang': [[null, 'Orang-orang di terminal lewat sambil menunduk. Yang tidak menunduk cuma satu.'], [null, 'Dia tahu namamu. Dia juga tahu nama ibumu.']],
-  'gun-pegang': [[null, 'Penjual tisu yang dulu memberimu kembalian lebih, sekarang memberimu jalan.']],
-  'gun-tolak': [[null, 'Tanganmu gemetar sampai ke halte. Kamu tidak menyesal. Kamu cuma takut.']],
+  'gun-undang': [[null, 'Semua orang di terminal menunduk waktu lewat di depan Om Gun, bos preman di sini.'], [null, 'Om Gun tahu namamu. Dia juga tahu nama ibumu.']],
+  'gun-pegang': [[null, 'Sekarang orang-orang di terminal takut padamu. Mereka minggir waktu kamu lewat.']],
+  'gun-tolak': [[null, 'Kamu menolak bos preman. Kamu tidak menyesal, tapi tanganmu gemetar sampai ke halte.']],
 };

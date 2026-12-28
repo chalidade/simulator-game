@@ -14,8 +14,8 @@ export const JADWAL = {
 };
 /** Tokoh cerita yang sesekali keluar dari tempatnya. dalam: kembali ke urusannya di gang. */
 export const KELUAR = {
-  ida: [{ jam: 9, tempat: 'pasar', kata: 'Belanja. Harga cabai naik, sewa kamar saya belum. Belum.' }, { jam: 11, tempat: 'gang', dalam: true }],
-  kakek: [{ jam: 9, tempat: 'puskesmas', kata: 'Ambil obat batuk. Obatnya kosong, jadi batuknya saya bawa pulang lagi.' }, { jam: 11, tempat: 'gang', dalam: true }, { jam: 15, tempat: 'masjid', kata: 'Lihat anak-anak main bola. Saya wasitnya, tapi mereka enggak tahu.' }, { jam: 17.5, tempat: 'gang', dalam: true }],
+  ida: [{ jam: 9, tempat: 'pasar', kata: 'Lagi belanja. Harga cabai naik terus.' }, { jam: 11, tempat: 'gang', dalam: true }],
+  kakek: [{ jam: 9, tempat: 'puskesmas', kata: 'Mau ambil obat batuk, tapi obatnya habis.' }, { jam: 11, tempat: 'gang', dalam: true }, { jam: 15, tempat: 'masjid', kata: 'Lihat anak-anak main bola. Saya wasitnya, tapi mereka enggak tahu.' }, { jam: 17.5, tempat: 'gang', dalam: true }],
   rompal: [{ jam: 10, tempat: 'pasar' }, { jam: 13, tempat: 'ruko' }, { jam: 16, tempat: 'terminal' }, { jam: 18.2, tempat: 'gang', dalam: true }],
 };
 /** Jawaban untuk “lagi apa?”. */
@@ -41,11 +41,11 @@ export const KATA = {
  * akibat: { menit, lelah, uang, nama, jejak, dekat }; uang negatif berarti kamu yang keluar uang; sebut: catatan di akhir hari.
  */
 export const BANTU = {
-  rt: { minta: 'Tolong tempelkan pengumuman ini. Isinya pengumuman akan ada pengumuman.', pilih: [
-    { t: 'Tempelkan semuanya', akibat: { menit: 30, lelah: 5, nama: 1, dekat: 1 }, jawab: 'Lurus. Yang kemarin nempelnya miring, rapatnya ikut miring.' },
+  rt: { minta: 'Tolong tempelkan pengumuman ini. Isinya undangan rapat warga.', pilih: [
+    { t: 'Tempelkan semuanya', akibat: { menit: 30, lelah: 5, nama: 1, dekat: 1 }, jawab: 'Rapi sekali. Terima kasih, Mas.' },
     { t: 'Terima, lalu buang di tikungan', akibat: { jejak: 1 }, jawab: 'Cepat sekali kamu! Anak muda memang beda.', sebut: 'Pak RT menunggu warga datang ke rapat yang pengumumannya kamu buang.' }] },
-  sum: { minta: 'Bisa bantu angkat ember ini? Isinya baju orang, beratnya baju saya.', pilih: [
-    { t: 'Angkatkan', akibat: { menit: 20, lelah: 8, uang: 8, dekat: 1 }, jawab: 'Ini delapan ribu. Jangan ditolak, saya sudah ikhlas dari tadi pagi.' },
+  sum: { minta: 'Bisa bantu angkat ember ini? Isinya cucian orang, berat sekali.', pilih: [
+    { t: 'Angkatkan', akibat: { menit: 20, lelah: 8, uang: 8, dekat: 1 }, jawab: 'Makasih, ya. Ini delapan ribu, jangan ditolak.' },
     { t: 'Angkatkan, uangnya jangan', akibat: { menit: 20, lelah: 8, nama: 1, dekat: 1 }, jawab: '(lama tidak menjawab) Bajumu yang itu, sini, sekalian saya cuci.', sebut: 'Mbak Sum mencuci satu baju tanpa ditagih.' }] },
   ucup: { minta: 'Bang, dua puluh tiga kali empat berapa? Jangan dihitung pakai HP, HP-nya enggak ada.', pilih: [
     { t: '“Sembilan puluh dua.”', akibat: { menit: 10, dekat: 1, nama: 1 }, jawab: 'Kok cepat? Abang dulu sekolah sampai habis, ya?' },
@@ -54,24 +54,24 @@ export const BANTU = {
     { t: 'Angkut kelimanya', akibat: { menit: 60, lelah: 20, uang: 25, dekat: 1 }, jawab: 'Nah. Punggungnya dilurusin sendiri, itu enggak ditanggung.' },
     { t: 'Angkut empat, bilang lima', akibat: { menit: 45, lelah: 15, uang: 25, jejak: 1 }, jawab: 'Lima, ya? Saya percaya. Saya hitungnya sore.', sebut: 'Mandor Gino menghitung karung dua kali. Hasilnya tetap kurang satu.' }] },
   udin: { minta: 'Lihat kipas ini? Tinggal diputar pakai tangan. Bantu saya teriak-teriak, bagi hasil.', pilih: [
-    { t: 'Teriak jujur: “Kipas! Setengah hidup!”', akibat: { menit: 40, lelah: 6, uang: 12, dekat: 1 }, jawab: 'Laku! Dibeli tukang servis. Dia malah senang.' },
-    { t: 'Teriak: “Kipas! Baru keluar pabrik!”', akibat: { menit: 40, lelah: 6, uang: 30, jejak: 1, nama: -1 }, jawab: 'Laku mahal. Kita pindah lapak dulu, sebentar.', sebut: 'Seseorang menekan tombol kipas barunya berkali-kali.' }] },
-  rini: { minta: 'Jagain konter lima menit, dong. Dosennya minta ketemu lewat video, mukanya dosen bukan muka saya.', pilih: [
-    { t: 'Jagakan sampai selesai', akibat: { menit: 30, lelah: 2, uang: 5, dekat: 1, nama: 1 }, jawab: 'Lima menitnya dosen itu setengah jam. Ini buat es.' },
+    { t: 'Teriak jujur: “Kipas! Setengah hidup!”', akibat: { menit: 40, lelah: 6, uang: 12, dekat: 1 }, jawab: 'Laku! Dibeli tukang servis. Dia tahu kipasnya rusak, tapi bisa membetulkan.' },
+    { t: 'Teriak: “Kipas! Baru keluar pabrik!”', akibat: { menit: 40, lelah: 6, uang: 30, jejak: 1, nama: -1 }, jawab: 'Laku mahal. Kita pindah lapak dulu, sebentar.', sebut: 'Seseorang membeli kipas rusak karena kamu bilang itu baru.' }] },
+  rini: { minta: 'Jagain konter lima menit, dong. Dosen saya minta ketemu lewat video sekarang.', pilih: [
+    { t: 'Jagakan sampai selesai', akibat: { menit: 30, lelah: 2, uang: 5, dekat: 1, nama: 1 }, jawab: 'Maaf, ya, jadi setengah jam. Ini buat beli es.' },
     { t: 'Jagakan, sambil isi pulsa sendiri', akibat: { menit: 30, uang: 15, jejak: 1 }, jawab: 'Makasih! Enggak ada yang beli, kan? (membuka catatan)', sebut: 'Rini mengganti lima belas ribu dari uang makannya.' }] },
   lastri: { minta: 'Tas saya isinya timbangan bayi, talinya putus. Bawakan sampai depan, ya.', pilih: [
-    { t: 'Bawakan', akibat: { menit: 25, lelah: 6, nama: 1, dekat: 1 }, jawab: 'Kamu pucat. Makan itu bukan pilihan, itu resep.' },
-    { t: 'Bawakan, minta sepuluh ribu', akibat: { menit: 25, lelah: 6, uang: 10 }, jawab: 'Boleh. Uang transport saya memang sepuluh ribu. Pas.', sebut: 'Bidan Lastri pulang jalan kaki.' }] },
+    { t: 'Bawakan', akibat: { menit: 25, lelah: 6, nama: 1, dekat: 1 }, jawab: 'Makasih, ya. Kamu kelihatan pucat. Jangan lupa makan.' },
+    { t: 'Bawakan, minta sepuluh ribu', akibat: { menit: 25, lelah: 6, uang: 10 }, jawab: 'Boleh. Ini. Uang ongkos saya memang tinggal sepuluh ribu.', sebut: 'Bidan Lastri pulang jalan kaki, karena uang ongkosnya kamu minta.' }] },
   heru: { minta: 'Kamu bisa tolong ambilkan kopi saya? Saya tidak bisa meninggalkan meja. Meja saya di sana.', pilih: [
-    { t: 'Ambilkan, sekalian tanya nomor antrean', akibat: { menit: 20, uang: -3, dekat: 1 }, jawab: 'Nomormu? Belum hari ini. Tapi sekarang saya tahu orangnya.', sebut: 'Pak Heru tahu namamu. Loketnya tetap tutup jam tiga.' },
-    { t: '“Antreannya panjang, Pak.”', akibat: { nama: 1, dekat: -1 }, jawab: 'Panjang itu tanda pelayanannya diminati.' }] },
+    { t: 'Ambilkan, sekalian tanya nomor antrean', akibat: { menit: 20, uang: -3, dekat: 1 }, jawab: 'Nomormu belum dipanggil hari ini. Tapi nanti saya ingat kamu.', sebut: 'Pak Heru tahu namamu. Loketnya tetap tutup jam tiga.' },
+    { t: '“Antreannya panjang, Pak.”', akibat: { nama: 1, dekat: -1 }, jawab: 'Ya, sabar. Semua orang juga antre.' }] },
   cepat: { minta: 'Ada ibu-ibu mau urus surat. Kamu bilang saja loketnya pindah ke saya. Dua puluh ribu.', pilih: [
-    { t: '“Bu, loketnya di dalam. Gratis.”', akibat: { menit: 10, nama: 1, dekat: -1 }, jawab: 'Kamu ini merusak lapangan pekerjaan.', sebut: 'Seorang ibu mengurus suratnya sendiri. Selesainya tiga minggu, tapi gratis.' },
-    { t: 'Bilang loketnya pindah', akibat: { menit: 10, uang: 20, nama: -1, jejak: 1, dekat: 1 }, jawab: 'Rapi. Kamu berbakat, dan itu bukan pujian.', sebut: 'Seorang ibu membayar seratus lima puluh untuk surat yang gratis.' }] },
-  wulan: { minta: 'Rumah Bu Siti yang mana? Saya enggak nagih. Saya cuma mau bilang saya nagihnya besok.', pilih: [
-    { t: 'Tunjukkan rumahnya', akibat: { uang: 10, nama: -1, jejak: 1 }, jawab: 'Makasih. Ini buat rokok. Buat permen, maksudnya.', sebut: 'Bu Siti mematikan lampu jam tujuh, supaya dikira tidak ada orang.' },
-    { t: '“Setahu saya sudah pindah.”', akibat: { nama: 1 }, jawab: '(mencentang) Alhamdulillah. Satu rumah lagi bisa saya tulis pindah.' }] },
-  rani: { minta: 'Boleh lihat lowonganmu yang kemarin? Ruko Senyum, kan? Saya dulu yang nelepon orang-orangnya.', pilih: [
-    { t: 'Ceritakan semuanya', akibat: { menit: 30, nama: 1, dekat: 1 }, jawab: 'Saya catat. Kamu orang kesebelas. Dua belas baru mereka mau dengar.', sebut: 'Di map Rani, namamu ada di urutan sebelas.' },
-    { t: '“Kamu yang nipu saya, dong?”', akibat: { dekat: -1 }, jawab: 'Iya. Makanya sekarang saya yang antre.' }] },
+    { t: '“Bu, loketnya di dalam. Gratis.”', akibat: { menit: 10, nama: 1, dekat: -1 }, jawab: 'Ah, kamu merusak rezeki saya!', sebut: 'Seorang ibu mengurus suratnya sendiri. Selesainya tiga minggu, tapi gratis.' },
+    { t: 'Bilang loketnya pindah', akibat: { menit: 10, uang: 20, nama: -1, jejak: 1, dekat: 1 }, jawab: 'Bagus. Kamu pintar juga menipu orang.', sebut: 'Seorang ibu membayar seratus lima puluh untuk surat yang gratis.' }] },
+  wulan: { minta: 'Rumah Bu Siti yang mana, ya? Saya mau menagih utangnya.', pilih: [
+    { t: 'Tunjukkan rumahnya', akibat: { uang: 10, nama: -1, jejak: 1 }, jawab: 'Makasih. Ini sepuluh ribu buat kamu.', sebut: 'Bu Siti mematikan lampu jam tujuh, supaya dikira tidak ada orang.' },
+    { t: '“Setahu saya sudah pindah.”', akibat: { nama: 1 }, jawab: '(mencatat) Oh, sudah pindah. Ya sudah, saya coret dari daftar.' }] },
+  rani: { minta: 'Kamu juga kena tipu lowongan di ruko Senyum Rakyat, kan? Dulu saya kerja di sana. Boleh saya catat ceritamu?', pilih: [
+    { t: 'Ceritakan semuanya', akibat: { menit: 30, nama: 1, dekat: 1 }, jawab: 'Saya catat. Kamu korban kesebelas. Kalau sudah dua belas, laporannya bisa diproses.', sebut: 'Rani mencatat ceritamu untuk melaporkan penipuan lowongan kerja.' },
+    { t: '“Kamu yang nipu saya, dong?”', akibat: { dekat: -1 }, jawab: 'Iya. Saya menyesal. Makanya sekarang saya bantu melaporkan mereka.' }] },
 };
