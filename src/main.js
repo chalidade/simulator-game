@@ -54,6 +54,7 @@ import { buatMejaJalan } from './meja-jalan.js';
 import { buatTitikAntar, titikHenti } from './titik-antar.js';
 import { KEJAR, SESUDAH } from './pembuka-data.js';
 import { buatKejarKoper } from './kejar-koper.js';
+import { MEJA, RUPA_GEDUNG, kelurahan, puskesmas, sekolah } from './isi-gedung.js';
 import { GEROBAK, KASIR, buatKeseharian, kafe, nasiGoreng, warteg } from './keseharian.js';
 import { $, akhir, bicara, celetuk, dialog, diriku, gelap, hud, ingatkanTujuan, kabar, koper, spanduk, tawaran, tampilkanPoster, tombolDialog, uangBerubah } from './ui.js';
 import { aturCuaca, jalan, pasangFoto } from './bahan.js';
@@ -326,7 +327,7 @@ async function start(panas) {
     const bebasGanti = (id) => { const p = warga[id]; return !p.laga && !p.misi && !preman.pakai(id) && p.state !== 'riding' && !(bicara.aktif && bicara.siapa === id); };
     try { const j = await muatSeragam('pemain-ojol', hero); await siapGambar(j.mesh); jaketOjol = j; } catch (e) { console.warn('rompi lama dipakai:', e); }
     const duduknya = []; let sopir = cetakan.sopir[1];      // untuk isi bis
-    const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; const b = cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel')); if (b[10]) duduknya.push(b[10]); ramai.gantiRupa(n, b); if (p.state === 'sitting') p.state = 'free'; };
+    const cetakJalan = (id, p) => { const n = URUT.indexOf(id); if (n < 0) return; const b = cetak(p, berjalan(p, PENUMPANG.includes(id) && 'ponsel')); if (b[10]) { duduknya.push(b[10]); ramai.tambahDuduk(n, bekukan(p)); } ramai.gantiRupa(n, b); if (p.state === 'sitting') p.state = 'free'; };
     const utuhkan = async (n, p) => { while (ramai.dekat.tambah(n, p)) await tunggu(60); };
     for (const [id, nama] of [...Object.entries(RUPA_BARU), ...Object.entries(RUPA_LAIN)]) try {
       const p = await muatKarakter(nama, hero); await siapGambar(p.object);
@@ -335,7 +336,7 @@ async function start(panas) {
       if (id === 'kuntilanak') { p.float(); world.ghost.material.visible = false;      // kain kedelapan itu ternyata dia
         scene.add(p.object); p.ride(diam, 'RidePillion'); for (let i = 0; i < 6; i++) p.update(.05); const penumpang = patung(p); cetakan.kunti = () => patung({ object: penumpang }); p.leave(); p.float();
         p.object.position.set(12.25, 0, -19.4); p.heading = 0; p.object.visible = false; hantu = p; continue; }
-      cetakJalan(id, p); await tunggu(60); if (PENUMPANG.includes(id) || id === 'gun') await utuhkan(URUT.indexOf(id), p); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); if (id !== 'cepat') ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); }
+      cetakJalan(id, p); await tunggu(60); if (PENUMPANG.includes(id) || id === 'gun') await utuhkan(URUT.indexOf(id), p); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); ramai.tambahDuduk(n, bekukan(p)); if (id !== 'cepat') ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); }
       if (PENUNGGANG[id]) { const [apa, warnaHelm] = PENUNGGANG[id], lepas = warnaHelm && helm(p, warnaHelm, hero), kasar = [], halus = []; diam.add(p.object); for (const k of ['RideScooter', 'RideTrail']) { kasar.push(berkendara(p, k)[0]); halus.push(bekukan(p)); await tunggu(60); } ramai.tambahPenunggang(apa, kasar, halus); lepas?.(); p.leave(); p.object.removeFromParent(); }
       if (id === 'slamet') { diam.add(p.object); for (const [jenis, k] of [['becak', 'Pedal'], ['keluarga', 'Drive']]) { sopir = berkendara(p, k)[0]; ramai.gantiSopir(jenis, sopir.clone(), bekukan(p)); await tunggu(60); } p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) continue;
@@ -344,8 +345,9 @@ async function start(panas) {
       const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk(id, ...(id === 'kakek' ? BANGKU_KAKEK : BANGKU_YANTO)); belumRupa.delete(id); })();
     } catch (e) { belumRupa.delete(id); console.warn('rupa lama dipakai:', id, e); }
     await utuhkan(PENUMPANG.indexOf('raka'), warga.raka);
-    for (const { nama, perempuan, ...syarat } of ORANG_LEWAT) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel')), syarat); if (perempuan) ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('orang lewat tidak ada:', nama, e); }
-    for (const nama of TEMAN_UCUP) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahAnak(cetak(p, berjalan(p))); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('rupa lama dipakai:', nama, e); }
+    for (const { nama, perempuan, ...syarat } of ORANG_LEWAT) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel')), syarat); ramai.tambahDuduk(n, bekukan(p)); if (perempuan) ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('orang lewat tidak ada:', nama, e); }
+    for (const nama of TEMAN_UCUP) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahAnak(cetak(p, berjalan(p, 'ponsel'))); ramai.tambahDuduk(n, bekukan(p)); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('rupa lama dipakai:', nama, e); }
+    for (const nama of RUPA_GEDUNG) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahKhusus(nama, cetak(p, berjalan(p, 'ponsel'))); ramai.tambahDuduk(n, bekukan(p)); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('petugas tidak ada:', nama, e); }
     for (const j of PENJAGA_JALAN) try { const p = await muatKarakter(j.nama, hero); await siapGambar(p.object); p.object.add(softSpot(.62, .5, .75)); p.position.set(j.di[0], tinggi(...j.di), j.di[1]); p.heading = j.di[2]; p.object.visible = false; scene.add(p.object); penjaga.push({ ...j, p, t: 2, n: 0 }); await tunggu(60); } catch (e) { console.warn(j.nama, 'tidak ada:', e); }
     await bisBaru(duduknya, sopir).catch((e) => console.warn('bis lama dipakai:', e));
     window.game.rupaSelesai = true; window.game.hewan = { kucing, hantu };
@@ -380,6 +382,7 @@ async function start(panas) {
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, node: () => denganNasib(g, id, DIALOG.warga(g, id, jadwal.cari(id).kini.kerja)) });
   benda.push({ r: 1.8, berat: -.3, di: () => dekatOrang('hansip'), kata: 'Hansip', siapa: 'hansip', node: () => DIALOG.hansip(g) });
   for (const id of ['babak', 'kenalan', 'jejak', 'bos', 'bos2', 'bos3', 'wawancara', 'kantor', 'loket', 'kerja', 'upah', 'giliran']) { const kini = () => titikCerita(g).find((t) => t.id === id); benda.push({ get r() { return kini()?.r ?? 0; }, berat: -1.2, di: () => { const t = kini(); return t && V(t.di[0], 0, t.di[1]); }, aksi: () => kini()?.nama ?? '', get siapa() { return kini()?.siapa; }, node: () => kini().node(g) }); }
+  for (const [id, aksi, siapa, node] of [['kelurahan', 'Bicara dengan petugas kelurahan', 'petugas', kelurahan], ['puskesmas', 'Bicara dengan perawat', 'perawat', puskesmas], ['sekolah', 'Bicara dengan guru', 'guru', sekolah], ['rental', 'Bicara dengan orang rental', 'rental', DIALOG.rental]]) { const di = V(MEJA[id][0], 0, MEJA[id][1]); benda.push({ r: 1.6, berat: -.4, di: () => di, aksi, siapa, node: () => node(g) }); }
   benda.push({ r: 1.7, berat: -.4, di: () => V(KASIR.kafe[0], 0, KASIR.kafe[1]), aksi: 'Pesan di Kopi Mahal Dikit', siapa: 'barista', node: () => kafe(g) }, { r: 1.7, berat: -.4, di: () => V(KASIR.warteg[0], 0, KASIR.warteg[1]), aksi: 'Pesan makan', siapa: 'warteg', node: () => warteg(g) }, { r: 2, berat: -.4, di: () => (g.jam() >= GEROBAK.jam[0] ? V(GEROBAK.di[0], 0, GEROBAK.di[2] - .9) : null), aksi: 'Nasi goreng', siapa: 'nasgor', node: () => nasiGoreng(g) });
   for (const p of PENJUAL) { const v = V(p.di[0], 0, p.di[1]); benda.push({ r: 2, berat: -.4, di: () => v, aksi: () => (g.jam() >= p.jam[0] && g.jam() < p.jam[1] ? `Beli ${p.nama.toLowerCase()}` : `Lihat ${p.nama.toLowerCase()}`), siapa: p.siapa, node: () => jajan(g, p) }); }
   for (const p of ECERAN) { const v = V(p.di[0], 0, p.di[1]); benda.push({ r: 2, berat: -.4, di: () => v, aksi: 'Beli bensin eceran', siapa: 'eceran', node: () => eceran(g, dekatKendaraan(9)) }); }

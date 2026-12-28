@@ -169,6 +169,7 @@ export class Hari extends EventTarget {
   makan(tenaga, porsi = 0) { this.s.makan += porsi; this.istirahat(tenaga); }
   istirahat(n) { this.s.tenaga = jepit(this.s.tenaga + n, 0, 100); }
   lelah(n) { this.istirahat(-n); }
+  sembuh(n) { this.s.sehat = jepit(this.s.sehat + n, 1, 10); this.kabar('Sehatmu naik', 'baik'); }
   dekat(id, n) { this.s.dekat[id] = jepit((this.s.dekat[id] ?? 0) + n, 0, 5); }
   dekatHariIni(id) { if (this.s.disapa[id]) return false; this.s.disapa[id] = true; this.dekat(id, 1); return true; }
   namaBaik(n) { this.s.nama = Math.max(0, this.s.nama + n); this.kabar(n > 0 ? 'Nama baikmu naik' : 'Nama baikmu turun', n > 0 ? 'baik' : 'buruk'); }

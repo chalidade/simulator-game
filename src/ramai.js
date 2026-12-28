@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { pose } from './people.js';
+import { HP } from './perangkat.js';
 import { MOBIL_PARKIR, PARKIRAN } from './data.js';
 import { bisaDicat } from './props.js';
 import { MODEL } from './motor.js';
 import { teras } from './gedung-data.js';
 import { BERDIAM, PEJALAN } from './keseharian.js';
 import { BAKUL } from './jajanan.js';
+import { ORANG_GEDUNG } from './isi-gedung.js';
 import { buatDekat } from './dekat.js';
 import { LaluLintas, lingkar } from './lalu-lintas.js';
 import { Kerumunan, melangkah, titik } from './pejalan.js';
@@ -113,10 +115,14 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const perempuan = new Set([0, 1]), langkah = cetakan.jalan.map((b, i) => b.map((g) => K(satu(g), i < cetakan.umum ? 14 : i === cetakan.ucup ? 7 : 2))), orang = [], umum = cetakan.umum;      // sesudah `umum`: warga berjadwal, masing-masing punya rupa sendiri
   const tepi = []; for (const d of DATAR) for (let i = 0; i < 3; i++) for (const e of [-1, 1]) tepi.push({ datar: true, p: d.p, o: e * (d.l / 2 + .95), a: TEGAK[i].p + 5, b: TEGAK[i + 1].p - 5 }); for (const t of TEGAK) for (let i = 0; i < 3; i++) for (const e of [-1, 1]) tepi.push({ datar: false, p: t.p, o: e * (t.l / 2 + .95), a: DATAR[i].p + 7, b: DATAR[i + 1].p - 7 });
   for (let i = 0; i < 84; i++) { const t = tepi[(i * 7) % tepi.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(.95, 1.35), rupa: i % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05) }); }
-  for (const [x, z, h] of [[-40, 18, 0], [-46.5, 23.6, 3], [-34, 23.4, 3], [-28.5, 24, 2], [-41, 30.6, 0], [-30, 31, 1], [-52, 24, 3], [-36, 37.5, 3], [33, 1.4, 0], [38.6, 1.2, 0], [102, 72, 1], [108, 75, 4], [116, 60, 0], [121, 77, 2], [-91, 17.5, 0], [-90, 18.7, 0], [-89.2, 19.9, 0], [68.8, -34, -1.6], [68.8, -30, -1.6], [-25.2, 80.6, 3], [-79, 1.4, 2], [-10, -84, 1], [-4.5, -78, 3], [-1, -90, 5], [-24, -60, 0], [50, -6.1, 0], [-55.8, 23.9, -1.2]]) orang.push({ diam: true, x, z, h, rupa: orang.length % umum, skala: rnd(.93, 1.04), fase: 0 });
+  for (const [x, z, h] of [[-40, 18, 0], [-46.5, 23.6, 3], [-34, 23.4, 3], [-28.5, 24, 2], [-41, 30.6, 0], [-30, 31, 1], [-52, 24, 3], [-36, 37.5, 3], [33, 1.4, 0], [38.6, 1.2, 0], [102, 72, 1], [108, 75, 4], [116, 60, 0], [121, 77, 2], [-91, 17.5, 0], [-90, 18.7, 0], [-89.2, 19.9, 0], [68.8, -34, -1.6], [68.8, -30, -1.6], [-25.2, 80.6, 3], [-79, 1.4, 2], [-10, -84, 1], [-4.5, -78, 3], [-1, -90, 5], [-24, -60, 0], [51.7, -3.4, 0], [-55.8, 23.9, -1.2]]) orang.push({ diam: true, x, z, h, rupa: orang.length % umum, skala: rnd(.93, 1.04), fase: 0 });
   for (const k of PEJALAN) { const l = tepi.filter(k.t); for (let i = 0; i < k.jumlah; i++) { const t = l[i % l.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(1.1, 1.5), rupa: (i * 3 + 1) % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05), jam: k.jam, bawa: k.bawa[i % k.bawa.length] }); } }
   for (const o of orang) if (o.t) { [o.x, o.z] = titik(o.t, o.s, o.o); o.h = o.t.datar ? o.arah * Math.PI / 2 : o.arah > 0 ? 0 : Math.PI; }      // jangan mulai bertumpuk di mulut gang
   for (const k of [...BERDIAM, ...BAKUL]) k.di.forEach(([x, z, h, gaya], i) => orang.push({ diam: true, tetap: true, x, z, h, gaya, lantai: teras(x, z, 1) || undefined, rupa: orang.length % umum, skala: 1, fase: 0, jam: k.jam, bawa: gaya === 10 ? null : k.bawa }));
+  // orang di dalam bangunan. `untuk`: rupa yang diminta; yang rupanya masih diunduh belum tampak
+  const PRIA = [2, 3], RUPA_TETAP = { sinta: 0, wati: 1, slamet: 2, raka: 3 };
+  for (const [i, p] of ORANG_GEDUNG.entries()) orang.push({ ...p, diam: true, tetap: true, dalam: true, khusus: !!p.untuk, belum: !!p.untuk && p.untuk !== 'pria' && !(p.untuk in RUPA_TETAP), rupa: p.untuk === 'pria' ? PRIA[i % 2] : RUPA_TETAP[p.untuk] ?? i % umum, skala: 1, fase: 0 });
+  const dudukHalus = new Map();      // rupa ke salinan utuh yang sedang duduk, untuk yang duduk dekat pemain
   /** Barang bawaan: [bentuk, geser ke kiri, naik, maju] dari kaki orangnya. */
   const warnaBawa = (g, w) => { const c = new THREE.Color(w), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return satu(g); };
   const BAWA = { kresek: [K(warnaBawa(new THREE.SphereGeometry(.15, 10, 7).scale(1, 1.25, .75), '#e9e4da'), 14), -.27, .52, .04], karung: [K(warnaBawa(new THREE.SphereGeometry(.17, 10, 7).scale(1, 1.3, .8), '#c9302c'), 10), -.28, .5, .04], ransel: [K(warnaBawa(new THREE.BoxGeometry(.3, .42, .16), '#23304a'), 24), 0, 1.2, -.2], map: [K(warnaBawa(new THREE.BoxGeometry(.05, .26, .34), '#7a5230'), 14), -.27, .62, .02] };
@@ -162,19 +168,20 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const b of terminal.di) { const d = lihat(b, 190); if (d && tampak(b, 6, 3.6)) pasang(d < 24 ? terminal.dekat : terminal.jauh, b); } terminal.dekat?.tutup(); terminal.jauh?.tutup();
     for (const J of [...Object.values(JENIS), ...Object.values(MOTOR)]) for (const k of ['dekat', 'parkir', 'jauh', 'sopir', 'sopirHalus', 'isi']) J[k]?.tutup(); for (const l of Object.values(penunggang)) for (const r of l) for (const k of [...r.kasar, ...r.halus ?? []]) k.tutup();
     kerumunan.isi(orang.filter((o) => !o.jauh && !o.ambil && Math.abs(o.x - pusat.x) < 50 && Math.abs(o.z - pusat.z) < 50)); for (const o of tokoh) kerumunan.taruh(o);
-    const kasar = (o, y) => pasang(langkah[o.rupa][o.diam ? o.gaya ?? 8 : o.jalan ? Math.floor(o.fase) % 8 : 8], o, y, o.skala);
+    const kasar = (o, y) => o.diam && o.gaya === 10 && dudukHalus.has(o.rupa) && Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < (HP ? 6 : 12) ? pasang(dudukHalus.get(o.rupa), o, y, o.skala) : pasang(langkah[o.rupa][o.diam ? o.gaya ?? 8 : o.jalan ? Math.floor(o.fase) % 8 : 8], o, y, o.skala);
     const gx = sepi ? sepi.ke.x - sepi.dari.x : 0, gz = sepi ? sepi.ke.z - sepi.dari.z : 0, gg = gx * gx + gz * gz || 1, ganggu = (o) => { if (!sepi) return false; if (sepi.rupa.includes(o.rupa)) return true; const x = o.x - sepi.dari.x, z = o.z - sepi.dari.z, k = Math.max(0, Math.min(1, (x * gx + z * gz) / gg)); return Math.hypot(x - gx * k, z - gz * k) < .55; };
     orang.forEach((o, i) => {
+      if (o.belum) { o.jauh = true; return; }
       if (o.nama) { const d = o.hadir && !o.ambil && lihat(o, 75); o.jauh = !d; if (d && !o.utuh) { if (o.v) o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt / o.skala) % 8; if (tampak(o) && !ganggu(o)) pasang(langkah[o.rupa][o.v ? Math.floor(o.fase) % 8 : 8], o.sx || o.sz ? { x: o.x + o.sx, z: o.z + o.sz, h: o.h } : o, o.y ?? tinggi(o.x, o.z), 1); } return; }
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
       if ([o.jam, o.jamRupa].some((l) => l && !l.some(([a, b]) => jam >= a && jam < b))) { o.jauh = true; return; }
       if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
       if (o.henti > 0) o.henti -= dt; if (o.rekam > 0) o.rekam -= dt; const berhenti = o.henti > 0; if (berhenti) o.h = o.hadap;
       if (!o.diam && !berhenti && dt) melangkah(o, dt, kerumunan, tembok, pusat);
-      const d = lihat(o, 75); o.jauh = !d; if (!d || halangi(o) || ganggu(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o)) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
+      const d = lihat(o, o.dalam ? 32 : 75); o.jauh = !d; if (!d || halangi(o) || ganggu(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o)) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
       if (o.bawa) { const [k, a, naik, b] = BAWA[o.bawa]; pasang(k, { x: o.x + Math.cos(o.h) * a + Math.sin(o.h) * b, z: o.z - Math.sin(o.h) * a + Math.cos(o.h) * b, h: o.h }, y + naik * o.skala, o.skala); }
     });
-    dekatnya.selesai(dt, kasar); for (const r of langkah) for (const k of r) k.tutup(); for (const [k] of Object.values(BAWA)) k.tutup();
+    dekatnya.selesai(dt, kasar); for (const k of dudukHalus.values()) k.tutup(); for (const r of langkah) for (const k of r) k.tutup(); for (const [k] of Object.values(BAWA)) k.tutup();
   }
   /** Dorong lingkaran p keluar dari badan kendaraan c yang kotak. */
   function keluarkan(p, r, c) {
@@ -214,7 +221,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     Object.assign(terminal, { dekat: K(antar.dekat, 4), jauh: K(antar.jauh, 4), di: di.map(([x, , z, h]) => ({ x, z, h })) });
   }
   /** Tambah satu rupa untuk orang lewat, lalu bagi ulang supaya semua rupa sama seringnya terlihat. */
-  const anak = [cetakan.ucup], rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama);
+  const anak = [cetakan.ucup], rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama && !o.khusus), murid = orang.filter((o) => o.untuk === 'murid');
   const syarat = new Map();      // rupa yang hanya cocok untuk pejalan di jam tertentu: { jam, aman }
   function tambahRupa(bentuk, { jam, aman } = {}) {
     rupaUmum.push(langkah.push(bentuk.map((g) => K(satu(g), 14))) - 1); if (jam || aman) syarat.set(rupaUmum.at(-1), { jam, aman });
@@ -225,6 +232,10 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     return rupaUmum.at(-1);
   }
   /** Rupa untuk anak-anak yang main bola; Ucup tetap satu di antara mereka. */
-  function tambahAnak(bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 4))) - 1; anak.push(n); orang.filter((o) => o.bola).forEach((o, i) => { if (!o.tubuh) o.rupa = anak[i % anak.length]; }); return n; }
-  return { perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
+  function tambahAnak(bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 8))) - 1; anak.push(n); murid.forEach((o, i) => { if (!o.tubuh) { o.rupa = anak[1 + i % (anak.length - 1)]; o.belum = false; } }); orang.filter((o) => o.bola).forEach((o, i) => { if (!o.tubuh) o.rupa = anak[i % anak.length]; }); return n; }
+  /** Rupa yang hanya dipakai di dalam bangunan, misalnya pegawai negeri. */
+  function tambahKhusus(nama, bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 6))) - 1; for (const o of orang) if (o.untuk === nama) { o.rupa = n; o.belum = false; } return n; }
+  /** Salinan utuh orang yang sedang duduk, dari bekukan(). */
+  function tambahDuduk(rupa, bagian) { if (dudukHalus.has(rupa)) buang(dudukHalus.get(rupa)); const k = K(bagian, 8); for (const m of k.m) m.castShadow = false; dudukHalus.set(rupa, k); }
+  return { tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
 }
