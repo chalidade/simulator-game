@@ -33,7 +33,7 @@ test('menjual mobil rental langsung jadi buronan', () => { const g = mulai(); g.
 
 test('menabrak: menolong mahal tapi bersih, kabur murah tapi dicari', () => {
   const a = mulai(0), n = a.s.nama; a.menabrak(2, 'raka'); opsi(DIALOG.tabrak(a, 'raka', 2, () => {}), 'puskesmas').aksi().selesai(); assert.equal(a.s.nama, n); assert.equal(a.s.uang - a.totalUtang(), ATUR.uang - ATUR.tabrak.obat); assert.equal(a.s.buronPada, null);
-  const b = mulai(0); b.menabrak(2, 'raka'); opsi(DIALOG.tabrak(b, 'raka', 2, () => {}), 'Kabur').aksi().selesai(); assert.equal(b.s.nama, 0); assert.equal(b.s.jejakKotor, ATUR.tabrak.jejak); b.lewat(ATUR.jedaBuron[0] + 1); assert.ok(b.s.buron); assert.equal(penutup(b)[0], 'Suara benturannya');
+  const b = mulai(0); b.menabrak(2, 'raka'); opsi(DIALOG.tabrak(b, 'raka', 2, () => {}), 'Kabur').aksi().selesai(); assert.equal(b.s.nama, 0); assert.equal(b.s.jejakKotor, ATUR.tabrak.jejak); b.lewat(ATUR.jedaBuron[0] + 1); assert.ok(b.s.buron); assert.equal(penutup(b)[0], 'Tabrak lari');
   const c = mulai(0); c.menabrak(0, 'raka'); c.tamat(); assert.equal(c.s.tabrak.lari, 1);
 });
 

@@ -41,7 +41,7 @@ test('syarat ending diperiksa berurutan', () => {
 });
 test('kabur sebelum hari ke-31 juga tamat', () => { const g = new Hari(); g.s.hari = 12; g.s.uang = 500; g.kabur(); assert.equal(g.s.ending, 'buronan'); assert.match(nasib(g), /hari ke-12/); });
 test('bongkar terkunci tanpa bukti, tanpa nama, atau kalau warga sudah dijual', () => {
-  const g = new Hari(); g.s.hari = 31; jam(g, 19.5); g.s.nama = 9; const kunci = () => titikBabak(g)[0].node(g).pilihan[0].kunci; assert.match(kunci(), /bukti/); g.s.cerita.bukti = ['buku', 'suara', 'warga']; assert.equal(kunci(), false); g.s.nama = 5; assert.match(kunci(), /nama baik/); g.s.nama = 9; g.s.cerita.q.rapat = 'jual'; assert.match(kunci(), /jual/);
+  const g = new Hari(); g.s.hari = 31; jam(g, 19.5); g.s.nama = 9; const kunci = () => titikBabak(g)[0].node(g).pilihan[0].kunci; assert.match(kunci(), /bukti/); g.s.cerita.bukti = ['buku', 'suara', 'warga']; assert.equal(kunci(), false); g.s.nama = 5; assert.match(kunci(), /nama baik/); g.s.nama = 9; g.s.cerita.q.rapat = 'jual'; assert.match(kunci(), /melaporkan/);
 });
 test('utang yang dihapus mulai dari utang Bang Rompal', () => { const g = new Hari(); g.s.utang = [['Kasbon warung', 400], ['Bang Rompal, minggu depan', 150]]; assert.equal(hapusUtang(g, 200), 200); assert.deepEqual(g.s.utang, [['Kasbon warung', 350]]); });
 test('buronan tidak dikejar cerita, dan simpanan lama tetap terbaca', () => { const g = new Hari({ hari: 29, versi: 2 }); assert.ok(titikCerita(g).length); g.s.buron = { curiga: 0 }; assert.equal(titikCerita(g).length, 0); for (const h in JUDUL) assert.ok(QUEST.some((k) => k.hari === +h), h); });

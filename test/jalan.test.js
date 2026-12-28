@@ -56,7 +56,7 @@ test('bos preman: menolak berarti dicari, mengalahkan orangnya mengusir dia dan 
 });
 test('bos preman: satu tas, tiga tujuan', () => {
   const sampai = (peluang, mau = 'Terima') => { const g = dilirik(peluang); opsi(bos(g).node(g), mau).aksi(); opsi(bos(g).node(g), 'Ambil').aksi(); assert.equal(titikCerita(g).filter((t) => /^bos/.test(t.id)).length, 3); return g; };
-  const a = sampai(.99); let u = a.s.uang; opsi(bos(a).node(a), 'Serahkan').aksi(); assert.equal(a.s.uang, u + JALAN.bos.antar); a.tamat(); a.besok(); jam(a, 11); opsi(bos(a).node(a), 'Pegang').aksi(); assert.ok(a.s.cerita.tetap.terminal); u = a.s.uang; a.tamat(); a.besok(); a.tamat(); assert.equal(a.s.uang, u + JALAN.terminal);
+  const a = sampai(.99); let u = a.s.uang; opsi(bos(a).node(a), 'Serahkan').aksi(); assert.equal(a.s.uang, u + JALAN.bos.antar); a.tamat(); a.besok(); jam(a, 11); opsi(bos(a).node(a), 'Jaga terminal').aksi(); assert.ok(a.s.cerita.tetap.terminal); u = a.s.uang; a.tamat(); a.besok(); a.tamat(); assert.equal(a.s.uang, u + JALAN.terminal);
   const p = sampai(.99, 'Pura-pura'), n = p.s.nama; opsi(bos(p, 'bos2').node(p), 'Serahkan').aksi(); assert.equal(p.s.nama, n + 3); assert.ok(buktiku(p).includes('gun')); assert.equal(p.s.cerita.bos.tahap, 'lawan'); assert.equal(jalan(p).baik, 1);
   const k = sampai(.99); u = k.s.uang; opsi(bos(k, 'bos3').node(k), 'Simpan').aksi(); assert.equal(k.s.uang, u + JALAN.bos.isi); for (let i = 0; i < 5; i++) { k.tamat(); k.besok(); } assert.equal(k.s.cerita.bos.hasil, 'bosan');
   const t = sampai(.99); t.tamat(); assert.equal(t.s.cerita.bos.tahap, 'dikejar'); const r = sampai(0); opsi(bos(r).node(r), 'Serahkan').aksi(); assert.equal(r.s.lirik.n, 3);
@@ -69,5 +69,5 @@ test('kejadian acak baru: dua jalan, risikonya kadang datang, langkahnya dihitun
 });
 
 test('arahan di menu Diriku mengikuti pilihan', () => {
-  const g = hari(20), isi = () => arahan(g, { bukti: 2, perlu: { bukti: 4, nama: 8, jejak: 3 }, berikut: 'Hari ini.' }); assert.equal(isi()[0][0], 'Belum memilih jalan'); g.s.cerita.q = { tawaran: 'katering', gas: 'antar' }; assert.match(isi()[0][0], /warga/); g.s.cerita.q = { tawaran: 'amplop', gas: 'borong' }; assert.match(isi()[0][0], /gelap/); g.s.cerita.q = { tawaran: 'katering', gas: 'borong' }; assert.match(isi()[0][0], /persimpangan/);
+  const g = hari(20), isi = () => arahan(g, { bukti: 2, perlu: { bukti: 4, nama: 8, jejak: 3 }, berikut: 'Hari ini.' }); assert.equal(isi()[0][0], 'Belum memilih jalan'); g.s.cerita.q = { tawaran: 'katering', gas: 'antar' }; assert.match(isi()[0][0], /warga/); g.s.cerita.q = { tawaran: 'amplop', gas: 'borong' }; assert.match(isi()[0][0], /gelap/); g.s.cerita.q = { tawaran: 'katering', gas: 'borong' }; assert.match(isi()[0][0], /belum condong/);
 });

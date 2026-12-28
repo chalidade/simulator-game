@@ -19,7 +19,7 @@ const KET = { loket: 'Surat domisili, di Layanan warga. Tutup jam 15.00.', kerja
 /** Apa yang ditunggu besok: { cerita, tagihan }, untuk layar tutup hari dan hari yang kosong. */
 export function besok(g) {
   const s = g.s, n = s.hari + 1, k = ceritaBerikut(s.hari); if (s.tamat && !g.bisaLanjut()) return null; const t = tanyaBesok(g);
-  return { kata: t?.kata, tanya: t?.tanya, cerita: t ? null : n < 8 ? 'Ada cerita baru besok pagi.' : k ? k.hari === n ? 'Ada cerita besok.' : `Cerita berikutnya hari ke-${k.hari}. Sampai itu, harimu bebas.` : null, tagihan: n % 7 === 0 && s.rumah.id ? `Besok malam sewa minggu berikutnya, ${rp(RUMAH[s.rumah.id].sewa)}.` : null };
+  return { petunjuk: t?.petunjuk, tanya: t?.tanya, cerita: t ? null : n < 8 ? 'Ada cerita baru besok pagi.' : k ? k.hari === n ? 'Ada cerita besok.' : `Cerita berikutnya hari ke-${k.hari}. Sebelum itu, kamu bebas mau apa saja.` : null, tagihan: n % 7 === 0 && s.rumah.id ? `Besok malam kamu harus bayar sewa, ${rp(RUMAH[s.rumah.id].sewa)}.` : null };
 }
 
 /**
@@ -32,12 +32,12 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   const s = g.s, T = s.tanda, j = g.jam(), l = [], tambah = (jenis, nama, ket, di, nanti = false) => l.push({ jenis, nama, ket, di: di ? [...di] : null, nanti }), rumah = s.rumah.id === 1 ? [-2.2, -25] : rumahku(g).di;
   // ---- cerita utama
   if (s.sewa.status === 'belum') tambah('utama', 'Temui Bu Ida', 'Dia sudah menunggu di depan kamarmu.', letak('ida') ?? rumah);
-  else if (s.buron) { tambah('utama', 'Kabur lewat terminal', 'Season ini berakhir di sana, dengan nama yang kamu bawa.', TEMPAT.terminal.di); tambah('utama', 'Serahkan diri', 'Polisi ada di Layanan warga.', TEMPAT.layanan.di); }
+  else if (s.buron) { tambah('utama', 'Kabur lewat terminal', 'Kalau kamu kabur, Season 1 langsung tamat.', TEMPAT.terminal.di); tambah('utama', 'Serahkan diri', 'Polisi ada di Layanan warga.', TEMPAT.layanan.di); }
   else {
     const cerita = titikCerita(g); for (const t of cerita) tambah(t.wajib ? 'utama' : 'sampingan', t.nama, t.tujuan ?? (t.wajib && (tujuanCerita(g) || tujuanKantor(g)) || KET[t.id] || 'Sedang terbuka sekarang.'), t.di);
-    const c = s.cerita; if (s.hari === 2 && !c.surat && !c.nanti && j < CERITA.loket.buka) tambah('utama', 'Loket nomor 9', 'Urus surat domisili di Layanan warga. Buka jam 08.00.', TEMPAT.layanan.di, true);
+    const c = s.cerita; if (s.hari === 2 && !c.surat && !c.nanti && j < CERITA.loket.buka) tambah('utama', 'Urus surat domisili', 'Di kantor Layanan warga. Buka jam 08.00.', TEMPAT.layanan.di, true);
     if (s.hari >= 3 && s.hari < 8 && !c.kerja && !s.kantor.kerja && j < CERITA.tawaran) tambah('utama', 'Tawaran kerja', 'Ada yang mencari pekerja di warung Bu Tini, mulai jam 15.00.', WARUNG, true);
-    const k = ceritaBerikut(s.hari - 1); if (k?.hari === s.hari && !s.cerita.q[k.id]) { if (k.titik && j < k.titik.jam[0]) tambah('utama', k.titik.nama, /jam/.test(k.tujuan) ? k.tujuan : `${k.tujuan}. Mulai jam ${jamTeks(k.titik.jam[0])}.`, k.titik.di, true); else if (!k.titik && k.malam) tambah('utama', 'Malam ini di kamarmu', 'Ceritanya datang waktu kamu mau tidur.', rumah, j < 19); }
+    const k = ceritaBerikut(s.hari - 1); if (k?.hari === s.hari && !s.cerita.q[k.id]) { if (k.titik && j < k.titik.jam[0]) tambah('utama', k.titik.nama, /jam/.test(k.tujuan) ? k.tujuan : `${k.tujuan}. Mulai jam ${jamTeks(k.titik.jam[0])}.`, k.titik.di, true); else if (!k.titik && k.malam) tambah('utama', 'Malam ini di kamarmu', 'Akan ada kejadian waktu kamu mau tidur.', rumah, j < 19); }
     if (s.sewa.status === 'jalan') tambah('utama', `Bayar sewa ${rp(g.sisaSewa())}`, s.uang >= g.sisaSewa() ? 'Uangnya cukup.' : `Kurang ${rp(g.sisaSewa() - s.uang)}, sebelum jam ${ATUR.jamTagih}.00.`, s.rumah.id === 1 ? letak('ida') ?? rumah : rumah);
     if (!l.some((q) => q.jenis === 'utama')) { const kalimat = s.hari > 1 && tujuanCerita(g), b = besok(g); tambah('utama', 'Lanjut ke hari berikutnya', kalimat || `${b?.cerita ?? ''} Tidur di ${s.rumah.id ? 'kamarmu' : 'terminal'} kapan saja untuk melewati hari ini.`.trim(), rumah); }
   }
