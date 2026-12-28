@@ -195,7 +195,7 @@ const pegangTerminal = (g) => ({
 });
 /** Titik cerita bos. Tidak mendahului cerita utama, kecuali waktu tasnya sedang dibawa. */
 export function titikBos(g) {
-  const b = g.s.cerita.bos, j = g.jam(), h = g.s.hari, om = [['heru', 1.1, .2, 0]], T = (id, nama, tempat, node, tujuan, siapa, orang = [], wajib = false) => ({ id, nama, di: di(tempat), r: 2.8, siapa, node, wajib, tujuan, orang }); if (!b) return [];
+  const b = g.s.cerita.bos, j = g.jam(), h = g.s.hari, om = [['gun', 1.1, .2, 0]], T = (id, nama, tempat, node, tujuan, siapa, orang = [], wajib = false) => ({ id, nama, di: di(tempat), r: 2.8, siapa, node, wajib, tujuan, orang }); if (!b) return [];
   if (b.tahap === 'undang') return h > b.hari && h <= b.hari + J.bos.batas && j >= 10 && j < 21 ? [T('bos', 'Lelaki bersepatu bersih', 'terminal', undangan, 'Bos preman terminal ingin bertemu denganmu. Jam 10.00 sampai 21.00.', 'gun', om)] : [];
   if (b.tahap === 'tas') return j >= 8 && j < 19 ? [T('bos', 'Ambil tas Om Gun', 'ruko', ambilTas, 'Tas hitam menunggu di depan ruko, sampai jam 19.00.', 'layar', [[3, 1, 0, -.4]])] : [];
   if (b.tahap === 'antar') { const t = 'Tas Om Gun ada padamu. Tepi kali, Layanan warga, atau terminal'; return [T('bos', 'Orang Om Gun', 'kali', serahOrangnya, t, 'preman', [[3, .8, 0, -.5], ['gino', -.9, .2, .5]], true), T('bos2', 'Lapor polisi', 'layanan', serahPolisi, 'Serahkan tas Om Gun ke polisi. Orangnya akan mencarimu.', 'polisi', [['polisi', 1, 0, -.4]]), T('bos3', 'Loker terminal', 'terminal', bukaTas, 'Buka tasnya dan simpan isinya. Om Gun akan mencarimu.', 'layar')]; }
