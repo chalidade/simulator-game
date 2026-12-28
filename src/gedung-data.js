@@ -29,6 +29,10 @@ export const GEDUNG = [
   { nama: 'rental-mobil', x: 50.3, z: -5.2, putar: 0, s: 1 },
   { nama: 'gerobak-bakso', x: 5.2, z: 1.15, putar: 0, s: 1 },
   { nama: 'gerobak-nasi-goreng', x: 16.4, z: 14.4, putar: U, s: 1 },
+  // penjual di jalan yang jauh dari pasar dan warung, lihat jajanan.js
+  { nama: 'kios-kopi', x: -70, z: -114.9, putar: 0, s: 1 }, { nama: 'gerobak-bakso', x: 8, z: -114.6, putar: 0, s: 1 }, { nama: 'gerobak-nasi-goreng', x: -125, z: -114.6, putar: 0, s: 1 },
+  { nama: 'gerobak-nasi-goreng', x: 135.1, z: -92, putar: T, s: 1 }, { nama: 'gerobak-es', x: 135, z: 46, putar: T, s: 1 }, { nama: 'booth-risol', x: 64.9, z: -12, putar: -T, s: 1 },
+  { nama: 'gerobak-bakso', x: -64.9, z: -17, putar: T, s: 1 }, { nama: 'gerobak-es', x: -100, z: 89, putar: U, s: 1 },
   { nama: 'menara-kaca', x: 46, z: -172, putar: 0, s: 1 },
 ];
 /** Tembok samping dan belakang, supaya tidak ada celah kosong di sekitar bangunan baru: [x0, x1, z0, z1, tinggi, warna]. */

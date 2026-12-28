@@ -31,6 +31,8 @@ export const ATUR = {
   laju: 4.6, longgar: 15,     // batas waktu = jarak / laju + longgar, dalam detik sungguhan
   tilang: 50, bensinAwal: 14, bensinPerMeter: .045,
   bensinUtang: 5, gantiBarang: 15,
+  // di jalan, lihat jajanan.js. isi: sebotol eceran setara bensin seharga ini di SPBU; titip: menit dan ongkos kurir
+  eceran: { harga: 13, isi: 10 }, titip: { ongkir: 8, ongkirBensin: 12, dasar: 7, per100m: 3 },
   // mencuri motor
   lapor: 30, gantiMotor: 300, bobol: 20,
   alarm: .5, dicariKena: .6,         // peluang ada yang memergoki walau sepi; harga kalau motornya sudah dicari
@@ -109,6 +111,7 @@ export const ORANG = {
   petugas: { nama: 'Petugas loket', warna: '#1762a8' }, operator: { nama: 'Operator', warna: '#b3264a' }, grup_rt: { nama: 'Grup RT 03', warna: '#2f7d5b' }, penipu: { nama: 'Nomor tidak dikenal', warna: '#5c5c6b' }, penagih: { nama: 'Penagih', warna: '#7a1016' }, hrd: { nama: 'HRD', warna: '#1762a8' }, tanpa_nama: { nama: 'Tanpa nama', warna: '#1b1b2a' },
   senyumcash: { nama: 'SenyumCash', warna: '#a8283a' }, barista: { nama: 'Barista', warna: '#5b3d28' }, nasgor: { nama: 'Tukang nasi goreng', warna: '#2f8f5b' }, warteg: { nama: 'Penjaga warteg', warna: '#1f6b4a' },
   sari: { nama: 'Sari', warna: '#b3264a' }, rektor: { nama: 'Rektor', warna: '#7a5a1c' }, tetangga: { nama: 'Tetangga', warna: '#6f6238' }, jek: { nama: 'Bang Jek', warna: '#a81d30' }, teman: { nama: 'Teman kerja', warna: '#5a4a2a' },
+  bakso: { nama: 'Tukang bakso', warna: '#8a4a1a' }, es: { nama: 'Tukang es', warna: '#1762a8' }, risol: { nama: 'Penjual risol', warna: '#a8571a' }, warkop: { nama: 'Penjaga warung', warna: '#5b3d28' }, eceran: { nama: 'Penjual bensin', warna: '#1d6b45' }, kurir: { nama: 'Kurir', warna: '#1d6b45' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
   preman: { nama: 'Preman', warna: '#7a1f1f' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' }, pengawas: { nama: 'Pengawas', warna: '#a8283a' }, satpam: { nama: 'Satpam', warna: '#23324a' }, staf: { nama: 'Staf telepon', warna: '#5f7287' }, copet: { nama: 'Kotak Merah', warna: '#a8231f' },
@@ -129,6 +132,8 @@ export const BARANG = {
   foto: { nama: 'Foto keluarga', isi: 'Ibu, Sari, kamu, dan satu kursi kosong.', jenis: 'Kenangan' },
   nasi: { nama: 'Nasi bungkus', isi: 'Karetnya dua. Berarti pedas.', jenis: 'Makanan', tenaga: 38, makan: 1 },
   roti: { nama: 'Roti cokelat', isi: 'Cokelatnya menyusul di gigitan ketiga.', jenis: 'Makanan', tenaga: 12 },
+  gorengan: { nama: 'Gorengan sekantong', isi: 'Bakwan, tahu, dan satu yang tidak mau mengaku apa.', jenis: 'Makanan', tenaga: 20 },
+  botol: { nama: 'Sebotol bensin', isi: 'Berdiri di dekat kendaraanmu untuk menuangnya. Tutupnya plastik dan karet.', jenis: 'Titipan' },
   domisili: { nama: 'Surat domisili', isi: 'Bukti bahwa kamu tinggal di tempat kamu tinggal.', jenis: 'Surat' },
   hitam: { nama: 'Kemeja hitam', isi: 'Dari kampung. Tidak kelihatan kotor, jadi kamu yang harus ingat.', jenis: 'Baju' },
   kausbekas: { nama: 'Kaus bekas', isi: 'Pemilik lamanya pernah ikut sesuatu.', jenis: 'Baju' }, bola: { nama: 'Kaus bola palsu', isi: 'Klubnya ada, liganya entah.', jenis: 'Baju' },
@@ -419,7 +424,7 @@ export const DIALOG = {
       selesai: () => { s.tanda.kenalYanto = true; },
       pilihan: [
         !s.motorKe && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: g.setoran() && motorYantoDitarik(g) ? 'Motornya sudah ditarik' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : !g.mampu(ATUR.bensin, 'pokok') && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
-          baris: g.setoran() === 0 ? [['yanto', 'Sudah saya lap. Yang belum lunas jangan sampai kotor.'], ['yanto', 'Jam sembilan malam parkir lagi di sini.']] : [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(g.setoran())}.`]], selesai: () => g.pinjamMotor() }) },
+          baris: g.setoran() === 0 ? [['yanto', 'Sudah saya lap. Yang belum lunas jangan sampai kotor.'], ['yanto', 'Jam sembilan malam parkir lagi di sini.']] : [['yanto', 'Kuncinya. Bensinnya tinggal napas, isi dulu di SPBU, belok kanan dari gang. Kalau habis di jalan, cari yang jual botolan.'], ['yanto', 'Lajur kiri. Lubang dihindari, jangan dihafal. Kalau bawa orang, jangan ngebut.'], ['yanto', `Jam sembilan malam motornya pulang ke sini. Setorannya ${rp(g.setoran())}.`]], selesai: () => g.pinjamMotor() }) },
         bisa && { t: tunggu > 0 ? `Tunggu pesanan jalan kaki (${tunggu} menit)` : 'Ambil pesanan jalan kaki', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
           if (tunggu > 0) g.lewat(tunggu);
           const p = PESANAN[s.antarKe];
@@ -621,7 +626,6 @@ export const DIALOG = {
     if (!g.s.tanda.kucing) { g.s.tanda.kucing = true; g.makan(3); }
     return { baris: [['layar', 'Kucing oranye tidur tepat di tengah jalan. Kalungnya bertuliskan “Pak Lurah”.'], ['kucing', 'Mrrh.'], ['layar', 'Rapat ditunda.']] };
   },
-  bakso: () => ({ baris: [['layar', 'Di gerobak ada kertas: “Salat dulu, 10 menit.” Kertasnya sudah menguning.']] }),
   spanduk: () => ({ baris: [['layar', '“SENYUM RAKYAT PEDULI WARGA.” Logonya bibir tersenyum, sama persis dengan yang di kuitansi seragammu.']] }),
 
   rompal: (g) => {
