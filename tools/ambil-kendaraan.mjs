@@ -22,6 +22,7 @@ const DAFTAR = {
   // bis: berkas terpisah di folder bis/, diunduh sesudah gamenya bisa dimainkan. stiker: gambar yang ikut dibawa; yang lain dibuang
   'bus-putih': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Mark', 'MarkD', 'Stripe', 'PlateY'], buang: ['Tour'], ke: 'bis' },
   'bus-kuning': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Tour', 'PlateY'], ke: 'bis' },
+  ...Object.fromEntries([['angkot-biru', ['Word', 'Small', 'Sticker', 'PlateY']], ['angkot-merah', ['Word', 'Route', 'Rear', 'Emblem', 'Flash', 'PlateY']]].map(([n, stiker]) => [n, { dekat: .006, jauh: .03, cat: [], stiker, ke: 'bis' }])),
 };
 const RATA = { Plate: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03, .03], Wood: [.2, .075, .03] };   // pengganti gambar kecil
 const KACA_JAUH = [.035, .04, .05], DALAM = /^(Seat|Gauges|Radio|Light)$/;
@@ -82,7 +83,7 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
         const warna = k === 'cat' ? [1, 1, 1] : b.name === 'Batik' ? (batik ? [1, 1, 1] : [.24, .12, .06]) : RATA[b.name] ?? rata[b.name] ?? (b.alphaMode === 'BLEND' && jauh ? KACA_JAUH : f), pos = [], nor = [], war = []; if (batik) { const g = j.textures[pbr.baseColorTexture.index].source; pics[k] = Object.assign(gambar(g), { mime: mime(g) }); }
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push(C.d[q * C.u + w] * warna[w]); }
         const r = ringkas({ pos, nor, war, uv: batik && baca(p.attributes.TEXCOORD_0).d, idx: p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d] }, stiker ? .002 : k === 'cat' && !jauh ? salah * .5 : salah, k === 'cat');      // cat paling kelihatan, jadi jangan sampai retak
-        const isi = s.isi.get(k); if (!isi) s.isi.set(k, r); else { const g = isi.pos.length / 3; for (const a of ['pos', 'nor', 'war']) for (const x of r[a]) isi[a].push(x); for (const x of r.idx) isi.idx.push(x + g); }
+        const isi = s.isi.get(k); if (!isi) s.isi.set(k, r); else { const g = isi.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv']) for (const x of r[a] || []) isi[a].push(x); for (const x of r.idx) isi.idx.push(x + g); }
       }
       for (const a of n.children ?? []) telusur(a, s, m);
       return s;

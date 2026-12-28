@@ -38,8 +38,8 @@ export const MOMEN_LANJUTAN = [
     orang: [], pahlawan: { di: [.78, .35, .12], pose: null }, buka: 'Di halte ada posternya kamu. Gambarnya mirip ibu-ibu berkumis.', bangun: posterDiri, pilih: [
       { t: 'Berpose di sebelahnya', akibat: { menit: 3 }, jawab: 'Permisi, Mas, jangan menghalangi posternya. Orangnya masih kami cari.' },
       { t: 'Koreksi gambarnya', akibat: { level: 2, kejar: true }, jawab: 'Terima kasih masukannya. Hidungnya lebih… (melihat poster, melihat kamu, melihat poster) Heh!' }] },
-  { id: 'parkir_gaib', nama: 'Tukang parkir di kamarmu', langka: 'gaib', titik: [-2.45, -26.4, -.55], dekat: true, tempat: 'kamar', jam: [6, 8], syarat: (s) => s.hari >= 3 && s.rumah.id === 1, siapa: 'warga', takarir: 'Saya cuma parkir badan, Bang.', foto: [-.5, 1.6, 1.75, .06, 1.2, 0, 66],
-    orang: [['gino', 0, .15, 0, BERDIRI]], buka: 'Kamu bangun. Di samping kasur berdiri tukang parkir. Dia meniup peluit. Pintunya masih terkunci dari dalam.', bangun: parkirGaib, pilih: [
+  { id: 'parkir_gaib', nama: 'Tukang parkir di kamarmu', langka: 'gaib', titik: [-3.8, -25.4, 1.57], dekat: true, tempat: 'kamar', butuh: 'parkir', jam: [6, 8], syarat: (s) => s.hari >= 3 && s.rumah.id === 1, siapa: 'warga', takarir: 'Saya cuma parkir badan, Bang.', foto: [-.5, 1.6, 1.75, .06, 1.2, 0, 66],
+    orang: [], buka: 'Kamu bangun. Di samping kasur berdiri tukang parkir. Dia meniup peluit. Pintunya masih terkunci dari dalam.', bangun: parkirGaib, pilih: [
       { t: 'Bayar dua ribu', akibat: { uang: -2 }, jawab: 'Hati-hati, Bang. Kiri kosong. (dia hilang, peluitnya masih terdengar)', sebut: 'Kasurmu sekarang resmi parkir.' },
       { t: 'Pura-pura tidur', akibat: { lelah: 6 }, jawab: 'Ya sudah. Besok saya ke sini lagi, sama teman. (menulis sesuatu di keningmu)', sebut: 'Di keningmu ada nomor karcis.' }] },
   { id: 'kunti_ojek', nama: 'Ulasan dari Mbak Putih', langka: 'gaib', luas: 2, tempat: 'Jalan Raya', jam: [21, 24], butuh: 'kunti', syarat: (s) => s.hari >= 2, siapa: 'putih', takarir: 'Yang pucat siapa, Mbak?', foto: [.3, 1.6, 5.2, .3, 1.35, .4, 53],
@@ -104,7 +104,7 @@ function posterDiri(a) {
   });
 }
 function parkirGaib(a) {
-  const o = a.cat('#ff6a1a', { emissive: '#ff6a1a', emissiveIntensity: .05 }), k = a.cat('#e8f06a', { emissive: '#e8f06a', emissiveIntensity: .6 }); a.bola(o, 0, 1.2, .015, .245, .29, .185); for (const y of [1.08, 1.27]) a.tabung(k, 0, y, .015, y > 1.2 ? .243 : .232, .035, [0, 0, 0], y > 1.2 ? .186 : .178); a.tabung('#c9ccce', 0, 1.535, .235, .016, .06, [Math.PI / 2, 0, 0]); a.bola('#c9ccce', 0, 1.53, .26, .02);
+  const p = a.cetakan.parkir(); p.position.set(0, 0, .15); a.grup.add(p);
   a.papan(.56, .3, .4, 1.42, .32, -.12, lukisBaris('#1762a8', [['PARKIR', .48, '#ffffff'], ['TERUS, TERUS, OP', .34, '#ffc914']]), .35);
 }
 function kuntiOjek(a) {

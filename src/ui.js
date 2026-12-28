@@ -74,7 +74,8 @@ export function tawaran(g) {
 
 // ---- dialogue --------------------------------------------------------------------
 let langkah = null;
-export const bicara = { aktif: false, siapa: null };
+/** siapa: yang diajak bicara. sorot: yang sedang bicara, diikuti kamera. */
+export const bicara = { aktif: false, siapa: null, sorot: null };
 /** Play a dialogue node and everything it leads to. Resolves when the talk is over. */
 export async function dialog(g, node, { ucap = () => {}, adegan = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
@@ -92,7 +93,7 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null } = {}) {
       kata.replaceChildren(...teks.split(/(\([^)]*\))/).filter(Boolean).map((t) => (t[0] === '(' && siapa !== 'layar' ? el('i', '', t) : document.createTextNode(t))));
       kartu.hidden = !(akhir && node.kartu);
       if (akhir && node.kartu) { const k = node.kartu, a = el('a', '', k.sumber); a.href = k.url; a.target = '_blank'; a.rel = 'noopener'; const p = el('p', '', `${k.isi} Sumber: `); p.append(a); kartu.replaceChildren(el('b', '', k.judul), p); }
-      const lama = ucapkan(siapa, teks); ucap(siapa, lama || Math.min(4, .5 + teks.length * .045)); if (!lama) play.kata();
+      const lama = ucapkan(siapa, teks); ucap(siapa, lama || Math.min(4, .5 + teks.length * .045), teks); if (!lama) play.kata();
       const pilihDiSini = akhir && opsi.length > 0;
       pilih.replaceChildren(); lanjut.hidden = pilihDiSini;
       if (!pilihDiSini) { lanjut.focus({ preventScroll: true }); await new Promise((r) => { langkah = { lanjut: r }; }); }
