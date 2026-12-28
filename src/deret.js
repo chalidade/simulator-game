@@ -21,7 +21,7 @@ function polos(o) {
  * @param lama rumah kotak yang disembunyikan sesudah penggantinya ada
  */
 export function buatDeret(scene, renderer, letak, lama) {
-  const putih = new THREE.Color('#ffffff'), semua = letak.map((l) => ({ ...l, cat: new THREE.Color(l.cat), M: new THREE.Matrix4().compose(new THREE.Vector3(l.x, 0, l.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), l.putar), new THREE.Vector3(...l.skala)), nomor: [], rinci: false }));
+  const putih = new THREE.Color('#ffffff'), semua = letak.map((l) => ({ ...l, cat: new THREE.Color(l.cat), M: new THREE.Matrix4().compose(new THREE.Vector3(l.x, l.y ?? 0, l.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), l.putar), new THREE.Vector3(...l.skala)), nomor: [], rinci: false }));
   const rinci = new Map(), kaca = []; let jauh = null, kacaJauh = null, malam = -1, tunggu = 0, sibuk = false, mulai = false;
   const isiBerkas = async (f) => { const { scene: isi } = await ambilGlb(`deret/${f}.glb`), l = []; isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) l.push(o); }); return l; };
 

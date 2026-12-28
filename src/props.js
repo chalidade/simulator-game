@@ -53,7 +53,7 @@ export async function muatBis(nama) {
   for (const n of [nama, `${nama}_jauh`]) {
     const { scene } = await ambilGlb(`bis/${n}.glb`);
     info ??= scene.getObjectByName('Vehicle').userData; kendaraan(out, n, scene);
-    for (const { material: m } of out[n]) if (m.name.startsWith('stiker')) Object.assign(m, { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    for (const { material: m } of out[n]) if (/^stiker-(?!Canvas|Box)/.test(m.name)) Object.assign(m, { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   }
   return { info, dekat: out[nama], jauh: out[`${nama}_jauh`] };
 }

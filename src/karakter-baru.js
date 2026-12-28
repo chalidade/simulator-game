@@ -29,7 +29,9 @@ export const ORANG_LEWAT = [
   { nama: 'ibu-belanja', perempuan: true }, { nama: 'bapak-kuli' }, { nama: 'pemulung' }, { nama: 'anak-sma', jam: [[6, 8], [11.5, 17.5]], aman: true },
 ];
 const KASAR = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/;
-const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong'];
+/** Hewan di kota, lihat hewan.js. */
+export const HEWAN = ['ayam-jago', 'ayam-betina', 'anak-ayam-kuning', 'anak-ayam-belang', 'anjing-kampung', 'anak-anjing', 'kambing-kacang', 'anak-kambing', 'bebek-jawa', 'bebek-putih', 'anak-bebek', 'burung-gereja'];
+const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong', ...HEWAN];
 
 /**
  * @param {Character} pemain yang gerakannya dipinjam oleh karakter manusia

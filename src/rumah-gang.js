@@ -1,0 +1,43 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ambilGlb } from './loader.js';
+import { BERKAS_GANG, RUMAH_GANG } from './deret-data.js';
+
+// Rumah di dalam gang dari aset character-3d (salinannya dibuat tools/ambil-gang.mjs). Semua rumah digabung
+// menurut bahannya, jadi satu gang cukup digambar belasan kali. Sampai asetnya datang, rumah kotak yang tampil.
+
+/** Bentuk satu bagian rumah di tempatnya, angkanya diseragamkan supaya bisa digabung. */
+function letakkan(o, M, cat) {
+  const { position: p, normal: n, color: c, uv } = o.geometry.attributes, N = p.count, T = new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld), R = new THREE.Matrix3().getNormalMatrix(T), v = new THREE.Vector3();
+  const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), war = new Float32Array(N * 3), g = new THREE.BufferGeometry(), idx = Uint32Array.from(o.geometry.index.array);
+  for (let i = 0; i < N; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(T).toArray(pos, i * 3); v.fromBufferAttribute(n, i).applyMatrix3(R).normalize().toArray(nor, i * 3);
+    war[i * 3] = c.getX(i) * cat.r; war[i * 3 + 1] = c.getY(i) * cat.g; war[i * 3 + 2] = c.getZ(i) * cat.b;
+  }
+  if (T.determinant() < 0) for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];      // rumah yang dibalik: arah segitiganya ikut dibalik
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(war, 3));
+  if (uv) g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from({ length: N * 2 }, (_, i) => uv.getComponent(i >> 1, i & 1)), 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
+}
+
+/**
+ * @param lama rumah kotak yang disembunyikan sesudah penggantinya ada
+ * @returns { malam(n) } terang jendelanya
+ */
+export async function muatRumahGang(scene, renderer, lama) {
+  if (!location.protocol.startsWith('http')) return null;
+  const putih = new THREE.Color('#ffffff'), bahan = new Map(), per = new Map(), grup = new THREE.Group(); grup.name = 'rumah-gang';
+  for (const n of BERKAS_GANG) {
+    const { scene: isi } = await ambilGlb(`deret/rumah-gang-${n}.glb`), l = []; isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) l.push(o); });
+    for (const r of RUMAH_GANG) if (r.bentuk === n) {
+      const M = new THREE.Matrix4().compose(new THREE.Vector3(r.x, 0, r.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.putar), new THREE.Vector3(...r.skala)), cat = new THREE.Color(r.cat);
+      for (const o of l) { const nama = o.material.name; if (!bahan.has(nama)) { bahan.set(nama, o.material); per.set(nama, []); } per.get(nama).push(letakkan(o, M, nama === 'Cat' ? cat : putih)); }
+    }
+    await new Promise((s) => setTimeout(s, 30));
+  }
+  for (const [nama, l] of per) {
+    const m = bahan.get(nama); m.envMapIntensity = .9; if (m.map) { m.map.anisotropy = 4; renderer.initTexture(m.map); } if (nama === 'Kaca') m.emissive.set('#ffc98a');
+    const o = new THREE.Mesh(mergeGeometries(l), m); m.emissiveIntensity = 0; o.castShadow = /^(Cat|Zinc|Tiles|Papan kayu|Wood)$/.test(nama); o.receiveShadow = true; o.matrixAutoUpdate = false; grup.add(o);
+  }
+  scene.add(grup); lama.visible = false; const kaca = bahan.get('Kaca');
+  return { malam(n) { if (kaca) kaca.emissiveIntensity = n * .5; } };
+}

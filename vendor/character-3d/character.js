@@ -202,12 +202,14 @@ export class Character extends THREE.EventDispatcher {
   wave() { return this.#play('Wave'); }
   dance() { return this.#play('Dance'); }
   /**
-   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone', 'Count', 'Offer', 'Greet', 'Selfie', 'Peace', 'Sweep', 'Hoe' or 'Smoke'.
+   * A gesture only some models have, by the name of its clip: 'Scold', 'Cheer', 'Salute', 'Direct', 'Phone', 'Count', 'Offer', 'Greet', 'Selfie', 'Peace', 'Sweep', 'Hoe', 'Smoke' or 'Crow'.
    * What it needs in the hand (`info[name].prop`) shows up while it lasts.
    */
   act(name) { return this.#play(name); }
-  /** The cat's long stretch. */
+  /** The long stretch of cats and dogs. */
   stretch() { return this.#play('Stretch'); }
+  /** Animals: graze, or eat off the ground. */
+  eat() { return this.#play('Eat'); }
 
   /**
    * Hit and kick with the right hand and foot. They land `info.Punch.hit` and `info.Kick.hit` seconds in.
@@ -430,7 +432,7 @@ export class Character extends THREE.EventDispatcher {
     } else if (this.state === 'free' || this.current === 'Jump' || (this.state === 'action' && this.current === 'Kick')) {
       const k = this.wish.length();
       if (k > 0.1) {
-        target = k * (this.current === 'Kick' && this.state === 'action' ? this.pace.walk * 0.7 : this.crawling ? this.info.Crawl.speed * 1.5 : this.running ? this.pace.run : this.pace.walk);
+        target = k * (this.current === 'Kick' && this.state === 'action' ? this.pace.walk * 0.7 : this.crawling ? this.info.Crawl.speed * 1.5 : this.floating && this.info.Float.speed ? this.info.Float.speed * (this.running ? 1.6 : 1) : this.running ? this.pace.run : this.pace.walk);
         face = Math.atan2(this.wish.x, this.wish.z);
       }
     }
