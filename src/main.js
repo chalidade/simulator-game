@@ -68,6 +68,7 @@ import { ENDING, isiKoper, malamPenagihan } from './babak.js';
 import { pagi, titikCerita } from './cerita.js';
 import { buatRadio } from './radio.js';
 import { buatLensa } from './lensa.js';
+import { hitungDiBrowser } from './hitung.js';
 import { air, ambience, mesin, play, setSound, startSound } from './sound.js';
 
 const SIMPAN = 'gang-sempit-hari-1', bolehKasar = () => { try { return localStorage.getItem('gang-sempit-kasar') !== '0'; } catch { return true; } };
@@ -99,6 +100,7 @@ function ringankan() {
 // yang sudah pernah diturunkan di perangkat ini langsung dipakai lagi, supaya awal permainan tidak tersendat; memilih kualitas menghapusnya
 if (mutu === 'auto') try { const [d, t] = JSON.parse(localStorage.getItem(SIMPAN_TURUN)); if (d >= .7 && d <= 2) detail = Math.min(detail, d); if (t === 0 || t === 1) { lensa.tingkat = t; aturCuaca(t > 0); } resize(); } catch { /* belum pernah turun */ }
 
+const penghitung = hitungDiBrowser();      // jumlah pemain, lihat hitung.js
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
 
 async function start(panas) {
@@ -154,7 +156,7 @@ async function start(panas) {
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
     h.addEventListener('buron', () => play.peluit()); h.addEventListener('dikejar', () => { jejak.length = 0; mulaiKejar(); });
     h.addEventListener('ojek', () => { const o = h.s.ojek; tawaran(o?.tahap === 'tawar' ? h : null); if (o?.tahap === 'tawar') play.bunyi(); cerita = { n: 0, t: 5 }; });
-    h.addEventListener('tamat', () => { simpan(); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); }); });
+    h.addEventListener('tamat', () => { simpan(); penghitung.selesai(h.s.hari, h.s.ending && idPoster(h.s)); gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); }); });
   };
   let kejar = null, dekatOrangLain = 0; const jejak = [];   // jejak: titik yang dilewati motor curian, dipakai para pengejar
   let larut = false, cerita = { n: 0, t: 5 }, lawan = 0;
@@ -188,7 +190,7 @@ async function start(panas) {
     cam.yaw = hero.heading + Math.PI; $('#judul').hidden = true; $('#akhir').hidden = true; $('#hud').hidden = false; $('#hantu').checked = g.s.hantu; main = true; jeda = false;
     world.hariKe(g.s.hari); for (const id in jalur) jalur[id].i = 0; jadwal.reset(); menitJadwal = g.s.menit;
     aturWarga(true); if (g.s.tamat) { main = false; $('#hud').hidden = true; layarAkhir(); }
-    else if (!d) ajak(DIALOG.pembuka(g));
+    else { penghitung.hari(g.s.hari); if (!d) ajak(DIALOG.pembuka(g)); }
   }
 
   /** Bangun di hari berikutnya: di kamar, atau di depan kantor polisi kalau semalam ditahan. */
@@ -668,6 +670,7 @@ async function start(panas) {
     bebas: tempatKosong,
     boleh: () => { const s = g.s; return !misi.kini && s.sewa.status !== 'belum' && !s.antar && (naik || !s.ojek || s.ojek.tahap === 'tawar') && !s.buron && s.lirik.n < 2 && !kejar && !korban && !bis && !laga.panas && !preman.siaga() && !g.penuh() && !s.jualan && !(s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .7 && g.jam() < ATUR.jamTagih + 1); } });
   benda.push(kejadian.pilihan); const keseharian = buatKeseharian({ scene, props, ramai, hero, camera, hari: () => g, wadah: $('#marks'), cadangan: world.cadangan, klakson: () => play.klakson(), ngomong, kasar: bolehKasar() }); $('#kasar').checked = bolehKasar(); $('#kasar').onchange = (e) => { try { localStorage.setItem('gang-sempit-kasar', e.target.checked ? 1 : 0); } catch { /* private window */ } keseharian.aturKasar(e.target.checked); };
+  $('#s-hitung').hidden = !penghitung.aktif; $('#ikut-hitung').checked = penghitung.boleh; $('#ikut-hitung').onchange = (e) => penghitung.atur(e.target.checked);
   // ---- naik bis ----------------------------------------------------------------------------------------
   let bis = null;       // bis: { c: kendaraan di ramai.js, gelap, bicara: detik sampai ada yang bicara lagi }
   const bisDekat = () => { if (naik || kejar || g.penuh() || korban || hero.state !== 'free' || g.jam() < ATUR.bis.buka || g.jam() >= ATUR.bis.tutup) return null; return ramai.kendaraan.find((c) => { if (!c.di || c.v > .3 || c.henti < 1) return false; const dx = hero.position.x - c.x, dz = hero.position.z - c.z, s = Math.sin(c.h), k = Math.cos(c.h); return Math.abs(dx * s + dz * k) < 7.5 && Math.abs(dx * k - dz * s) < 4.6; }); };
@@ -902,9 +905,9 @@ async function start(panas) {
   let last = performance.now();
   renderer.setAnimationLoop(frame);
 
-  let d = bukaSimpanan(); if (d?.s?.versi !== VERSI) d = null; /* simpanan versi lama tidak cocok lagi */ $('#muat').hidden = true; $('#mulai').hidden = false;
-  if (d?.s) { const h = new Hari(d.s), besok = h.bisaLanjut(); if (!d.s.tamat || besok) { $('#lanjutkan').hidden = false; $('#lanjutkan').textContent = besok ? `Lanjut ke hari ke-${h.s.hari + 1}` : `Lanjutkan hari ke-${h.s.hari}, jam ${h.jamTeks()}`; $('#lanjutkan').onclick = () => { startSound(); if (besok) { g = h; hariBerikut(); } else mulai(d); }; $('#baru').textContent = 'Mulai lagi dari kampung'; $('#langsung').textContent = 'Ulang dari hari pertama'; } }
-  const putarFilm = (b, lagi) => async () => { startSound(); const kata = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan…'; await film.siapkan(); b.disabled = false; b.textContent = kata; if ($('#judul').hidden) return; $('#judul').hidden = true; film.putar(lagi?.()); }; $('#baru').onclick = putarFilm($('#baru')); $('#langsung').onclick = () => { startSound(); mulai(null, film.ingat()); };
+  let d = bukaSimpanan(); if (d?.s?.versi !== VERSI) d = null; /* simpanan versi lama tidak cocok lagi */ $('#muat').hidden = true; $('#mulai').hidden = false; penghitung.buka();
+  if (d?.s) { const h = new Hari(d.s), besok = h.bisaLanjut(); if (!d.s.tamat || besok) { $('#lanjutkan').hidden = false; $('#lanjutkan').textContent = besok ? `Lanjut ke hari ke-${h.s.hari + 1}` : `Lanjutkan hari ke-${h.s.hari}, jam ${h.jamTeks()}`; $('#lanjutkan').onclick = () => { startSound(); penghitung.mulai(); if (besok) { g = h; hariBerikut(); } else mulai(d); }; $('#baru').textContent = 'Mulai lagi dari kampung'; $('#langsung').textContent = 'Ulang dari hari pertama'; } }
+  const putarFilm = (b, lagi) => async () => { startSound(); if (!lagi) penghitung.mulai(); const kata = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan…'; await film.siapkan(); b.disabled = false; b.textContent = kata; if ($('#judul').hidden) return; $('#judul').hidden = true; film.putar(lagi?.()); }; $('#baru').onclick = putarFilm($('#baru')); $('#langsung').onclick = () => { startSound(); penghitung.mulai(); mulai(null, film.ingat()); };
   $('#tonton').hidden = !film.ingat(); $('#tonton').onclick = putarFilm($('#tonton'), film.ingat);
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
