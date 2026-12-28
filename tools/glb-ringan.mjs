@@ -6,9 +6,9 @@ await S.ready;
 /** Buka GLB: { j: isi JSON, baca(nomor accessor), mime(gambar), gambar(nomor gambar) }. */
 export function buka(b) {
   const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), isi = b.subarray(28 + n);
-  const T = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, U = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  const T = { 5120: Int8Array, 5122: Int16Array, 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, U = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
   const baca = (i) => {
-    const a = j.accessors[i], v = j.bufferViews[a.bufferView], C = T[a.componentType], u = U[a.type], w = C.BYTES_PER_ELEMENT, langkah = v.byteStride ?? u * w, out = new Float64Array(a.count * u), mulai = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), bagi = a.normalized ? 2 ** (8 * w) - 1 : 1;
+    const a = j.accessors[i], v = j.bufferViews[a.bufferView], C = T[a.componentType], u = U[a.type], w = C.BYTES_PER_ELEMENT, langkah = v.byteStride ?? u * w, out = new Float64Array(a.count * u), mulai = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), bagi = a.normalized ? 2 ** (8 * w - (a.componentType === 5120 || a.componentType === 5122 ? 1 : 0)) - 1 : 1;
     for (let k = 0; k < a.count; k++) { const p = new C(isi.buffer.slice(isi.byteOffset + mulai + k * langkah, isi.byteOffset + mulai + k * langkah + u * w)); for (let q = 0; q < u; q++) out[k * u + q] = p[q] / bagi; }
     return { d: out, u, n: a.count };
   };

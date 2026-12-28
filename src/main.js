@@ -4,6 +4,7 @@ import { teoriku, titikJejak } from './bapak.js';
 import { titikBos } from './jalan.js';
 import * as THREE from 'three';
 import { buatGedung } from './gedung.js';
+import { buatDeret } from './deret.js';
 import { muatTanaman } from './tanaman.js';
 import { ambilGlb } from './loader.js';
 import { HP } from './perangkat.js';
@@ -118,7 +119,7 @@ async function start(panas) {
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
   const [props, sky] = await Promise.all([barang, langitnya]); maju(1); await nextFrame();
   scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
-  const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan);
+  const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama);
   let hijau = null; muatTanaman(scene, world.tanaman, (o) => hemat.tambah(o)).then((t) => { hijau = t; }).catch((e) => console.warn('tanaman lama dipakai:', e));
   await nextFrame();
   const warga = {};
@@ -836,7 +837,7 @@ async function start(panas) {
     cuacaKini(jeda ? 0 : dt); const hour = g ? g.jam() : 6.6, night = malamKini = world.light(hour, look.set(...adegan.pusat ?? [main ? hero.position.x : 0, 0, main ? hero.position.z : -8]), naik ? motor : null, main);
     cahayaLangit(dt, world.langit.atas, world.langit.bawah, world.langit.siang); butiran(jeda ? 0 : dt, hour, night);
     renderer.toneMappingExposure = terangnya * (adegan.di && !adegan.latar ? adegan.cahaya ?? 1 + .9 * night : 1);
-    hijau?.update(waktu); gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
+    hijau?.update(waktu); gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); deret.malam(night); deret.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
     hemat.update(camera); camera.updateMatrixWorld(); gambarTanda(waktu);
   }
 
@@ -935,8 +936,8 @@ async function start(panas) {
   // a new published version reloads the page: go straight back to where the player was
   window.claude?.hot?.snapshot(() => (main && g && !tiba ? data() : null)); if (panas?.s) mulai(panas);
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData && mutu !== 'ringan') pasangFoto(async (t) => { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 30)); }).catch(console.warn);
-  rupaBaru().catch(console.warn);
-  window.game = { petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
+  rupaBaru().catch(console.warn); deret.mulai();
+  window.game = { petunjuk, teleponRumah, gambar, lensa, jalan, partikel, gedung, deret, adegan, film, kejarKoper, get tiba() { return tiba; }, jadwal, lokasi, rute, daftarPesanan, get korban() { return korban; }, get bis() { return bis; }, motorYanto, motorCuri, motorSewa, get motor() { return motor; }, get kejar() { return kejar; }, batalKejar() { kejar = null; }, mulaiKejar, laga, preman, misi, kejadian, radio, serang, ramai, naikMotor, turun, get naik() { return naik; }, get g() { return g; }, hero, warga, cam, world, step, renderer, scene, camera, keys, bicara, mulai, frame, get pilihan() { return pilihan; }, pakai, benda };
 }
 
 const gagal = (e) => { console.error(e); $('#muat').hidden = false; $('#muat').textContent = 'Gang gagal dimuat. Coba muat ulang halaman, atau pakai browser yang mendukung WebGL.'; };
