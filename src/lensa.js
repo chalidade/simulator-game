@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HP } from './perangkat.js';
 
 // Lensa: gambar mentah dari three.js diolah dulu sebelum tampil di layar.
 // Celah jadi teduh, genangan memantulkan sekitarnya, lampu berpendar, tepi jalan kabur saat ngebut, lalu warnanya diatur ala film.
@@ -111,7 +112,7 @@ export function buatLensa(renderer) {
   const ukuran = V2(), kini = V2(), lalu = new THREE.Matrix4(); let adaLalu = false, detik = 0;
 
   function atur(w, h) {
-    if (kini.x === w && kini.y === h) return; kini.set(w, h); utama.samples = w * h > 2.6e6 ? 2 : 4; utama.setSize(w, h); utama.depthTexture.image.width = w; utama.depthTexture.image.height = h;
+    if (kini.x === w && kini.y === h) return; kini.set(w, h); utama.samples = HP || w * h > 2.6e6 ? 2 : 4; utama.setSize(w, h); utama.depthTexture.image.width = w; utama.depthTexture.image.height = h;
     const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin]) t.setSize(...s(2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
   }
   function ke(target, material, bersih = true) { layar.material = material; renderer.setRenderTarget(target); renderer.autoClear = bersih; renderer.render(panggung, kamera); renderer.autoClear = true; }

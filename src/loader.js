@@ -1,13 +1,14 @@
 import { TextureLoader } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { alamat } from './perangkat.js';
 
 /** GLB loader that reads pictures through <img>, because some hosts block fetch() on blob: addresses. */
-export const glbLoader = () => new GLTFLoader().register((parser) => { parser.textureLoader = new TextureLoader(parser.options.manager); return { name: 'pictures-through-img' }; });
+export const glbLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register((parser) => { parser.textureLoader = new TextureLoader(parser.options.manager); return { name: 'pictures-through-img' }; });
 
-/** Isi berkas yang ditanam di halaman hasil build, atau null saat dijalankan dengan `npm run dev`. */
-export async function tertanam(id) {
-  const e = document.getElementById(id);
-  if (!e) return null;
-  const mampat = Uint8Array.from(atob(e.textContent.trim()), (c) => c.charCodeAt(0));
-  return new Response(new Blob([mampat]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+/** Isi satu berkas aset. Yang terbesar sudah mulai diunduh oleh index.html sebelum kode ini sampai. */
+export async function ambil(berkas) {
+  const awal = globalThis.UNDUH_AWAL?.[berkas]; if (awal) delete globalThis.UNDUH_AWAL[berkas];
+  const r = await (awal ?? fetch(alamat(berkas))); if (!r.ok) throw new Error(`${berkas}: ${r.status}`); return r.arrayBuffer();
 }
+export const ambilGlb = async (berkas) => glbLoader().parseAsync(await ambil(berkas), '');

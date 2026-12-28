@@ -11,7 +11,7 @@ import { air, alunan, dengungBis, jangkrik, petik, play, tepukTangan } from './s
 import { diamkan, siapkan, ucapkan } from './suara.js';
 import { kepala, lupakan, mainkan, mulaiBatuk, pulihkan, rasakan, sedangBatuk, suarakan, tatap } from './peran.js';
 import { gantiTubuh, muatKarakter, pinjamToga } from './karakter-baru.js';
-import { glbLoader } from './loader.js';
+import { ambilGlb } from './loader.js';
 import { muatBis } from './props.js';
 
 // Video pembuka dari kampung sampai terminal, dimainkan di dalam game dengan karakter pemain. Naskahnya di pembuka-data.js.
@@ -49,7 +49,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   function duduk(p, x, z, h) { berdiri(p, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 160 && p.state !== 'sitting'; i++) p.update(.05); maju(p, 6); }
   /** Karakter dan benda dari character-3d. Diunduh sebelum videonya diputar; yang gagal diganti buatan sendiri. */
   const PEMERAN = { a: 'wisudawan', b: 'wisudawati', rektor: 'wisudawan', ibu: 'ibu', sari: 'adik', bapak: 'bapak-rompi', kernet: 'pria-topi', jek: 'bang-jek' }, BENDA = ['koper', 'rice-cooker', 'kipas-angin'];
-  const muatBenda = async (n) => { const r = await fetch(`./perabot/${n}.glb`); if (!r.ok) throw new Error(`${n}: ${r.status}`); return (await glbLoader().parseAsync(await r.arrayBuffer(), '')).scene; };
+  const muatBenda = async (n) => (await ambilGlb(`perabot/${n}.glb`)).scene;
   async function muatAset() {
     const out = { orang: {} }; if (!location.protocol.startsWith('http')) return out; const coba = (nama, janji, simpan) => janji.then(simpan).catch((e) => console.warn('rupa lama dipakai:', nama, e));
     await Promise.all([...Object.entries(PEMERAN).map(([id, n]) => coba(n, id === 'ibu' ? muatKarakter(n, hero, 'pemeran').catch(() => muatKarakter('mbak-bergo', hero)) : muatKarakter(n, hero), (p) => { out.orang[id] = p; })), ...BENDA.map((n) => coba(n, muatBenda(n), (o) => { out[n] = o; })), coba('bus-kuning', muatBis('bus-kuning'), (b) => { out.bis = b; })]); return out;

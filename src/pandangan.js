@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HP } from './perangkat.js';
 
 // Yang tidak terlihat tidak perlu digambar: di luar bidang kamera, atau di balik deretan rumah.
 
@@ -43,6 +44,7 @@ export function buatPandangan(dekat) {
  * Benda diam: yang terlalu kecil dari sini, atau di balik rumah, dilewati. Memakai `layers`, jadi `visible` tetap milik
  * bagian lain yang menyalakan dan mematikannya. Diperiksa sebagian tiap gambar.
  */
+const DEKAT = HP ? .65 : 1;      // di HP benda kecil dan bentuk rinci hilang lebih cepat
 export class Hemat {
   constructor(akar, dekat, lewati = []) {
     this.dekat = dekat; this.daftar = []; this.i = 0; this.mata = new THREE.Vector3(1e6, 0, 0); akar.updateMatrixWorld(true); const M = new THREE.Matrix4(), S = new THREE.Vector3(), bola = new THREE.Sphere(), satu = new THREE.Sphere();
@@ -50,7 +52,7 @@ export class Hemat {
       if (lewati.includes(o)) return; for (const c of o.children) kumpul(c); if (!o.isMesh || o.isSkinnedMesh || !o.frustumCulled) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); let r = 0; bola.makeEmpty();
       if (o.isInstancedMesh) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); satu.copy(o.geometry.boundingSphere).applyMatrix4(M); r = Math.max(r, satu.radius); bola.union(satu); } else { bola.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); r = bola.radius; }
-      if (r < 6 || o.userData.jarak) this.daftar.push({ o, p: bola.center.clone(), r: bola.radius, batas: o.userData.jarak ?? [0, 14 + r * 75] });
+      if (r < 6 || o.userData.jarak) this.daftar.push({ o, p: bola.center.clone(), r: bola.radius, batas: o.userData.jarak?.map((j) => j * DEKAT) ?? [0, 14 + r * 75 * DEKAT] });
     }; kumpul(akar); this.tambah = (o) => { kumpul(o); this.mata.set(1e6, 0, 0); };      // untuk benda yang diunduh belakangan
   }
   periksa({ o, p, r, batas }) {

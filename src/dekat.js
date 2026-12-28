@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
+import { HP } from './perangkat.js';
 import { pose } from './people.js';
 
 // Orang lewat dicetak kasar supaya ratusan orang tetap ringan, dan dari dekat mukanya hancur.
 // Karena itu yang dekat pemain digantikan tubuh utuh: bentuk, gambar, dan gerak yang sama dengan warga.
-const JARAK = 10, LEPAS = 11.5, BANYAK = 8, PER_RUPA = 2;
+const JARAK = 10, LEPAS = 11.5, BANYAK = HP ? 4 : 8, PER_RUPA = HP ? 1 : 2;
 const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp'];
 const PONSEL = new THREE.BoxGeometry(.075, .15, .01), HITAM = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 });      // ponsel orang yang sedang merekam
 

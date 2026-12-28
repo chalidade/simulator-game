@@ -1,7 +1,7 @@
 import { BufferGeometry, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
-import { glbLoader } from './loader.js';
+import { ambilGlb } from './loader.js';
 
 // Karakter ringan dari repo character-3d (assets/ringan). Diunduh satu per satu sesudah gamenya bisa dimainkan;
 // sebelum sampai, atau kalau unduhannya gagal, warga tetap memakai rupa buatan people.js.
@@ -36,8 +36,7 @@ const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong'];
  * @param folder 'karakter' untuk salinan ringan, 'pemeran' untuk yang dilihat dari dekat di video
  */
 export async function muatKarakter(nama, pemain, folder = 'karakter') {
-  const r = await fetch(`./${folder}/${nama}.glb`); if (!r.ok) throw new Error(`${nama}: ${r.status}`);
-  const gltf = await glbLoader().parseAsync(await r.arrayBuffer(), '');
+  const gltf = await ambilGlb(`${folder}/${nama}.glb`);
   const anak = gltf.animations.some((c) => c.userData?.peaceful);
   if (!PUNYA_TULANG_SENDIRI.includes(nama)) gltf.animations.push(...pemain.lend(gltf.scene).filter((c) => !gltf.animations.some((q) => q.name === c.name) && !(anak && KASAR.test(c.name))));
   if (LENGAN_RENGGANG[nama]) gltf.animations = gltf.animations.map((c) => renggang(c, gltf.scene, LENGAN_RENGGANG[nama]));
@@ -71,7 +70,7 @@ export function gantiTubuh(p, baru) {
  * Badan aslinya disembunyikan selama dipakai. Mengembalikan pakai(ya).
  */
 export async function muatSeragam(nama, pemain) {
-  const r = await fetch(`./karakter/${nama}.glb`); if (!r.ok) throw new Error(`${nama}: ${r.status}`); const { scene } = await glbLoader().parseAsync(await r.arrayBuffer(), '');
+  const { scene } = await ambilGlb(`karakter/${nama}.glb`);
   const tulang = {}, asli = []; let badan, baru; pemain.object.traverse((o) => { if (o.isBone) tulang[o.name] = o; if (o.isSkinnedMesh) { asli.push(o); if (o.name === 'Body') badan = o; } }); scene.traverse((o) => { if (o.isSkinnedMesh) baru = o; });
   const kerangka = new Skeleton(baru.skeleton.bones.map((b) => tulang[b.name]), baru.skeleton.boneInverses), m = new SkinnedMesh(baru.geometry, baru.material);
   m.bind(kerangka, baru.bindMatrix); m.name = 'Seragam'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; (badan ?? asli[0]).parent.add(m); if (baru.morphTargetDictionary) { m.morphTargetDictionary = baru.morphTargetDictionary; m.morphTargetInfluences = baru.morphTargetInfluences.map(() => 0); for (const n in m.morphTargetDictionary) pemain.face[n] ??= 0; pemain.faces.push(m); }

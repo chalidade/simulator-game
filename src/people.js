@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
+import { HP } from './perangkat.js';
 
 // Every NPC is the player's model with another face, build and outfit, so a new version of the
 // character automatically improves everyone in the alley too. Lengths are metres in the rest pose.
@@ -38,7 +39,7 @@ function tile(draw) { const c = canvas(256); draw(c.getContext('2d')); return to
 
 /** Repaint the player's face: his brows go, new ones and age lines come in. */
 function skinTexture(image, f) {
-  const N = 1024, c = canvas(N), g = c.getContext('2d', { willReadFrequently: true });
+  const N = HP ? 512 : 1024, c = canvas(N), g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(image, 0, 0, N, N);
   const k = N / 2048;
   const at = (x, y) => [Math.round((1960 - y / 2) * k), Math.round((760 + x / 2) * k)];

@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const dist = fileURLToPath(new URL('../dist', import.meta.url)), salah = [], diambil = new Set();
 const server = createServer(async (q, r) => {
   const f = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html');
-  try { const b = await readFile(dist + f); r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); r.end(b); diambil.add(f); } catch { r.writeHead(404); r.end(); }
+  try { const b = await readFile(dist + f); r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(b); diambil.add(f); } catch { r.writeHead(404); r.end(); }
 }).listen(0);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {

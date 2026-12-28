@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { titipBasah } from './lensa.js';
+import { ambil } from './loader.js';
+import { HP } from './perangkat.js';
 import { GAMBAR } from './muka-rumah.js';
 
 // Bahan bangunan bersama: permukaan yang digambar sendiri, penggabung bentuk, dan papan tulisan.
@@ -11,6 +13,8 @@ export const benihkan = (n) => { seed = n; };
 export const pick = (a) => a[Math.floor(rnd(a.length))];
 export const makeCanvas = (w, h = w) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d')]; };
 export const texture = (c, repeat) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+
+const RINCI = HP ? 512 : 1024;      // ukuran gambar permukaan buatan sendiri
 
 // ---- surfaces: greyscale detail, tinted by vertex colour ---------------------
 // gambar permukaan memakai pengacaknya sendiri, supaya mengubah gambar tidak menggeser letak rumah dan pohon
@@ -86,7 +90,7 @@ Object.assign(DRAW, GAMBAR);
 const GRAIN = { rolling: .06, gelombang: .06, bukaan: .03, jendela: .03, isi: .03, ground: .17, paving: .16, aspal: .2, plaster: .1, tile: .03, zinc: .06 }, BUMP = { rolling: 4, gelombang: 5, bukaan: 1, ground: 1.4, paving: 1.6, aspal: 1.6, rumput: 2.5, plaster: 1.2, brick: 3, zinc: 4, wood: 1.5, tile: 1 };
 /** Fine sand in the surface, so it holds up when the camera is close. */
 function grain(g, amount) {
-  const im = g.getImageData(0, 0, 1024, 1024), d = im.data;
+  const im = g.getImageData(0, 0, RINCI, RINCI), d = im.data;
   for (let i = 0; i < d.length; i += 4) { const k = 1 + (acak() + acak() - 1) * amount - (acak() < .01 ? amount : 0); d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
   g.putImageData(im, 0, 0);
 }
@@ -163,6 +167,7 @@ export function kakiDinding(kotak, y = .006) {
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.renderOrder = 1; m.name = 'kaki-dinding'; return m;
 }
 
+const WARNA = new THREE.Color(), KUBUS = (() => { const { position: p, normal: n, uv: u } = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().attributes; return { p: p.array, n: n.array, u: u.array }; })();
 const semuaBuilder = new Set();
 /** Collects static boxes and shapes, then merges them into one mesh per surface. */
 export class Builder {
@@ -171,12 +176,12 @@ export class Builder {
   material(key) {
     if (this.mats[key]) return this.mats[key];
     if (key === 'jendela') { // jendela yang malamnya menyala: gambarnya sama, cahayanya dari gambar kedua
-      const m = this.mats[key] = this.material('bukaan').clone(), [c, g] = makeCanvas(1024); g.scale(2, 2); DRAW.jendelaNyala(g); m.emissiveMap = texture(c, true); m.emissive = new THREE.Color('#fff'); m.emissiveIntensity = 0; m.ringan = this.ringan; return m;
+      const m = this.mats[key] = this.material('bukaan').clone(), [c, g] = makeCanvas(RINCI); g.scale(RINCI / 512, RINCI / 512); DRAW.jendelaNyala(g); m.emissiveMap = texture(c, true); m.emissive = new THREE.Color('#fff'); m.emissiveIntensity = 0; m.ringan = this.ringan; return m;
     }
     const o = { vertexColors: true, roughness: .92, side: THREE.FrontSide };
     if (this.ringan && this.dari?.mats[key]?.map) o.map = this.dari.mats[key].map;
     else if (DRAW[key]) {
-      const [c, g] = makeCanvas(1024); g.scale(2, 2); DRAW[key](g); grain(g, GRAIN[key] ?? .1);
+      const [c, g] = makeCanvas(RINCI); g.scale(RINCI / 512, RINCI / 512); DRAW[key](g); if (!HP) grain(g, GRAIN[key] ?? .1);
       o.map = texture(c, true); if (!this.ringan) { o.bumpMap = o.map; o.bumpScale = BUMP[key] ?? 1; }
     }
     if (key === 'zinc' || key === 'tile') o.roughness = .55; if (key === 'gelombang' || key === 'rolling') Object.assign(o, { roughness: .6, metalness: .15 }); if (key === 'bukaan') o.roughness = .35; if (key === 'kaca' || key === 'window') Object.assign(o, { roughness: .14, metalness: .5 });
@@ -204,7 +209,15 @@ export class Builder {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     (this.parts[key] ??= []).push(g);
   }
-  box(key, color, x0, x1, y0, y1, z0, z1) { this.add(new THREE.BoxGeometry(Math.abs(x1 - x0), y1 - y0, Math.abs(z1 - z0)), key, color, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); }
+  /** Balok sejajar sumbu. Hampir seluruh kota tersusun dari ini, jadi titiknya ditulis langsung tanpa lewat BoxGeometry. */
+  box(key, color, x0, x1, y0, y1, z0, z1) {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, l = Math.abs(x1 - x0), t = y1 - y0, d = Math.abs(z1 - z0), n = KUBUS.p.length / 3, s = SCALE[key], pos = new Float32Array(n * 3), uv = new Float32Array(KUBUS.u), col = new Float32Array(n * 3); WARNA.set(color);
+    for (let i = 0; i < n; i++) {
+      const j = i * 3, x = pos[j] = KUBUS.p[j] * l + cx, y = pos[j + 1] = KUBUS.p[j + 1] * t + cy, z = pos[j + 2] = KUBUS.p[j + 2] * d + cz; col[j] = WARNA.r; col[j + 1] = WARNA.g; col[j + 2] = WARNA.b;
+      if (s) { uv[i * 2] = (KUBUS.n[j] ? z : x) / s; uv[i * 2 + 1] = (KUBUS.n[j + 1] ? z : y) / s; }
+    }
+    const g = new THREE.BufferGeometry(), A = (v, u) => new THREE.BufferAttribute(v, u); g.setAttribute('position', A(pos, 3)); g.setAttribute('normal', A(new Float32Array(KUBUS.n), 3)); g.setAttribute('uv', A(uv, 2)); g.setAttribute('color', A(col, 3)); (this.parts[key] ??= []).push(g);
+  }
   finish(parent, shared) {
     const g = new THREE.Group();
     for (const [k, list] of Object.entries(this.parts)) {
@@ -222,10 +235,10 @@ export const fotoSiap = {};      // jenis: { map, normalMap, roughnessMap } begi
 const FOTO = { aspal: [2.6, 1], ground: [3, .9], paving: [1.35, 1], plaster: [2.4, .8], brick: [1.7, 1], genteng: [1.9, 1], wood: [1.6, .8], rumput: [2.8, 1], tile: [2.4, .6] };
 /** Mengganti gambar tangan di semua Builder dengan foto: warna, relief, celah, dan kasar. `siap(tekstur)` dipanggil sebelum dipasang. */
 export async function pasangFoto(siap = async () => {}) {
-  const ambil = async (n, warna) => { const r = await fetch(`./permukaan/${n}.webp`); if (!r.ok) throw new Error(`${n}: ${r.status}`); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none' })); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (warna) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+  const foto = async (n, warna) => { const t = new THREE.Texture(await createImageBitmap(new Blob([await ambil(`permukaan/${n}.webp`)]), { imageOrientation: 'flipY', colorSpaceConversion: 'none' })); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (warna) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
   for (const [k, [lebar, relief]] of Object.entries(FOTO)) {
     const m = [...semuaBuilder].map((b) => b.mats[k]).filter(Boolean); if (!m.length) continue;
-    const gambar = await Promise.all([ambil(`${k}-warna`, true), ambil(`${k}-relief`), ambil(`${k}-kasar`)]); for (const t of gambar) { t.repeat.setScalar(SCALE[k] / lebar); await siap(t); }
+    const gambar = await Promise.all([foto(`${k}-warna`, true), foto(`${k}-relief`), foto(`${k}-kasar`)]); for (const t of gambar) { t.repeat.setScalar(SCALE[k] / lebar); await siap(t); }
     const [map, normalMap, roughnessMap] = gambar, lama = new Set(); fotoSiap[k] = { map, normalMap, roughnessMap, relief };
     for (const q of m) { if (q.map) lama.add(q.map); Object.assign(q, { map, bumpMap: null, roughness: 1, roughnessMap, ...(q.ringan ? {} : { normalMap, aoMap: roughnessMap }) }); if (!q.ringan) q.normalScale.setScalar(relief); q.needsUpdate = true; }
     for (const t of lama) t.dispose();

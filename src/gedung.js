@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GEDUNG, perluDetail } from './gedung-data.js';
-import { glbLoader } from './loader.js';
+import { ambilGlb } from './loader.js';
 
 // Bangunan dari aset character-3d. Bentuk jauhnya kecil dan selalu ada; yang detail diunduh saat pemain mendekat
 // dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
@@ -12,7 +12,7 @@ export function buatGedung(scene, renderer, cadangan) {
   const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
   const nyalakan = (bahan) => { for (const m of bahan) if (m.userData.malam) m.emissiveIntensity = m.userData.malam * malam; };
   async function ambil(berkas) {
-    const r = await fetch(`./gedung/${berkas}.glb`); if (!r.ok) throw new Error(`${berkas}: ${r.status}`); const { scene: isi } = await glbLoader().parseAsync(await r.arrayBuffer(), ''), bagian = [];
+    const { scene: isi } = await ambilGlb(`gedung/${berkas}.glb`), bagian = [];
     isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = .9; bagian.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); } }); return bagian;
   }
   function pasang(nama, bagian, bayang) {

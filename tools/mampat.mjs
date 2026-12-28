@@ -1,0 +1,44 @@
+// Mengecilkan aset saat build: bentuknya dimampatkan tanpa berubah sedikit pun, dan untuk HP gambarnya diperkecil.
+import { MeshoptEncoder as E } from 'meshoptimizer';
+import sharp from 'sharp';
+
+await E.ready;
+const U = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, B = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+
+/** Gambar diperkecil sampai sisi panjangnya paling besar `sisi`, disimpan sebagai webp. Yang malah membesar dibiarkan. */
+export async function kecilkan(data, sisi, mutu = 80) {
+  const baru = await sharp(data).resize(sisi, sisi, { fit: 'inside', withoutEnlargement: true }).webp({ quality: mutu, alphaQuality: 90 }).toBuffer(), m = await sharp(data).metadata();
+  return Math.max(m.width, m.height) <= sisi && baru.length >= data.length ? null : baru;
+}
+
+/** @param sisi ukuran gambar terbesar; tanpa ini gambarnya tidak disentuh */
+export async function mampatkan(b, sisi) {
+  const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), isi = b.subarray(28 + n), potong = [], gambar = new Map((j.images ?? []).map((g) => [g.bufferView, g])); let panjang = 0, asli = 0;
+  const taruh = (d) => { const di = panjang; potong.push(d, Buffer.alloc(-d.length & 3)); panjang += d.length + (-d.length & 3); return di; };
+  const pakai = new Map(); j.accessors.forEach((a) => { if (a.bufferView !== undefined) (pakai.get(a.bufferView) ?? pakai.set(a.bufferView, []).get(a.bufferView)).push(a); for (const s of [a.sparse?.indices, a.sparse?.values]) if (s) pakai.set(s.bufferView, []); });
+  const indeks = new Set(j.meshes?.flatMap((m) => m.primitives.filter((p) => (p.mode ?? 4) === 4).map((p) => j.accessors[p.indices]?.bufferView)));
+  for (const [i, v] of (j.bufferViews ?? []).entries()) {
+    let d = isi.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength); const g = gambar.get(i), a = pakai.get(i) ?? [];
+    if (g) { const k = sisi && await kecilkan(d, sisi); if (k) { d = k; g.mimeType = 'image/webp'; } } else if (a.length) {
+      const langkah = v.byteStride ?? U[a[0].type] * B[a[0].componentType], sama = v.byteStride || a.every((q) => U[q.type] * B[q.componentType] === langkah), banyak = v.byteLength / langkah, segitiga = indeks.has(i);
+      const boleh = sama && Number.isInteger(banyak) && (segitiga ? banyak % 3 === 0 && langkah > 1 : langkah % 4 === 0 && langkah <= 256);
+      if (boleh) { const mode = segitiga ? 'TRIANGLES' : 'ATTRIBUTES', k = Buffer.from(E.encodeGltfBuffer(new Uint8Array(d), banyak, langkah, mode, 0)); if (k.length < d.length) { v.extensions = { ...v.extensions, EXT_meshopt_compression: { buffer: 0, byteOffset: taruh(k), byteLength: k.length, byteStride: langkah, count: banyak, mode } }; v.buffer = 1; v.byteOffset = asli; asli += v.byteLength + (-v.byteLength & 3); continue; } }
+    }
+    v.buffer = 0; v.byteOffset = taruh(d); v.byteLength = d.length;
+  }
+  j.buffers = [{ byteLength: panjang }];
+  if (asli) { j.buffers.push({ byteLength: asli, extensions: { EXT_meshopt_compression: { fallback: true } } }); for (const k of ['extensionsUsed', 'extensionsRequired']) j[k] = [...j[k] ?? [], 'EXT_meshopt_compression']; }
+  let t = Buffer.from(JSON.stringify(j)); t = Buffer.concat([t, Buffer.alloc(-t.length & 3, 32)]); const data = Buffer.concat(potong), a = Buffer.alloc(20), c = Buffer.alloc(8);
+  a.write('glTF'); a.writeUInt32LE(2, 4); a.writeUInt32LE(28 + t.length + data.length, 8); a.writeUInt32LE(t.length, 12); a.write('JSON', 16); c.writeUInt32LE(data.length); c.write('BIN\0', 4); return Buffer.concat([a, t, c, data]);
+}
+
+/** Foto langit HDR (JPEG dengan peta terang di belakangnya) dalam ukuran lebih kecil. Kedua gambarnya diperkecil, keterangannya disalin. */
+export async function kecilkanLangit(b, lebar) {
+  const kepala = (d) => { const l = []; let i = 2; while (d[i] === 0xff && (d[i + 1] & 0xf0) === 0xe0) { const p = d.readUInt16BE(i + 2) + 2; l.push(d.subarray(i, i + p)); i += p; } return l; };
+  const mpf = (l) => l.find((s) => s[1] === 0xe2 && s.toString('latin1', 4, 7) === 'MPF'), seg = kepala(b), M = mpf(seg); if (!M) throw new Error('bukan foto HDR');
+  const le = M.readUInt32BE(8) === 0x49492a00, r = (d, o) => (le ? d.readUInt32LE(o) : d.readUInt32BE(o)), w = (d, v, o) => (le ? d.writeUInt32LE(v, o) : d.writeUInt32BE(v, o));
+  const dasar = M.byteOffset - b.byteOffset + 8, utama = b.subarray(0, r(M, 62)), awal = dasar + r(M, 82), terang = b.subarray(awal, awal + r(M, 78)); if (terang.readUInt16BE(0) !== 0xffd8) throw new Error('peta terang tidak ketemu');
+  const kecil = async (d, sisi, l) => { const k = await sharp(d).resize(sisi).jpeg({ quality: 85 }).toBuffer(), polos = k.subarray(2 + kepala(k).reduce((s, q) => s + q.length, 0)); return Buffer.concat([k.subarray(0, 2), ...l, polos]); };
+  const baru = Buffer.from(M), l = seg.map((s) => (s === M ? baru : s)), { width } = await sharp(terang).metadata(), t = await kecil(terang, Math.min(width, lebar / 2), kepala(terang)), u = await kecil(utama, lebar, l);
+  const di = u.indexOf(baru); w(u, u.length, di + 62); w(u, t.length, di + 78); w(u, u.length - di - 8, di + 82); return Buffer.concat([u, t]);
+}

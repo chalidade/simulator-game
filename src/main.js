@@ -5,7 +5,8 @@ import { titikBos } from './jalan.js';
 import * as THREE from 'three';
 import { buatGedung } from './gedung.js';
 import { muatTanaman } from './tanaman.js';
-import { glbLoader, tertanam } from './loader.js';
+import { ambilGlb } from './loader.js';
+import { HP } from './perangkat.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { buatCahayaLangit, loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
@@ -86,10 +87,10 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
 const bayangi = (p, ya) => p.object.traverse((q) => { if (q.isMesh) q.castShadow = ya && !/Teeth|Lash|Eye/.test(`${q.name} ${q.material?.name}`); });
-const lensa = buatLensa(renderer), TINGKAT_AWAL = matchMedia('(pointer: coarse)').matches ? 1 : 2; lensa.tingkat = TINGKAT_AWAL;      // HP mulai tanpa pantulan dan teduh celah
+const lensa = buatLensa(renderer), TINGKAT_AWAL = HP ? 1 : 2; lensa.tingkat = TINGKAT_AWAL;      // HP mulai tanpa pantulan dan teduh celah
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .1, 340);
 let detail = Math.min(devicePixelRatio, 1.5), kameraFilm = null;
-function resize() { renderer.setPixelRatio(detail); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 60 : 45; camera.updateProjectionMatrix(); if (kameraFilm) kameraFilm.aspect = camera.aspect; }
+function resize() { renderer.setPixelRatio(detail); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? (HP ? 66 : 60) : HP ? 52 : 45; camera.updateProjectionMatrix(); if (kameraFilm) kameraFilm.aspect = camera.aspect; }
 addEventListener('resize', resize); resize();
 // kualitas gambar: otomatis turun sendiri di perangkat yang berat
 const SIMPAN_MUTU = 'gang-sempit-mutu', SIMPAN_TURUN = 'gang-sempit-turun'; let mutu = 'auto'; try { mutu = localStorage.getItem(SIMPAN_MUTU) ?? mutu; } catch { /* private window */ }
@@ -109,13 +110,13 @@ const arsip = buatSimpanan({ getItem: (k) => localStorage.getItem(k), setItem: (
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
 
 async function start(panas) {
-  // a single-file build embeds the model in the page; otherwise it is fetched
-  const isi = await tertanam('glb'), loader = glbLoader();
-  const gltf = isi ? await loader.parseAsync(isi, '') : await loader.loadAsync(new URL('../vendor/character-3d/character.glb', import.meta.url).href);
+  const maju = (b) => { $('#muat').textContent = b < 1 ? `Mengunduh gang… ${Math.round(b * 100)}%` : 'Membangun gang…'; }; maju(0);
+  const tubuh = ambilGlb('vendor/character-3d/character.glb'), barang = loadProps((b) => maju(b * .99)), langitnya = loadSky(); for (const p of [barang, langitnya]) p.catch(() => {});      // semuanya diunduh bersamaan
+  const gltf = await tubuh;
   gltf.scene.traverse((o) => { if (o.name === 'Body') gltf.skinImage = o.material.map.image; });
   await Promise.race([Promise.all(['40px "Lilita One"', '16px Figtree'].map((f) => document.fonts?.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
-  const [props, sky] = await Promise.all([loadProps(), loadSky()]);
+  const [props, sky] = await Promise.all([barang, langitnya]); maju(1); await nextFrame();
   scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
   const world = buildWorld(scene, props, sky.photo), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan);
   let hijau = null; muatTanaman(scene, world.tanaman, (o) => hemat.tambah(o)).then((t) => { hijau = t; }).catch((e) => console.warn('tanaman lama dipakai:', e));
@@ -137,7 +138,8 @@ async function start(panas) {
   const naikkan = (p, klip, induk = pelana) => { if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(induk, klip); for (let i = 0; i < 6; i++) p.update(.05); };
   const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k, diam); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
-  const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'gun', 'hansip', 'polisi']; for (const id of URUT.slice(0, -1)) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); } cetakan.jalan.push(cetakan.jalan.at(-1).map((b) => b.clone()));      // polisi meminjam rupa hansip sampai rupanya sendiri datang
+  const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'gun', 'hansip', 'polisi']; const digantiNanti = HP && location.protocol.startsWith('http') && !navigator.connection?.saveData;      // di HP warga yang belum digambar sampai tubuh barunya datang tidak perlu dicetak dulu
+  for (const id of URUT.slice(0, -1)) { if (digantiNanti && RUPA_BARU[id] && BERJADWAL.includes(id) && id !== 'ucup') { cetakan.jalan.push(cetakan.jalan[0].slice(0, 9).map((b) => b.clone())); continue; } cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); } cetakan.jalan.push(cetakan.jalan.at(-1).map((b) => b.clone()));      // polisi meminjam rupa hansip sampai rupanya sendiri datang
   for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
   const ramai = buatRamai(scene, props, cetakan, world); const gerobak = buatGerobak({ scene, props, ramai, solid: world.solid }), lapak = buatLapakPasar({ scene, props, ramai }); let naik = false; buatMejaJalan(scene); const titikAntar = buatTitikAntar(scene);
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32), lapang: (x, z, o) => ramai.kerumunan.lapang(x, z, o) && !ramai.adaKendaraan(x, z, .35), kosong: (x, z) => !ramai.orang.some((o) => o.diam && Math.abs(o.x - x) < .8 && Math.abs(o.z - z) < .8) }); let menitJadwal = 0;
@@ -498,7 +500,7 @@ async function start(panas) {
   for (const m of [galon, paket]) { m.visible = false; m.position.set(0, .98, .37); hero.object.add(m); } galon.position.set(0, .93, .36);
 
   // ---- input -------------------------------------------------------------------------------------------
-  const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: Math.PI, pitch: .2, dist: 3.1, now: 3.1, look: V(0, 1.4, 0), pos: V(0, 2, 0), dari: V(0, 0, 0), bebas: 0, kamar: 0 };
+  const keys = new Set(), stick = { x: 0, y: 0 }, cam = { yaw: Math.PI, pitch: .2, dist: HP ? 4.9 : 3.1, now: 3.1, look: V(0, 1.4, 0), pos: V(0, 2, 0), dari: V(0, 0, 0), bebas: 0, kamar: 0 };
   // menu jeda: satu layar, lima tab. Ponsel layarnya sendiri.
   const TAB = { peta: 'Peta', koper: 'Tas', diri: 'Diriku', simpanan: 'Simpan', setelan: 'Setelan' }; let tabMenu = 'peta';
   function bukaTab(id) {
@@ -588,7 +590,7 @@ async function start(panas) {
   async function cetakPoster(h) {
     const id = idPoster(h.s), P = POSTER[id], batal = () => g !== h || main, gambar = await gambarSendiri(id); let foto, orang; if (batal()) return null;
     if (!gambar) {
-      if (!koperPoster && location.protocol.startsWith('http')) try { const r = await fetch('./perabot/koper.glb'), k = koperBerdiri(props); gantiKoper(k, (await glbLoader().parseAsync(await r.arrayBuffer(), '')).scene); koperPoster = k; } catch (e) { console.warn('koper', e); }
+      if (!koperPoster && location.protocol.startsWith('http')) try { const k = koperBerdiri(props); gantiKoper(k, (await ambilGlb('perabot/koper.glb')).scene); koperPoster = k; } catch (e) { console.warn('koper', e); }
       if (batal()) return null; const asal = hero.position.clone(), [x, z] = P.kota.di; hero.position.set(x, 0, z); await tungguGedung(batal); if (batal()) return null;
       const tampak = hero.object.visible, lain = Object.values(warga).filter((w) => w.object.visible), basah = jalan.basah.value; hero.object.visible = false; for (const w of lain) w.object.visible = false; if (id === 'terusir') jalan.basah.value = 1;
       try { foto = potret(V(...P.kota.dari), V(...P.kota.ke), P.kota.fov, LEBAR, TINGGI, { x, z, r: 9 }, P.kota.jam); } finally { jalan.basah.value = basah; for (const w of lain) w.object.visible = true; hero.object.visible = tampak; hero.position.copy(asal); }
@@ -632,7 +634,7 @@ async function start(panas) {
   canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); jari = e; };
   canvas.onpointermove = (e) => { if (!jari || jari.pointerId !== e.pointerId) return; cam.yaw -= (e.clientX - jari.clientX) * .006; cam.pitch = THREE.MathUtils.clamp(cam.pitch + (e.clientY - jari.clientY) * .004, -.15, .9); cam.bebas = 2.2; if (main && (geser += Math.abs(e.clientX - jari.clientX) + Math.abs(e.clientY - jari.clientY)) > 60) petunjuk.sudah('kamera'); jari = e; };
   canvas.onpointerup = canvas.onpointercancel = () => { jari = null; };
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = THREE.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * .001), 1.6, 5); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = THREE.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * .001), 1.6, 6); }, { passive: false });
 
   // ---- collisions --------------------------------------------------------------------------------------
   const R = .24;
@@ -911,13 +913,13 @@ async function start(panas) {
   }
 
   // drop the resolution if the machine cannot keep up
-  let lambat = 0, hitung = 0, genap = false; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  let lambat = 0, hitung = 0, giliran = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   function gambar(c, dt = .016) {
     const ngebut = main && naik ? THREE.MathUtils.smoothstep(Math.abs(motor.v), 5, 13) : 0;
     lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
   }
   const frame = (now) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = (genap = !genap); if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar
+    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = giliran++ % (HP ? 3 : 2) === 0; if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar, di HP tiap tiga
     if (main && document.visibilityState === 'visible') { hitung++; if (dt > .024) lambat++; if (hitung === 90) { if (lambat > 55 && detail > .7) ringankan(); hitung = lambat = 0; } }
   };
   // siang hari lampu-lampunya dimatikan penuh; siapkan juga versi malamnya supaya sore nanti tidak tersendat
