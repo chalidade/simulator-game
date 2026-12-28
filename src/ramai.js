@@ -166,7 +166,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     orang.forEach((o, i) => {
       if (o.nama) { const d = o.hadir && !o.ambil && lihat(o, 75); o.jauh = !d; if (d && !o.utuh) { if (o.v) o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt / o.skala) % 8; if (tampak(o) && !ganggu(o)) pasang(langkah[o.rupa][o.v ? Math.floor(o.fase) % 8 : 8], o.sx || o.sz ? { x: o.x + o.sx, z: o.z + o.sz, h: o.h } : o, o.y ?? tinggi(o.x, o.z), 1); } return; }
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
-      if (o.jam && !o.jam.some(([a, b]) => jam >= a && jam < b)) { o.jauh = true; return; }
+      if ([o.jam, o.jamRupa].some((l) => l && !l.some(([a, b]) => jam >= a && jam < b))) { o.jauh = true; return; }
       if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
       if (o.henti > 0) o.henti -= dt; if (o.rekam > 0) o.rekam -= dt; const berhenti = o.henti > 0; if (berhenti) o.h = o.hadap;
       if (!o.diam && !berhenti && dt) melangkah(o, dt, kerumunan, tembok, pusat);
@@ -207,7 +207,15 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   }
   /** Tambah satu rupa untuk orang lewat, lalu bagi ulang supaya semua rupa sama seringnya terlihat. */
   const anak = [cetakan.ucup], rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama);
-  function tambahRupa(bentuk) { rupaUmum.push(langkah.push(bentuk.map((g) => K(satu(g), 14))) - 1); lewat.forEach((o, i) => { if (o.tubuh) return; o.rupa = rupaUmum[(i * 7 + (i / rupaUmum.length | 0)) % rupaUmum.length]; }); return rupaUmum.at(-1); }
+  const syarat = new Map();      // rupa yang hanya cocok untuk pejalan di jam tertentu: { jam, aman }
+  function tambahRupa(bentuk, { jam, aman } = {}) {
+    rupaUmum.push(langkah.push(bentuk.map((g) => K(satu(g), 14))) - 1); if (jam || aman) syarat.set(rupaUmum.at(-1), { jam, aman });
+    lewat.forEach((o, i) => {
+      if (o.tubuh) return; let n = i * 7 + (i / rupaUmum.length | 0); while ((o.diam || o.jam) && syarat.has(rupaUmum[n % rupaUmum.length])) n++;
+      o.rupa = rupaUmum[n % rupaUmum.length]; const s = syarat.get(o.rupa); o.jamRupa = s?.jam; if (s?.aman) o.aman = o.amanRupa = true; else if (o.amanRupa) o.aman = o.amanRupa = false;
+    });
+    return rupaUmum.at(-1);
+  }
   /** Rupa untuk anak-anak yang main bola; Ucup tetap satu di antara mereka. */
   function tambahAnak(bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 4))) - 1; anak.push(n); orang.filter((o) => o.bola).forEach((o, i) => { if (!o.tubuh) o.rupa = anak[i % anak.length]; }); return n; }
   return { perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, gantiBis, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };

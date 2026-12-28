@@ -15,7 +15,7 @@ const benda = (grup, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat);
 
 /** Meja makan Ibu malam hari, dengan Ibu dan Sari. */
 async function buatRumah({ hero, props, cahayaLangit }) {
-  const [ibu, sari] = await Promise.all([muatKarakter('mbak-bergo', hero, 'pemeran').catch(() => muatKarakter('mbak-bergo', hero)), muatKarakter('adik', hero)]);
+  const [ibu, sari] = await Promise.all([muatKarakter('ibu', hero, 'pemeran').catch(() => muatKarakter('ibu', hero)), muatKarakter('adik', hero)]);
   const scene = new THREE.Scene(), kosong = new THREE.Texture(), T = buatPanggung({ props, orangToga: null, foto: kosong, hanya: 'meja' }).meja; T.grup.visible = true; scene.add(T.grup); scene.background = new THREE.Color('#0e1224'); scene.environment = cahayaLangit; scene.environmentIntensity = .2;
   const sorot = new THREE.SpotLight('#ffd49a', 10, 9, 1.12, .55, 1.5), lampu = new THREE.PointLight('#ffd9a0', .9, 12, 1.6), pantul = new THREE.PointLight('#ffb98a', .16, 3.2, 1.6), tepi = new THREE.DirectionalLight('#9fb8ff', .5);
   sorot.castShadow = true; sorot.shadow.mapSize.set(1024, 1024); sorot.shadow.bias = -.0004; sorot.shadow.normalBias = .02; sorot.shadow.radius = 5; sorot.shadow.camera.near = .15; sorot.position.set(0, 2.2, 0); lampu.position.set(0, 1.95, 0); pantul.position.set(0, .95, 0); tepi.position.set(1.5, 2.2, -3);

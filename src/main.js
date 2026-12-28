@@ -32,7 +32,7 @@ import { buatPreman } from './preman.js';
 import { Motor } from './motor.js';
 import { gambarIklan, gambarPoster, gambarStiker } from './iklan.js';
 import { STIKER, buatStiker, depanStiker, sobek } from './stiker.js';
-import { IKUT_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UCUP, RUPA_LAIN, gantiTubuh, muatKarakter, muatSeragam, patung } from './karakter-baru.js';
+import { IKUT_LEWAT, ORANG_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UCUP, RUPA_LAIN, gantiTubuh, muatKarakter, muatSeragam, patung } from './karakter-baru.js';
 import { isiSlot } from './sponsor.js';
 import { bekukan, buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -133,7 +133,7 @@ async function start(panas) {
   const naikkan = (p, klip, induk = pelana) => { if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(induk, klip); for (let i = 0; i < 6; i++) p.update(.05); };
   const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k, diam); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
-  const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'hansip', 'polisi']; for (const id of URUT.slice(0, -1)) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); } cetakan.jalan.push(cetakan.jalan.at(-1).map((b) => b.clone()));      // polisi meminjam rupa hansip sampai rupanya sendiri datang
+  const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'gun', 'hansip', 'polisi']; for (const id of URUT.slice(0, -1)) { cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); } cetakan.jalan.push(cetakan.jalan.at(-1).map((b) => b.clone()));      // polisi meminjam rupa hansip sampai rupanya sendiri datang
   for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
   const ramai = buatRamai(scene, props, cetakan, world); const gerobak = buatGerobak({ scene, props, ramai, solid: world.solid }), lapak = buatLapakPasar({ scene, props, ramai }); let naik = false; buatMejaJalan(scene); const titikAntar = buatTitikAntar(scene);
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32), lapang: (x, z, o) => ramai.kerumunan.lapang(x, z, o) && !ramai.adaKendaraan(x, z, .35), kosong: (x, z) => !ramai.orang.some((o) => o.diam && Math.abs(o.x - x) < .8 && Math.abs(o.z - z) < .8) }); let menitJadwal = 0;
@@ -319,7 +319,7 @@ async function start(panas) {
       if (id === 'kuntilanak') { p.float(); world.ghost.material.visible = false;      // kain kedelapan itu ternyata dia
         scene.add(p.object); p.ride(diam, 'RidePillion'); for (let i = 0; i < 6; i++) p.update(.05); const penumpang = patung(p); cetakan.kunti = () => patung({ object: penumpang }); p.leave(); p.float();
         p.object.position.set(12.25, 0, -19.4); p.heading = 0; p.object.visible = false; hantu = p; continue; }
-      cetakJalan(id, p); await tunggu(60); if (PENUMPANG.includes(id)) await utuhkan(PENUMPANG.indexOf(id), p); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); if (id !== 'cepat') ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); }
+      cetakJalan(id, p); await tunggu(60); if (PENUMPANG.includes(id) || id === 'gun') await utuhkan(URUT.indexOf(id), p); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel'))); if (id !== 'cepat') ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); }
       if (PENUNGGANG[id]) { const [apa, warnaHelm] = PENUNGGANG[id], lepas = warnaHelm && helm(p, warnaHelm, hero), kasar = [], halus = []; diam.add(p.object); for (const k of ['RideScooter', 'RideTrail']) { kasar.push(berkendara(p, k)[0]); halus.push(bekukan(p)); await tunggu(60); } ramai.tambahPenunggang(apa, kasar, halus); lepas?.(); p.leave(); p.object.removeFromParent(); }
       if (id === 'slamet') { diam.add(p.object); for (const [jenis, k] of [['becak', 'Pedal'], ['keluarga', 'Drive']]) { sopir = berkendara(p, k)[0]; ramai.gantiSopir(jenis, sopir.clone(), bekukan(p)); await tunggu(60); } p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) continue;
@@ -328,6 +328,7 @@ async function start(panas) {
       const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk(id, ...(id === 'kakek' ? BANGKU_KAKEK : BANGKU_YANTO)); belumRupa.delete(id); })();
     } catch (e) { belumRupa.delete(id); console.warn('rupa lama dipakai:', id, e); }
     await utuhkan(PENUMPANG.indexOf('raka'), warga.raka);
+    for (const { nama, perempuan, ...syarat } of ORANG_LEWAT) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahRupa(cetak(p, berjalan(p, 'ponsel')), syarat); if (perempuan) ramai.perempuan.add(n); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('orang lewat tidak ada:', nama, e); }
     for (const nama of TEMAN_UCUP) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahAnak(cetak(p, berjalan(p))); p.state = 'free'; await tunggu(60); await utuhkan(n, p); } catch (e) { console.warn('rupa lama dipakai:', nama, e); }
     for (const j of PENJAGA_JALAN) try { const p = await muatKarakter(j.nama, hero); await siapGambar(p.object); p.object.add(softSpot(.62, .5, .75)); p.position.set(j.di[0], tinggi(...j.di), j.di[1]); p.heading = j.di[2]; p.object.visible = false; scene.add(p.object); penjaga.push({ ...j, p, t: 2, n: 0 }); await tunggu(60); } catch (e) { console.warn(j.nama, 'tidak ada:', e); }
     await bisBaru(duduknya, sopir).catch((e) => console.warn('bis lama dipakai:', e));
@@ -690,7 +691,7 @@ async function start(panas) {
   /** Setelah memilih menolong: pindah ke depan puskesmas bersama kendaraannya. */
   const kePuskesmas = () => { const [x, z] = TEMPAT.puskesmas.di; if (naik) { motor.taruh(x - 1.2, z + 1, 0); motor.v = 0; dudukkan(); } else hero.position.set(x + 2, 0, z); jejak.length = 0; };
   function tabrakOrang(laju) {
-    const o = tersenggol; if (!o || o.jenis) return; if (o.aman) { if (jedaMarah <= 0 && laju > .8) { jedaMarah = 5; motor.v *= .2; celetuk('ucup', 'Bang! Untung saya jago lompat!'); g.menyenggol(); } return; } const orangnya = typeof o === 'string' ? o : null;
+    const o = tersenggol; if (!o || o.jenis) return; if (o.aman) { if (jedaMarah <= 0 && laju > .8) { jedaMarah = 5; motor.v *= .2; if (o.nama === 'ucup') celetuk('ucup', 'Bang! Untung saya jago lompat!'); g.menyenggol(); } return; } const orangnya = typeof o === 'string' ? o : null;
     if (laju < ATUR.tabrak.pelan || korban) { if (jedaMarah <= 0 && laju > .8) { jedaMarah = 5; celetuk(orangnya ?? 'warga', ['Heh! Jalan itu pakai mata!', 'Klakson kek, Mas!', 'Kaki saya itu, bukan polisi tidur!'][Math.floor(Math.random() * 3)]); g.menyenggol(); } return; }
     play.bentur(); kejut = .7; motor.v *= .45;
     if (orangnya) { const p = warga[orangnya]; if (p.laga || preman.pakai(orangnya) || jedaMarah > 0) return; jedaMarah = 5; p.hit(); celetuk(orangnya, 'Aduh! Kamu mau membunuh saya?'); if (g.s.dekat[orangnya]) g.dekat(orangnya, -1); g.namaBaik(-1); return; }

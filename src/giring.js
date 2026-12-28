@@ -27,7 +27,7 @@ const kenalan = (g) => {
 export const titikKenalan = (g) => { const s = g.s, j = g.jam(); return s.hari === 1 && s.sewa.status !== 'belum' && !s.cerita.q?.kenalan && j >= GIRING.sore[0] && j < (s.sewa.status === 'jalan' ? 18 : GIRING.sore[1]) ? [{ id: 'kenalan', nama: 'Dua orang menunggumu', di: WARUNG, r: 1.6, siapa: 'tini', node: kenalan, wajib: true, tujuan: 'Bu Tini dan lelaki berkemeja bunga mau bicara denganmu, di warung' }] : []; };
 
 const AJAK = {
-  bukan: 'Ada keributan di depan pasar. Datangi tanda ★', copet: 'Copet aslinya kemeja kotak merah. Dekati pelan-pelan, di tanda ★',
+  bukan: 'Ada keributan di depan pasar. Datangi tanda ★', copet: 'Copet aslinya pakai jaket bertudung hijau. Dekati pelan-pelan, di tanda ★',
   dodi: 'Kamar Dodi terbuka dan kosong. Bu Tini tahu siapa yang membawanya', markas: 'Rani menunggu di depan ruko. Dia tahu jalan ke lantai 3', balap: 'Ada yang tidak beres di pangkalan. Temui Mas Yanto',
 };
 /** Misi yang bisa dikerjakan sekarang, dan tidak sedang kalah penting dari sewa malam ini: { nama, di, teks } atau null. */

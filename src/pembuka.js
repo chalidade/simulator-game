@@ -48,7 +48,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   function berdiri(p, x, z, h) { lupakan(p); p.talk(0); p.express(null); p.move(0, 0); if (p.state !== 'free') p.state = 'free'; p.speed = 0; letak(p, x, z, h); maju(p, 14); letak(p, x, z, h); }
   function duduk(p, x, z, h) { berdiri(p, x, z, h); p.sit({ position: V(x, 0, z), heading: h }); for (let i = 0; i < 160 && p.state !== 'sitting'; i++) p.update(.05); maju(p, 6); }
   /** Karakter dan benda dari character-3d. Diunduh sebelum videonya diputar; yang gagal diganti buatan sendiri. */
-  const PEMERAN = { a: 'wisudawan', b: 'wisudawati', rektor: 'wisudawan', ibu: 'mbak-bergo', sari: 'adik', bapak: 'bapak-rompi', kernet: 'pria-topi', jek: 'bang-jek' }, BENDA = ['koper', 'rice-cooker', 'kipas-angin'];
+  const PEMERAN = { a: 'wisudawan', b: 'wisudawati', rektor: 'wisudawan', ibu: 'ibu', sari: 'adik', bapak: 'bapak-rompi', kernet: 'pria-topi', jek: 'bang-jek' }, BENDA = ['koper', 'rice-cooker', 'kipas-angin'];
   const muatBenda = async (n) => { const r = await fetch(`./perabot/${n}.glb`); if (!r.ok) throw new Error(`${n}: ${r.status}`); return (await glbLoader().parseAsync(await r.arrayBuffer(), '')).scene; };
   async function muatAset() {
     const out = { orang: {} }; if (!location.protocol.startsWith('http')) return out; const coba = (nama, janji, simpan) => janji.then(simpan).catch((e) => console.warn('rupa lama dipakai:', nama, e));

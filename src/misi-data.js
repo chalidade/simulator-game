@@ -32,7 +32,7 @@ export function misiTerbuka(g) {
 /** Untuk daftar quest dan peta. */
 export function questMisi(g) {
   const q = g.s.misi, id = misiTerbuka(g); if (id === 'bukan') return { id, nama: M.bukan.nama, ket: 'Ada keributan di depan pasar. Orang-orang menoleh ke arahmu.', di: M.bukan.di, nanti: false };
-  if (id === 'copet') return { id, nama: 'Kejar copet aslinya', ket: 'Kemeja kotak merah. Dekati pelan-pelan, lalu lari.', di: M.copet[q.gagal % 2][0], nanti: false };
+  if (id === 'copet') return { id, nama: 'Kejar copet aslinya', ket: 'Jaket bertudung, warna hijau. Dekati pelan-pelan, lalu lari.', di: M.copet[q.gagal % 2][0], nanti: false };
   if (id === 'dodi') return { id, nama: M.dodi.nama, ket: 'Kamar Dodi terbuka dan kosong. Bu Tini melihat siapa yang membawanya.', di: M.dodi.di, nanti: false };
   if (q.dodi) return g.s.buron ? null : id === 'balap' ? questBalap(g) : questMarkas(g) ?? questBalap(g);
   return q.bukan && q.bukan !== 'copet' && !q.dodi && !g.s.buron && !dodiPergi(g) && g.jam() < M.dodi.jam[0] && g.s.hari >= M.dodi.hari ? { nama: M.dodi.nama, ket: 'Dodi tidak menjawab ketukan sejak pagi. Tanya Bu Tini, mulai jam 18.00.', di: M.dodi.di, nanti: true } : null;
@@ -49,7 +49,7 @@ export const dituduh = (g, pilih) => ({
   pilihan: [
     { t: 'Lari', aksi: () => ({ baris: [['kamu', '(kakimu memutuskan lebih dulu)'], ['polisi', 'Woi! Berhenti!']], selesai: () => pilih('lari') }) },
     { t: '“Bukan saya, Pak. Orangnya ke sana.”', aksi: () => (g.s.nama >= M.percaya
-      ? { baris: [['polisi', 'Semua juga bilang begitu.'], ['warga', 'Pak, saya kenal anak ini. Dia yang suka bantu-bantu di gang.'], ['polisi', '(menurunkan tangannya) Kotak merah, ya? Yang itu memang langganan kami.'], layar('Namamu ternyata bisa dipakai untuk sesuatu.')], selesai: () => { lepasPolisi(g, 'jelas'); pilih('copet'); } }
+      ? { baris: [['polisi', 'Semua juga bilang begitu.'], ['warga', 'Pak, saya kenal anak ini. Dia yang suka bantu-bantu di gang.'], ['polisi', '(menurunkan tangannya) Tudung hijau, ya? Yang itu memang langganan kami.'], layar('Namamu ternyata bisa dipakai untuk sesuatu.')], selesai: () => { lepasPolisi(g, 'jelas'); pilih('copet'); } }
       : { baris: [['polisi', 'Ada yang kenal Mas ini?'], layar('Pasar yang ribut itu mendadak bisa sepi.'), ['polisi', 'Ikut ke pos dulu.']], pilihan: [
         { t: 'Ikut ke pos', aksi: () => { g.lewat(M.periksa); return { baris: [layar('Dua jam. Tiga formulir. Rekaman kamera pasar ternyata menghadap langit.'), ['polisi', 'Tidak terbukti. Tapi juga belum terbukti tidak.']], selesai: () => { lepasPolisi(g, 'jelas'); pilih('copet'); } }; } },
         { t: 'Lari', aksi: () => ({ baris: [['polisi', 'Woi! Berhenti!']], selesai: () => pilih('lari') }) }] }) },
@@ -64,7 +64,7 @@ export const tertangkap = (g, pilih, bisaLepas) => ({
     { t: '“Bisa dibicarakan, Pak?”', harga: M.uang.damai, aksi: () => { g.bayar(M.uang.damai, 'Uang damai'); g.s.jejakKotor += 1; return { baris: [['polisi', '(melihat kiri, lalu kanan) Bicaranya sudah jelas.'], layar('Perkaramu selesai tanpa pernah dimulai. Seseorang di atap warung menurunkan ponselnya.')], selesai: () => { lepasPolisi(g, 'damai'); pilih('copet'); } }; } },
   ].filter(Boolean),
 });
-export const lolos = (g) => ({ baris: [layar('Peluitnya makin jauh. Napasmu belum.'), ['udin', '(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Kotak Merah. Dia selalu sembunyi di tempat yang sama, karena belum pernah dicari.'], ['kamu', 'Di mana?'], ['udin', 'Sudah saya tandai di petamu. Jangan bilang dari saya. Bilang dari peta.']], selesai: () => lepasPolisi(g, 'lolos') });
+export const lolos = (g) => ({ baris: [layar('Peluitnya makin jauh. Napasmu belum.'), ['udin', '(menelepon) Mas! Saya lihat dari lapak. Yang nabrak sampeyan itu si Tudung Hijau. Dia selalu sembunyi di tempat yang sama, karena belum pernah dicari.'], ['kamu', 'Di mana?'], ['udin', 'Sudah saya tandai di petamu. Jangan bilang dari saya. Bilang dari peta.']], selesai: () => lepasPolisi(g, 'lolos') });
 export const copetKena = (g, usai) => ({
   baris: [['copet', 'Ampun, Bang! Ampun!'], ['kamu', 'Kenapa di saku saya?'], ['copet', 'Yang lari pasti yang dikejar. Saya cuma butuh ada yang lari.']],
   pilihan: [
@@ -106,7 +106,7 @@ export const kamarKosong = { baris: [layar('Pintunya terbuka. Kursinya tidak ada
 export function ingatMisi(g) {
   const q = g.s.misi, h = g.s.hari; return [
     q.hari.bukan === h && { serah: 'Video kamu dikejar sudah dihapus. Tujuh dari sepuluh.', lepas: 'Seseorang mengembalikan dompet tanpa menghitung isinya.', bagi: 'Seorang ibu menghitung lagi isi dompetnya. Tetap kurang.' }[q.bukan],
-    q.bukan === 'copet' && 'Si Kotak Merah masih di luar, dan kamu masih ada di sepuluh video.',
+    q.bukan === 'copet' && 'Si Tudung Hijau masih di luar, dan kamu masih ada di sepuluh video.',
     q.hari.dodi === h && { bebas: 'Dodi mengetuk tembok dua kali. Artinya: masih di sini.', tebus: 'Dodi menulis angka di tembok kamarnya. Itu utangnya padamu.', biar: 'Tembok sebelah sepi sekali malam ini.' }[q.dodi],
     ingatMarkas(g),
     ingatBalap(g),
