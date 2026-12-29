@@ -135,9 +135,10 @@ export function tombolDialog(e) {
   return true;
 }
 
-export async function gelap(teks = '', lama = 500, tengah) {
+/** Layar menggelap, `tengah` dijalankan, lalu terang lagi sesudah `lama` dan sesudah pekerjaan `sampai` selesai. */
+export async function gelap(teks = '', lama = 500, tengah, sampai) {
   const e = $('#gelap'); e.firstElementChild.textContent = teks; e.classList.add('on');
-  await new Promise((r) => setTimeout(r, 380)); tengah?.(); await new Promise((r) => setTimeout(r, lama));
+  await new Promise((r) => setTimeout(r, 380)); tengah?.(); await Promise.all([new Promise((r) => setTimeout(r, lama)), sampai?.()]);
   e.classList.remove('on');
 }
 

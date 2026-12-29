@@ -6,6 +6,8 @@ import { HP } from './perangkat.js';
 import { buildTown } from './kota.js';
 import { buatRuangMarkas } from './ruang-markas.js';
 import { diMarkas } from './markas-data.js';
+import { buatRuangRumah, papanJual, terangJam } from './ruang-rumah.js';
+import { ruangDi } from './rumah-data.js';
 import { RUMAH_GANG, pilihDeret } from './deret-data.js';
 import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
@@ -288,13 +290,13 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   { const pindah = new Set(kota.parkir.map((p) => p.kotak)); const kaki = new Map(); for (const o of solid.filter((o) => !pindah.has(o) && !o.lapak && o.x1 - o.x0 < 60 && o.z1 - o.z0 < 60 && o.x1 - o.x0 > .25 && o.z1 - o.z0 > .1) ) { const petak = `${Math.floor(o.x0 / 40)},${Math.floor(o.z0 / 40)}`, besar = Math.min(o.x1 - o.x0, o.z1 - o.z0) > 1.5 && (o.h ?? 3) > 2; if (!kaki.has(petak)) kaki.set(petak, []); kaki.get(petak).push([o.x0, o.x1, o.z0, o.z1, besar ? .85 : .35, besar ? .55 : .32, !besar]); }
     for (const l of kaki.values()) { const m = kakiDinding(l); if (HP) m.userData.jarak = [0, 105]; scene.add(m); } }      // per petak, supaya yang di belakang kamera tidak ikut digambar
 
-  const markas = buatRuangMarkas(scene, b, solid, lampu);
+  const markas = buatRuangMarkas(scene, b, solid, lampu), rumah = buatRuangRumah(scene, solid, lampu); rumah.papan = papanJual(scene, [136.2, -17.4], Math.PI / 2); solid.push({ x0: 136.1, x1: 136.25, z0: -17.46, z1: -17.34, h: 2.3 });
 
   // ---- lights -------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), sun = new THREE.DirectionalLight('#fff', 2);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(HP ? 1024 : 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.00018; sun.shadow.radius = 4.5;
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 100 }); sun.shadow.camera.layers.enable(LAPIS_BAYANGAN);
-  scene.add(hemi, sun, sun.target);
+  sun.target.name = 'sasaran-cahaya'; scene.add(hemi, sun, sun.target);
   const DEKAT_LAMPU = 1.5;
   // lampu titik untuk seluruh kota: beberapa mengikuti lampu terdekat, yang terakhir untuk lampu motor. Tiap lampu dihitung di setiap titik gambar, jadi di HP hanya dua yang terdekat
   const IKUT = HP ? 2 : 4, titik = Array.from({ length: IKUT + 1 }, () => { const l = new THREE.PointLight('#fff', 0, 10, 1.6); scene.add(l); return l; }), sorot = titik[IKUT];
@@ -321,7 +323,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
     dome.material.uniforms.siang.value = THREE.MathUtils.smoothstep(hour, 5.8, 7.5) * (1 - THREE.MathUtils.smoothstep(hour, 16, 17.8)) * (1 - m);
     const n = mix(7), dekat = lampu.map((l, k) => [Math.hypot(l[0] - focus.x, l[2] - focus.z), l, k]).sort((p, q) => p[0] - q[0]);
     for (let i = 0; i < IKUT; i++) { const [d, l, k] = dekat[i], t = titik[i], on = k === 5 || l[6] ? Math.max(n, .55) : n; t.position.set(l[0], l[1], l[2]); t.distance = l[3]; t.color.set(l[4]); t.intensity = suasana.padam && k < GANG ? 0 : on * 14 * (l[5] ?? 1) * Math.min(1, (dekat[IKUT][0] - d) / 2.5) * (k === 1 ? .8 + .2 * (Math.sin(hour * 900) > -.92) : 1) * Math.min(1, (Math.hypot(l[0] - focus.x, l[1] - 1.6, l[2] - focus.z) / DEKAT_LAMPU) ** 1.6); }      // tepat di bawah lampu tidak makin terang, supaya kulit tidak menyala di tepinya
-    if (diMarkas(focus.x)) { sun.intensity = 0; hemi.intensity = .75; hemi.color.set('#f1f3f0'); hemi.groundColor.set('#d5d0c4'); scene.environmentIntensity = .75; }      // di dalam: hanya lampu ruangan
+    if (diMarkas(focus.x)) { sun.intensity = 0; hemi.intensity = .75; hemi.color.set('#f1f3f0'); hemi.groundColor.set('#d5d0c4'); scene.environmentIntensity = .75; if (ruangDi(focus.x, focus.z)) { const s = terangJam(hour); hemi.intensity = .34 + .5 * s; scene.environmentIntensity = .32 + .4 * s; hemi.color.set('#fff1dc'); } }      // di dalam: hanya lampu ruangan, dan cahaya siang dari jendela rumah
     semuaLampu(n > .02 || diMarkas(focus.x) || (main && focus.x < -1.7 && focus.x > -4.7 && focus.z > -26.9 && focus.z < -24.3));
     bola.color.set(n > .2 && !suasana.padam ? '#fff3d6' : '#b9b4a6'); dome.position.set(focus.x, 0, focus.z); kota.malam(n); iklanMalam(n);
     b.material('window').emissiveIntensity = suasana.padam ? 0 : n * .75; b.material('lamp').emissiveIntensity = suasana.padam ? 0 : n; malamGedung.value = n; kabut.value.copy(scene.fog.color); terang.value.copy(sun.color).multiplyScalar(Math.min(1.15, sun.intensity * .4 + .06));
@@ -343,5 +345,5 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   const petak = new Map(), kosong = [];
   for (const o of solid) for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j; if (!petak.has(k)) petak.set(k, []); petak.get(k).push(o); }
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, semuaLampu, get lampuNyala() { return titik[0].visible; }, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, hariKe, solid, dekat, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, rumah, semuaLampu, get lampuNyala() { return titik[0].visible; }, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }
