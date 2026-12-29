@@ -271,13 +271,13 @@ export class Builder {
 export const fotoSiap = {};      // jenis: { map, normalMap, roughnessMap } begitu terpasang; dipakai juga oleh panggung video
 const FOTO = { aspal: [2.6, 1], ground: [3, .9], paving: [1.35, 1], plaster: [2.4, .8], brick: [1.7, 1], genteng: [1.9, 1], wood: [1.6, .8], rumput: [2.8, 1], tile: [2.4, .6] };
 /** Mengganti gambar tangan di semua Builder dengan foto: warna, relief, celah, dan kasar. `siap(tekstur)` dipanggil sebelum dipasang. */
-export async function pasangFoto(siap = async () => {}) {
+export async function pasangFoto(siap = async () => {}, gantiIsi = async (bahan, isi) => { for (const q of bahan) { Object.assign(q, isi(q)); q.needsUpdate = true; } }) {
   const foto = async (n, warna) => { const t = new THREE.Texture(await createImageBitmap(new Blob([await ambil(`permukaan/${n}.webp`)]), { imageOrientation: 'flipY', colorSpaceConversion: 'none' })); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (warna) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
   for (const [k, [lebar, relief]] of Object.entries(FOTO)) {
     const m = [...semuaBuilder].map((b) => b.mats[k]).filter(Boolean); if (!m.length) continue;
     const gambar = await Promise.all([foto(`${k}-warna`, true), foto(`${k}-relief`), foto(`${k}-kasar`)]); for (const t of gambar) { t.repeat.setScalar(SCALE[k] / lebar); await siap(t); }
     const [map, normalMap, roughnessMap] = gambar, lama = new Set(); fotoSiap[k] = { map, normalMap, roughnessMap, relief };
-    for (const q of m) { if (q.map) lama.add(q.map); Object.assign(q, { map, bumpMap: null, roughness: 1, roughnessMap, ...(q.ringan ? {} : { normalMap, aoMap: roughnessMap }) }); if (!q.ringan) q.normalScale.setScalar(relief); q.needsUpdate = true; }
+    for (const q of m) if (q.map) lama.add(q.map); await gantiIsi(m, (q) => ({ map, bumpMap: null, roughness: 1, roughnessMap, ...(q.ringan ? {} : { normalMap, aoMap: roughnessMap }) })); for (const q of m) if (!q.ringan) q.normalScale.setScalar(relief);
     for (const t of lama) t.dispose();
   }
 }

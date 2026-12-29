@@ -53,10 +53,10 @@ export class Hemat {
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); let r = 0; bola.makeEmpty();
       if (o.isInstancedMesh) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); M.premultiply(o.matrixWorld); satu.copy(o.geometry.boundingSphere).applyMatrix4(M); r = Math.max(r, satu.radius); bola.union(satu); } else { bola.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); r = bola.radius; }
       if (r < 6 || o.userData.jarak) this.daftar.push({ o, p: bola.center.clone(), r: bola.radius, batas: o.userData.jarak?.map((j) => j * DEKAT) ?? [0, 14 + r * 75 * DEKAT] });
-    }; kumpul(akar); this.tambah = (o) => { kumpul(o); this.mata.set(1e6, 0, 0); };      // untuk benda yang diunduh belakangan
+    }; kumpul(akar); this.tambah = (o) => { kumpul(o); this.acuan?.set(1e6, 0, 0); };      // untuk benda yang diunduh belakangan
     /** Satu benda di dalam BatchedMesh nomor `i`, diatur sendiri-sendiri seperti benda biasa. */
     this.titip = (batch, i, bola, jarak) => { const isi = batch.userData.tampak ??= new Map(), b = bola.clone(), atur = (ya) => { if (isi.has(i) === ya) return; if (ya) isi.set(i, b); else isi.delete(i); batch.setVisibleAt(i, ya); this.berubah.add(batch); }; isi.set(i, b); this.berubah.add(batch);
-      this.daftar.push({ o: { userData: { jarak }, layers: { enable: () => atur(true), disable: () => atur(false) } }, p: bola.center.clone(), r: bola.radius, batas: jarak.map((j) => j * DEKAT) }); this.mata.set(1e6, 0, 0); };
+      this.daftar.push({ o: { userData: { jarak }, layers: { enable: () => atur(true), disable: () => atur(false) } }, p: bola.center.clone(), r: bola.radius, batas: jarak.map((j) => j * DEKAT) }); this.acuan?.set(1e6, 0, 0); };
   }
   periksa({ o, p, r, batas }) {
     const m = this.mata, d = Math.hypot(p.x - m.x, p.z - m.z), tepi = d - r; let ya = o.userData.jarak ? d >= batas[0] && d < batas[1] : tepi < batas[1];
@@ -64,7 +64,9 @@ export class Hemat {
     if (ya) o.layers.enable(0); else o.layers.disable(0);
   }
   update(kamera) {
-    const n = kamera.position.distanceToSquared(this.mata) > 36 ? this.daftar.length : Math.min(60, this.daftar.length); this.mata.copy(kamera.position);
+    // berjalan enam meter berarti semuanya diperiksa lagi, dibagi ke belasan gambar supaya tidak tersendat; pindah jauh langsung sekaligus
+    const total = this.daftar.length, jauh = kamera.position.distanceToSquared(this.acuan ?? this.mata); this.mata.copy(kamera.position); if (jauh > 36 || !this.acuan) { this.acuan = (this.acuan ?? new THREE.Vector3()).copy(kamera.position); this.sisa = total; }
+    const n = Math.min(total, jauh > 900 ? total : this.sisa > 0 ? Math.max(60, Math.ceil(total / 14)) : 60); this.sisa -= n;
     for (let k = 0; k < n; k++) this.periksa(this.daftar[this.i = (this.i + 1) % this.daftar.length]);
     // kumpulan yang isinya sedang tidak tampak, atau semuanya di luar pandangan, tidak perlu disentuh sama sekali
     for (const b of this.berubah) { const l = b.userData.tampak; b.visible = l.size > 0; b.boundingSphere ??= new THREE.Sphere(); b.boundingSphere.makeEmpty(); for (const q of l.values()) b.boundingSphere.union(q); } this.berubah.clear();
