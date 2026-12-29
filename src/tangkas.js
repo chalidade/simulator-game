@@ -12,7 +12,8 @@ export function buatTangkas({ kotak }) {
   const tekan = () => { if (kini?.bisa && kini.t > .12) selesaikan(kini.laju ? letakJarum(kini.t, kini.laju) : kini.t); };
   const mulai = (k) => new Promise((selesai) => { if (henti) return selesai(null); kini = { t: 0, ...k, selesai }; if (k.judul !== undefined) judul.textContent = k.judul; tulisan.textContent = k.tombol ?? ''; tombol.classList.toggle('mati', !k.bisa); });
   kotak.addEventListener('pointerdown', (e) => { if (!e.target.closest('.henti')) tekan(); }); ketuk($('.henti'), () => T.berhenti());
-  addEventListener('keydown', (e) => { if (!main || kotak.hidden) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (e.code === 'Escape') T.berhenti(); else if (['Space', 'Enter', 'KeyE', 'KeyF', 'KeyG'].includes(e.code)) tekan(); }, true);
+  addEventListener('keydown', (e) => { if (!main || kotak.hidden) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || kini?.papan?.tombol(e.code, true)) return; if (e.code === 'Escape') T.berhenti(); else if (['Space', 'Enter', 'KeyE', 'KeyF', 'KeyG'].includes(e.code)) tekan(); }, true);
+  addEventListener('keyup', (e) => kini?.papan?.tombol(e.code, false));
   const T = {
     /** Kamera selama bermain: { dari, lihat }. */
     sudut: null,
@@ -30,9 +31,11 @@ export function buatTangkas({ kotak }) {
     tunggu: (lama, judul, tombol) => mulai({ lama, judul, tombol, bisa: true }),
     /** Biarkan geraknya jalan sekian detik. */
     jeda: (lama, judul) => mulai({ lama, judul, bisa: false }),
+    /** Permainan dengan papannya sendiri, misalnya gembok.js. Selesai dengan hasil papannya, atau null kalau pemain berhenti. */
+    async papan(p, { judul, titik }) { bar.hidden = true; T.hasil(Array(titik).fill(null)); p.mulai(); try { return await mulai({ judul, bisa: false, lama: Infinity, papan: p, titik }); } finally { p.tutup(); } },
     /** Titik hasil: true berhasil, false gagal, null belum. */
     hasil(l) { nilai.replaceChildren(...l.map((v) => { const i = document.createElement('i'); i.className = v === null ? '' : v ? 'ya' : 'tidak'; return i; })); },
-    update(dt) { if (!main) return; T.tiap?.(dt); if (!kini) return; kini.t += dt; if (kini.laju) jarum.style.left = `${letakJarum(kini.t, kini.laju) * 100}%`; if (kini.t >= kini.lama) selesaikan(null); },
+    update(dt) { if (!main) return; T.tiap?.(dt); if (!kini) return; kini.t += dt; if (kini.papan) { const o = kini.papan.update(dt); if (o.judul) judul.textContent = o.judul; if (o.titik) T.hasil(Array.from({ length: kini.titik }, (_, i) => (i < o.titik ? true : null))); if (o.hasil !== undefined) selesaikan(o.hasil); return; } if (kini.laju) jarum.style.left = `${letakJarum(kini.t, kini.laju) * 100}%`; if (kini.t >= kini.lama) selesaikan(null); },
     get letak() { return kini?.laju ? letakJarum(kini.t, kini.laju) : null; },
   };
   return T;

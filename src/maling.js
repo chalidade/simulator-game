@@ -3,6 +3,7 @@ import { pose, raih } from './people.js';
 import { RUANG, depanPintu, ruangDi, titikRuang } from './rumah-data.js';
 import { DENAH, LOOT, MUAT, SECARIK, akibatMaling, isiUang, langkahKe, tertangkapDiRumah } from './maling-data.js';
 import { rp } from './data.js';
+import { KLIK } from './gembok.js';
 
 // Masuk ke rumah orang diam-diam: membuka kunci, mengambil barang sambil menjaga suara, lalu keluar sebelum ketahuan.
 // Aturan dan kalimatnya di maling-data.js, ruangannya di ruang-rumah.js, tombolnya di tangkas.js, dan kota dilepas dari memori oleh dalam.js.
@@ -12,8 +13,8 @@ const PERABOTNYA = ['springbed', 'dapur', 'sofa', 'tv', 'makan', 'hias'];
 /** Bising per detik waktu diam, berjalan, dan berlari. Malam hari orangnya tidur di dalam. */
 export const suaraLangkah = (laju) => (laju < .3 ? -.05 : laju < 2.2 ? .022 : .26);
 
-/** @param alat { scene, hero, rumah, tangkas, gelap, dalam, kabar, celetuk, play, ajak, salin, buang, sumber(id), hari(), pindah(x, z, arah), tembok(p), sibukkan(ya), kejar(), penjara() } */
-export function buatMaling({ scene, hero, rumah, tangkas: T, gelap, dalam, kabar, celetuk, play, ajak, salin, buang, sumber, hari, pindah, tembok, sibukkan, kejar, penjara }) {
+/** @param alat { scene, hero, rumah, tangkas, gelap, dalam, kabar, celetuk, play, ajak, salin, buang, sumber(id), hari(), pindah(x, z, arah), tembok(p), sibukkan(ya), kejar(), penjara(), gembok } */
+export function buatMaling({ scene, hero, rumah, tangkas: T, gelap, dalam, kabar, celetuk, play, ajak, salin, buang, sumber, hari, pindah, tembok, sibukkan, kejar, penjara, gembok }) {
   let mau = null, M = null, sibuk = false;      // M: { p, i, id, malam, awas, sisa, ambil, uang, orang, grup, benda, hasil }
   const bahan = {}, cat = (w, r = .5, m = 0) => (bahan[w] ??= new THREE.MeshStandardMaterial({ color: w, roughness: r, metalness: m }));
   const kotak = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -30,14 +31,7 @@ export function buatMaling({ scene, hero, rumah, tangkas: T, gelap, dalam, kabar
   async function bukaKunci(p) {
     const s = [sin(p.hadap), cos(p.hadap)]; hero.position.set(p.x + s[0] * .75, 0, p.z + s[1] * .75); hero.heading = p.hadap + Math.PI; hero.speed = 0; T.buka();
     T.sudut = { dari: [p.x + s[0] * 1.9 + s[1] * 1.25, 1.75, p.z + s[1] * 1.9 - s[0] * 1.25], lihat: [p.x + s[0] * .3, 1.15, p.z + s[1] * .3] }; T.tiap = () => { hero.object.updateMatrixWorld(true); raih(hero, 'Right', [-.1, 1.02, .42], [-1, -.5, -.3]); raih(hero, 'Left', [.08, 1.0, .4], [1, -.5, -.3]); };
-    const hasil = [null, null, null]; let kena = 0, salah = 0; T.hasil(hasil);
-    try {
-      while (kena < 3 && salah < 3) {
-        const lebar = .26 - kena * .05, a = .12 + Math.random() * (.76 - lebar), v = await T.jarum({ judul: salah ? `Buka kuncinya pelan-pelan. Sisa kesempatan: ${3 - salah}.` : 'Buka kuncinya. Tekan waktu jarumnya di bagian hijau.', tombol: 'Putar', laju: .6 + kena * .12, hijau: [a, a + lebar] }); if (v === null) return null;
-        if (v >= a && v <= a + lebar) { hasil[kena++] = true; T.hasil(hasil); play.klik?.(); await T.jeda(.5, kena < 3 ? 'Satu bagian kuncinya terbuka.' : 'Kuncinya terbuka.'); } else { salah++; play.bentur(); await T.jeda(.8, salah < 3 ? 'Kuncinya berbunyi. Tetangga bisa dengar.' : 'Bunyinya terlalu keras!'); }
-      }
-    } finally { T.tutup(); }
-    return kena >= 3;
+    try { return await T.papan(gembok, { judul: 'Putar gemboknya pelan-pelan sampai bunyi klik, lalu berhenti.', titik: KLIK }); } finally { T.tutup(); }
   }
   async function siapkanOrang(rupa) {
     const asal = sumber(rupa === 'p' ? 'ibu-belanja' : 'bapak-kuli'); if (!asal) return null; const o = salin(asal); o.object.visible = false; scene.add(o.object); o.object.userData.ruangan = true; return o;

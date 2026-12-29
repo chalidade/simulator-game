@@ -81,6 +81,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/olahraga.js`, `src/tangkas.js`, `src/bola-data.js`, `src/mancing-data.js` | adu penalti di lapangan dan memancing di Tepi kali |
 | `src/tetangga-data.js` | rumah yang bisa diketuk dan toko yang bisa didatangi di pinggir jalan |
 | `src/toko-sendiri.js` | membeli toko di pinggir jalan dan menjalankannya |
+| `src/gembok.js` | gembok yang diputar sampai bunyi klik |
 | `src/maling.js`, `src/maling-data.js` | masuk ke rumah orang diam-diam, barang yang diambil, dan akibatnya |
 | `src/tumpangan.js`, `src/tumpangan-data.js` | naik angkot dan becak, dibayar waktu turun |
 | `src/pentas.js` | salinan orang dan kendaraan utuh untuk cutscene di jalan, termasuk pintu yang dibuka |
