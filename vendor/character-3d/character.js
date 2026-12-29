@@ -285,8 +285,8 @@ export class Character extends THREE.EventDispatcher {
   }
 
   /**
-   * Get on a vehicle at once. He becomes a child of it and moves along. On a motorbike his hands and feet go
-   * to its own grips and foot rests, whatever bike the clip was made for, and the hands follow the handlebar.
+   * Get on a vehicle at once. He becomes a child of it and moves along. On a motorbike or a bicycle his hands and
+   * feet go to its own grips and foot rests or pedals, whatever bike the clip was made for, and the hands follow the handlebar.
    * @param {THREE.Object3D} vehicle a model from the vehicle builder, or `Vehicle.object`
    * @param {string} clip RideScooter, RideTrail, RidePillion, Pedal or Drive
    * @param {number[]} [seat] where he sits, in the vehicle's space; default: the seat the clip was made for
@@ -304,17 +304,22 @@ export class Character extends THREE.EventDispatcher {
     this.sway = { pitch: 0, roll: 0 }; // lean of the upper body on the vehicle, in radians: forward, and to his right; the hands stay on the grips
     this.spine = ['Spine', 'Spine1', 'Spine2', 'Head'].map((n) => this.object.getObjectByName(n)).filter(Boolean).map((bone) => ({ bones: [bone], share: bone.name === 'Head' ? -0.8 : 0 }));
     for (const b of this.spine) b.share ||= 1 / (this.spine.length - 1);
-    const { kind, grips, feet } = vehicle.getObjectByName('Vehicle')?.userData ?? {};
-    if (kind === 'motorbike' && clip !== 'RidePillion' && grips && feet) {
+    const { kind, grips, feet, lean } = vehicle.getObjectByName('Vehicle')?.userData ?? {};
+    if ((kind === 'motorbike' || kind === 'bicycle') && clip !== 'RidePillion' && grips && feet) {
+      if (lean) this.sway.pitch = lean; // low handlebars
+      const pedals = ['PedalL', 'PedalR'].map((n) => vehicle.getObjectByName(n)), level = pedals.map((o) => o?.parent.rotation.x);
       const steer = vehicle.getObjectByName('Steer'), angle = steer.rotation.y;
       steer.rotation.y = 0; // the grips are given for a straight handlebar
+      pedals.forEach((o) => { if (o) o.parent.rotation.x = o.rotation.x = 0; });
       vehicle.updateWorldMatrix(true, true);
-      [[grips, steer, [0, 0.045, -0.085]], [feet, vehicle, [0, 0.095, -0.05]]].forEach(([points, on, wrist], limb) => points.forEach((p, i) => {
+      [[grips, steer, [0, 0.045, -0.085]], [feet, vehicle, [0, 0.095, -0.05]]].forEach(([points, under, wrist], limb) => points.forEach((p, i) => {
+        const on = (limb && pedals[i]) || under;
         const bones = LIMBS[limb].map((n) => this.object.getObjectByName((i ? 'Right' : 'Left') + n));
         const at = on.worldToLocal(vehicle.localToWorld(new THREE.Vector3().fromArray(p).add(new THREE.Vector3().fromArray(wrist)))); // of the wrist or ankle
         if (bones.every(Boolean)) this.holds.push({ bones, on, at });
       }));
       steer.rotation.y = angle;
+      pedals.forEach((o, i) => { if (o) { o.parent.rotation.x = level[i]; o.rotation.x = -level[i]; } });
     }
     return true;
   }
