@@ -72,8 +72,9 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/motor.js` | cara motor bergerak |
 | `src/laga.js` | berkelahi, saksi, dan keroyokan |
 | `src/world.js` | bentuk gang dan cahaya |
-| `src/cahaya-gang.js` | arah matahari, kabut, dan sinar khusus di dalam gang |
+| `src/cahaya-gang.js` | arah matahari, kabut, dan sinar pagi dan sore, di gang dan di kota |
 | `src/hiasan-gang.js` | daun kering, sampah kecil, rumput, tanaman rambat, dan pot di gang |
+| `src/hiasan-kota.js` | hal yang sama untuk trotoar, tembok, dan gang kecil seluruh kota, digabung per petak 40 meter |
 | `src/people.js` | penampilan warga |
 | `src/main.js` | kamera, kontrol, jadwal warga |
 | `src/pasang.js`, `src/sw.js` | memasang game di HP, berkas yang disimpan di perangkat |

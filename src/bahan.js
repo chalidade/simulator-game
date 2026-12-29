@@ -116,9 +116,9 @@ const LANTAI_GANG = `if (vQ.y > .5 && vP.y < .1 && vP.z < 0. && vP.z > -36.) {
   float g = texture2D(bintik, vP.xz * .31 + .2).r, l = smoothstep(.62, .0, tepi + (g - .5) * .9), t = smoothstep(.62, .74, texture2D(bintik, vP.zx * .12 + .6).r) * step(tepi, 2.);
   diffuseColor.rgb *= mix(vec3(1.), vec3(.6, .55, .46), max(l * .85, t * .5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.085, .115, .035) * (.6 + n), l * smoothstep(.5, .68, n * .6 + g * .45) * .85);
 }`;
-/** Lumut dan rembesan di tembok Gang Sempit. Memakai h, m, s, k dari DINDING. */
-const LUMUT = `if (vP.z < 0. && vP.z > -37. && vP.x > -1.78 && vP.x < 14.5) {
-  float a = smoothstep(.95, .0, vP.y + (k - .5) * 1.1 + (m - .5) * .8), r = smoothstep(.55, .85, s) * smoothstep(3.4, 1.2, vP.y);
+/** Lumut dan rembesan di tembok luar: di Gang Sempit di mana-mana, di kota di beberapa tempat. Memakai h, m, s, k dari DINDING. */
+const LUMUT = `if (vP.x < 250. && !(vP.x < -1.78 && vP.x > -5. && vP.z < -23. && vP.z > -31.5)) {      // tidak di kamar kos dan ruang markas
+  float gang = step(vP.z, 0.) * step(-37., vP.z) * step(-1.78, vP.x) * step(vP.x, 14.5), a = mix(smoothstep(.35, .6, m), 1., gang) * smoothstep(.95, .0, vP.y + (k - .5) * 1.1 + (m - .5) * .8), r = smoothstep(.55, .85, s) * smoothstep(3.4, 1.2, vP.y);
   diffuseColor.rgb *= mix(vec3(1.), vec3(.46, .43, .36), max(r * .85, smoothstep(.42, .7, m) * .2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.09, .12, .04) * (.55 + k), a * smoothstep(.3, .58, k) * .85);
 }`;
 /** Keadaan jalan: basah 0..1, hujan 0..1 (riak di genangan), waktu untuk geraknya. */
@@ -141,7 +141,9 @@ const SENG = `{ float m = texture2D(bintik, vP.xz * .23 + vP.y * .1).r, k = text
   diffuseColor.rgb *= mix(.7, 1.1, k); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, .45, .24), smoothstep(.45, .75, m * .7 + k * .35) * .85); }`;
 const CUACA = { gangKayu: KAYU, gangSeng: SENG, ground: TANAH + LANTAI_GANG, paving: TANAH, aspal: TANAH, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
   plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);') };
-CUACA.gangCat = CUACA.plaster;
+CUACA.gangCat = CUACA.plaster; CUACA.jauh = CUACA.brick;
+// trotoar dan tanah kota: bercak tumpahan dan lumut tipis di beberapa tempat
+if (!HP) { const bercak = `if (vQ.y > .5) { float g = texture2D(bintik, vP.xz * .19 + .2).r, t = smoothstep(.6, .75, texture2D(bintik, vP.zx * .071 + .6).r); diffuseColor.rgb *= mix(vec3(1.), vec3(.66, .62, .54), t * .6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .13, .045) * (.6 + n), smoothstep(.6, .8, g * .7 + n * .4) * smoothstep(.45, .65, m) * .6); }`; CUACA.paving += bercak; }
 /** Daun, kain jemuran, dan payung ikut menyala saat matahari ada di baliknya. */
 export function tembusCahaya(m, kuat = .55) {
   if (m.userData.tembus) return m; m.userData.tembus = true;
@@ -153,11 +155,21 @@ export function tembusCahaya(m, kuat = .55) {
   m.customProgramCacheKey = () => `tembus-${kuat}`; return m;
 }
 const bercuaca = new Set(); let cuacaNyala = true;
-function cuaca(m, key) {
+/** dunia: titiknya masih dalam koordinat bendanya sendiri (rumah yang digambar beramai-ramai), jadi letaknya di dunia dihitung dulu. */
+function cuaca(m, key, dunia = false) {
   bercuaca.add(m); if (cuacaNyala) m.defines = { ...m.defines, CUACA: 1 };
   m.onBeforeCompile = (s) => {
     const tanah = CUACA[key].startsWith(TANAH); Object.assign(s.uniforms, { bintik: { value: gambarBintik() }, ...(tanah && { basah: jalan.basah, hujan: jalan.hujan, waktu: jalan.waktu, titip: titipBasah }) }); const v = 'varying vec3 vP;varying vec3 vQ;\n';
     s.vertexShader = v + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vQ = abs(normal);');
+    if (dunia) s.vertexShader = s.vertexShader.replace('vP = position; vQ = abs(normal);', '').replace('#include <project_vertex>', `#include <project_vertex>
+      { mat4 kota = modelMatrix;
+      #ifdef USE_BATCHING
+        kota = kota * batchingMatrix;
+      #endif
+      #ifdef USE_INSTANCING
+        kota = kota * instanceMatrix;
+      #endif
+      vP = (kota * vec4(transformed, 1.)).xyz; vQ = abs(normalize(mat3(kota) * objectNormal)); }`);
     s.fragmentShader = 'uniform sampler2D bintik;' + v + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${tanah ? `\nfloat genang = 0., lembap = 0.;\n${BASAH}` : ''}`);
     if (tanah) s.fragmentShader = 'uniform float basah;uniform float hujan;uniform float waktu;uniform float titip;' + s.fragmentShader
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(.36, .07, genang), lembap);')
@@ -165,10 +177,12 @@ function cuaca(m, key) {
         { vec2 r = (texture2D(bintik, vP.xz * 1.3 + waktu * vec2(.31, .17)).rg + texture2D(bintik, vP.zx * 1.9 - waktu * vec2(.23, .37)).rg - 1.) * hujan * .22; normal = normalize(mix(normal, normalize(nonPerturbedNormal + (viewMatrix * vec4(r.x, 0., r.y, 0.)).xyz), genang)); }`)
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = 1. - titip * max(genang, lembap * .4);');
   };
-  m.customProgramCacheKey = () => 'cuaca-' + key;
+  m.customProgramCacheKey = () => `cuaca-${key}${dunia ? '-dunia' : ''}`;
 }
 /** Bekas cuaca untuk rumah gang dari aset. Titiknya harus sudah dalam koordinat dunia. Di HP hanya tembok dan sengnya. */
 export function kusamkan(m) { const k = { Cat: 'gangCat', Aduk: 'gangCat', Zinc: 'gangSeng', ...(!HP && { Wood: 'gangKayu', 'Papan kayu': 'gangKayu', Polos: 'gangKayu', Tiles: 'gangSeng' }) }[m.name]; if (k) cuaca(m, k); return m; }
+/** Sama, untuk deretan rumah dan ruko di kota. Bentuk jauhnya satu bahan untuk semua bagian, jadi atapnya tidak ikut (hanya bidang tegak). Di HP hanya tembok bentuk rincinya. */
+export function kusamkanKota(m, jauh = false) { const k = jauh ? !HP && 'jauh' : { Cat: 'gangCat', 'Cat bawah': 'gangCat', ...(!HP && { Semen: 'gangCat', Zinc: 'gangSeng', Atap: 'gangSeng', Tiles: 'gangSeng', Wood: 'gangKayu' }) }[m.name]; if (k) cuaca(m, k, true); return m; }
 /** Kualitas ringan mematikan hitungan cuaca di setiap titik gambar. Mengembalikan apakah ada yang berubah. */
 export function aturCuaca(ya) { if (ya === cuacaNyala) return false; cuacaNyala = ya; for (const m of bercuaca) { if (ya) m.defines.CUACA = 1; else delete m.defines.CUACA; m.needsUpdate = true; } return true; }
 

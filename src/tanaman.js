@@ -10,8 +10,8 @@ import { letakkan } from './rumah-gang.js';
 // Sampai berkasnya terunduh, bentuk lamanya yang tampil.
 
 const POT = ['lidah-mertua', 'paku-hias', 'bougenville', 'sirih-gading'];
-/** Jarak ganti dari bentuk rinci ke bentuk jauh, dalam meter. Pot tidak punya bentuk jauh: dari sana sudah tidak kelihatan. */
-const GANTI = { 'pohon-mangga': 26, 'pohon-pisang': 24, 'tiang-listrik': 22, pot: 32 };
+/** Jarak ganti dari bentuk rinci ke bentuk jauh, dalam meter. */
+const GANTI = { 'pohon-mangga': 26, 'pohon-pisang': 24, 'tiang-listrik': 22 };
 
 /** Sirih gading punya tiang sendiri; di gang ia tergantung di kanopi, jadi tiangnya ditinggal. */
 const tiangGantung = ({ geometry: g, matrix }) => { g.computeBoundingBox(); return g.boundingBox.clone().applyMatrix4(matrix).min.y < .1; };
@@ -21,7 +21,13 @@ const angin = { value: 0 };
 function goyang(m) {
   tembusCahaya(m, .9); const lama = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => { lama(s, r); s.uniforms.angin = angin; s.vertexShader = `uniform float angin;\n${s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    { vec3 q = (modelMatrix * vec4(position, 1.)).xyz; float k = smoothstep(.3, 3., q.y) * .035; transformed.x += sin(angin * 1.3 + q.x * .9 + q.y * 1.7) * k / length(modelMatrix[0].xyz); transformed.z += cos(angin * 1.1 + q.z * 1.1 + q.y) * k / length(modelMatrix[2].xyz); }`)}`; };
+    { 
+      #ifdef USE_BATCHING
+        mat4 M = modelMatrix * batchingMatrix;
+      #else
+        mat4 M = modelMatrix;
+      #endif
+      vec3 q = (M * vec4(position, 1.)).xyz; float k = smoothstep(.3, 3., q.y) * .035; transformed.x += sin(angin * 1.3 + q.x * .9 + q.y * 1.7) * k / length(M[0].xyz); transformed.z += cos(angin * 1.1 + q.z * 1.1 + q.y) * k / length(M[2].xyz); }`)}`; };
   m.customProgramCacheKey = () => 'daun-goyang'; return m;
 }
 
@@ -29,10 +35,10 @@ function goyang(m) {
 const GANTI_PERABOT = { plastic_chair: [['kursi-plastik'], 24], plastic_stool: [['bangku-bakso'], 24], market_umbrella: [['payung-pelangi', 'payung-lusuh', 'payung-kotak'], 60] };
 
 /**
- * @param letak { mangga, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, pot: [x, z][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
- * @param daftarkan (mesh) => void, supaya penghemat gambar ikut mengaturnya
+ * @param letak { mangga, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, rimbun: pot, [nama, x, y, z, putar, s][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
+ * @param hemat penghemat gambar di pandangan.js, yang menyalakan dan mematikan tiap benda menurut jaraknya
  */
-export async function muatTanaman(scene, letak, daftarkan) {
+export async function muatTanaman(scene, letak, hemat) {
   if (!location.protocol.startsWith('http')) return null;
   const ambil = async (n) => {
     const { scene: isi } = await ambilGlb(`tanaman/${n}.glb`), l = []; isi.updateMatrixWorld(true);
@@ -40,15 +46,24 @@ export async function muatTanaman(scene, letak, daftarkan) {
   };
   const nama = ['pohon-mangga', 'pohon-mangga_jauh', 'tiang-listrik', 'tiang-listrik_jauh', ...POT], isi = Object.fromEntries((await Promise.all(nama.map(ambil))).map((v, i) => [nama[i], v]));
   const akar = new THREE.Group(), T = new THREE.Matrix4(), q = new THREE.Quaternion(), atas = new THREE.Vector3(0, 1, 0); akar.name = 'tanaman'; akar.matrixAutoUpdate = false;
-  const tanam = (n, [x, y, z, putar, s = 1, tinggi = s], jarak, bayang) => { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, tinggi, s)); for (const b of isi[n]) { const m = new THREE.Mesh(b.geometry, b.material); m.matrixAutoUpdate = false; m.matrix.multiplyMatrices(T, b.matrix); m.matrixWorld.copy(m.matrix); m.castShadow = bayang && !b.material.transparent; m.receiveShadow = true; m.userData.jarak = jarak; akar.add(m); } };
+  // semua pohon, tiang, dan perabot sejenis berbagi bahan: satu bahan satu kali gambar, seberapa pun banyaknya
+  let antre = new Map();
+  const tanam = (n, [x, y, z, putar, s = 1, tinggi = s], jarak, bayang) => { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, tinggi, s)); for (const b of isi[n]) { const k = `${b.material.uuid}${bayang}`; if (!antre.has(k)) antre.set(k, { m: b.material, bayang, isi: [] }); antre.get(k).isi.push({ g: b.geometry, M: T.clone().multiply(b.matrix), jarak }); } };
+  const bola = new THREE.Sphere(), gabung = () => {
+    for (const { m, bayang, isi: l } of antre.values()) {
+      const bentuk = [...new Set(l.map((o) => o.g))], b = new THREE.BatchedMesh(l.length, bentuk.reduce((a, g) => a + g.attributes.position.count, 0), bentuk.reduce((a, g) => a + (g.index?.count ?? 0), 0), m), nomor = new Map(bentuk.map((g) => [g, b.addGeometry(g)]));
+      b.sortObjects = false; b.frustumCulled = false; b.matrixAutoUpdate = false; b.castShadow = bayang && !m.transparent; b.receiveShadow = true;
+      for (const o of l) { const i = b.addInstance(nomor.get(o.g)); b.setMatrixAt(i, o.M); if (!o.g.boundingSphere) o.g.computeBoundingSphere(); hemat.titip(b, i, bola.copy(o.g.boundingSphere).applyMatrix4(o.M), o.jarak); } akar.add(b);
+    } antre = new Map();
+  };
   const dua = (n, di) => { const g = GANTI[n]; tanam(n, di, [0, g], true); tanam(`${n}_jauh`, di, [g, 1e9], false); };
   for (const p of letak.mangga) dua('pohon-mangga', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
-  letak.pot.forEach(([x, z], i) => tanam(POT[Math.abs(Math.round(x * 7 + z * 13) + i) % 3], [x, 0, z, x + z, 1.05], [0, GANTI.pot], true));
-  // pot di Gang Sempit rapat, jadi digabung menurut bahannya: puluhan pot cukup digambar belasan kali
-  { const per = new Map(), putih = new THREE.Color('#ffffff');
-    for (const [n, x, y, z, putar, s] of letak.rimbun ?? []) { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, s, s)); for (const b of isi[n]) { if (n === 'sirih-gading' && tiangGantung(b)) continue; if (!per.has(b.material)) per.set(b.material, []); per.get(b.material).push(letakkan({ geometry: b.geometry, matrixWorld: b.matrix }, T, putih)); } }
-    const l = [...per].map(([m, g]) => { const o = new THREE.Mesh(mergeGeometries(g), m); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) akar.add(...l, ...(HP ? [] : pembuatBayangan(l))); }
-  const terdaftar = new Set(), pajang = (lama) => { akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); daftarkan(o); } }); for (const o of lama) o.visible = false; };
+  // pot digabung menurut bahannya tiap petak 40 meter: puluhan pot cukup digambar belasan kali. Gang Sempit utuh di satu petak
+  const petakPot = new Map(); for (const p of letak.rimbun ?? []) { const k = `${Math.floor((p[1] + 20) / 40)},${Math.floor((p[3] + 38) / 40)}`; if (!petakPot.has(k)) petakPot.set(k, []); petakPot.get(k).push(p); }
+  for (const isinya of petakPot.values()) { const per = new Map(), putih = new THREE.Color('#ffffff');
+    for (const [n, x, y, z, putar, s] of isinya) { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, s, s)); for (const b of isi[n]) { if (n === 'sirih-gading' && tiangGantung(b)) continue; if (!per.has(b.material)) per.set(b.material, []); per.get(b.material).push(letakkan({ geometry: b.geometry, matrixWorld: b.matrix }, T, putih)); } }
+    const l = [...per].map(([m, g]) => { const o = new THREE.Mesh(mergeGeometries(g), m); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) { const bayang = HP ? [] : pembuatBayangan(l); for (const m of bayang) m.userData.jarak = [0, 40]; akar.add(...l, ...bayang); } }
+  const terdaftar = new Set(), pajang = (lama) => { gabung(); akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); hemat.tambah(o); } }); for (const o of lama) o.visible = false; };
   scene.add(akar); akar.updateMatrixWorld(true); pajang(letak.lama);
   return {
     /** Pohon pisang dan perabot kecil. Diunduh sesudah game bisa dimainkan. */
