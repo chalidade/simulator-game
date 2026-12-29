@@ -162,7 +162,7 @@ async function start(panas) {
   await Promise.race([Promise.all(['40px "Lilita One"', '16px Figtree'].map((f) => document.fonts?.load(f))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
   const [props, sky] = await Promise.all([barang, langitnya]), jauhnya = await Promise.race([deretJauh, new Promise((r) => { setTimeout(r, 4000, null); })]); tunggu.bangun(0); await nextFrame();
-  scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
+  const cahayaLangit = buatCahayaLangit(scene, sky.light, renderer), P2 = new THREE.Color();
   const world = buildWorld(scene, props, sky.photo, !!jauhnya), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan, hangatkan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama, jauhnya, hangatkan);
   let hijau = null, rumahGang = null; const tanaman = muatTanaman(scene, world.tanaman, hemat).then((t) => hijau = t); tanaman.catch((e) => console.warn('tanaman lama dipakai:', e));
   tunggu.bangun(.5); await nextFrame();

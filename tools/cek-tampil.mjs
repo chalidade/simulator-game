@@ -29,12 +29,13 @@ try {
     for (let i = 0; i < 200; i++) G.step(.05); G.renderer.render(G.scene, G.camera);
     // pengemudi harus ikut tergambar di atas motornya
     H.state = 'free'; const adaMotor = G.motorYanto.object.visible; G.naikMotor(G.motorYanto); G.step(.05); let naikMotor = G.naik; for (let o = H.object; o; o = o.parent) naikMotor &&= o.visible; G.turun(); G.motorYanto.object.visible = adaMotor;
-    const p = H.position; return { naikMotor, gerak, baik: [p.x, p.y, p.z].every(Number.isFinite), segitiga: G.renderer.info.render.triangles };
+    const cahaya = G.scene.environment, menit = G.g.s.menit; for (const m of [1020, 1080, 1230]) { G.g.s.menit = m; for (let i = 0; i < 3; i++) G.step(1 / 60); } const cahayaTetap = G.scene.environment === cahaya; G.g.s.menit = menit;      // lihat sky.js: mengganti teksturnya membuat gambar tersendat
+    const p = H.position; return { cahayaTetap, naikMotor, gerak, baik: [p.x, p.y, p.z].every(Number.isFinite), segitiga: G.renderer.info.render.triangles };
   });
   // bangunan di dekat mulut gang harus sudah termuat
   let gedung = []; for (let i = 0; i < 60 && gedung.length < 3; i++) { gedung = await p.evaluate(() => { game.gedung.update(1, 0, 3); return game.gedung.termuat; }); await p.waitForTimeout(250); } if (!gedung.includes('warung-bu-tini') || gedung.length < 3) salah.push(`bangunan tidak termuat: ${gedung}`);
   const n = [...diambil].filter((f) => f.startsWith('/karakter/') && !hewan(f)).length; console.log(hasil, `karakter ${n}/${warga}`);
   if (!hasil.naikMotor) salah.push('pengemudi tidak terlihat di atas motor');
-  if (n < warga) salah.push(`hanya ${n} dari ${warga} karakter yang diunduh`); if (!hasil.baik || hasil.segitiga < 1000 || Object.values(hasil.gerak).includes(false)) salah.push('pemain tidak bergerak semestinya');
+  if (n < warga) salah.push(`hanya ${n} dari ${warga} karakter yang diunduh`); if (!hasil.cahayaTetap) salah.push('cahaya sekitar diganti sambil bermain'); if (!hasil.baik || hasil.segitiga < 1000 || Object.values(hasil.gerak).includes(false)) salah.push('pemain tidak bergerak semestinya');
 } finally { await browser.close(); server.close(); }
 if (salah.length) { console.error(salah.join('\n')); process.exit(1); }
