@@ -28,7 +28,7 @@ export const tidurnya = (g) => g.jam() >= 21.5 || g.jam() < 5;
 export function ketukRumah(g, i, masuk = null) {
   const P = huni(i), q = ingatan(g, i), pertama = q.hari !== g.s.hari, gelap = masuk && { jalur: 'gelap', ...masuk };
   if (kosong(g, i)) return { kosong: true, baris: [layar('Tidak ada jawaban. Sandalnya tidak ada, dan pagarnya digembok dari luar.')], pilihan: [gelap, { t: 'Pergi saja' }] };
-  if (tidurnya(g)) { if (!sekali(g, `malam${i}`)) { g.s.tanda[`malam${i}`] = true; } return { kosong: true, baris: [layar('Lampunya sudah mati. Penghuninya sedang tidur.')], pilihan: [{ t: 'Ketuk lebih keras', aksi: () => { if (g.s.tanda.gaduh) g.namaBaik(-1); g.s.tanda.gaduh = true; return { baris: [['pintu', '(dari dalam) Tahu jam tidak?! Besok saja!']] }; } }, gelap, { t: 'Pergi saja' }] }; }
+  if (tidurnya(g)) { if (!sekali(g, `malam${i}`)) { g.s.tanda[`malam${i}`] = true; } return { kosong: true, baris: [layar('Sudah malam, dan pintunya terkunci. Dari dalam cuma terdengar orang mendengkur.')], pilihan: [{ t: 'Ketuk lebih keras', aksi: () => { if (g.s.tanda.gaduh) g.namaBaik(-1); g.s.tanda.gaduh = true; return { baris: [['pintu', '(dari dalam) Tahu jam tidak?! Besok saja!']] }; } }, gelap, { t: 'Pergi saja' }] }; }
   if (q.marah) return { baris: [['pintu', 'Kamu lagi. Saya ingat wajahmu. Pergi, sebelum saya panggil hansip.']] };
   if (pertama) { q.kenal++; q.hari = g.s.hari; }
   const cerita = P.cerita[Math.min(q.kenal, P.cerita.length) - 1], [t, menit, lelah, upah, jawab] = P.kerja, baris = [['pintu', q.kenal > 1 ? q.jasa ? 'Eh, kamu lagi. Masuk, jangan sungkan.' : 'Kamu yang kemarin mengetuk, ya? Ada apa lagi?' : P.salam]];

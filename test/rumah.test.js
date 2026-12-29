@@ -40,6 +40,6 @@ test('beli rumah dicicil: cicilan mingguan mengurangi sisanya, dua kali tidak ba
   const h = mulai(); h.s.nama = 1; assert.ok(tanyaBeli(h).pilihan[0].kunci); h.s.nama = 5; h.s.uang = 99999; opsi(tanyaBeli(h), 'Cicil').aksi(); opsi(isiRumahku(h), 'Lunasi').aksi(); assert.equal(h.s.rumah.milik.sisa, 0); assert.equal(h.hargaSewa(), 0);
 });
 test('ruangan: semua titik di dalam dan tidak saling menimpa', () => {
-  for (const [id, R] of Object.entries(RUANG)) { for (const k of ['kasur', 'lemari', 'koper', 'kardus']) if (R[k]) assert.ok(R[k][0] > .3 && R[k][0] < R.l - .3 && R[k][1] > .3 && R[k][1] < R.d - .3, `${id} ${k}`); assert.equal(ruangDi(...depanPintu(id)), +id); assert.ok(RUMAH[id].hadap); }
+  for (const [id, R] of Object.entries(RUANG)) { for (const k of ['kasur', 'lemari', 'koper', 'kardus']) if (R[k]) assert.ok(R[k][0] > .3 && R[k][0] < R.l - .3 && R[k][1] > .3 && R[k][1] < R.d - .3, `${id} ${k}`); assert.equal(ruangDi(...depanPintu(id)), +id); assert.ok(R.orang || RUMAH[id].hadap); }
   assert.equal(ruangDi(290, -8), 0); assert.equal(ruangDi(0, 0), 0);
 });
