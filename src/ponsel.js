@@ -44,7 +44,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
       const besar = (n, cls) => el('p', `hp-saldo ${cls ?? ''}`, rp(n)), ul = el('ul');
       if (halaman === 'uang') { for (const [m, untuk, n] of s.catatan.slice(-9).reverse()) ul.append(baris(`${g.jamTeks(m)} ${untuk}`, `${n > 0 ? '+' : '−'}${rp(Math.abs(n))}`)); if (!ul.children.length) ul.append(baris('Belum ada uang yang lewat.', '')); return [tab, besar(s.uang), el('h3', '', 'Hari ini'), ul]; }
       if (halaman === 'usaha') return [tab, ...usaha(g, besar)];
-      if (s.sewa.status === 'jalan') { const li = baris('Sewa kamar, malam ini', rp(g.sisaSewa())), b = el('button', 'hp-bayar', 'Bayar'); b.disabled = s.uang < g.sisaSewa(); b.onclick = () => { g.bayarSewa(g.sisaSewa()); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); }
+      if (s.sewa.status === 'jalan') { const li = baris(s.rumah.id === 4 ? 'Cicilan rumah, malam ini' : 'Sewa kamar, malam ini', rp(g.sisaSewa())), b = el('button', 'hp-bayar', 'Bayar'); b.disabled = s.uang < g.sisaSewa(); b.onclick = () => { g.bayarSewa(g.sisaSewa()); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); }
       s.utang.forEach(([k, n, tempo], i) => { const li = baris(k, rp(n)), b = el('button', 'hp-bayar', s.uang >= n || n <= 20 ? 'Bayar' : `Cicil ${rp(20)}`); if (tempo) li.firstChild.append(el('small', '', `Jatuh tempo hari ke-${tempo}`)); b.disabled = s.uang < Math.min(n, 20) || !!s.buron; b.onclick = () => { g.lunasi(i, s.uang >= n ? n : 20); play.kata(); simpan(); gambar(); }; li.append(b); ul.append(li); });
       if (!ul.children.length) ul.append(baris('Tidak ada.', ''));
       return [tab, besar(g.totalUtang(), 'merah'), ul, ...pinjol(g)];
@@ -76,7 +76,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
       const menit = lamaTitip(); kotak.append(el('b', '', 'Diantar ke tempatmu')); for (const [id, i] of Object.entries(TITIPAN)) { const kunci = takBisaTitip(g, id), b = el('button', '', i.nama); b.append(el('small', '', kunci || `${rp(i.harga)} + ongkir ${rp(i.ongkir)}`)); b.disabled = !!kunci; b.onclick = () => { titip(id); play.kata(); simpan(); gambar(); }; kotak.append(b); }
       return [kotak, el('p', 'hp-kecil', `Kira-kira ${menit} menit dari sini. Dibayar waktu sampai. Kalau tidak kamu temui sampai malam, namamu yang kena.`)];
     },
-    catatan() { const g = hari(), s = g.s, ul = el('ul'); if (s.sewa.status === 'jalan') ul.append(baris('Sewa kamar, malam ini', rp(g.sisaSewa()))); for (const [k, , tempo] of s.utang) if (tempo) ul.append(baris(k, `hari ke-${tempo}`)); if (!ul.children.length) ul.append(baris('Tidak ada yang jatuh tempo.', '')); return [el('h3', '', 'Sekarang'), el('p', '', g.tujuan()), el('h3', '', 'Yang jatuh tempo'), ul]; },
+    catatan() { const g = hari(), s = g.s, ul = el('ul'); if (s.sewa.status === 'jalan') ul.append(baris(s.rumah.id === 4 ? 'Cicilan rumah, malam ini' : 'Sewa kamar, malam ini', rp(g.sisaSewa()))); for (const [k, , tempo] of s.utang) if (tempo) ul.append(baris(k, `hari ke-${tempo}`)); if (!ul.children.length) ul.append(baris('Tidak ada yang jatuh tempo.', '')); return [el('h3', '', 'Sekarang'), el('p', '', g.tujuan()), el('h3', '', 'Yang jatuh tempo'), ul]; },
   };
   function usaha(g, besar) {
     const u = g.s.usaha, ul = el('ul'), hari = Object.entries(u.buku).slice(-7).reverse(), total = hari.reduce((a, [, n]) => a + n, 0), bon = u.bon.reduce((a, [, n]) => a + n, 0);

@@ -21,6 +21,8 @@ export const ATUR = {
   pinjol: { mulai: 2, tempo: 7, bunga: .1, pilihan: [[200, 450], [350, 900], [500, 1100]] },   // [cair, kembali]
   sehat: 7, namaBaik: 3, tenaga: 70,
   sewa: 125, jamTagih: 20, jamBatas: 22,
+  // beli rumah: tunai, atau uang muka lalu cicilan mingguan sampai sisanya habis. nama: nama baik paling sedikit
+  rumah: { tunai: 12000, muka: 3000, cicil: 350, sisa: 10500, nama: 3 },
   lapar: 2.4,                 // tenaga yang hilang tiap jam
   lari: 0.35,                 // tenaga yang hilang tiap detik berlari
   ongkir: 14, tip: 3, ongkirTelat: 8, batasAntar: 80, jedaAntar: 20, maksAntar: 5,   // antar jalan kaki di dalam gang

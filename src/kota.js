@@ -275,7 +275,7 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
   }
   { // bangku panjang di terminal, dan papan kamar kosong
     const [x, z] = RUMAH[0].di; box('wood', '#8a6240', x - 1.1, x + 1.1, .42, .48, z - 1.1, z - .7); box('wood', '#8a6240', x - 1.1, x + 1.1, .7, .95, z - 1.12, z - 1.06); for (const e of [-.95, .95]) box('plain', '#4b4f52', x + e - .04, x + e + .04, 0, .95, z - 1.1, z - .72); block(x - 1.1, x + 1.1, z - 1.12, z - .7, 1);
-    for (const [R, warna, teks] of [[RUMAH[2], '#6b5aa8', 'ada jendela'], [RUMAH[3], '#2f7d5b', 'tiga petak, dua kunci']]) { const [a, b] = R.di; box('plain', '#4b4f52', a - .54, a - .48, 0, 2.3, b - .03, b + .03); block(a - .56, a - .46, b - .06, b + .06, 2.3); sign(1.5, .8, a - .47, 1.95, b, Math.PI / 2, (g, w, h) => tulis(g, w, h, warna, '#fff', R.nama.toUpperCase(), teks)); }
+    for (const [R, warna, teks] of [[RUMAH[2], '#6b5aa8', 'ada jendela'], [RUMAH[3], '#2f7d5b', 'tiga petak, dua kunci']]) { const [a, b, arah] = R.papan; box('plain', '#4b4f52', a - .54, a - .48, 0, 2.3, b - .03, b + .03); block(a - .56, a - .46, b - .06, b + .06, 2.3); sign(1.5, .8, a - .51 + arah * .04, 1.95, b, arah * Math.PI / 2, (g, w, h) => tulis(g, w, h, warna, '#fff', R.nama.toUpperCase(), teks)); }
   }
   { const [x, z] = LAPAK_PASAR; block(x - 1.4, x + 1.4, z - 1.2, z + 1.2, 1.2); }
   for (const [id, { di: [x, z] }] of Object.entries(LAPAK)) { block(x - .8, x + .8, z - .4, z + .4, 2); solid.at(-1).lapak = id; }      // gerobak pemain; dinyalakan di usaha.js
