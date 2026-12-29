@@ -77,7 +77,7 @@ export const PERAN = {
   gerobak: { orang: [['cepat', 'dorong', 'cemas'], ['hansip', 'dorong', 'kecut'], ['wati', 'makan', 'senang', { bawa: 'mangkuk' }], ['raka', 'makan', 'cemas', { bawa: 'mangkuk' }]], masuk: [-4.2, 4.4], dekat: 2 },
   baliho: { orang: [['bapak-kuli', 'pinggang', 'kaget'], ['rani', 'rekam', 'jail']] },
   manusia_silver: { orang: ['heru', 'sinta', 'raka', 'wulan', 'udin'].map((id, i) => { const t = Math.PI * (.5 + (i + .5) * .4), x = Math.cos(t) * 1.24, z = Math.sin(t) * 1.24; return [id, 'termenung', 'biasa', { di: [x, Math.atan2(-x, -z), z], duduk: 0, perak: true, beku: i === 4 ? 1 : -1 }]; }), suara: 4, dekat: 4 },
-  ruang_tamu: { orang: [['heru', 'genggam', 'senyum', { di: [-.75, .35, -.55], duduk: .07, gagang: [[-.6, .83, -.3], [-.43, .93, -.15]] }]], benda: [.9, 1.45, 2.4, .2, .9, -.5, 44] },
+  ruang_tamu: { orang: [['udin', 'genggam', 'senyum', { di: [-.75, .35, -.55], duduk: .07, gagang: [[-.6, .83, -.3], [-.43, .93, -.15]] }]], benda: [.9, 1.45, 2.4, .2, .9, -.5, 44] },
   poster_diri: { orang: [['polisi', 'stop', 'biasa', { di: [.75, -.6, .7], muncul: [0, 1] }]], benda: [-.1, 1.6, 1.75, -.42, 1.47, 0, 40] },
   polisi_tidur_tinggi: { orang: [['ucup', 'tunjuk', 'senang'], ['anak-sd-bob', 'tepuk', 'senang'], ['ibu-belanja', 'rekam', 'jail']], suara: 0 },
 };
