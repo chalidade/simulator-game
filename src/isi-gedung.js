@@ -1,11 +1,10 @@
 import { titikGedung, kursiGedung, GEDUNG, teras } from './gedung-data.js';
 import { HP } from './perangkat.js';
+import { SALAT } from './salat-data.js';
 
 // Petugas dan pengunjung di dalam bangunan. Letaknya memakai denah aset, jadi ikut pindah kalau bangunannya dipindah.
 const U = Math.PI, T = Math.PI / 2, layar = (t) => ['layar', t];
 const LAYANAN = [[8, 15]], OBAT = [[8, 14]], KELAS = [[7, 12.2]], SPBU = [[5, 24]];
-/** Waktu salat berjamaah di masjid. */
-const SALAT = [[4.4, 5], [12, 12.6], [15.2, 15.8], [18, 18.5], [19.2, 19.7]];
 /** Jam buka tempat yang petugasnya bisa diajak bicara. */
 export const BUKA = { kelurahan: LAYANAN[0], puskesmas: OBAT[0], sekolah: KELAS[0] };
 /** Tempat bicara di depan petugasnya. */
