@@ -7,19 +7,22 @@ import { HP } from './perangkat.js';
 // Hanya hiasan, tidak ada tabrakannya. Di HP jumlahnya kira-kira separuh, dan dari jauh tidak digambar.
 
 const TAMPAK = [0, 46];      // meter dari tengah gang
-const KERING = ['#8a5a2b', '#a9742f', '#c2923c', '#6e4a28', '#b5652c', '#cfae52', '#7d6a35'], DAUN = ['#3f6f2c', '#55863a', '#6f9c42', '#345f2b', '#86aa4a'], BUNGA = ['#c8286f', '#d94a8c', '#b81f62', '#e36aa2'];
+export const KERING = ['#8a5a2b', '#a9742f', '#c2923c', '#6e4a28', '#b5652c', '#cfae52', '#7d6a35'], DAUN = ['#3f6f2c', '#55863a', '#6f9c42', '#345f2b', '#86aa4a'], BUNGA = ['#c8286f', '#d94a8c', '#b81f62', '#e36aa2'];
+
+/** Sehelai daun terlipat di tulang tengahnya: pangkal, dua titik lebar di tiap sisi, ujung. */
+export const helai = (p, l, lipat = .25) => { const A = [0, 0, 0], Z = [0, -p * lipat * .3, p], K = (e, t, w) => [e * l * w, l * lipat, p * t], titik = [];
+  for (const e of [1, -1]) for (const [a, c, d] of [[A, K(e, .28, .46), K(e, .66, .38)], [A, K(e, .66, .38), Z]]) titik.push(...a, ...(e > 0 ? [...c, ...d] : [...d, ...c]));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(titik, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(24).fill(.5), 2)); g.computeVertexNormals(); return g; };
+/** Pengacak sendiri, supaya letak rumah dan pohon di kota tidak ikut bergeser. */
+export function buatPengacak(benih) { const acak = (a = 1, b) => { benih = (benih * 16807) % 2147483647; const v = benih / 2147483647; return b === undefined ? v * a : a + v * (b - a); }; return { acak, pilih: (l) => l[Math.floor(acak(l.length))] }; }
 
 /** Pohon di balik rumah: [x, y, z, putar, besar]. Tajuknya muncul di atas atap dan menyaring matahari. */
 const POHON = [[-.9, 0, -39.6, .4, 1.3], ...(HP ? [] : [[-8.6, 0, -14.6, 1.9, 1.5], [8.2, 0, -25.6, 3.4, 1.35]])];
 
 /** @param o { doors, pot: [x, z, besar][] } @returns { rimbun: [nama aset, x, y, z, putar, besar][], pohon } */
 export function hiasGang(scene, dari, { doors, pot }) {
-  let benih = 4211; const acak = (a = 1, b) => { benih = (benih * 16807) % 2147483647; const v = benih / 2147483647; return b === undefined ? v * a : a + v * (b - a); }, pilih = (l) => l[Math.floor(acak(l.length))];      // pengacak sendiri, supaya kota tidak ikut bergeser
+  const { acak, pilih } = buatPengacak(4211);
   const b = new Builder({ dari }), n = (v) => Math.round(HP ? v * .5 : v), grup = new THREE.Group();
-  /** Sehelai daun terlipat di tulang tengahnya: pangkal, dua titik lebar di tiap sisi, ujung. */
-  const helai = (p, l, lipat = .25) => { const A = [0, 0, 0], Z = [0, -p * lipat * .3, p], K = (e, t, w) => [e * l * w, l * lipat, p * t], titik = [];
-    for (const e of [1, -1]) for (const [a, c, d] of [[A, K(e, .28, .46), K(e, .66, .38)], [A, K(e, .66, .38), Z]]) titik.push(...a, ...(e > 0 ? [...c, ...d] : [...d, ...c]));
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(titik, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(24).fill(.5), 2)); g.computeVertexNormals(); return g; };
   const dekatPintu = (x, z, r) => doors.some((d) => Math.sign(d.x) === Math.sign(x) && Math.abs(d.z - z) < r);
 
   // ---- di lantai: paling banyak di kaki tembok, sedikit di tengah ----

@@ -3,6 +3,7 @@ import { ambilGlb } from './loader.js';
 import { NAMA_DERET } from './deret-data.js';
 import { HP } from './perangkat.js';
 import { pembuatBayangan } from './bayangan.js';
+import { kusamkanKota } from './bahan.js';
 
 // Deretan rumah dan ruko di pinggir jalan. Bentuk jauh semuanya digambar sekali jalan; yang dekat pemain
 // diganti bentuk rincinya, yang baru diunduh saat didekati.
@@ -36,7 +37,7 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya) {
   function pasangJauh() {
     const per = new Map(jauhnya.map(([n, l]) => [n, l.map((o) => [o.material.name, polos(o)])])), g = [...per.values()].flat(), dinding = g.filter(([k]) => k !== 'Kaca').map((x) => x[1]), jendela = g.filter(([k]) => k === 'Kaca').map((x) => x[1]);
     const buat = (l, bahan, n) => { const m = new THREE.BatchedMesh(n, l.reduce((a, q) => a + q.attributes.position.count, 0), l.reduce((a, q) => a + q.index.count, 0), bahan); m.sortObjects = false; m.receiveShadow = true; m.matrixAutoUpdate = false; for (const q of l) q.userData.nomor = m.addGeometry(q); return m; };
-    jauh = buat(dinding, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, envMapIntensity: .9 }), semua.length * 2);
+    jauh = buat(dinding, kusamkanKota(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, envMapIntensity: .9 }), true), semua.length * 2);
     kacaJauh = buat(jendela, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, emissive: '#ffc98a', emissiveIntensity: 0 }), semua.length);
     for (const s of semua) for (const [k, q] of per.get(s.nama)) { const m = k === 'Kaca' ? kacaJauh : jauh, i = m.addInstance(q.userData.nomor); m.setMatrixAt(i, s.M); m.setColorAt(i, k === 'Cat' ? s.cat : putih); s.nomor.push([m, i]); }
     scene.add(jauh, kacaJauh); lama.visible = false; malam = -1;
@@ -45,7 +46,7 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya) {
     const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan'); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }
     const bayang = pembuatBayangan(bagian.filter((o) => /^(Cat|Zinc|Tiles|Atap|Wood)$/.test(o.material.name)).map((o) => ({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld })), MUAT); for (const m of bayang) { m.count = 0; m.userData = { asal: new THREE.Matrix4() }; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); }
     rinci.set(nama, { isi: [], benda: [...bayang, ...bagian.map((o) => {
-      const m = new THREE.InstancedMesh(o.geometry, o.material, MUAT), nm = o.material.name; m.count = 0; m.userData = { asal: o.matrixWorld.clone(), cat: nm === 'Cat' ? 1 : nm === 'Cat bawah' ? .62 : 0 }; m.material.envMapIntensity = .9; if (m.userData.cat) m.material.color.set('#ffffff');
+      const m = new THREE.InstancedMesh(o.geometry, kusamkanKota(o.material), MUAT), nm = o.material.name; m.count = 0; m.userData = { asal: o.matrixWorld.clone(), cat: nm === 'Cat' ? 1 : nm === 'Cat bawah' ? .62 : 0 }; m.material.envMapIntensity = .9; if (m.userData.cat) m.material.color.set('#ffffff');
       if (nm === 'Kaca') { kaca.push(m.material); m.material.emissive.set('#ffffff'); m.material.emissiveIntensity = Math.max(0, malam); }
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m;
     })] });
