@@ -70,7 +70,7 @@ export const ATUR = {
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
   // tingkat dicari. lupa, baju, dan pos dalam menit game; laju: seberapa cepat curiga naik di tingkat 3, 4, dan 5
-  dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 6, jeda: 45 }, jamMalam: 19.5,
+  dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 3, jeda: 45 }, jamMalam: 19.5,
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   jatuh: { keras: 5.6, lama: 1.5, tenaga: 12, servis: 15, maksServis: 60 },      // keras: m/s yang hilang saat menabrak; motor pinjaman yang jatuh harus diservis
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
@@ -370,6 +370,10 @@ const beli = (g, id, penuh, tawar, harga = hargaTini(g, penuh)) => ({
   },
 });
 
+/** Antar galon itu kerja harian: bisa diulang, tapi ajakan yang mulai sendiri dan adegannya hanya untuk yang pertama. */
+const catatAntar = (g) => { (g.s.tonton ??= {}).antar = 1; };
+export const pernahAntar = (g) => !!(g.s.tonton?.antar || g.s.tonton?.galon);
+
 export const DIALOG = {
   // ---- pagi, di depan kamar ------------------------------------------------
   pembuka: (g) => ({
@@ -626,7 +630,7 @@ export const DIALOG = {
   /** kerja: yang sedang dia lakukan. */
   warga: (g, id, kerja) => {
     const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
-    return { baris: [[id, n && sudah !== undefined && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
+    return { baris: [[id, n && s.hariBantu?.[id] && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
       b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => DIALOG.minta(g, id) },
       id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'udin' && !s.buron && jualBeliGerobak(g), id === 'udin' && !s.buron && jualBarang(g), id === 'rt' && !s.buron && urusIzin(g), id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
       id === 'rt' && !s.buron && s.lirik.n >= 3 && { t: 'Titip maaf ke korban lewat Pak RT', harga: ATUR.dicari.maaf, aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf langsung kepada korbannya. Permintaan maafmu diterima.']] }; } },
@@ -661,10 +665,11 @@ export const DIALOG = {
       baris: [['kakek', 'Oh, galon dari Bu Tini. Taruh saja di situ, Nak. Nanti saya angkat sendiri.'], ['layar', 'Tangannya gemetar memegang tongkat.']],
       pilihan: [
         { t: 'Angkat sampai dapur (20 menit)', kegiatan: 'galon', aksi: () => {
-          s.tanda.galon = 'dalam'; g.buang('galon'); g.lewat(20); g.lelah(7); g.dapat(ATUR.galon, 'Antar galon'); g.dekat('kakek', 1);
+          s.tanda.galon = 'dalam'; const lagi = s.tonton?.galon; catatAntar(g); g.buang('galon'); g.lewat(20); g.lelah(7); g.dapat(ATUR.galon, 'Antar galon'); g.dekat('kakek', 1);
+          if (lagi) return { baris: [['kakek', 'Makasih, ya, galonnya kamu bawa sampai dapur.']] };      // kisah gelasnya cukup sekali
           return { baris: [['layar', 'Dapurnya rapi. Di rak ada dua gelas. Yang satu berdebu, sudah lama tidak dipakai.'], ['kakek', 'Gelas yang berdebu itu punya tetangga saya dulu. Orang rantau, seperti kamu.'], ['kakek', 'Dia juga datang ke sini cuma bawa satu koper.']] };
         } },
-        { t: 'Tinggal di depan pintu', aksi: () => { s.tanda.galon = 'pintu'; g.buang('galon'); g.dapat(ATUR.galon, 'Antar galon'); return { baris: [['kakek', 'Iya, di situ saja. Makasih, ya.'], ['layar', 'Waktu kamu pergi, terdengar Kakek mendorong galon itu sendirian, sedikit demi sedikit.']] }; } },
+        { t: 'Tinggal di depan pintu', aksi: () => { s.tanda.galon = 'pintu'; catatAntar(g); g.buang('galon'); g.dapat(ATUR.galon, 'Antar galon'); return { baris: [['kakek', 'Iya, di situ saja. Makasih, ya.'], ['layar', 'Waktu kamu pergi, terdengar Kakek mendorong galon itu sendirian, sedikit demi sedikit.']] }; } },
       ],
     };
     return { baris: [['kakek', s.tanda.galon === 'dalam' ? 'Makasih, ya, galonnya kamu bawa sampai dapur.' : 'Kamu orang baru, ya? Kelihatan. Jalannya masih nengok-nengok.']], pilihan: [
