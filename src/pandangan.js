@@ -47,7 +47,7 @@ export function buatPandangan(dekat) {
 const DEKAT = HP ? .65 : 1;      // di HP benda kecil dan bentuk rinci hilang lebih cepat
 export class Hemat {
   constructor(akar, dekat, lewati = []) {
-    this.dekat = dekat; this.daftar = []; this.i = 0; this.mata = new THREE.Vector3(1e6, 0, 0); akar.updateMatrixWorld(true); const M = new THREE.Matrix4(), S = new THREE.Vector3(), bola = new THREE.Sphere(), satu = new THREE.Sphere();
+    this.dekat = dekat; this.daftar = []; this.berubah = new Set(); this.i = 0; this.mata = new THREE.Vector3(1e6, 0, 0); akar.updateMatrixWorld(true); const M = new THREE.Matrix4(), S = new THREE.Vector3(), bola = new THREE.Sphere(), satu = new THREE.Sphere();
     const kumpul = (o) => {
       if (lewati.includes(o) || o.name === 'bayangan') return; for (const c of o.children) kumpul(c); if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.frustumCulled) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); let r = 0; bola.makeEmpty();
@@ -55,7 +55,8 @@ export class Hemat {
       if (r < 6 || o.userData.jarak) this.daftar.push({ o, p: bola.center.clone(), r: bola.radius, batas: o.userData.jarak?.map((j) => j * DEKAT) ?? [0, 14 + r * 75 * DEKAT] });
     }; kumpul(akar); this.tambah = (o) => { kumpul(o); this.mata.set(1e6, 0, 0); };      // untuk benda yang diunduh belakangan
     /** Satu benda di dalam BatchedMesh nomor `i`, diatur sendiri-sendiri seperti benda biasa. */
-    this.titip = (batch, i, bola, jarak) => { this.daftar.push({ o: { userData: { jarak }, layers: { enable: () => batch.setVisibleAt(i, true), disable: () => batch.setVisibleAt(i, false) } }, p: bola.center.clone(), r: bola.radius, batas: jarak.map((j) => j * DEKAT) }); this.mata.set(1e6, 0, 0); };
+    this.titip = (batch, i, bola, jarak) => { const isi = batch.userData.tampak ??= new Map(), b = bola.clone(), atur = (ya) => { if (isi.has(i) === ya) return; if (ya) isi.set(i, b); else isi.delete(i); batch.setVisibleAt(i, ya); this.berubah.add(batch); }; isi.set(i, b); this.berubah.add(batch);
+      this.daftar.push({ o: { userData: { jarak }, layers: { enable: () => atur(true), disable: () => atur(false) } }, p: bola.center.clone(), r: bola.radius, batas: jarak.map((j) => j * DEKAT) }); this.mata.set(1e6, 0, 0); };
   }
   periksa({ o, p, r, batas }) {
     const m = this.mata, d = Math.hypot(p.x - m.x, p.z - m.z), tepi = d - r; let ya = o.userData.jarak ? d >= batas[0] && d < batas[1] : tepi < batas[1];
@@ -65,5 +66,7 @@ export class Hemat {
   update(kamera) {
     const n = kamera.position.distanceToSquared(this.mata) > 36 ? this.daftar.length : Math.min(60, this.daftar.length); this.mata.copy(kamera.position);
     for (let k = 0; k < n; k++) this.periksa(this.daftar[this.i = (this.i + 1) % this.daftar.length]);
+    // kumpulan yang isinya sedang tidak tampak, atau semuanya di luar pandangan, tidak perlu disentuh sama sekali
+    for (const b of this.berubah) { const l = b.userData.tampak; b.visible = l.size > 0; b.boundingSphere ??= new THREE.Sphere(); b.boundingSphere.makeEmpty(); for (const q of l.values()) b.boundingSphere.union(q); } this.berubah.clear();
   }
 }

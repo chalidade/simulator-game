@@ -11,7 +11,7 @@ import { buatHewan } from './hewan.js';
 import { muatRumahGang } from './rumah-gang.js';
 import { muatTanaman } from './tanaman.js';
 import { ambilGlb } from './loader.js';
-import { HP } from './perangkat.js';
+import { HP, jangkau } from './perangkat.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { buatCahayaLangit, loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
@@ -70,6 +70,7 @@ import { buatPartikel } from './partikel.js';
 import { aturVolume, diamkan, dodiDiLuar, ngomong, volumeSuara } from './suara.js';
 import { sesudahSiap, siapkanPasang } from './pasang.js';
 import { ketuk, kotak, kunciMendatar, layar, titik } from './layar.js';
+import { buatIrama } from './irama.js';
 import { buatStik, langkah } from './stik.js';
 import { LAMAN, bisaJemput, jemputSimpanan } from './laman.js';
 import { gambarKartu, tampilkanKartu, tutupKartu } from './kartu.js';
@@ -105,17 +106,19 @@ renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 
 renderer.shadowMap.enabled = true;
 const bayangi = (p, ya) => p.object.traverse((q) => { if (q.isMesh) q.castShadow = ya && !/Teeth|Lash|Eye/.test(`${q.name} ${q.material?.name}`); });
 const lensa = buatLensa(renderer), TINGKAT_AWAL = HP ? 1 : 2; lensa.tingkat = TINGKAT_AWAL;      // HP mulai tanpa pantulan dan teduh celah
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .1, 340);
+const scene = new THREE.Scene(); /* tulang orang yang tidak tampak tidak perlu dihitung: lima ribu benda berkurang separuh */ scene.updateMatrixWorld = (paksa) => { for (const o of scene.children) if (paksa || o.visible || o.name !== 'Character') o.updateMatrixWorld(paksa); };
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 340);
 let detail = Math.min(devicePixelRatio, 1.5), kameraFilm = null;
 function resize() { renderer.setPixelRatio(detail); renderer.setSize(layar.w, layar.h, false); camera.aspect = layar.w / layar.h; camera.fov = camera.aspect < .8 ? (HP ? 66 : 60) : HP ? 52 : 45; camera.updateProjectionMatrix(); if (kameraFilm) kameraFilm.aspect = camera.aspect; }
 addEventListener('resize', resize); resize();
 // kualitas gambar: otomatis turun sendiri di perangkat yang berat
-const SIMPAN_MUTU = 'gang-sempit-mutu', SIMPAN_TURUN = 'gang-sempit-turun'; let mutu = 'auto'; try { mutu = localStorage.getItem(SIMPAN_MUTU) ?? mutu; } catch { /* private window */ }
+const SIMPAN_MUTU = 'gang-sempit-mutu', SIMPAN_TURUN = 'gang-sempit-turun-2'; let mutu = 'auto'; try { mutu = localStorage.getItem(SIMPAN_MUTU) ?? mutu; } catch { /* private window */ }
 function aturMutu(m) { mutu = m; detail = Math.min(devicePixelRatio, m === 'ringan' ? .85 : m === 'bagus' ? 2 : 1.5); aturCuaca(m !== 'ringan'); lensa.tingkat = m === 'ringan' ? 0 : m === 'bagus' ? 2 : TINGKAT_AWAL; resize(); try { localStorage.setItem(SIMPAN_MUTU, m); localStorage.removeItem(SIMPAN_TURUN); } catch { /* private window */ } }
 if (mutu !== 'auto') aturMutu(mutu);
 /** Turunkan satu tingkat: ketajaman ke 1, pantulan dan teduh celah, bekas cuaca di dinding, pendar, baru ketajaman lagi. */
-function ringankan() {
+function ringankan(sebab) {
   if (mutu === 'bagus') return;
+  if (sebab === 'kode' && jangkau.kali > .36) { jangkau.kali *= .8; return; }
   if (detail > 1) { detail = Math.max(1, detail * .75); resize(); } else if (lensa.tingkat === 2) lensa.tingkat = 1; else if (!aturCuaca(false)) { if (lensa.tingkat) lensa.tingkat = 0; else { detail = Math.max(.7, detail * .88); resize(); } }
   if (mutu === 'auto') try { localStorage.setItem(SIMPAN_TURUN, JSON.stringify([detail, lensa.tingkat])); } catch { /* private window */ }
 }
@@ -125,6 +128,12 @@ if (mutu === 'auto') try { const [d, t] = JSON.parse(localStorage.getItem(SIMPAN
 const penghitung = hitungDiBrowser();      // jumlah pemain, lihat hitung.js
 const arsip = buatSimpanan({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: (k) => localStorage.removeItem(k) }, VERSI);      // slot dan pagi tiap hari, lihat simpanan.js
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
+
+/** Siapkan bahan benda yang baru diunduh sebelum ditampilkan, supaya tidak tersendat waktu pertama kali digambar. */
+async function hangatkan(benda) {
+  const g = new THREE.Group(); g.children = benda; if (lensa.tingkat) { lensa.siap(); renderer.setRenderTarget(lensa.target); } let siap; try { siap = renderer.compileAsync(g, camera, scene); } finally { renderer.setRenderTarget(null); }
+  await Promise.race([siap, new Promise((r) => { setTimeout(r, 3000); })]).catch(() => {});
+}
 
 async function start(panas) {
   siapkanPasang(); for (const q of ['#lanjutkan', '#baru', '#langsung', '#tonton', '#menu-tutup']) $(q).addEventListener('click', kunciMendatar);
@@ -136,7 +145,7 @@ async function start(panas) {
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
   const [props, sky] = await Promise.all([barang, langitnya]), jauhnya = await Promise.race([deretJauh, new Promise((r) => { setTimeout(r, 4000, null); })]); tunggu.bangun(0); await nextFrame();
   scene.environment = sky.light; const cahayaLangit = buatCahayaLangit(scene, sky.light), P2 = new THREE.Color();
-  const world = buildWorld(scene, props, sky.photo, !!jauhnya), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama, jauhnya);
+  const world = buildWorld(scene, props, sky.photo, !!jauhnya), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan, hangatkan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama, jauhnya, hangatkan);
   let hijau = null, rumahGang = null; const tanaman = muatTanaman(scene, world.tanaman, hemat).then((t) => hijau = t); tanaman.catch((e) => console.warn('tanaman lama dipakai:', e));
   tunggu.bangun(.5); await nextFrame();
   const warga = {};
@@ -1014,20 +1023,20 @@ async function start(panas) {
   }
 
   // drop the resolution if the machine cannot keep up
-  let lambat = 0, hitung = 0, giliran = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  let giliran = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   function gambar(c, dt = .016) {
     const ngebut = main && naik ? THREE.MathUtils.smoothstep(Math.abs(motor.v), 5, 13) : 0;
     kulit.emissiveIntensity = malamKini * .09;
     lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, udara: adegan.latar ? null : world.langit.udara, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
   }
   const frame = (now) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = giliran++ % (HP ? 3 : 2) === 0; if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar, di HP tiap tiga
-    if (main && document.visibilityState === 'visible') { hitung++; if (dt > .024) lambat++; if (hitung === 90) { if (lambat > 55 && detail > .7) ringankan(); hitung = lambat = 0; } }
+    const mulaiKerja = performance.now(), dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = giliran++ % (HP ? 3 : 2) === 0; if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar, di HP tiap tiga
+    if (main && document.visibilityState === 'visible') irama.catat(dt, (performance.now() - mulaiKerja) / 1000); else irama.ulang();
   };
   // siang hari lampu-lampunya dimatikan penuh; siapkan juga versi malamnya supaya sore nanti tidak tersendat
   world.semuaLampu(true); if (lensa.tingkat) { lensa.siap(); renderer.setRenderTarget(lensa.target); } renderer.compileAsync(scene, camera).catch(() => {}); renderer.setRenderTarget(null); world.semuaLampu(false);
-  let last = performance.now();
-  renderer.setAnimationLoop(frame);
+  const irama = buatIrama({ kunci: HP, ringankan, tajam: () => detail > 1.2 }); let last = performance.now();
+  renderer.setAnimationLoop((now) => { if (irama.giliran(now - last)) frame(now); });
 
   let d = bukaSimpanan(); if (d?.s?.versi !== VERSI) d = null; /* simpanan versi lama tidak cocok lagi */ tunggu.selesai(); $('#mulai').hidden = false; $('#muat-arsip').hidden = !arsip.ada(); penghitung.buka();
   const menuAwal = aturMenuAwal();

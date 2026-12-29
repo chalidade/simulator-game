@@ -30,7 +30,7 @@ export async function unduhJauh() {
  * @param letak { nama, x, z, putar, skala, cat }[] dari deret-data.js
  * @param lama rumah kotak yang disembunyikan sesudah penggantinya ada
  */
-export function buatDeret(scene, renderer, letak, lama, jauhnya) {
+export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = async () => {}) {
   const putih = new THREE.Color('#ffffff'), semua = letak.map((l) => ({ ...l, cat: new THREE.Color(l.cat), M: new THREE.Matrix4().compose(new THREE.Vector3(l.x, l.y ?? 0, l.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), l.putar), new THREE.Vector3(...l.skala)), nomor: [], rinci: false }));
   const rinci = new Map(), kaca = []; let jauh = null, kacaJauh = null, malam = -1, tunggu = 0, sibuk = false;
 
@@ -45,11 +45,11 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya) {
   async function muatRinci(nama) {
     const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan'); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }
     const bayang = pembuatBayangan(bagian.filter((o) => /^(Cat|Zinc|Tiles|Atap|Wood)$/.test(o.material.name)).map((o) => ({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld })), MUAT); for (const m of bayang) { m.count = 0; m.userData = { asal: new THREE.Matrix4() }; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); }
-    rinci.set(nama, { isi: [], benda: [...bayang, ...bagian.map((o) => {
+    const benda = bagian.map((o) => {
       const m = new THREE.InstancedMesh(o.geometry, kusamkanKota(o.material), MUAT), nm = o.material.name; m.count = 0; m.userData = { asal: o.matrixWorld.clone(), cat: nm === 'Cat' ? 1 : nm === 'Cat bawah' ? .62 : 0 }; m.material.envMapIntensity = .9; if (m.userData.cat) m.material.color.set('#ffffff');
       if (nm === 'Kaca') { kaca.push(m.material); m.material.emissive.set('#ffffff'); m.material.emissiveIntensity = Math.max(0, malam); }
-      m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m;
-    })] });
+      m.setColorAt(0, putih); m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m;
+    }); await hangatkan(benda); rinci.set(nama, { isi: [], benda: [...bayang, ...benda] });
   }
   const T = new THREE.Matrix4(), C = new THREE.Color();
   function susun(x, z) {

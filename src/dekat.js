@@ -6,7 +6,7 @@ import { pose } from './people.js';
 
 // Orang lewat dicetak kasar supaya ratusan orang tetap ringan, dan dari dekat mukanya hancur.
 // Karena itu yang dekat pemain digantikan tubuh utuh: bentuk, gambar, dan gerak yang sama dengan warga.
-const JARAK = 10, LEPAS = 11.5, BANYAK = HP ? 4 : 8, PER_RUPA = HP ? 1 : 2;
+const JARAK = 10, LEPAS = 11.5, BANYAK = HP ? 3 : 8, PER_RUPA = HP ? 1 : 2;
 const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp'];
 const PONSEL = new THREE.BoxGeometry(.075, .15, .01), HITAM = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 });      // ponsel orang yang sedang merekam
 
@@ -15,7 +15,7 @@ export function buatDekat(scene) {
   /** Salin satu orang. Bentuk, bahan, dan gambarnya dipakai bersama; hanya tulangnya yang baru. */
   function salin(asal) {
     const b = new Character({ scene: SkeletonUtils.clone(asal.object.children.find((c) => c.getObjectByName('Hips'))), animations: asal.clips.filter((c) => GERAK.includes(c.name)) });
-    b.hips = asal.hips; b.object.visible = false; b.o = null; b.telepon = new THREE.Mesh(PONSEL, HITAM); b.telepon.position.set(-.1, 1.56, .36); b.telepon.visible = false; b.object.add(b.telepon); scene.add(b.object); return b;
+    b.hips = asal.hips; b.object.visible = false; b.o = null; b.telepon = new THREE.Mesh(PONSEL, HITAM); b.telepon.position.set(-.1, 1.56, .36); b.telepon.visible = false; b.object.add(b.telepon); if (HP) b.object.traverse((m) => { if (m.isMesh && /Teeth/.test(m.name)) m.visible = false; }); scene.add(b.object); return b;
   }
   const lepas = (b) => { if (b.o) b.o.fase = b.phase * 8 % 8; b.o = null; b.object.visible = false; if (b.state !== 'free') b.state = 'free'; };
   function pakai(b, o) {

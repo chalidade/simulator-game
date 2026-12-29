@@ -7,7 +7,7 @@ import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 // dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
 
 /** @param cadangan benda yang tampil sampai bangunannya terunduh, atau seterusnya kalau tidak bisa mengunduh */
-export function buatGedung(scene, renderer, cadangan) {
+export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}) {
   const ada = new Map(), jauh = new Map(), semua = GEDUNG.map((g) => { const tempat = new THREE.Group(); tempat.position.set(g.x, 0, g.z); tempat.rotation.y = g.putar; tempat.scale.setScalar(g.s); tempat.updateMatrixWorld(true); scene.add(tempat); return { ...g, tempat }; });
   let malam = 0, sibuk = false, siap = false, tunggu = 0;
   const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +32,7 @@ export function buatGedung(scene, renderer, cadangan) {
   }
   async function muat(nama) {
     const bagian = await ambil(nama); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }      // gambar masuk satu per satu supaya tidak tersendat
-    urutkan(bagian); const benda = pasang(nama, bagian, true); ada.set(nama, { bagian, benda }); nyalakan(bagian.map((b) => b.material)); for (const m of jauh.get(nama) ?? []) m.visible = false;
+    urutkan(bagian); const benda = pasang(nama, bagian, true); for (const m of benda) m.visible = false; await hangatkan(benda); for (const m of benda) m.visible = true; ada.set(nama, { bagian, benda }); nyalakan(bagian.map((b) => b.material)); for (const m of jauh.get(nama) ?? []) m.visible = false;
   }
   /** Bentuk jauh semua bangunan. Setelah lengkap, rumah kotaknya disembunyikan. */
   async function mulai() {
