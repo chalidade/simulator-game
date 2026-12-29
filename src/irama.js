@@ -1,6 +1,6 @@
 // Laju gambar yang tetap terasa lebih halus daripada laju yang naik turun. Mulai dari 60 gambar per detik; kalau tidak kuat, dikunci di 30
 // dengan gambar yang tetap tajam. Baru sesudah itu gambarnya diringankan.
-const JENDELA = 90, LAMBAT = .4, COBA_LAGI = 20;      // gambar per penilaian, bagian yang terlambat, detik lancar sebelum mencoba 60 lagi
+const JENDELA = 90, LAMBAT = .3, COBA_LAGI = 20;      // gambar per penilaian, bagian yang terlambat, detik lancar sebelum mencoba 60 lagi
 
 /**
  * @param kunci boleh dikunci di 30 (HP)
