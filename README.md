@@ -4,7 +4,7 @@ Season 1: Gang Sempit
 
 Game cerita di browser tentang perantau yang baru tiba di Jakarta. Isi repo ini baru potongan pertama Season 1: **satu hari penuh di gang dan kampung sekitarnya**, dari jam 06.00 sampai tidur, sekitar 22 menit.
 
-Yang sudah jalan: kamar kos, warung Bu Tini, pangkalan ojol, warga yang bisa diajak bicara, jam, uang, tenaga, sewa kamar, quest galon, antar pesanan jalan kaki, ngojek naik motor (penumpang, makanan, paket), mencuri motor parkir, berkelahi, dan memalak beserta akibatnya, sepuluh tempat di kampung sekitar 290 × 205 meter, peta, koper, simpan otomatis, dan ringkasan akhir hari.
+Yang sudah jalan: kamar kos, warung Bu Tini, pangkalan ojol, warga yang bisa diajak bicara, jam, uang, tenaga, sewa kamar, quest galon, antar pesanan jalan kaki, ngojek naik motor (penumpang, makanan, paket), mencuri motor parkir, merampas motor dan mobil di jalan, naik angkot dan becak, berkelahi, dan memalak beserta akibatnya, sepuluh tempat di kampung sekitar 290 × 205 meter, peta, koper, simpan otomatis, dan ringkasan akhir hari.
 
 ## Menjalankan
 
@@ -72,6 +72,9 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/isi-rumah.js` | meja makan, kaleng biskuit, dan isi rumah di video |
 | `src/ramai.js` | orang lewat dan lalu lintas |
 | `src/motor.js` | cara motor bergerak |
+| `src/cegat.js` | merampas motor dan mobil di jalan, dengan cutscene-nya |
+| `src/tumpangan.js`, `src/tumpangan-data.js` | naik angkot dan becak, dibayar waktu turun |
+| `src/pentas.js` | salinan orang dan kendaraan utuh untuk cutscene di jalan, termasuk pintu yang dibuka |
 | `src/laga.js` | berkelahi, saksi, dan keroyokan |
 | `src/world.js` | bentuk gang dan cahaya |
 | `src/cahaya-gang.js` | arah matahari, kabut, dan sinar pagi dan sore, di gang dan di kota |
