@@ -188,13 +188,13 @@ export const ENDING = {
   buronan: { judul: 'Buronan', teks: 'Polisi mencarimu. Fotomu ditempel di terminal.', nasib: 'fotoku ditempel di terminal, dicari polisi', lanjut: 'Kamu akan mulai tanpa alamat tetap, dan tidak berani memakai KTP.' },
 };
 /** Uang dan gerobak, dikurangi semua utang. */
-export const sisaBersih = (g) => g.s.uang + nilaiUsaha(g) - g.totalUtang();
+export const sisaBersih = (g) => g.s.uang + nilaiUsaha(g) + (g.s.rumah.milik?.dibayar ?? 0) - g.totalUtang();
 /** Diperiksa dari atas ke bawah. */
 export function tentukan(g) {
   const s = g.s, E = B.ending, u = g.totalUtang(), bersih = sisaBersih(g);
   if (q(g).penagihan === 'ikut') return 'tangan';
   if (s.tanda.kabur || s.buron || s.buronPada !== null) return 'buronan';
-  if (s.ditangkap >= 3 || !s.rumah.id && bersih < E.naik || u >= E.terusir && (s.uang < E.sisa || s.nama <= E.nama)) return 'terusir';
+  if (s.ditangkap >= 3 || !s.rumah.id && bersih < E.naik || u >= E.terusir && !s.rumah.milik && (s.uang < E.sisa || s.nama <= E.nama)) return 'terusir';
   if (u >= E.utang) return 'berutang';
   return bersih >= E.naik && s.sehat >= E.sehat && g.punya('domisili') ? 'naik' : 'pas';
 }
@@ -209,7 +209,7 @@ const TUTUP = {
 function epilog(g, awal) {
   const s = g.s, a = q(g), pergi = a.penagihan === 'bongkar', e = (s.ending = tentukan(g)), barang = ['Foto keluarga', g.punya('domisili') && 'surat domisili', a.iuran === 'bayar' && 'kartu Iuran Sehat', buktiku(g).length && `${buktiku(g).length} bukti`, g.totalUtang() > 0 && 'surat tagihan'].filter(Boolean);
   return { baris: awal, pilihan: [{ t: 'Pagi berikutnya', aksi: () => ({
-    baris: [...(pergi ? [layar('Bang Rompal pergi dari gang ini. Warga berkumpul di warung dan tertawa keras. Tidak ada lagi yang takut ditagih.'), ...(a.slot === 'temani' && a.dodi !== 'biar' ? [layar('Dodi sudah berhenti main slot. Sekarang dia bekerja di warung Bu Tini.')] : [])] : [layar('Gang sepi. Bang Rompal masih menagih warga seperti biasa. Kamar Dodi sudah kosong. Dia pergi karena barangnya habis diambil.')]), ...TUTUP[e],
+    baris: [...(pergi ? [layar('Bang Rompal pergi dari gang ini. Warga berkumpul di warung dan tertawa keras. Tidak ada lagi yang takut ditagih.'), ...(a.slot === 'temani' && a.dodi !== 'biar' ? [layar('Dodi sudah berhenti main slot. Sekarang dia bekerja di warung Bu Tini.')] : [])] : [layar('Gang sepi. Bang Rompal masih menagih warga seperti biasa. Kamar Dodi sudah kosong. Dia pergi karena barangnya habis diambil.')]), ...TUTUP[e], ...(s.rumah.milik ? [layar(`Rumahmu kamu kunci, dan kuncinya kamu titipkan ke Pak RT. ${s.rumah.milik.sisa ? 'Cicilannya belum lunas, tapi rumah itu' : 'Rumah itu'} tetap milikmu.`)] : []),
       ...(e === 'pas' && sisaBersih(g) >= B.ending.naik && !g.punya('domisili') ? [layar('Uangmu sebenarnya cukup untuk pindah ke tempat yang lebih baik. Tapi kamu tidak bisa, karena belum punya surat domisili.')] : []), ...akhirSuara(g, e)],
     pilihan: [{ t: 'Kemasi koper', aksi: () => ({
       baris: [layar(`Isi kopermu: ${barang.join(', ')}, baju, dan uang ${rp(s.uang)}.`), ...(pergi ? [layar('Roda kopermu yang rusak sudah diperbaiki warga, sebagai tanda terima kasih.')] : []), layar('Di mulut gang, petugas menempel pengumuman baru: “Semua warga wajib punya Kartu Warga Tertib. Syarat membuatnya: punya Kartu Warga Tertib.” Aturannya aneh lagi.'), layar('Kamu berjalan ke jalan raya, meninggalkan Gang Sempit.'), ...akhirBapak(g), layar('Season 1 tamat. Uang, barang, dan keputusanmu disimpan untuk Season 2.')],
@@ -222,7 +222,7 @@ export const malamPenagihan = (g) => g.s.hari === 31 && g.jam() >= 19 && !q(g).p
 /** Koper: data yang dibawa ke season berikutnya. Yang terburuk pun tetap bisa dimainkan. */
 export function isiKoper(g) {
   const s = g.s, K = B.koper, u = g.totalUtang(); return { jenis: 'koper-gang-sempit', versi: 1, season: 1, asal: s.asal, ending: s.ending, judul: ENDING[s.ending].judul, rompalPergi: q(g).penagihan === 'bongkar', hari: s.hari,
-    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), jejakBapak: jejakku(g), teori: s.cerita.teori ?? null, keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id };
+    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), jejakBapak: jejakku(g), teori: s.cerita.teori ?? null, keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id, rumahMilik: s.rumah.milik };
 }
 
 // ---- Kalender -----------------------------------------------------------------------------------------
