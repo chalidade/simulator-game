@@ -2,7 +2,7 @@ import { MAHIR, PENGARUH, awalMahir, tingkatMahir } from './mahir.js';
 import { awalMisi } from './misi-data.js';
 import { kreditMalam, lapakMalam } from './usaha-besar.js';
 import { BAJU, TULISAN } from './baju.js';
-import { ADEGAN, ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, nomorMobil, parkiran, rp } from './data.js';
+import { ADEGAN, ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, kataKendaraan, nomorMobil, parkiran, rp } from './data.js';
 import { PESAN, cariPesan } from './ponsel-data.js';
 import { PESAN_SUARA } from './pesan-suara.js';
 import { RUMAH } from './rumah.js';
@@ -409,7 +409,7 @@ export class Hari extends EventTarget {
 
   // ---- mencuri kendaraan ----
   mobilCurian() { return !!this.s.curian && nomorMobil(this.s.curian.i); }
-  kataCurian() { return this.mobilCurian() ? 'mobil' : 'motor'; }
+  kataCurian() { return this.s.curian ? kataKendaraan(this.s.curian.i) : 'motor'; }
   gantiCurian() { return this.mobilCurian() ? ATUR.curiMobil.ganti : ATUR.gantiMotor; }
   /** Ambil motor parkir nomor i di { x, z, h }. saksi: banyaknya orang yang melihat. */
   curi(i, { x, z, h }, saksi = 0) {

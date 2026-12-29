@@ -45,6 +45,7 @@ import { IKUT_LEWAT, ORANG_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UC
 import { isiSlot } from './sponsor.js';
 import { bekukan, buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pisahRoda } from './roda.js';
 import { loadProps, MOTOR_BARU, muatBis, muatMotor } from './props.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
@@ -345,6 +346,7 @@ async function start(panas) {
   /** Bis buatan sendiri menggantikan yang lama, lengkap dengan sopir dan penumpangnya. */
   async function bisBaru(duduknya, sopir) {
     const [kota, antar] = [await muatBis('bus-putih'), await muatBis('bus-kuning')], { Drive, SitIdle } = hero.info, taruh = (g, [x, y, z], [a, b, c]) => g.clone().translate(x - a, y - b, z - c);
+    props.rakitan['bus-putih'] = pisahRoda(kota.dekat, kota.info); motorCuri.segarkan();
     const kursi = kota.info.passengers.filter((_, i) => [0, 3, 5, 6, 9, 12, 15, 17, 22, 25].includes(i));
     const isi = mergeGeometries([taruh(sopir, kota.info.seat, Drive.seat), ...kursi.map((k, i) => taruh(duduknya[i % duduknya.length], k, [0, SitIdle.seat, -.02]))]);
     for (const { material } of [...kota.dekat, ...antar.dekat]) if (material.map) renderer.initTexture(material.map);
@@ -357,10 +359,11 @@ async function start(panas) {
       const daftar = [];
       for (const [i, n] of nama.entries()) {
         const m = await muatBis(n), isi = jenis === 'angkot' ? m.info.passengers.filter((_, k) => k !== 1 + i) : i === 1 ? m.info.passengers : [];
-        daftar.push({ ...m, kosong: 1 + i, isi: mergeGeometries([taruh(sopir, m.info.seat, Drive.seat), ...isi.map((k, j) => taruh(duduknya[(i * 3 + j + 1) % duduknya.length], k, [0, SitIdle.seat, -.02], k[2] < 0 ? -Math.sign(k[0]) * Math.PI / 2 : 0))]) });
+        props.rakitan[n] = pisahRoda(m.dekat, m.info); daftar.push({ ...m, kosong: 1 + i, isi: mergeGeometries([taruh(sopir, m.info.seat, Drive.seat), ...isi.map((k, j) => taruh(duduknya[(i * 3 + j + 1) % duduknya.length], k, [0, SitIdle.seat, -.02], k[2] < 0 ? -Math.sign(k[0]) * Math.PI / 2 : 0))]) });
         for (const { material } of m.dekat) if (material.map) renderer.initTexture(material.map); await new Promise((r) => setTimeout(r, 60));
       }
       ramai.gantiMobil(jenis, daftar);
+      motorCuri.segarkan();      // simpanan lama bisa berisi angkot atau pikap rampasan
     }
   }
   /** Model motor yang menyusul: untuk lalu lintas, parkiran, kurir, dan motor yang sedang dipegang pemain. */
@@ -457,7 +460,7 @@ async function start(panas) {
   function aturSewa() { const k = g.s.sewaan; motorSewa.object.visible = !!k; if (!k) return; motorSewa.rupa(SEWAAN[k.jenis]); if (k.jenis === 'becak') motorSewa.setang[0].add(muatan); else muatan.removeFromParent(); motorSewa.taruh(k.x, k.z, k.h); }
   function turun() {
     naik = false; g.s.pakaiCuri = g.s.pakaiSewa = false; motor.v = 0; hero.leave(); hero.object.rotation.set(0, motor.h, 0); const [a, b] = kiri();
-    for (const e of [motor.model.samping, -motor.model.samping]) { hero.position.set(motor.x + a * e, 0, motor.z + b * e); const x = hero.position.x, z = hero.position.z; tabrak(hero.position); if (Math.hypot(hero.position.x - x, hero.position.z - z) < .3) break; }
+    for (const e of [motor.model.samping, -motor.model.samping]) { const m = motor.model.maju ?? 0; hero.position.set(motor.x + a * e + Math.sin(motor.h) * m, 0, motor.z + b * e + Math.cos(motor.h) * m); const x = hero.position.x, z = hero.position.z; tabrak(hero.position); if (Math.hypot(hero.position.x - x, hero.position.z - z) < .3) break; }
     hero.position.y = tinggi(hero.position.x, hero.position.z); mesin(null); simpan();
   }
   // ---- jatuh dari motor: pengendaranya terlempar ke depan, motornya rebah ----
@@ -1058,8 +1061,8 @@ async function start(panas) {
     } else if (naik) { // di belakang motor, lebih jauh saat ngebut
       const gx = p.x - cam.dari.x, gz = p.z - cam.dari.z; if (gx * gx + gz * gz < 4) for (const v of [cam.pos, cam.look]) { v.x += gx; v.z += gz; }      // dibawa serta dulu, supaya jaraknya tidak maju mundur saat gambarnya tersendat
       cam.bebas -= dt; if (cam.bebas < 0 && !jari) { const a = motor.h + Math.PI - cam.yaw; cam.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 3.6); }
-      kejut = Math.max(0, kejut - dt); look.set(p.x, motor.y + 1.5 + Math.sin(kejut * 40) * kejut * .16, p.z); const naikan = cam.pitch + .06; dir.set(Math.sin(cam.yaw) * Math.cos(naikan), Math.sin(naikan), Math.cos(cam.yaw) * Math.cos(naikan));
-      const bebas = pandang(look, dir, cam.dist + { motor: 1.2, becak: 1.8, mobil: 3 }[motor.model.jenis] + Math.abs(motor.v) * .11) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.6, cam.now)); cepat = 20;
+      kejut = Math.max(0, kejut - dt); look.set(p.x, motor.y + 1.5 + (motor.model.atas ?? 0) + Math.sin(kejut * 40) * kejut * .16, p.z); const naikan = cam.pitch + .06 - (motor.model.rendah ?? 0); dir.set(Math.sin(cam.yaw) * Math.cos(naikan), Math.sin(naikan), Math.cos(cam.yaw) * Math.cos(naikan));
+      const bebas = pandang(look, dir, cam.dist + { motor: 1.2, becak: 1.8, mobil: motor.model.kamera ?? 3 }[motor.model.jenis] + Math.abs(motor.v) * .11) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.6, cam.now)); cepat = 20;
     } else {
       cam.bebas -= dt;
       if (cam.bebas < 0 && hero.speed > .4 && !jari) { const a = hero.heading + Math.PI - cam.yaw, d = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(d) < 2.5) cam.yaw += d * Math.min(1, dt * 1.5); }
@@ -1076,7 +1079,7 @@ async function start(panas) {
   function gambar(c, dt = .016) {
     const ngebut = main && naik ? THREE.MathUtils.smoothstep(Math.abs(motor.v), 5, 13) : 0;
     kulit.emissiveIntensity = malamKini * .09;
-    lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, udara: adegan.latar ? null : world.langit.udara, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
+    lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, udara: adegan.latar ? null : world.langit.udara, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: Math.max(3.2, motor.model.panjang * .7) }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
   }
   const frame = (now) => {
     const mulaiKerja = performance.now(), dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = giliran++ % (HP ? 3 : 2) === 0; if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar, di HP tiap tiga
