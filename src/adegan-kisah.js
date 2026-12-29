@@ -42,7 +42,7 @@ export const KATA_KISAH = {
   'tas-foto': ['Kamu membuka tasnya pelan-pelan, lalu memotret isinya.', 'Kamu berhenti waktu mendengar langkah di luar.'],
 };
 
-export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, ke, belokKe, tamu, hero, warga, scene, ambilHantu }) {
+export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu }) {
   const K = KATA_KISAH, kayu = (w = '#8a6238') => bahanFoto('wood', w), T = (nama, i) => [null, K[nama][i]];
   /** Salinan warga bernama. Orang aslinya disembunyikan selama adegannya di kota, supaya tidak ada yang kembar. */
   const orang = (id, induk = scene) => { const w = [id].flat().map((i) => warga[i]).find((o) => o?.clips); if (!w) return null; if (induk === scene) L().sembunyi.push(w.object); return salin(w, induk); };
@@ -130,7 +130,7 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
   // ---- banjir ------------------------------------------------------------------------------------------
   const diGang = (z) => { const l = L(); l.asal.set(0, 0, z); l.hadap = 0; l.pusat = [0, 0, z]; }, luar = { luar: true, jam: 2.2, cahaya: 1.5 };
   function banjir() {
-    diGang(-14); const g = isiGrup(), riak = air(g, .24), rintik = hujan(g, 220, 3.4, 4, 14, 0, 0, -14), p = salin(hero, scene), kakek = orang('kakek'), l = [orang('sum'), orang('rt'), orang('dodi')].filter(Boolean); letak(p, .2, -19, 0); if (kakek) { duduk(kakek, -.5, -11.4, PI * .8); kursi(g, kakek.position.x, kakek.position.z, 0); } l.forEach((o, i) => letak(o, [.6, -.45, .35][i], [-9, -6.6, -4.4][i], 0)); let t = 0;
+    diGang(-14); const g = isiGrup(), riak = air(g, .24), rintik = hujan(g, 220, 3.4, 4, 14, 0, 0, -14), p = salin(hero, scene), kakek = orang('kakek'), l = [orang('sum'), orang('rt'), orang('dodi')].filter(Boolean); letak(p, .2, -19, 0); if (kakek) { duduk(kakek, -.5, -11.4, PI * .8); kursi(g, ...bawah(kakek), 0); } l.forEach((o, i) => letak(o, [.6, -.45, .35][i], [-9, -6.6, -4.4][i], 0)); let t = 0;
     L().gerak = (dt) => { t += dt; riak(dt); rintik(dt); l.forEach((o, i) => ke(o, [.6, -.45, .35][i], 2, dt, .62)); if (ke(p, .55, -13.7, dt, 1) < .2) belokKe(p, -.6, dt); semua([p, kakek, ...l], dt); }; L().pasca = () => l.forEach((o) => pose(o, 'bawa'));
     return [{ ...luar, lama: 3.4, teks: T('banjir', 0), hitam: .6, dari: [.1, 1.5, -16.8], ke: [.05, 1.6, -15.6], lihat: [0, .55, -8], fov: [56, 52] }, { ...luar, lama: 3, teks: T('banjir', 1), dari: [.3, 1.3, -13.0], ke: [.15, 1.25, -12.75], lihat: [-.5, .85, -11.4], fov: [46, 41], rasa: rasa([kakek, 'cemas', 1, null]) }, { ...luar, lama: 2.6, teks: T('banjir', 2), wajah: [p, [.3, .03, 1.1], [.2, .02, .9]], rasa: rasa([p, 'cemas', 1, null]) }];
   }
@@ -197,7 +197,7 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
 
   // ---- rapat dan malam penagihan -----------------------------------------------------------------------
   function rapat() {
-    const [s, g] = ruang(4.4, 4, '#c2b79c', '#9f978a', 1.2); L().jam = 21; L().gelapkan = true; L().redup = .12; const l = ['rt', 'tini', 'sum', 'yanto', 'lastri'].map((id) => orang(id, s)).filter(Boolean), p = salin(hero, s), semuanya = [p, ...l]; semuanya.forEach((o, i) => { const a = i / semuanya.length * PI * 2; duduk(o, sin(a) * 1.0, cos(a) * 1.0, a + PI); kursi(g, o.position.x, o.position.z); }); taruh(g, new THREE.CylinderGeometry(.14, .16, .4, 20), kayu('#8a6238'), 0, .2, 0); taruh(g, new THREE.CylinderGeometry(.022, .024, .12, 14), cat('#f4efe0'), 0, .46, 0);
+    const [s, g] = ruang(4.4, 4, '#c2b79c', '#9f978a', 1.2); L().jam = 21; L().gelapkan = true; L().redup = .12; const l = ['rt', 'tini', 'sum', 'yanto', 'lastri'].map((id) => orang(id, s)).filter(Boolean), p = salin(hero, s), semuanya = [p, ...l]; semuanya.forEach((o, i) => { const a = i / semuanya.length * PI * 2; duduk(o, sin(a) * 1.0, cos(a) * 1.0, a + PI); kursi(g, ...bawah(o)); }); taruh(g, new THREE.CylinderGeometry(.14, .16, .4, 20), kayu('#8a6238'), 0, .2, 0); taruh(g, new THREE.CylinderGeometry(.022, .024, .12, 14), cat('#f4efe0'), 0, .46, 0);
     const api = new THREE.Mesh(new THREE.SphereGeometry(.014, 10, 10).scale(1, 2.1, 1), new THREE.MeshBasicMaterial({ color: '#ffd27a' })), sinar = new THREE.PointLight('#ff9e42', 2.6, 6, 1.3); api.position.set(0, .55, 0); sinar.position.set(0, .8, 0); sinar.castShadow = true; g.add(api, sinar); let t = 0, n = -1;
     L().gerak = (dt) => { t += dt; sinar.intensity = 2.5 + sin(t * 11) * .18 + sin(t * 23) * .1; api.scale.y = 1 + sin(t * 13) * .12; const k = 1 + floor(t / 1.6) % l.length; if (k !== n) { n = k; semuanya[k]?.talk(1.2); } semua(semuanya, dt); }; const w = l[1] ?? p;
     return [{ lama: 3.6, teks: T('rapat', 0), hitam: .7, dari: [1.6, 1.95, 1.4], ke: [1.35, 1.75, 1.2], lihat: [0, .75, 0], fov: [58, 52], rasa: rasa(...semuanya.map((o) => [o, 'cemas', .9, V(0, .55, 0)])) }, { lama: 2.8, teks: T('rapat', 1), wajah: [w, [.3, .02, .9], [.22, .02, .76]], rasa: rasa([w, 'sedih', 1, p]) }, { lama: 2.4, wajah: [p, [-.3, .02, .95], [-.22, .02, .8]], rasa: rasa([p, 'tahan', 1, null]) }];

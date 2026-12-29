@@ -82,7 +82,7 @@ export const bicara = { aktif: false, siapa: null, sorot: null };
 export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
-  const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
+  const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); typeof nama === 'function' ? await nama() : await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
   while (node) {
     await putar(node.adegan); const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
     const sela = node.sesudahBaris ?? node.baris.length;      // adegan sesudah diputar setelah baris sebanyak ini
@@ -115,7 +115,7 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat =
     const kataku = ucapkan('kamu', o.t);      // pilihan yang berupa ucapan dibacakan dulu; bisa dilewati
     if (kataku) {
       $('#siapa').textContent = ORANG.kamu.nama; $('#siapa').style.color = ORANG.kamu.warna; kata.className = ''; kata.textContent = o.t.replace(/[“”]/g, ''); kartu.hidden = true; pilih.replaceChildren(); lanjut.hidden = false; lanjut.focus({ preventScroll: true });
-      ucap('kamu', kataku); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
+      ucap('kamu', kataku, o.t); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
     }
     const mulai = g.s.menit; node = o.aksi?.(g);
     if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }

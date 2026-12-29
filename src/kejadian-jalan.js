@@ -1,11 +1,26 @@
 // Kejadian acak yang menguji pilihan: jalan warga atau jalan gelap. Bentuknya sama dengan KEJADIAN_ACAK di kejadian.js.
 // jalur: baik | gelap, dihitung di jalan.js. risiko: [peluang, { uang, nama, level }, kalimat], akibat buruk yang belum tentu datang.
+/** Benda yang disebut di kalimat pembukanya. a: alatBentuk di momen.js; +z menghadap jalan. */
+const mesinAtm = (a) => {
+  a.kotak('#1d5fa8', -.55, .95, -.35, .8, 1.9, .55); a.kotak('#e9edf0', -.55, 1.72, -.06, .7, .26, .04); a.kotak(a.cat('#9fd0f0', { emissive: '#5fa8d8', emissiveIntensity: .5 }), -.6, 1.38, -.06, .36, .27, .03); a.kotak('#22262c', -.55, 1.12, .02, .62, .05, .2); a.kotak('#c9ced2', -.6, 1.16, .02, .22, .02, .13); a.kotak('#15171c', -.38, .98, -.06, .24, .05, .04);
+  for (let i = 0; i < 4; i++) a.kotak(i % 2 ? '#c94f5a' : '#d8707a', -.38 + i * .004, .975 + i * .006, .03 + i * .006, .15, .004, .16);
+};
+const gerobakMiring = (a) => {
+  const awal = a.grup.children.length; a.kotak('#3f7d4a', 0, .62, 0, 1.35, .42, .75); a.kotak('#8a6240', 0, .85, 0, 1.42, .05, .82); for (const x of [-.62, .62]) a.kotak('#8a6240', x, 1.3, -.3, .05, .9, .05); a.kotak('#c9302c', 0, 1.76, -.1, 1.55, .05, 1); for (const e of [-1, 1]) a.tabung('#22242a', .35, .24, e * .42, .24, .06, [Math.PI / 2, 0, 0]); a.kotak('#8a6240', -.95, .82, 0, .6, .05, .05);
+  for (let i = 0; i < 12; i++) a.bola('#f08a1c', -.45 + (i % 4) * .24, .92 + (i > 7 ? .07 : 0), -.22 + (i % 3) * .2, .06);
+  const isi = a.grup.children.slice(awal), miring = new a.grup.constructor(); miring.position.set(.05, -.05, .35); miring.rotation.set(.08, .25, -.2); for (const o of isi) miring.add(o); a.grup.add(miring);
+  for (const [x, z] of [[-1.5, .9], [-1.1, 1.3], [-.5, 1.2], [0, 1.5], [.55, 1.15], [.9, 1.6], [1.3, 1.1], [1.7, 1.45], [-.2, 1.85], [-1.8, 1.4]]) a.bola('#f08a1c', x, .06, z, .06);
+};
+const duaLapak = (a) => {
+  for (const [x, w, isi] of [[-1, '#2d62b8', ['#e8a33a', '#c98f45', '#e8c25a']], [1, '#c9302c', ['#3f7d4a', '#e85a8a', '#f2c230']]]) { a.kotak('#8a5a34', x, .7, .5, 1.1, .05, .55); for (const e of [-.5, .5]) for (const z of [.28, .72]) a.kotak('#6f6a62', x + e, .35, z, .05, .7, .05); a.tabung('#c9ccce', x + .5, 1.15, .25, .02, 2.3); a.tabung(w, x + .3, 2.3, .4, .95, .05); for (let i = 0; i < 9; i++) a.bola(isi[i % 3], x - .4 + (i % 5) * .2, .77, .38 + (i / 5 | 0) * .2, .07, .05, .07); }
+};
+const asapDapur = (a) => { for (let i = 0; i < 16; i++) a.asap(-.2 + Math.sin(i * 2.3) * .3, .9 + i * .14, -.75 + Math.cos(i * 1.7) * .16, .8 + i * .07); };
 export const KEJADIAN_JALAN = [
-  { id: 'atm', nama: 'Uang di mulut ATM', tempat: 'Jalan Raya', jam: [8, 21], orang: [[1, 1.6, .6]], benda: 'meja', buka: 'Seorang ibu meninggalkan ATM sambil membaca struk. Uangnya tertinggal di mesin.', pilih: [
+  { id: 'atm', nama: 'Uang di mulut ATM', tempat: 'Jalan Raya', jam: [8, 21], orang: [[1, 1.6, .6]], bangun: mesinAtm, buka: 'Seorang ibu meninggalkan ATM sambil membaca struk. Uangnya tertinggal di mesin.', pilih: [
     { t: 'Kejar ibunya', jalur: 'baik', akibat: { menit: 10, lelah: 4, baik: 2 }, jawab: 'Ya ampun! Saya baca saldonya sampai lupa uangnya. (memegang tanganmu) Ini buat berobat, Mas.', sebut: 'Kamu mengembalikan uang ibu yang tertinggal di ATM. Dia menceritakannya ke semua orang.' },
     { t: 'Ambil, Rp200 ribu', jalur: 'gelap', akibat: { uang: 200, jejak: 2, risiko: [.4, { nama: -2, level: 3 }, 'Ternyata ada kamera di atas mesin ATM. Wajahmu terekam.'] }, siapa: 'layar', jawab: 'Uangnya kamu ambil. Ibu itu belum sadar uangnya tertinggal.', sebut: 'Ibu di ATM kehilangan uangnya, karena kamu yang mengambil.' }],
     lewat: 'Uangnya masuk lagi ke mesin ATM. Ibu itu harus mengurusnya ke bank.' },
-  { id: 'kompor', nama: 'Asap dari dapur', tempat: 'Jalan Kenanga', jam: [6, 21], orang: [[1, -.9, .3], [0, .9, 0]], benda: 'kaleng', buka: 'Asap keluar dari jendela dapur. Tiga orang sudah merekam. Belum ada yang membawa ember.', pilih: [
+  { id: 'kompor', nama: 'Asap dari dapur', tempat: 'Jalan Kenanga', jam: [6, 21], orang: [[1, -.9, .3], [0, .9, 0]], bangun: asapDapur, buka: 'Asap keluar dari jendela dapur. Tiga orang sudah merekam. Belum ada yang membawa ember.', pilih: [
     { t: 'Masuk, tutup dengan karung basah', jalur: 'baik', akibat: { menit: 15, lelah: 15, baik: 2, uang: 30 }, jawab: 'Kompornya selamat! Ikan asinnya tidak. (membungkus sesuatu) Ini uang ikannya, ambil.', sebut: 'Kamu memadamkan api di dapur orang di Jalan Kenanga.' },
     { t: 'Ikut merekam, jual videonya', jalur: 'gelap', akibat: { menit: 10, uang: 40, nama: -1, jejak: 1 }, jawab: 'Itu dapur saya yang kebakar, Mas. (batuk) Kok malah direkam?', sebut: 'Kamu merekam kebakaran dapur orang dan menjual videonya. Yang punya dapur tahu.' }] },
   { id: 'kunci_motor', nama: 'Kunci tertinggal', tempat: 'Jalan Melati', jam: [7, 20], orang: [], benda: 'motor', siapa: 'layar', buka: 'Motor di pinggir jalan, kuncinya masih tergantung. Gantungannya bertuliskan “jangan lupa”.', pilih: [
@@ -19,10 +34,10 @@ export const KEJADIAN_JALAN = [
     { t: 'Pasang Rp20 ribu', akibat: { uang: -20, menit: 10, untung: [.2, 90], kata: ['Nomormu keluar. Kamu menang.', 'Nomormu tidak keluar. Uangmu hilang.'] }, jawab: 'Semalam mimpi apa? Air? Kalau air, pasang nomor kosong tujuh.' },
     { t: 'Bantu edarkan kuponnya', jalur: 'gelap', akibat: { menit: 45, uang: 80, jejak: 1, risiko: [.25, { uang: 100, level: 2 }, 'Hansip datang. Bandarnya sudah kabur, jadi kamu yang ditangkap.'] }, jawab: 'Bagus. Orang gampang percaya sama mukamu.', sebut: 'Seorang bapak membeli kupon judi darimu dengan uang susu anaknya.' },
     { t: 'Ajak bapak yang kalah pulang', jalur: 'baik', akibat: { menit: 20, baik: 1 }, jawab: 'Sekali lagi, deh. Tadi hampir menang. (diam) Ya sudah, saya pulang. Istri saya nunggu.', sebut: 'Kamu mengajak seorang bapak berhenti berjudi dan pulang.' }] },
-  { id: 'gerobak_jatuh', nama: 'Gerobak terperosok', tempat: 'pasar', jam: [6, 18], orang: [[2, -.6, 0]], benda: 'kaleng', buka: 'Roda gerobak masuk selokan. Jeruknya menggelinding ke mana-mana, dan orang-orang mulai memungutnya.', pilih: [
+  { id: 'gerobak_jatuh', nama: 'Gerobak terperosok', tempat: 'pasar', jam: [6, 18], orang: [[2, -.6, 0]], bangun: gerobakMiring, buka: 'Roda gerobak masuk selokan. Jeruknya menggelinding ke mana-mana, dan orang-orang mulai memungutnya.', pilih: [
     { t: 'Bantu angkat, kumpulkan jeruknya', jalur: 'baik', akibat: { menit: 15, lelah: 10, baik: 1, makan: 12 }, jawab: 'Yang penyok buat kamu. Yang bagus juga boleh satu. Dua. Sudah, bawa saja.', sebut: 'Kamu membantu penjual jeruk yang gerobaknya terperosok.' },
     { t: 'Pungut dan kantongi', jalur: 'gelap', akibat: { makan: 15, jejak: 1 }, jawab: 'Makasih sudah bantu ngumpulin, Mas. Eh, kok malah dibawa?', sebut: 'Kamu mengambil jeruk dari penjual yang gerobaknya terperosok.' }] },
-  { id: 'razia_lapak', nama: 'Truk petugas ketertiban', tempat: 'Jalan Melati', jam: [9, 17], orang: [[1, -1, 0], [2, 1, .2]], benda: 'meja', buka: 'Truk petugas ketertiban berbelok di ujung jalan. Dua pedagang kaki lima belum sadar mereka mau dirazia.', pilih: [
+  { id: 'razia_lapak', nama: 'Truk petugas ketertiban', tempat: 'Jalan Melati', jam: [9, 17], orang: [[1, -1, 0], [2, 1, .2]], bangun: duaLapak, buka: 'Truk petugas ketertiban berbelok di ujung jalan. Dua pedagang kaki lima belum sadar mereka mau dirazia.', pilih: [
     { t: 'Peringatkan mereka', jalur: 'baik', akibat: { menit: 5, lelah: 5, baik: 2 }, jawab: 'Lipat! Lipat! (dalam sebelas detik lapaknya hilang) Mas, ambil gorengannya!', sebut: 'Dua pedagang kaki lima selamat dari razia karena kamu memberi tahu.' },
     { t: 'Tunjukkan lapak lain ke petugas', jalur: 'gelap', akibat: { uang: 60, nama: -2, jejak: 1 }, siapa: 'satpol', jawab: 'Terima kasih informasinya. Ini uang bensin. (gerobak dinaikkan ke truk)', sebut: 'Gerobak seorang pedagang disita petugas karena kamu menunjukkannya.' }] },
   { id: 'pinjam_ktp', nama: 'Pinjam nama', tempat: 'toko', jam: [9, 21], orang: [[3, 0, 0]], buka: '“Bang, pinjam KTP sebentar. Buat daftar aplikasi. Saya kasih lima puluh.”', pilih: [

@@ -89,10 +89,12 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
       { lama: 2, wajah: [p, [.42, .02, 1.25], [.3, .02, 1]], rasa: () => [[p, 'tahan', .9, null]] },
       { lama: 1.8, dari: F.w(F.l + 1.5, 2.1, 1.35), ke: F.w(F.l + 1.2, 1.8, 1.25), lihat: F.w(F.l * .6, 0, .85), fov: [44, 42] }];
   }
+  /** Titik kursi di bawah orang yang sudah duduk: panggulnya ada di belakang titik berdirinya. geser: meter ke belakang. */
+  const bawah = (p, geser = 0) => { p.object.updateMatrixWorld(true); const h = p.object.getObjectByName('Hips').getWorldPosition(V()); if (p.object.parent) p.object.parent.worldToLocal(h); const m = geser - .04; return [h.x - sin(p.heading) * m, h.z - cos(p.heading) * m]; };
   const kursi = (g, x, z, y = 0) => { const k = props.plastic_stool?.length ? alat('plastic_stool') : new THREE.Group(); if (!k.children.length) kotak(k, .36, .44, .36, cat('#2f6fb3'), 0, .22, 0); k.position.set(x, y, z); g.add(k); return k; };
   /** Duduk di bangku plastik di tempat itu; isi(p, g) menambah benda dan mengembalikan gerak tangannya. */
   function bersila(isi, rasa = 'biasa', lagi = []) {
-    const g = isiGrup(), F = lapangan(2.2), p = salin(hero, scene), [x, , z] = F.w(.05); duduk(p, x, z, F.D, L.alas); const q = p.position; kursi(g, q.x, q.z, L.alas); const gerak = isi?.(p, g) ?? (() => {}); let t = 0;
+    const g = isiGrup(), F = lapangan(2.2), p = salin(hero, scene), [x, , z] = F.w(.05); duduk(p, x, z, F.D, L.alas); kursi(g, ...bawah(p), L.alas); const gerak = isi?.(p, g) ?? (() => {}); let t = 0;
     L.gerak = (dt) => { t += dt; p.update(dt); }; L.pasca = () => gerak(t);
     return [{ lama: 3, dari: F.w(1.9, 1.35, 1.35), ke: F.w(1.6, 1.05, 1.25), lihat: F.w(.05, 0, .85), fov: [44, 40], rasa: () => [[p, rasa, .8, null]] }, { lama: 2, wajah: [p, [-.34, .02, 1.15], [-.24, .02, .95]], rasa: () => [[p, rasa, 1, null]] }, ...lagi];
   }
@@ -191,13 +193,13 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
   function kantor() {
     const [s, g] = ruang(5, 4.4, '#d7dcdf', '#b9b6ae', -1.2), kayu = bahanFoto('wood', '#c9a87a'), hitam = cat('#22262c', { roughness: .4 }), layar = new THREE.MeshBasicMaterial({ color: '#bcd6f2' });
     const meja = (x, z, h) => { const m = new THREE.Group(); m.position.set(x, 0, z); m.rotation.y = h; g.add(m); kotak(m, 1.2, .04, .6, kayu, 0, .72, 0); for (const a of [-.55, .55]) kotak(m, .04, .72, .56, kayu, a, .36, 0); kotak(m, .34, .015, .23, hitam, 0, .75, -.05); const l = kotak(m, .34, .22, .012, hitam, 0, .865, .09); l.rotation.x = -.2; const k = new THREE.Mesh(new THREE.PlaneGeometry(.31, .19), layar); k.position.set(0, .866, .081); k.rotation.set(.2, PI, 0); m.add(k); return m; };
-    const bangku = (x, z) => { kotak(g, .44, .05, .44, cat('#2f4f7a'), x, .44, z); kotak(g, .05, .44, .05, hitam, x, .22, z); }; const M = meja(0, .35, 0), lain = tamu(2, s), p = salin(hero, s); duduk(p, 0, -.42, 0); bangku(p.position.x, p.position.z); const tumpuk = Array.from({ length: 12 }, (_, i) => kotak(M, .21, .012, .29, cat(i % 3 ? '#fbfaf4' : '#e9d9a8'), -.42, .748 + i * .0125, 0, i * .13)); lain.forEach((o, i) => { const x = i ? 1.6 : -1.6; meja(x, -.7, 0); duduk(o, x, -1.47, 0); bangku(o.position.x, o.position.z); }); let t = 0;
+    const bangku = (x, z) => { kotak(g, .44, .05, .44, cat('#2f4f7a'), x, .44, z); kotak(g, .05, .44, .05, hitam, x, .22, z); }; const M = meja(0, .35, 0), lain = tamu(2, s), p = salin(hero, s); duduk(p, 0, -.42, 0); bangku(...bawah(p)); const tumpuk = Array.from({ length: 12 }, (_, i) => kotak(M, .21, .012, .29, cat(i % 3 ? '#fbfaf4' : '#e9d9a8'), -.42, .748 + i * .0125, 0, i * .13)); lain.forEach((o, i) => { const x = i ? 1.6 : -1.6; meja(x, -.7, 0); duduk(o, x, -1.47, 0); bangku(...bawah(o)); }); let t = 0;
     L.gerak = (dt) => { t += dt; for (const o of [p, ...lain]) o.update(dt); tumpuk.forEach((b, i) => { b.visible = i < 2 + t * 2.2; }); }; L.pasca = () => [p, ...lain].forEach((o, i) => pose(o, 'dorong', .72 + sin(t * 11 + i * 2) * .06));
     return [{ lama: 3.2, dari: [1.5, 1.65, 2.05], ke: [1.1, 1.5, 1.85], lihat: [0, .9, -.4], fov: [50, 46] }, { lama: 2.2, wajah: [p, [.36, .06, 1.05], [.26, .05, .9]], rasa: () => [[p, 'tahan', .9, V(0, .85, .4)]] }];
   }
   function mengantre() {
     const [s, g] = ruang(5.4, 5, '#c9d6bf', '#c4bfb2', 1.6), kayu = bahanFoto('wood', '#a87a4a'); kotak(g, 2.4, 1, .5, kayu, -1, .5, -1.4); kotak(g, 2.5, .05, .62, cat('#e9e2d0'), -1, 1.02, -1.4); const [c, x] = makeCanvas(256, 160), angka = texture(c), tulis = (n) => { x.fillStyle = '#14181f'; x.fillRect(0, 0, 256, 160); x.fillStyle = '#ffb84a'; x.textAlign = 'center'; x.font = `28px ${FONT}`; x.fillText('NOMOR ANTREAN', 128, 38, 230); x.font = `92px ${FONT}`; x.fillText(String(n), 128, 128); angka.needsUpdate = true; }; tulis(9); const m = new THREE.Mesh(new THREE.PlaneGeometry(.9, .56), new THREE.MeshBasicMaterial({ map: angka })); m.position.set(-1, 2.05, -2.46); g.add(m);
-    const petugas = salin(warga.kantoran ?? warga.sinta, s); letak(petugas, -1, -1.95, 0); const l = tamu(3, s), p = salin(hero, s), BARIS = [[-1.5, .5], [-.85, .5], [.45, .5], [-.2, .5]]; [...l, p].forEach((o, i) => { const [a, b] = o === p ? BARIS[3] : BARIS[i]; duduk(o, a, b, PI); kotak(g, .44, .05, .44, cat('#c96a2a'), o.position.x, .43, o.position.z); kotak(g, .44, .4, .04, cat('#c96a2a'), o.position.x, .75, o.position.z + .24); }); const berkas = kotak(p.object, .23, .31, .012, cat('#c49a5a'), 0, .72, .3); berkas.rotation.x = -1.1; let t = 0, n = 9;
+    const petugas = salin(warga.kantoran ?? warga.sinta, s); letak(petugas, -1, -1.95, 0); const l = tamu(3, s), p = salin(hero, s), BARIS = [[-1.5, .5], [-.85, .5], [.45, .5], [-.2, .5]]; [...l, p].forEach((o, i) => { const [a, b] = o === p ? BARIS[3] : BARIS[i]; duduk(o, a, b, PI); const [kx, kz] = bawah(o), oranye = cat('#c96a2a'); kotak(g, .44, .04, .44, oranye, kx, .43, kz); kotak(g, .44, .36, .035, oranye, kx, .74, kz + .235); for (const i of [-.19, .19]) { kotak(g, .03, .92, .03, cat('#3a3f45'), kx + i, .46, kz + .235); kotak(g, .03, .42, .03, cat('#3a3f45'), kx + i, .21, kz - .19); } }); const berkas = kotak(p.object, .23, .31, .012, cat('#c49a5a'), 0, .72, .3); berkas.rotation.x = -1.1; let t = 0, n = 9;
     L.gerak = (dt) => { t += dt; for (const o of [petugas, p, ...l]) { if (o === petugas) o.move(0, 0); o.update(dt); } const k = 9 + floor(t / 1.1); if (k !== n) tulis(n = k); };
     return [{ lama: 3, dari: [1.9, 1.75, 2.0], ke: [1.5, 1.6, 1.7], lihat: [-.6, 1.0, -.8], fov: [54, 50] }, { lama: 2.4, wajah: [p, [.34, .03, 1.05], [.24, .02, .86]], rasa: () => [[p, 'tahan', 1, V(-1, 2, -2.4)]] }, { lama: 1.8, dari: [-.2, 1.7, -.5], ke: [-.35, 1.72, -.7], lihat: [-1, 1.85, -2.4], fov: [46, 42] }];
   }
@@ -206,9 +208,9 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
   const NASKAH = {
     tidur, emper, kantor, surat: mengantre, parkir, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, tulis: menulis, cuci: mencuci, lari: mengejar, padam: memadamkan, mandi: memandi, duduk: () => bersila(null, 'biasa'),
     ...buatAkhir({ L: () => L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }),
-    ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, ke, belokKe, tamu, hero, warga, scene, ambilHantu }),
+    ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu }),
     angkat: () => angkut(() => (L.acak % 2 && props.goods_sack?.length ? karung() : dus()), 5),
-    ...buatMakan({ L: () => L, salin, letak, duduk, ruang, taruh, kotak, papan, cat, alat, tamu, hero, warga }),
+    ...buatMakan({ L: () => L, salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang }),
   };
   function bubarkan() {
     if (!L) return; for (const p of L.orang) { p.object.removeFromParent(); p.mixer.stopAllAction(); } const buang = (o) => { if (o.isMesh && !o.userData.pinjam && !o.isSkinnedMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) if (!m.map || m.map.isCanvasTexture) m.dispose(); } };

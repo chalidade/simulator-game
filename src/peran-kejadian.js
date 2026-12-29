@@ -1,0 +1,78 @@
+/**
+ * Siapa yang bermain di tiap kejadian jalan, dan apa yang sedang mereka kerjakan. Kuncinya id di kejadian.js, momen.js, dan kawannya.
+ * orang: [rupa, gerak, perasaan, { di: [x, arah hadap, z], duduk, bangku, bawa, muncul, lihat }]
+ *   letaknya sama dengan `orang` di kejadiannya, kecuali ditulis di `di`. gerak: nama di GERAK, adegan-kejadian.js.
+ *   duduk: naiknya dari kursi biasa, dalam meter. bangku: kursinya ikut dibuatkan. bawa: nama di BARANG, adegan-kejadian.js.
+ *   muncul: baru datang sesudah pilihan nomor itu dipilih (atau salah satu dari daftar nomor). lihat: nomor orang yang dia perhatikan.
+ * masuk: [geser, detik] semuanya datang bersama bendanya dari sebelah kiri (-) atau kanan (+) di awal adegan.
+ * benda: letak kamera [x, y, z, ke x, ke y, ke z, bidang pandang] untuk kalimat kedua, kalau yang penting bendanya.
+ * dekat: nomor orang yang wajahnya ditampilkan di kalimat kedua; bawaannya orang yang bicara.
+ * pergi: { nomor pilihan: [nomor orang yang pergi] }. lari: mereka berlari, bukan berjalan.
+ * suara: nomor orang yang bicara atas nama 'warga' dan sejenisnya; bawaannya orang pertama.
+ * Rupa `slamet` tidak dipakai untuk orang jahat.
+ */
+export const PERAN = {
+  // ---- kejadian.js
+  mogok: { orang: [['bapak-kuli', 'dorong', 'cemas', { di: [-.75, 1.57, .75] }], ['ucup', 'duduk', 'senang', { di: [.12, 1.57, .75], duduk: .3 }]], masuk: [-2.6, 3.4], benda: [1.75, 1.35, 2.3, .05, 1.12, .75, 34] },
+  copet: { orang: [['ibu-belanja', 'ponsel', 'biasa', { di: [-.35, 0, .35] }], ['copet', 'nyopet', 'jail', { di: [.12, -.5, -.12] }]], pergi: { 0: [1], 1: [1] }, lari: true, suara: 0, benda: [.75, 1.3, 1.5, 0, .98, .1, 32] },
+  hajatan: { orang: [['rini', 'tepuk', 'senang'], ['lastri', 'lambai', 'senyum'], ['udin', 'joget', 'senang']], suara: 1 },
+  razia: { orang: [['polisi', 'stop', 'biasa']] },
+  kucing: { orang: [['ibu-belanja', 'cari', 'cemas'], ['udin', 'cari', 'cemas', { di: [1.5, -1, .2] }]] },
+  dompet: { orang: [['heru', 'periksa', 'haru', { di: [.7, -.6, .5], bawa: 'dompet', muncul: 0 }], ['hansip', 'catat', 'biasa', { di: [.7, -.6, .5], muncul: 2 }]], benda: [.5, 1.1, 1.5, 0, .05, .3, 34] },
+  jatuh: { orang: [['slamet', 'sakit', 'tahan']] },
+  sales: { orang: [['raka', 'tawar', 'senang', { bawa: 'botol' }]] },
+  taruhan: { orang: [['hansip', 'catur', 'jail', { duduk: 0, bangku: true }], ['bapak-kuli', 'pikir', 'cemas', { duduk: 0, bangku: true }]], benda: [.5, 1.35, 1.2, 0, .65, 0, 38] },
+  hujan: { orang: [['sinta', 'lipat', 'cemas'], ['bapak-kuli', 'pinggang', 'biasa'], ['raka', 'ponsel', 'biasa']], suara: 1 },
+  syuting: { orang: [['rani', 'rekam', 'jail'], ['pemulung', 'pegang', 'sedih', { bawa: 'uang' }]] },
+  survei: { orang: [['sinta', 'catat', 'senyum']] },
+  polisi_tidur: { orang: [['bapak-kuli', 'tawar', 'senyum', { bawa: 'kaleng' }], ['ibu-belanja', 'bicara', 'biasa']] },
+  nyasar: { orang: [['raka', 'ponsel', 'senang', { bawa: 'ponsel' }]] },
+  // ---- kejadian-jalan.js
+  atm: { orang: [['ibu-belanja', 'baca', 'cemas', { bawa: 'kertas' }]], benda: [.35, 1.45, 1.15, -.42, 1.05, 0, 34] },
+  kompor: { orang: [['ibu-belanja', 'panik', 'cemas'], ['rani', 'rekam', 'kaget'], ['raka', 'rekam', 'biasa', { di: [1.7, -.3, .2] }]] },
+  kunci_motor: { orang: [['cepat', 'tunjuk', 'senang', { di: [-.9, .4, .3], muncul: [0, 1] }]], benda: [1.1, 1.3, 2, .2, .75, .75, 38] },
+  nenek_bis: { orang: [['wati', 'baca', 'cemas', { bawa: 'kertas' }]] },
+  kupon: { orang: [['udin', 'tawar', 'jail', { bawa: 'kertas' }], ['raka', 'pikir', 'cemas', { di: [.9, -1.2, .1] }], ['gino', 'lipat', 'biasa']] },
+  gerobak_jatuh: { orang: [['bapak-kuli', 'pungut', 'cemas', { di: [-1.35, .4, .3] }], ['pemulung', 'pungut', 'biasa', { di: [1.5, -.5, .5] }]], benda: [.6, 1.35, 3.3, 0, .5, .8, 40] },
+  razia_lapak: { orang: [['ibu-belanja', 'jaga', 'biasa', { di: [-1, 0, -.05] }], ['bapak-kuli', 'jaga', 'senyum', { di: [1, 0, -.05] }], ['satpam', 'tunjuk', 'biasa', { di: [2.1, -1.1, .7], muncul: 1 }]], pergi: { 0: [0, 1] }, lari: true },
+  pinjam_ktp: { orang: [['raka', 'tawar', 'memohon', { bawa: 'uang' }]] },
+  cari_pintu: { orang: [['codet', 'baca', 'kecut', { bawa: 'kertas' }]], pergi: { 0: [0] } },
+  surat_sakit: { orang: [['wati', 'catat', 'biasa'], ['bapak-kuli', 'tangan', 'sedih']], suara: 1 },
+  dompet_guru: { orang: [['lastri', 'hitung', 'cemas', { bawa: 'uang' }]] },
+  ojek_gelap: { orang: [['gondrong', 'tawar', 'kecut', { bawa: 'bungkus' }], ['wulan', 'bicara', 'kaget', { di: [1, -.7, .4], muncul: 1 }]], pergi: { 1: [0] } },
+  // ---- kejadian-wni.js
+  cabai: { orang: [['ibu-belanja', 'timbang', 'cemas']] },
+  paylater_beras: { orang: [['sinta', 'tawar', 'senang', { bawa: 'kertas' }]] },
+  matel: { orang: [['bapak-kuli', 'memohon', 'cemas'], ['codet', 'tunjuk', 'kecut'], ['gondrong', 'pinggang', 'kecut']], pergi: { 0: [1, 2], 1: [1, 2] } },
+  teman_utang: { orang: [['raka', 'minum', 'senang', { bawa: 'gelas' }]] },
+  phk: { orang: [['kantoran', 'termenung', 'sedih']] },
+  chat_bos: { orang: [['heru', 'ketik', 'cemas']] },
+  bis_tangan: { orang: [['sinta', 'lipat', 'cemas'], ['gondrong', 'pinggang', 'biasa']], pergi: { 1: [1] } },
+  galian: { orang: [['bapak-kuli', 'gali', 'biasa'], ['gino', 'tunjuk', 'kecut']] },
+  trotoar: { orang: [['udin', 'jaga', 'senyum'], ['cepat', 'pinggang', 'kecut']] },
+  bantaran: { orang: [['ibu-belanja', 'baca', 'sedih', { bawa: 'kertas' }], ['bapak-kuli', 'angkat', 'tahan', { bawa: 'kardus' }], ['rani', 'termenung', 'sedih']], suara: 0 },
+  air_mati: { orang: [['ibu-belanja', 'pinggang', 'kecut']] },
+  rob: { orang: [['ucup', 'junjung', 'cemas', { bawa: 'sepatu' }]] },
+  udara: { orang: [['ibu-belanja', 'batuk', 'cemas']], benda: [.6, 1.9, 2.6, 0, 2.15, 0, 40] },
+  sampah: { orang: [['pemulung', 'pungut', 'biasa'], ['ibu-belanja', 'tutup', 'kecut']] },
+  desil: { orang: [['sum', 'baca', 'sedih', { bawa: 'kertas' }]] },
+  zonasi: { orang: [['bapak-kuli', 'ukur', 'cemas']] },
+  aduan: { orang: [['heru', 'tunjuk', 'senyum']], benda: [.7, 1.6, 2.5, .8, 1.2, .1, 36] },
+  proposal: { orang: [['gino', 'tawar', 'kecut', { bawa: 'kertas' }], ['codet', 'lipat', 'kecut'], ['gondrong', 'pinggang', 'kecut'], ['ibu-belanja', 'takut', 'cemas', { di: [-1.7, .9, .9], lihat: 0 }]] },
+  padel: { orang: [['lastri', 'raket', 'senang', { bawa: 'raket' }], ['cepat', 'raket', 'senang', { bawa: 'raket' }]] },
+  batin: { orang: [['yanto', 'termenung', 'tahan']] },
+  kapan_nikah: { orang: [['ibu-belanja', 'tanya', 'jail']] },
+  bis_penuh: { orang: [['udin', 'dorong', 'cemas'], ['raka', 'desak', 'cemas'], ['sinta', 'desak', 'tahan'], ['ibu-belanja', 'desak', 'cemas']] },
+  // ---- momen.js dan momen-2.js
+  resmi_lubang: { orang: [['heru', 'gunting', 'senang'], ['rt', 'tepuk', 'senyum'], ['cepat', 'tepuk', 'senang']] },
+  kambing_helm: { orang: [], masuk: [-5, 3] },
+  loker: { orang: [['raka', 'rekam', 'cemas'], ['rani', 'rekam', 'biasa'], ['sinta', 'catat', 'cemas'], ['wulan', 'rekam', 'biasa'], ['pelamar', 'ponsel', 'sedih'], ['lastri', 'baca', 'cemas', { bawa: 'kertas' }]] },
+  nomor_antre: { orang: [['ibu-belanja', 'lipat', 'kecut'], ['bapak-kuli', 'ponsel', 'biasa'], ['raka', 'pikir', 'cemas'], ['sinta', 'ponsel', 'biasa']], benda: [.7, 2.1, 2.2, .15, 2.4, -2.7, 36] },
+  kucing_loket: { orang: [['bapak-kuli', 'baca', 'biasa', { bawa: 'kertas' }], ['ibu-belanja', 'lipat', 'biasa'], ['sinta', 'ponsel', 'biasa'], ['raka', 'pinggang', 'biasa']], benda: [.55, 1.55, -1.15, .15, 1.28, -2.5, 38] },
+  pocong_antre: { orang: [['raka', 'takut', 'kaget'], ['ibu-belanja', 'takut', 'kaget']] },
+  sound: { orang: [['rani', 'joget', 'senang'], ['cepat', 'joget', 'senang'], ['udin', 'joget', 'senang'], ['ucup', 'joget', 'senang']], benda: [.9, 1.7, 5.2, .7, 2.9, 0, 38] },
+  odong: { orang: [], masuk: [-6, 4] },
+  gerobak: { orang: [['cepat', 'dorong', 'cemas'], ['hansip', 'dorong', 'kecut'], ['wati', 'makan', 'senang', { bawa: 'mangkuk' }], ['raka', 'makan', 'cemas', { bawa: 'mangkuk' }]], masuk: [-4.2, 4.4], dekat: 2 },
+  baliho: { orang: [['bapak-kuli', 'pinggang', 'kaget'], ['rani', 'rekam', 'jail']] },
+  polisi_tidur_tinggi: { orang: [['ucup', 'tunjuk', 'senang'], ['anak-sd-bob', 'tepuk', 'senang'], ['ibu-belanja', 'rekam', 'jail']], suara: 0 },
+};
