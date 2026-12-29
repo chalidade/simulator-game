@@ -32,7 +32,7 @@ export const MOMEN_LANJUTAN = [
       { t: 'Panggil anak-anak, dorong bareng', akibat: { uang: -5, nama: 1, menit: 10 }, jawab: 'Satu, dua… lima ribu dulu, Bang. Tiga!', sebut: 'Ucup sekarang punya usaha dorong motor. Kamu modal pertamanya.' },
       { t: 'Goyang sendiri', akibat: { lelah: 10, menit: 10 }, jawab: 'Kiri sedikit, Bang! (tidak ada yang turun tangan, semuanya turun saran)' }] },
   { id: 'ruang_tamu', nama: 'Mancing di ruang tamu', langka: 'langka', luas: 2, tempat: 'kali', jam: [7, 18], syarat: (s) => s.hari >= 13, siapa: 'warga', takarir: 'Rumah tepi air, tanpa uang muka.', foto: [-.5, 1.8, 6.3, -.3, .85, 0, 57],
-    orang: [], buka: 'Airnya belum surut. Seorang bapak memindahkan sofanya ke luar, lalu memancing di depan televisi. Papannya dia tulis sendiri.', bangun: ruangTamu, pilih: [
+    orang: [], halang: [[0, 0, 2.3]], buka: 'Airnya belum surut. Seorang bapak memindahkan sofanya ke luar, lalu memancing di depan televisi. Papannya dia tulis sendiri.', bangun: ruangTamu, pilih: [
       { t: 'Ikut mancing', akibat: { menit: 40, makan: 25 }, jawab: 'Dapat! Lele. Kemarin sandal saya, dua-duanya. Bakar di sini saja, gasnya mengapung tapi masih isi.' },
       { t: 'Bantu angkat barang', akibat: { lelah: 15, nama: 1, menit: 30 }, jawab: 'Taruh di atas lemari. Yang di atas lemari taruh di atas genteng. Kita sudah hafal urutannya.', sebut: 'Televisi seorang bapak selamat karena kamu.' }] },
   { id: 'poster_diri', nama: 'Poster salah orang', langka: 'langka', tempat: 'halte', jam: [6, 21], syarat: (s) => s.ditangkap > 0 || s.jejakKotor >= 3, siapa: 'polisi', takarir: 'Katanya mirip. Mirip siapa?', foto: [.25, 1.6, 3.1, .12, 1.5, 0, 46],
@@ -68,8 +68,8 @@ function odong(a) {
   a.papan(2.2, .36, -.75, 2.3, Z + .5, 0, lukisBaris('#1762a8', [['KERETA MASA DEPAN', .7, '#ffc914']]), .3); a.kotak('#1b1b2a', -.75, 2.3, Z + .47, 2.26, .42, .04);
 }
 function silver(a) {
-  const perak = a.cat('#c4c9ce', { metalness: .75, roughness: .32 }), r = .92; a.tabung('#8a5a34', 0, .6, 0, .42, .04); a.tabung('#6f6a62', 0, .3, 0, .05, .6);
-  for (let i = 0; i < 5; i++) { const t = Math.PI * (.5 + (i + .5) * 2 / 5), x = Math.cos(t) * r, z = Math.sin(t) * r, o = a.orang(a.cetakan.jalan[[0, 3, 2, 3, 0][i]][DUDUK], x * 1.35, 0, z * 1.35, Math.atan2(-x, -z)); o.material = perak; a.tabung('#c9302c', x * 1.35, .22, z * 1.35, .17, .44); a.tabung('#f4efe2', x * .28, .67, z * .28, .045, .09); a.tabung('#3b2314', x * .28, .716, z * .28, .038, .004); }
+  const r = .92; a.tabung('#8a5a34', 0, .6, 0, .42, .04); a.tabung('#6f6a62', 0, .3, 0, .05, .6);
+  for (let i = 0; i < 5; i++) { const t = Math.PI * (.5 + (i + .5) * 2 / 5), x = Math.cos(t) * r, z = Math.sin(t) * r; a.tabung('#c9302c', x * 1.35, .22, z * 1.35, .17, .44); a.tabung('#f4efe2', x * .28, .67, z * .28, .045, .09); a.tabung('#3b2314', x * .28, .716, z * .28, .038, .004); }
   a.kotak('#8a6240', 1.25, .45, .75, .04, .9, .04, [0, 0, .06]); a.papan(.9, .5, 1.25, .95, .78, -.15, lukisBaris('#fffdf4', [['SEDANG', .34, '#1b1b2a'], ['ISTIRAHAT', .4, '#a81d30']])); a.kotak('#c9302c', -1.25, .1, .95, .3, .2, .3); a.papan(.28, .14, -1.25, .12, 1.105, 0, lukisBaris('#ffffff', [['SEIKHLASNYA', .5, '#1b1b2a']]));
 }
 function kejarGerobak(a) {
@@ -89,7 +89,7 @@ function polisiTidur(a) {
 }
 function ruangTamu(a) {
   const air = a.kotak(a.cat('#6b5530', { roughness: .2, transparent: true, opacity: .93 }), 0, .1, 0, 4.4, .2, 2.7); air.castShadow = false; for (let i = 0; i < 9; i++) for (const z of [-1.38, 1.38]) a.bola(i % 2 ? '#d9d0b8' : '#cfc4a6', -2.1 + i * .53, .12, z, .3, .14, .17); for (const x of [-2.25, 2.25]) for (let i = 0; i < 4; i++) a.bola('#d4caaf', x, .12, -1 + i * .66, .17, .14, .34);
-  const s = '#a8323c'; a.kotak(s, -.75, .36, -.55, 1.7, .3, .75); a.kotak(s, -.75, .72, -.95, 1.7, .6, .2); for (const e of [-.9, .9]) a.kotak(s, -.75 + e, .5, -.55, .2, .5, .8); a.orang(a.cetakan.jalan[2][DUDUK], -.75, .04, -.72, .35);
+  const s = '#a8323c'; a.kotak(s, -.75, .36, -.55, 1.7, .3, .75); a.kotak(s, -.75, .72, -.95, 1.7, .6, .2); for (const e of [-.9, .9]) a.kotak(s, -.75 + e, .5, -.55, .2, .5, .8);
   a.kotak('#8a5a34', 1.35, .4, -.55, .9, .5, .5, [0, -.5, 0]); a.kotak('#1b1b1d', 1.35, .98, -.55, .85, .62, .4, [0, -.5, 0]); a.papan(.72, .5, 1.25, .98, -.36, -.5, lukisBaris('#4a7fb0', [['PERKIRAAN CUACA', .24, '#ffffff'], ['CERAH', .46, '#ffc914']]), 1); for (const e of [-1, 1]) a.tabung('#c9ccce', 1.35 + e * .14, 1.5, -.6, .008, .5, [0, 0, -e * .5]);
   a.tabung('#8a6240', -.12, 1.12, .12, .016, 1.5, [.95, 0, -.75], .016); a.tabung('#f4f4f1', .39, .87, .56, .004, 1.32, [0, 0, 0]); a.bola('#c9302c', .39, .22, .56, .05); a.bola('#4a5a3a', .95, .2, .75, .16, .05, .06, [0, .5, .15]); for (const [x, z, w] of [[1.7, .7, '#4a9fd8'], [1.45, .95, '#4a9fd8']]) a.bola(w, x, .22, z, .13, .03, .06, [0, x * 3, 0]);
   a.tabung('#8a6240', -1.95, .9, .75, .03, 1.7); a.papan(1.05, .62, -1.9, 1.5, .8, .22, lukisBaris('#fffdf4', [['WISATA AIR RT 03', .34, '#1762a8'], ['PARKIR 2.000', .3, '#a81d30']]));

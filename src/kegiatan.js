@@ -53,7 +53,7 @@ const langitJam = (j, c) => { j = ((j % 24) + 24) % 24; const i = LANGIT.findInd
 /**
  * @param alat { scene, props, hero, warga, putar(daftar), pandang(a, d, max), jamLihat(menit | null), naikkan(orang, motor), lingkungan() }
  */
-export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu }) {
+export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar }) {
   let L = null; const jarum = document.createElement('b'); jarum.className = 'jam'; jarum.hidden = true; document.querySelector('#adegan').append(jarum);
   const alat = (nama, s = 1) => { const g = new THREE.Group(); for (const { geometry, material } of props[nama] ?? []) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; m.userData.pinjam = true; g.add(m); } g.scale.setScalar(s); return g; };
   /** Salinan orang yang bisa digerakkan sendiri. */
@@ -210,7 +210,7 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
     ...buatAkhir({ L: () => L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }),
     ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu }),
     angkat: () => angkut(() => (L.acak % 2 && props.goods_sack?.length ? karung() : dus()), 5),
-    ...buatMakan({ L: () => L, salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang }),
+    ...buatMakan({ L: () => L, kursi, bebas, sekitar, salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang }),
   };
   function bubarkan() {
     if (!L) return; for (const p of L.orang) { p.object.removeFromParent(); p.mixer.stopAllAction(); } const buang = (o) => { if (o.isMesh && !o.userData.pinjam && !o.isSkinnedMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) if (!m.map || m.map.isCanvasTexture) m.dispose(); } };
