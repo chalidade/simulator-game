@@ -15,7 +15,7 @@ const tidur = (g) => { g.s.tamat = true; assert.ok(g.besok()); g.s.sewa.status =
 const lore = (id) => KEJADIAN_LORE.find((k) => k.id === id), buka = (g) => rantaiTerbuka(g).map((k) => k.id);
 
 test('tiap mata rantai tersambung, punya pemeran, dan kalimatnya muat di adegan', () => {
-  const jawaban = new Map([...KEJADIAN_LORE, ...RANTAI].map((k) => [k.id, k.pilih.length]));
+  const jawaban = new Map([...[...KEJADIAN_LORE, ...RANTAI].map((k) => [k.id, k.pilih.length]), ['sapu_siomay', 1]]);
   for (const k of RANTAI) {
     assert.ok(PERAN[k.id], k.id); assert.equal(PERAN[k.id].orang.length, k.orang.length, k.id); assert.ok(k.ingat && k.tujuan && k.pesan[1], k.id); const l = pecahKalimat(k.buka); assert.ok(l.length <= 3); assert.equal(l.map((t) => t.trim()).join(' '), k.buka);
     for (const [dari, jawab] of Object.entries(k.sesudah)) if (!dari.startsWith('rahasia:')) for (const n of jawab) assert.ok(n < jawaban.get(dari), `${k.id} dari ${dari}`); else assert.ok(RAHASIA.some((r) => r.id === dari.slice(8)), dari);

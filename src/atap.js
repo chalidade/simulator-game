@@ -1,3 +1,4 @@
+import { catatanBola } from './bola-data.js';
 import * as THREE from 'three';
 import { bahanFoto } from './bahan.js';
 import { rp } from './data.js';
@@ -39,8 +40,8 @@ export const HARTA = [
     { t: 'Ambil uangnya, Rp180 ribu', aksi: () => { ambil(); g.dapat(180, 'Uang dari dompet orang'); g.s.jejakKotor++; if (g.acak() < .4) g.namaBaik(-1); return { baris: [layar('Kamu mengambil uangnya dan meninggalkan dompetnya. Pemiliknya harus mengurus KTP baru.')] }; } }, { t: 'Biarkan saja' }] }) },
   { id: 'kaleng', di: [-8.9, 5.87, 31.4], aksi: 'Buka kaleng biskuit', node: (g, ambil) => ({ baris: [layar('Di ujung atap ada kaleng biskuit yang ditutup plastik. Di dalamnya ada uang Rp120 ribu dan secarik kertas.'), layar('Tulisannya: “Buat siapa pun yang berani melompat sampai ke sini.”')], selesai: () => { ambil(); g.dapat(120, 'Kaleng di atap'); } }) },
   { id: 'bola', di: [-48.6, 4.88, -5.4], aksi: 'Ambil bola itu', node: (g, ambil) => ({ baris: [layar('Bola plastik milik anak-anak lapangan. Pantas mereka sekarang main pakai botol.')], pilihan: [
-    { t: 'Lempar ke bawah', aksi: () => { ambil(); g.namaBaik(1); return { baris: [layar('Bolanya memantul di trotoar. Seorang ibu memungutnya dan berjanji membawanya ke lapangan.')] }; } },
-    { t: 'Bawa, lalu jual Rp15 ribu', aksi: () => { ambil(); g.dapat(15, 'Jual bola bekas'); g.s.jejakKotor++; return { baris: [layar('Bolanya laku Rp15 ribu di pasar. Anak-anak tetap main pakai botol.')] }; } }] }) },
+    { t: 'Lempar ke bawah', aksi: () => { ambil(); catatanBola(g).asal = 'lempar'; g.namaBaik(1); return { baris: [layar('Bolanya memantul di trotoar. Seorang ibu memungutnya dan berjanji membawanya ke lapangan.')] }; } },
+    { t: 'Bawa, lalu jual Rp15 ribu', aksi: () => { ambil(); catatanBola(g).asal = 'jual'; g.dapat(15, 'Jual bola bekas'); g.s.jejakKotor++; return { baris: [layar('Bolanya laku Rp15 ribu di pasar. Anak-anak tetap main pakai botol.')] }; } }] }) },
   { id: 'paket', di: [116.4, 4.68, -5.5], aksi: 'Periksa paket itu', node: (g, ambil) => ({ baris: [layar('Ada paket yang belum dibuka. Kurirnya pasti melempar terlalu kuat. Alamatnya di dekat sini.')], pilihan: [
     { t: 'Antar ke alamatnya (20 menit)', aksi: () => { ambil(); g.lewat(20); g.dapat(40, 'Antar paket dari atap'); g.namaBaik(1); return { baris: [layar('Penerimanya sudah menunggu paket itu sebulan. Kamu diberi Rp40 ribu.')] }; } },
     { t: 'Buka dan jual isinya, Rp90 ribu', aksi: () => { ambil(); g.dapat(90, 'Jual isi paket orang'); g.s.jejakKotor++; g.namaBaik(-1); return { baris: [layar('Isinya blender baru. Penerimanya menuduh kurir yang mencurinya.')] }; } }, { t: 'Biarkan saja' }] }) },

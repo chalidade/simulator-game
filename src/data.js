@@ -92,7 +92,7 @@ export const ORANG = {
   slamet: { nama: 'Pak Slamet', warna: '#3f6b48' },
   raka: { nama: 'Raka', warna: '#a8690c' },
   putih: { nama: 'Mbak Putih', warna: '#6f7f8f' },
-  warga: { nama: 'Warga', warna: '#8a4b14' }, sopir: { nama: 'Sopir mobil', warna: '#8a4b14' }, pengendara: { nama: 'Pengendara motor', warna: '#8a4b14' }, sopirangkot: { nama: 'Sopir angkot', warna: '#1762a8' }, abangbecak: { nama: 'Abang becak', warna: '#7a4a1a' },
+  warga: { nama: 'Warga', warna: '#8a4b14' }, sopir: { nama: 'Sopir mobil', warna: '#8a4b14' }, pengendara: { nama: 'Pengendara motor', warna: '#8a4b14' }, pemancing: { nama: 'Pak Karyo', warna: '#3f6b4a' }, sopirangkot: { nama: 'Sopir angkot', warna: '#1762a8' }, abangbecak: { nama: 'Abang becak', warna: '#7a4a1a' },
   penadah: { nama: 'Bengkel tanpa papan', warna: '#4a4a52' },
   rental: { nama: 'Rental Sampai Rumah', warna: '#2c4a73' },
   juragan: { nama: 'Juragan becak', warna: '#7a4a1a' },
