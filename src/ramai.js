@@ -185,7 +185,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
       if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
       if (o.henti > 0) o.henti -= dt; if (o.rekam > 0) o.rekam -= dt; const berhenti = o.henti > 0; if (berhenti) o.h = o.hadap;
       if (!o.diam && !berhenti && dt) melangkah(o, dt, kerumunan, tembok, pusat);
-      const d = lihat(o, o.dalam ? 32 : 75); o.jauh = !d; if (!d || halangi(o) || ganggu(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o)) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
+      const d = lihat(o, o.dalam ? 32 : 75); o.jauh = !d; if (!d || halangi(o) || ganggu(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o) || hasil.kamera && Math.hypot(o.x - hasil.kamera.x, o.z - hasil.kamera.z) < 1.5) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
       if (o.bawa) { const [k, a, naik, b] = BAWA[o.bawa]; pasang(k, { x: o.x + Math.cos(o.h) * a + Math.sin(o.h) * b, z: o.z - Math.sin(o.h) * a + Math.cos(o.h) * b, h: o.h }, y + naik * o.skala, o.skala); }
     });
     dekatnya.selesai(dt, kasar); for (const k of dudukHalus.values()) k.tutup(); for (const r of langkah) for (const k of r) k.tutup(); for (const [k] of Object.values(BAWA)) k.tutup();
@@ -252,5 +252,6 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   function tambahKhusus(nama, bentuk) { const n = langkah.push(bentuk.map((g) => K(satu(g), 6))) - 1; for (const o of orang) if (o.untuk === nama) { o.rupa = n; o.belum = false; } return n; }
   /** Salinan utuh orang yang sedang duduk, dari bekukan(). */
   function tambahDuduk(rupa, bagian) { if (dudukHalus.has(rupa)) buang(dudukHalus.get(rupa)); const k = K(bagian, 8); for (const m of [...k.m, ...k.b]) m.castShadow = false; dudukHalus.set(rupa, k); }
-  return { singkirkan, tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, gantiMobil, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup };
+  // kamera: letak kamera adegan yang sedang diputar; orang lewat yang persis di depannya tidak digambar
+  const hasil = { kamera: null }; return Object.assign(hasil, { singkirkan, tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, gantiBis, gantiMobil, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup });
 }

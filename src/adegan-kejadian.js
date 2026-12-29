@@ -103,6 +103,7 @@ export const GERAK = {
   gunting(b, t, f, pegang) { tangan(b, R, .06, 1.02, .5, f); kepal(b, R, [.1, .1, 1], [1, 0, 0]); const m = genggaman(b, R, pegang('gunting')); m.rotation.set(1.35, 0, 0); m.children.forEach((q, i) => { q.rotation.z = (i ? 1 : -1) * (.1 + .16 * abs(ayun(t, 2.4))); }); tangan(b, L, .2, 1, .32, f); },
   panggil(b, t, f) { tangan(b, R, .1, 1.47, .2, f, [-1, -.2, .2]); genggam(b, R, [.15, .5, 1], [1, 0, 0], [.15, .15, .15, .2]); tangan(b, L, .34, 1.45 + .08 * ayun(t, 6), .28, f); },
   ulur(b, t, f, pegang, nama) { sodor(b, t, f, pegang, nama ?? 'uang', .1, 1.12, .48); },
+  genggam(b, t) { b.object.updateMatrixWorld(true); [R, L].forEach((s, i) => { const [x, y, z] = b.gagang[i], q = b.object.worldToLocal(V(x, y + .008 * ayun(t, 1.6), z)); raih(b, s, q.toArray()); kepal(b, s, [s === R ? .8 : -.8, .2, .4], [0, -.8, -.5]); }); },
   tolak(b, t, f) { tangan(b, R, .16 + .07 * ayun(t, 5), 1.2, .38, f); genggam(b, R, [0, 1, .15], [0, 0, 1], [.05, .05, .05, .1]); },
 };
 const BADAN = { dorong: .24, gali: .5, pungut: .62, ukur: .62, sakit: .42, angkat: .16, cari: .12, memohon: .1, nyopet: .14, takut: .06, desak: .05, termenung: .12, ketik: .1, catur: .14, jaga: .1, timbang: .14 };
@@ -113,18 +114,20 @@ const SEBUTAN = ['warga', 'polisi', 'pejabat', 'penagih', 'petugas', 'pembeli', 
 /**
  * @param alat { scene, hero, sumber(id) orang yang ditiru, atau null; putar(daftar) memainkan adegan; bebas(x, z); arahkan(h) membelokkan kamera permainan; menyetir() }
  */
-export function buatPanggungKejadian({ scene, hero, sumber, putar, bebas, arahkan, menyetir, pandang = (a, d, n) => n }) {
+export function buatPanggungKejadian({ scene, hero, sumber, putar, bebas, arahkan, menyetir, pandang = (a, d, n) => n, minggir = () => {} }) {
   let S = null;      // { k, naskah, x, z, h, y, grup, orang: [tubuh], pemain, geser, laju, t, hasil, lihat }
   function salin(asal) {
     const akar = asal.object.children.find((c) => c.getObjectByName('Hips')); if (!akar || !asal.clips) return null; const tubuh = SkeletonUtils.clone(akar), lama = [], baru = []; akar.traverse((o) => lama.push(o)); tubuh.traverse((o) => baru.push(o)); baru.forEach((o, i) => { o.visible = lama[i].visible && !o.name.startsWith('Prop_'); }); tubuh.visible = true;
     const p = new Character({ scene: tubuh, animations: asal.clips }); p.hips = asal.hips; p.object.scale.copy(asal.object.scale); p.salinan = true; p.barang = {}; p.tinggiBadan = max(.6, min(1.08, p.height / 1.5 / (asal.object.scale.y || 1))); scene.add(p.object); return p;
   }
+  /** Manusia silver: semua bahannya jadi cat perak. Rambut tetap memakai gambarnya supaya bentuknya tidak jadi lembaran. */
+  function catPerak(p) { p.object.traverse((o) => { if (!o.isMesh) return; const ganti = (m) => { const n = new THREE.MeshStandardMaterial({ color: '#b9bec4', metalness: .7, roughness: .36, normalMap: m.normalMap ?? null, side: m.side }); if (m.alphaTest || m.transparent) Object.assign(n, { map: m.map, alphaTest: m.alphaTest || .4, transparent: m.transparent }); return n; }; o.material = Array.isArray(o.material) ? o.material.map(ganti) : ganti(o.material); }); }
   /** Titik setempat ke dunia: +x sepanjang trotoar, +z ke arah jalan. */
   const di = (x, y, z) => [S.x + cos(S.h) * x + sin(S.h) * z, S.y + y, S.z - sin(S.h) * x + cos(S.h) * z];
   const pegangan = (p) => (nama) => { const m = p.barang[nama] ??= BARANG[nama](); if (!m.parent) p.object.add(m); m.visible = true; m.dipakai = true; return m; };
   /** Satu gambar satu orang: animasinya, aktingnya, lalu kesibukannya. */
   function hidupkan(p, dt) {
-    p.t += dt; condongkan(p, 0); pulihkan(p); const g = p.gerak, duduk = p.state !== 'free';
+    if (p.beku !== undefined && p.t > p.n * 1.7 + .4 && S.hasil !== p.beku) return; p.t += dt; condongkan(p, 0); pulihkan(p); const g = p.gerak, duduk = p.state !== 'free';
     if (duduk) p.update(dt); else { const v = p.laju ?? 0; p.move(v ? sin(p.arah) * min(1, v / p.pace.walk) : 0, v ? cos(p.arah) * min(1, v / p.pace.walk) : 0, v > p.pace.walk * 1.2); p.heading += putaran(p.arah - p.heading) * min(1, dt * 6); p.update(dt); }
     const c = cos(p.heading), s = sin(p.heading), q = p.kursi; p.position.set(p.x + (q ? q.x * c + q.z * s : 0), p.y, p.z + (q ? q.z * c - q.x * s : 0));
     for (const m of Object.values(p.barang)) m.dipakai = false; mainkan(p, dt); const badan = duduk && g !== 'catur' && g !== 'termenung' && g !== 'ketik' ? 0 : LEMBUT[g]?.(p.t) ?? BADAN[g] ?? 0; if (badan) condongkan(p, badan);
@@ -133,9 +136,9 @@ export function buatPanggungKejadian({ scene, hero, sumber, putar, bebas, arahka
   function pasang(n, [id, gerak, rasa, a = {}], o) {
     const asal = sumber(id), p = asal && salin(asal); if (!p) return null; const [x, h, z] = a.di ?? o ?? [0, 0, 0], [X, , Z] = di(x, 0, z);
     Object.assign(p, { id, n, gerak, rasa, bawa: a.bawa, lihatKe: a.lihat, x: X, z: Z, y: tinggi(X, Z) + (a.duduk ?? 0), arah: S.h + h, asli: S.h + h, laju: 0, t: n * 1.7, muncul: a.muncul === undefined ? null : [a.muncul].flat() });
-    p.heading = p.arah; const sit = a.duduk !== undefined || o?.[3];
+    p.beku = a.beku; p.gagang = a.gagang?.map((q) => di(...q)); if (a.perak) catPerak(p); p.heading = p.arah; const sit = a.duduk !== undefined || o?.[3];
     if (sit) { p.sit({ position: V(), heading: 0 }); p.heading = 0; for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); p.kursi = p.position.clone(); p.heading = p.arah; if (a.bangku) { const b = isi([K(.36, .05, .34), '#8a5a34', x, .43, z], ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => [K(.04, .41, .04), '#6f4a2c', x + i * .14, .205, z + j * .13])); S.grup.add(b); } } else { p.position.set(0, 0, 0); p.update(0); }
-    rasakan(p, rasa, .8); p.object.visible = false; hidupkan(p, .05); return p;
+    rasakan(p, rasa, .8); p.object.visible = false; hidupkan(p, .05); if (a.beku !== undefined) for (let i = 0; i < 12; i++) hidupkan(p, .05); return p;
   }
   /** Mulai: orang-orangnya disiapkan begitu pemain cukup dekat. */
   function siapkan() { S.siap = true; const o = S.k.orang ?? []; S.orang = S.naskah.orang.map((q, i) => { try { return pasang(i, q, o[i] && [o[i][1], o[i][2], o[i][3] ?? 0, o[i][4] === 10]); } catch (e) { console.warn('pemeran kejadian:', S.k.id, q[0], e); return null; } }).filter(Boolean); }
@@ -153,8 +156,10 @@ export function buatPanggungKejadian({ scene, hero, sumber, putar, bebas, arahka
   const sinar = new THREE.Raycaster(), terhalang = (p, x, z) => { const a = V(p.x, p.y + 1.5 * p.tinggiBadan, p.z), d = V(x, a.y, z).sub(a), n = d.length(); S.grup.updateMatrixWorld(true); sinar.set(a, d.normalize()); sinar.near = .12; sinar.far = n + .25; return sinar.intersectObject(S.grup, true).some(({ object: o }) => o.visible); };
   /** Kamera di depan wajah p, dari sisi yang tidak tertutup orang lain. */
   function dekatWajah(p, jauh = 1.1) {
-    const lain = [...hadir(), ...(S.pemain ? [S.pemain] : [])].filter((q) => q !== p), nilai = (e) => { const c = cos(p.heading), s = sin(p.heading), x = p.x + s * jauh + c * e, z = p.z + c * jauh - s * e; return min(3, ...lain.map((q) => { const dx = x - p.x, dz = z - p.z, k = max(0, min(1, ((q.x - p.x) * dx + (q.z - p.z) * dz) / (dx * dx + dz * dz))); return hypot(q.x - p.x - dx * k, q.z - p.z - dz * k); })) + (bebas(x, z) ? 0 : -2) - (terhalang(p, x, z) ? 2 : 0) - abs(e) * .05; };
-    const e = [.34, -.34, .7, -.7, 1.1, -1.1].reduce((a, b) => (nilai(b) > nilai(a) + .02 ? b : a)), k = abs(e) > .5 ? .92 : 1; return { wajah: [p, [e, .03, jauh], [e * k, .02, jauh * .86]], fov: [36, 33] };
+    // yang badannya tetap ke pekerjaannya menoleh ke pemain, jadi kameranya ikut ke arah toleh
+    const q0 = S.pemain, T = S.hasil !== null && q0 && p !== q0 ? max(-.85, min(.85, putaran(atan2(q0.x - p.x, q0.z - p.z) - p.heading) * .8)) : 0, putar = (e, j) => [e * cos(T) + j * sin(T), j * cos(T) - e * sin(T)];
+    const lain = [...hadir(), ...(S.pemain ? [S.pemain] : [])].filter((q) => q !== p), nilai = (e) => { const c = cos(p.heading + T), s = sin(p.heading + T), x = p.x + s * jauh + c * e, z = p.z + c * jauh - s * e; return min(3, ...lain.map((q) => { const dx = x - p.x, dz = z - p.z, k = max(0, min(1, ((q.x - p.x) * dx + (q.z - p.z) * dz) / (dx * dx + dz * dz))); return hypot(q.x - p.x - dx * k, q.z - p.z - dz * k); })) + (bebas(x, z) ? 0 : -2) - (terhalang(p, x, z) ? 2 : 0) - abs(e) * .05; };
+    const e = [.34, -.34, .7, -.7, 1.1, -1.1].reduce((a, b) => (nilai(b) > nilai(a) + .02 ? b : a)), k = abs(e) > .5 ? .92 : 1; const [x0, z0] = putar(e, jauh), [x1, z1] = putar(e * k, jauh * .86); return { wajah: [p, [x0, .03, z0], [x1, .02, z1]], fov: [36, 33] };
   }
   const lebar = () => max(1.2, ...hadir().map((p) => abs((p.x - S.x) * cos(S.h) - (p.z - S.z) * sin(S.h))), S.pemain ? abs(S.sisiPemain[0]) : 0);
   function luas(geser = 0) {
@@ -172,8 +177,8 @@ export function buatPanggungKejadian({ scene, hero, sumber, putar, bebas, arahka
     hidupkan(p, .05); return p;
   }
   async function mainkanAdegan(daftar) {
-    const tampak = hero.object.visible, pusat = [S.x, 0, S.z]; S.main = true; const tiap = () => { if (S?.pemain) { hero.object.visible = false; S.pemain.object.visible = true; } }; for (const q of daftar) Object.assign(q, { lagu: .4, pusat, tiap }); tiap(); try { await putar(daftar); }
-    finally { if (S) { S.main = false; if (S.pemain) { const p = S.pemain; S.pemain = null; buangTubuh(p); hero.object.visible = tampak; } } }
+    const tampak = hero.object.visible, pusat = [S.x, 0, S.z]; S.main = true; const tiap = () => { if (S?.pemain) { hero.object.visible = false; S.pemain.object.visible = true; } minggir(true); }; for (const q of daftar) Object.assign(q, { lagu: .4, pusat, tiap }); tiap(); try { await putar(daftar); }
+    finally { minggir(false); if (S) { S.main = false; if (S.pemain) { const p = S.pemain; S.pemain = null; buangTubuh(p); hero.object.visible = tampak; } } }
   }
 
   return {
@@ -194,7 +199,7 @@ export function buatPanggungKejadian({ scene, hero, sumber, putar, bebas, arahka
     },
     /** Sesudah memilih: pemain melakukan pilihannya, orangnya menanggapi. */
     async hasil(i) {
-      if (!S) return; S.hasil = i; const o = S.k.pilih[i], a = o.akibat, buruk = a.jejak || a.nama < 0 || a.baik < 0, baik = a.baik > 0 || a.nama > 0 || a.sehat > 0; if (menyetir()) return; const p = masukPemain(false), u = utama(), pergi = (S.naskah.pergi?.[i] ?? []).map((n) => S.orang.find((q) => q.n === n)).filter(Boolean); if (!p) return;
+      if (!S) return; S.hasil = i; const o = S.k.pilih[i], a = o.akibat, buruk = a.jejak || a.nama < 0 || a.baik < 0, baik = a.baik > 0 || a.nama > 0 || a.sehat > 0; const u = utama(); if (menyetir()) { if (u) { rasakan(u, buruk ? 'kecut' : baik ? 'senyum' : u.rasa, .9); await mainkanAdegan([{ ...luas(-.6), lama: 1.8 }, { lama: 1.8, ...dekatWajah(u) }]); } return; } const p = masukPemain(false), pergi = (S.naskah.pergi?.[i] ?? []).map((n) => S.orang.find((q) => q.n === n)).filter(Boolean); if (!p) return;
       p.gerak = gerakPilihan(o.t); p.bawa = p.gerak === 'ulur' ? a.uang < 0 ? 'uang' : 'kertas' : undefined; rasakan(p, buruk ? 'kecut' : baik ? 'senyum' : 'biasa', .9); if (u) { tatap(p, u); for (const q of hadir()) if (!pergi.includes(q)) { rasakan(q, buruk ? 'sedih' : baik ? ['sedih', 'cemas', 'tahan', 'memohon'].includes(q.rasa) ? 'haru' : 'senang' : q.rasa, .9); if (q === u) q.sapa = true; } }
       const jalan = () => { for (const q of pergi) { q.arah = atan2(q.x - p.x, q.z - p.z); const e = sign((q.x - S.x) * cos(S.h) - (q.z - S.z) * sin(S.h)) || 1; q.arah = S.h + e * PI / 2; q.laju = S.naskah.lari ? 3.2 : 1.35; q.pergi = true; q.gerak = 'diam'; if (q.state !== 'free') q.hilang = true; } };
       const daftar = [{ ...luas(-.6), lama: 2.6, saat: [[.9, jalan]] }]; if (u && !pergi.includes(u)) daftar.push({ lama: 1.7, ...dekatWajah(u) }); await mainkanAdegan(daftar); if (S) arahkan(hero.heading);

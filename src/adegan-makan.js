@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { bahanFoto, makeCanvas, texture, FONT } from './bahan.js';
 import { kursiGedung } from './gedung-data.js';
+import { PENJUAL } from './jajanan.js';
+import { GEROBAK } from './keseharian.js';
+import { jalanDi, tinggi as tanah } from './peta.js';
 import { kepala } from './peran.js';
 import { condongkan, genggam, raih } from './people.js';
 
@@ -12,20 +15,25 @@ const TEMPAT_MAKAN = [
   { kursi: kursiGedung('kedai-kopi')[8], lantai: .22, dekat: 9, kertas: true },
   { kursi: kursiGedung('warteg')[6], lantai: .2, dekat: 8, samping: true },
 ];
+/** Jajanan yang dipegang langsung, tanpa sendok: [panjang, tebal, warna]. */
+const GENGGAM = [[/risol|gorengan/i, [.1, .021, '#c98a3a']], [/es lilin/i, [.17, .015, '#e8566a']], [/roti/i, [.12, .03, '#9c6434']]];
+/** Gerobak dan meja jajan: penjual di trotoar yang tidak punya kursi sendiri. */
+const JALANAN = [...PENJUAL.map((p) => [...p.di, ...p.penjual]), [GEROBAK.di[0], GEROBAK.di[2] - .9, GEROBAK.di[0], GEROBAK.di[2]]];
 const KUAH = /bakso|soto|\bmi[e]?\b|kuah|bubur|sop|es (campur|lilin)/i;
 
-export function buatMakan({ L, salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang }) {
+export function buatMakan({ L, kursi, sekitar = () => [], salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang, bebas = () => true }) {
   const putih = () => cat('#f4f1e8', { roughness: .35, side: THREE.DoubleSide }), logam = () => cat('#c9ced2', { roughness: .25, metalness: .8 }), bening = () => cat('#e6f1f2', { roughness: .08, transparent: true, opacity: .2, side: THREE.DoubleSide });
   function gelas(isi) { const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.036, .029, .11, 24, 1, true), bening(), 0, .055, 0); const air = taruh(g, new THREE.CylinderGeometry(.033, .028, .08, 24), cat(isi, { roughness: .15 }), 0, .044, 0); g.userData.air = air; return g; }
   function gelasKertas() { const g = new THREE.Group(); for (const [a, b, t, w, y] of [[.039, .03, .115, '#f7f3ea', .0575], [.0375, .0335, .05, '#8a5a33', .058], [.036, .041, .014, '#2a1d16', .121]]) taruh(g, new THREE.CylinderGeometry(a, b, t, 28), cat(w, { roughness: .6 }), 0, y, 0); return g; }
   function piring() {
-    const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.125, .075, .022, 36), putih(), 0, .011, 0); const nasi = taruh(g, new THREE.SphereGeometry(.07, 24, 12, 0, 7, 0, 1.5), cat('#fffbec'), -.02, .018, 0); nasi.scale.y = .62;
+    const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.125, .075, .022, 36), putih(), 0, .011, 0); const nasi = taruh(g, new THREE.SphereGeometry(.07, 24, 12, 0, 7, 0, 1.5), cat(/nasi goreng/i.test(L().teks) ? '#c98a47' : '#fffbec'), -.02, .018, 0); nasi.scale.y = .62;
     taruh(g, new THREE.SphereGeometry(.036, 18, 10, 0, 7, 0, 1.5), cat('#fff6dd', { roughness: .4 }), .066, .02, .03).scale.y = .4; taruh(g, new THREE.SphereGeometry(.017, 14, 8), cat('#f0a21c', { roughness: .4 }), .066, .032, .03).scale.y = .6; for (const [x, z, r] of [[.05, -.045, .3], [.075, -.02, .9]]) kotak(g, .05, .012, .034, cat('#a4682a'), x, .034, z, r); taruh(g, new THREE.SphereGeometry(.02, 12, 8), cat('#b3261a', { roughness: .3 }), -.01, .026, .078).scale.y = .4; g.userData.nasi = nasi; return g;
   }
   function mangkuk() {
     const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.095, .048, .07, 36, 1, true), cat('#e9efe9', { roughness: .3, side: THREE.DoubleSide }), 0, .037, 0); taruh(g, new THREE.TorusGeometry(.094, .003, 8, 36).rotateX(PI / 2), cat('#c8322a'), 0, .068, 0); const nasi = taruh(g, new THREE.CylinderGeometry(.086, .07, .02, 30), cat('#c98f45', { roughness: .15 }), 0, .048, 0);
     for (const [x, z, r] of [[-.03, .02, .021], [.03, -.012, .024], [.005, .045, .019], [-.012, -.04, .02]]) taruh(g, new THREE.SphereGeometry(r, 16, 12), cat('#9b7760'), x, .055, z); for (let i = 0; i < 9; i++) kotak(g, .012, .003, .006, cat('#4d8a3a'), cos(i * 2.4) * .06, .0595, sin(i * 2.4) * .055, i); g.userData.nasi = nasi; return g;
   }
+  function piringCamil([p, r, w]) { const g = new THREE.Group(); taruh(g, new THREE.CylinderGeometry(.1, .065, .018, 36), putih(), 0, .009, 0); taruh(g, new THREE.CapsuleGeometry(r, p - r * 2, 8, 18).rotateZ(PI / 2), cat(w), .01, .018 + r, .035, .3); kotak(g, .03, .006, .012, cat('#4d8a3a'), -.05, .022, -.03, .8); return g; }
   /**
    * Gelas diangkat dari G ke bibir. Di meja telapaknya di samping gelas; di bibir punggung tangannya ke depan, jadi pergelangannya tetap lurus dengan lengan.
    * G dan p.position di ruang yang sama; mu: letak bibir di ruang orangnya.
@@ -37,10 +45,25 @@ export function buatMakan({ L, salin, letak, duduk, ruang, isiGrup, taruh, kotak
   }
   /** Kursi di tempat makannya sendiri, dan meja di depannya: [tinggi meja dari lantai, jarak tepi mejanya]. null: bukan di tempat yang punya kursi. */
   function diTempat() {
-    const { x, z } = L().asal, W = TEMPAT_MAKAN.find((w) => w.kursi && Math.hypot(w.kursi[0] - x, w.kursi[1] - z) < w.dekat); if (!W) return null;
+    const { x, z } = L().asal, G = diGerobak(x, z, 2.2); if (G) return G; const W = TEMPAT_MAKAN.find((w) => w.kursi && Math.hypot(w.kursi[0] - x, w.kursi[1] - z) < w.dekat); if (!W) return diGerobak(x, z);
     const [a, b, h] = W.kursi, isi = scene.children.filter((o) => o.visible), sinar = new THREE.Raycaster(); let tepi = null, tinggi = 0; sinar.camera = new THREE.PerspectiveCamera(); scene.updateMatrixWorld(true);
     for (let d = .2; d < .75 && tepi === null; d += .04) { sinar.set(V(a + sin(h) * d, W.lantai + 1.02, b + cos(h) * d), V(0, -1, 0)); sinar.far = .42; const k = sinar.intersectObjects(isi, true).find(({ object: o }) => o.visible && !o.isSkinnedMesh && !o.isInstancedMesh && !o.isSprite && !o.isPoints && !o.isLine && o.name !== 'bayangan'); if (k) { tepi = d; tinggi = k.point.y - W.lantai; } }
     return tepi === null ? null : { ...W, tepi: max(.3, min(.5, tepi)), tinggi };
+  }
+  /** Tempat lapang di trotoar dekat gerobaknya, untuk kursi plastik dan meja lipat. Pemain membelakangi gerobak, jadi gerobaknya kelihatan di belakangnya. null: tidak sedang di gerobak. */
+  function diGerobak(x, z, r0 = 3.2) {
+    const g = JALANAN.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a)); if (Math.hypot(g[0] - x, g[1] - z) > r0) return null; let pilih = null, nilai = -1;
+    for (const r of [0, .7, 1.3, 1.9, 2.5]) for (let i = 0; i < (r ? 12 : 1); i++) for (let j = 0; j < 8; j++) {
+      const a = g[0] + cos(i * PI / 6) * r, b = g[1] + sin(i * PI / 6) * r, h = j * PI / 4, di = (d, e = 0) => [a + sin(h) * d + cos(h) * e, b + cos(h) * d - sin(h) * e]; if ([di(-.25), di(0), di(.6, .35), di(.6, -.35), di(.85)].some(([u, v]) => jalanDi(u, v, .1) || !bebas(u, v, .22))) continue;
+      // kameranya di depan serong; makin lega makin baik, makin dekat gerobaknya makin baik
+      const l = V(a, tanah(a, b) + 1, b), lega = max(...[1.2, -1.2].map((e) => { const [u, v] = di(2.1, e), d = V(u, l.y + .5, v).sub(l), n = d.length(); return min(1, pandang(l, d.normalize(), n + .2) / n); })), u0 = g[2] - a, v0 = g[3] - b, belakang = -(u0 * sin(h) + v0 * cos(h)) / Math.hypot(u0, v0, .01), n = lega * 2 - r * .25 + belakang * .8; if (n > nilai) { nilai = n; pilih = [a, b, h]; }
+    }
+    return pilih && nilai > .4 ? { kursi: pilih, lantai: tanah(pilih[0], pilih[1]), tepi: .4, tinggi: .7, lipat: true } : null;
+  }
+  /** Kursi plastik dan meja lipat yang dikeluarkan penjualnya. */
+  function mejaLipat(s) {
+    kursi(s, 0, -.02); kotak(s, .78, .025, .5, cat('#d9dcdc', { roughness: .4, metalness: .3 }), 0, .687, .66); kotak(s, .79, .012, .51, cat('#c8322a'), 0, .674, .66);
+    for (const x of [-.34, .34]) for (const m of [-1, 1]) { const k = taruh(s, new THREE.CylinderGeometry(.011, .011, .77, 10), logam(), x, .335, .66); k.rotation.x = m * .5; }
   }
   /** Isi ruangan warung biasa, untuk makanan yang dibeli di gerobak atau di rumah orang. */
   function perabotWarung(g, kayu) {
@@ -53,11 +76,11 @@ export function buatMakan({ L, salin, letak, duduk, ruang, isiGrup, taruh, kotak
   /** Satu meja warung, jendela, dan papan menu di belakangnya. minum: kopi atau teh, tanpa makanan. */
   function santap(minum) {
     const l = L(), W = diTempat(), [s, g] = W ? [isiGrup()] : ruang(4.6, 4.4, '#cfd9c2', '#b9a58c', 1.25), kayu = bahanFoto('wood', '#a9713f'), teh = /teh/i.test(l.teks) ? '#a4521c' : minum ? '#2b1710' : '#a4521c', es = /^es|es teh/i.test(l.teks);
-    if (W) { s.position.set(W.kursi[0], W.lantai, W.kursi[1]); s.rotation.y = W.kursi[2]; s.updateMatrixWorld(true); } else perabotWarung(g, kayu);
+    if (W) { s.position.set(W.kursi[0], W.lantai, W.kursi[1]); s.rotation.y = W.kursi[2]; s.updateMatrixWorld(true); if (W.lipat) { mejaLipat(s); L().sembunyi.push(...sekitar(W.kursi[0] + sin(W.kursi[2]) * .5, W.kursi[1] + cos(W.kursi[2]) * .5, 1.3)); } } else perabotWarung(g, kayu);
     const p = salin(hero, s), l0 = W ? [] : tamu(1, s), penjual = !W && warga.tini?.clips && Math.hypot(l.asal.x - 2.6, l.asal.z + 4.1) < 4 ? salin(warga.tini, s) : null; if (penjual) letak(penjual, -.95, -1.85, .25); for (const o of l0) duduk(o, 1.0, -.02, 0);
     const Z = W ? 0 : -.02; if (l.kali) duduk(p, 0, Z, 0); else { letak(p, 0, Z + .3, 0); p.sit({ position: V(0, 0, Z), heading: 0 }); }
-    const wadah = minum ? null : KUAH.test(l.teks) ? mangkuk() : piring(), Y = W?.tinggi ?? .76, E = W?.tepi ?? .44, D = [0, Y, E + .12]; if (wadah) { wadah.position.set(...D); s.add(wadah); if (l0.length) { const w = piring(); w.position.set(1.0, .76, .56); g.add(w); } } const cangkir = W?.kertas ? gelasKertas() : gelas(teh), G = minum ? [-.13, Y, E + .12] : [-.24, Y, E + .22]; cangkir.position.set(...G); s.add(cangkir); if (es) for (const a of [0, 2, 4]) kotak(cangkir, .018, .018, .018, bening(), cos(a) * .014, .085, sin(a) * .014, a);
-    const sendok = new THREE.Group(); taruh(sendok, new THREE.SphereGeometry(.019, 16, 10), logam(), 0, 0, 0).scale.set(.8, .28, 1.2); kotak(sendok, .008, .003, .13, logam(), 0, .003, .085); const suapan = taruh(sendok, new THREE.SphereGeometry(.013, 12, 8), cat(KUAH.test(l.teks) ? '#9b7760' : '#fffbec'), 0, .008, 0); if (!minum) s.add(sendok);
+    const camil = minum ? null : GENGGAM.find(([k]) => k.test(l.teks))?.[1], wadah = minum || camil && /es lilin/i.test(l.teks) ? null : camil ? piringCamil(camil) : KUAH.test(l.teks) ? mangkuk() : piring(), Y = W?.tinggi ?? .76, E = W?.tepi ?? .44, D = [0, Y, E + .12]; if (wadah) { wadah.position.set(...D); s.add(wadah); if (l0.length) { const w = piring(); w.position.set(1.0, .76, .56); g.add(w); } } const cangkir = W?.kertas ? gelasKertas() : gelas(teh), G = minum ? [-.13, Y, E + .12] : [-.24, Y, E + .22]; cangkir.position.set(...G); s.add(cangkir); if (es) for (const a of [0, 2, 4]) kotak(cangkir, .018, .018, .018, bening(), cos(a) * .014, .085, sin(a) * .014, a);
+    const sendok = new THREE.Group(); if (camil) taruh(sendok, new THREE.CapsuleGeometry(camil[1], camil[0] - camil[1] * 2, 8, 18).rotateX(PI / 2), cat(camil[2]), 0, 0, camil[0] / 2); const besi = new THREE.Group(); besi.visible = !camil; sendok.add(besi); taruh(besi, new THREE.SphereGeometry(.019, 16, 10), logam(), 0, 0, 0).scale.set(.8, .28, 1.2); kotak(besi, .008, .003, .13, logam(), 0, .003, .085); const suapan = taruh(besi, new THREE.SphereGeometry(.013, 12, 8), cat(KUAH.test(l.teks) ? '#9b7760' : '#fffbec'), 0, .008, 0); if (!minum) s.add(sendok);
     // satu putaran: menyendok, mengangkat, masuk mulut, turun lagi sambil mengunyah
     const LAMA = minum ? 3.4 : 2.3, mulut = V(), T = V(), H = V(), pandangan = V(); let t = l.kali ? .4 : -.5, kunyah = 0;
     l.gerak = (dt) => { condongkan(p, 0); for (const o of [p, penjual, ...l0]) { if (!o) continue; if (o === penjual) o.move(0, 0); o.update(dt); } if (p.state === 'sitting') t += dt; kepala(p, pandangan).add(H.set(0, -.5, .42)); };
@@ -69,7 +92,7 @@ export function buatMakan({ L, salin, letak, duduk, ruang, isiGrup, taruh, kotak
         angkatGelas(p, cangkir, G, mu, u, naik);
       } else {
         const aduk = u < .26 ? sin(u / .26 * PI) : 0, piringnya = lokal([D[0] - .02 + aduk * .03, D[1] + (KUAH.test(l.teks) ? .062 : .05) - aduk * .012, D[2] - .02 + aduk * .03]), ujung = campur(piringnya, mu, naik); ujung[1] += sin(naik * PI) * .015; const arah = campur([-.5, .62, -.45], [-.6, -.5, .62], naik), n = Math.hypot(...arah), a = arah.map((v) => v / n);
-        sendok.position.set(ujung[0] + o.x, ujung[1] + o.y, ujung[2] + o.z); sendok.lookAt(s.localToWorld(T.set(...a).add(sendok.position))); suapan.visible = u > .2 && u < .6; const J = a.map((v, i) => ujung[i] + v * .15);
+        sendok.position.set(ujung[0] + o.x, ujung[1] + o.y, ujung[2] + o.z); sendok.lookAt(s.localToWorld(T.set(...a).add(sendok.position))); suapan.visible = u > .2 && u < .6; const J = a.map((v, i) => ujung[i] + v * (camil ? camil[0] * .85 : .15));
         raih(p, 'Right', [J[0] - .045, J[1] - .005, J[2] - .055 + .03 * naik], [-.9, -.9, -.2]); genggam(p, 'Right', [.62, .1, .75], campur([.45, -.85, -.2], [.55, -.3, -.75], naik), [.95, 1.1, .7, .35], .6);
       }
       raih(p, 'Left', lokal([.17, Y + .025, E - .02]), [.8, -1, -.2]); genggam(p, 'Left', [-.55, 0, .8], [0, -1, 0], [.15, .15, .1, .1], .5);
