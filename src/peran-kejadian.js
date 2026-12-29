@@ -62,6 +62,8 @@ export const PERAN = {
   resep_ucap: { orang: [['bapak-kuli', 'lambai', 'senang']] },
   siomay_sakit: { orang: [['wati', 'sakit', 'tahan'], ['bapak-kuli', 'sakit', 'sedih']] },
   siomay_dituduh: { orang: [['bapak-kuli', 'bicara', 'cemas'], ['raka', 'pinggang', 'marah']] },
+  maling_ronda: { orang: [['bapak-kuli', 'bicara', 'cemas'], ['ibu-belanja', 'pinggang', 'cemas']] },
+  maling_tuduh: { orang: [['pemulung', 'sakit', 'sedih'], ['bapak-kuli', 'pinggang', 'marah']], suara: 1 },
   resep_rawat: { orang: [['bapak-kuli', 'baca', 'sedih', { bawa: 'kertas' }]] },
   amplop_calo: { orang: [['cepat', 'tunjuk', 'kecut']] },
   amplop_rani: { orang: [['rani', 'baca', 'cemas', { bawa: 'kertas' }]] },

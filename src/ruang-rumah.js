@@ -85,8 +85,8 @@ function kosRatna(R) {
   return { ...k, kaca, aset: [['kipas-berdiri', 1.5, 0, .4, .25, .95], ['lidah-mertua', 3.25, 0, 3.75, 0, .8], ['galon-air', 3.28, 0, 1.2, .4, 1]], tabrak: [[0, 1.2, 0, 2.2, .6], [3.0, 3.6, 1.7, 2.9, 2], [1.8, 3, 0, .62, .75], [2.2, 2.6, .78, 1.2, .9], [0, .36, 3.05, 3.85, .7], [3.1, 3.5, 1, 1.4, .6], [1.35, 1.65, .25, .55, 1]] };
 }
 /** Kontrakan Haji Mamat: ruang depan, kamar di tengah, dapur di belakang. */
-function kontrakan(R) {
-  const Z1 = 3.3, Z2 = 6.5, k = kerangka(R, { atas: '#e9efe2', bawah: '#8fb3a0', lantai: '#d8d3c4', sekat: [[Z1, [[2.55, 3.45]]], [Z2, [[2.55, 3.45]]]] }), { g, t } = k, kaca = [jendela(g, 3.79, 1.6, 8.6, -PI / 2, false), jendela(g, .01, 1.62, 1.9, PI / 2, false)];
+function kontrakan(R, cat = {}) {
+  const Z1 = 3.3, Z2 = 6.5, k = kerangka(R, { atas: '#e9efe2', bawah: '#8fb3a0', lantai: '#d8d3c4', ...cat, sekat: [[Z1, [[2.55, 3.45]]], [Z2, [[2.55, 3.45]]]] }), { g, t } = k, kaca = [jendela(g, 3.79, 1.6, 8.6, -PI / 2, false), jendela(g, .01, 1.62, 1.9, PI / 2, false)];
   // dapur
   mejaDapur(t, 1.35, .32, 2.5); kompor(t, .55, .88, .3); rakDapur(t, 1.1, .02, 1.5); gas(t, 2.85, .28); lemariPiring(g, .24, 2.72, PI / 2); const km = t.grup(3.72, 1.9, -PI / 2); km.kotak(.8, 1.98, .05, '#3f7f96', 0, 0, 0, .5); km.kotak(.6, .6, .06, '#4c93ab', 0, 1.1, 0, .5); km.kotak(.6, .6, .06, '#4c93ab', 0, .25, 0, .5); km.bola(.025, '#d8d2c0', .3, 1, .05, .3); km.grup(0, .03, 0, 2.12).kotak(.5, .13, .01, '#ffffff', 0, 0, 0);
   // kamar
@@ -100,8 +100,8 @@ function kontrakan(R) {
 }
 let tikar = null; const motifTikar = () => (tikar ??= motif('#d9c08a', '#a8463a', '#3f7f5c', 'garis'));
 /** Rumah sendiri. Perabotnya dibeli satu per satu; `isi` menyimpan grup dan tabrakannya. */
-function rumahSendiri(R) {
-  const ZT = 3.9, XT = 3.15, k = kerangka(R, { atas: '#f6f1e4', bawah: '#e2cfa6', lantai: '#e9e2d2', lis: '#b98a58', sekat: [[ZT, [[1.75, 2.65], [3.9, 5.4]]]] }), { g, t, dinding } = k, isi = {};
+function rumahSendiri(R, cat = {}) {
+  const ZT = 3.9, XT = 3.15, k = kerangka(R, { atas: '#f6f1e4', bawah: '#e2cfa6', lantai: '#e9e2d2', lis: '#b98a58', ...cat, sekat: [[ZT, [[1.75, 2.65], [3.9, 5.4]]]] }), { g, t, dinding } = k, isi = {};
   const kaca = [jendela(g, 1.55, 1.62, .01, 0, false), jendela(g, 4.4, 1.7, .01, 0, false), jendela(g, .01, 1.62, 6.1, PI / 2, false), jendela(g, R.l - .01, 1.62, 6.5, -PI / 2, false)];
   dinding(t, XT - .05, XT + .05, 0, ZT - .05); mejaDapur(t, 4.55, .32, 2.7, '#e9ece6'); lemari(t, 2.86, 1.35, -PI / 2, { l: 1, warna: '#a9784a' }); kardus(t, 5.5, 7.7);
   const bagian = (id, f, tabrak = []) => { const n = t.grup(0, 0), m = k.dekatSekat[0].grup(0, 0); f(n, m); isi[id] = { grup: n.g, tembok: m.g, tabrak }; };
@@ -114,7 +114,7 @@ function rumahSendiri(R) {
   return { ...k, kaca, isi, aset: [['kasur-busa', .75, 0, 1.15, PI, 1, 'springbed'], ['koper-lawas', 2.2, 0, .45, .3, 1, 'springbed'], ['ac-dinding', 1.2, 2.2, .12, 0, 1, null, 'springbed'], ['galon-air', 3.45, 0, 1.0, .4, 1], ['rice-cooker', 4.35, .88, .3, 0, 1, null, 'dapur'], ['lidah-mertua', 6.2, 0, 7.75, 0, .95, null, 'hias'], ['paku-hias', .4, 0, 7.75, 0, .95, null, 'hias'], ['bougenville', 2.95, 0, 4.25, 0, .7, null, 'hias']],
     tabrak: [[XT - .05, XT + .05, 0, ZT, 2.8], [0, 1.75, ZT - .05, ZT + .05, 2.8], [2.65, 3.9, ZT - .05, ZT + .05, 2.8], [5.4, 6.6, ZT - .05, ZT + .05, 2.8], [3.2, 5.9, 0, .62, .9], [2.6, 3.1, .85, 1.85, 2], [5.2, 6.25, 7.45, 7.95, .7], [3.25, 3.65, .8, 1.2, .6]] };
 }
-const BUAT = { 2: kosRatna, 3: kontrakan, 4: rumahSendiri };
+const BUAT = { 2: kosRatna, 3: kontrakan, 4: rumahSendiri, 5: (R) => rumahSendiri(R, { atas: '#dfe7ea', bawah: '#7f9aa8', lantai: '#d9d2c2', lis: '#6b4a34' }), 6: (R) => kontrakan(R, { atas: '#f1e3cf', bawah: '#b9826a', lantai: '#cfc6b4' }) };
 /** Tabrakan tiap ruangan dihitung tanpa membuat bentuknya, supaya masuk ke daftar kota sejak awal. */
 const SEKAT_LUAR = (R) => [[-.3, 0, -.3, R.d + .3, 2.8], [R.l, R.l + .3, -.3, R.d + .3, 2.8], [-.3, R.l + .3, -.3, 0, 2.8], [-.3, R.l + .3, R.d, R.d + .3, 2.8]];
 
