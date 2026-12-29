@@ -94,7 +94,7 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
     return lewati(S, async () => { await S.siap(); await putar([{ lama: 2.1, hitam: .15, dari: S.di(2.7, -.75, 1.65), ke: S.di(2.5, -.5, 1.6), lihat: S.di(1.0, .95, 1.25), fov: [42, 39], rasa: () => [[aku, 'senyum', 1, null]], tiap(t, dt) { hero.object.visible = false; aku.move(0, 0); aku.update(dt); S.letak(aku, a, ke); }, sesudah(t) { const k = lunak(t, .2, .7) * (1 - lunak(t, 1.5, 1.95)); pose(aku, 'ulur', k); pegangUang(aku, t > .1 && t < 1.35); }, saat: [[1.35, () => play.masuk()]] }]); pegangUang(aku, false); });
   }
   /** Panggung becak c: becak dan abangnya yang utuh, diam di tempat. */
-  function becakDiam(c) { siapkanBecak(); const S = pentas.buka(c); becak.grup.visible = true; ikutBecak(c, 0); const selesai = S.selesai; S.selesai = () => { becak.grup.visible = false; selesai(); }; return S; }
+  function becakDiam(c) { siapkanBecak(); const S = pentas.buka(c), { siap, selesai } = S; ikutBecak(c, 0); S.siap = () => siap().then(() => { becak.grup.visible = true; }); S.selesai = () => { becak.grup.visible = false; selesai(); }; return S; }
   function naikBecak(c) {
     const S = becakDiam(c), aku = S.pemain(), awal = S.di(1.9, 1.6), depan = S.di(.95, .75), ke = c.h - PI * .75; S.letak(aku, awal, ke); aku.update(.05); let dari = null;
     return lewati(S, async () => { await S.siap(); await putar([{ lama: 2.6, hitam: .2, dari: S.di(2.9, 3.0, 1.55), ke: S.di(2.3, 2.9, 1.45), lihat: S.di(.1, .3, .95), fov: [48, 44], rasa: () => [[becak.abang, 'senyum', 1, aku]], tiap(t, dt) {
@@ -133,7 +133,7 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
   }
   async function turun() {
     const { c, jenis } = b, siapa = siapanya(jenis), sampai = b.sampai !== undefined && abs(b.sampai - c.s) < 4, n = jenis === 'becak' ? g().ongkosBecak(sampai ? b.tuju.meter : b.jarak) : ATUR.naikAngkot.ongkos, habis = pergi(c); b.turun = true; c.tumpang = () => 0; const f = di(c);
-    const adegan = async () => { hero.leave(); await (jenis === 'becak' ? turunBecak(c) : turunAngkot(c)); if (!b) return; c.sembunyi = false; becak && (becak.grup.visible = false); const [x, , z] = f(c.w / 2 + 1.1, .4); tempatkan(x, z, c.h - PI / 2); dudukDi(null); };
+    const adegan = async () => { await (jenis === 'becak' ? turunBecak(c) : turunAngkot(c)); hero.leave(); if (!b) return; c.sembunyi = false; becak && (becak.grup.visible = false); const [x, , z] = f(c.w / 2 + 1.1, .4); tempatkan(x, z, c.h - PI / 2); dudukDi(null); };
     const bayar = (lebih) => ({ adegan: () => (jenis === 'becak' ? bayarBecak(c, lebih) : bayarAngkot(c)), baris: [SAAT_BAYAR[lebih ? 'lebih' : jenis]] }), L = ATUR.naikBecak.lebih;
     await ajak({ adegan, baris: [[siapa, jenis === 'becak' ? `${sampai ? `Sudah sampai, Mas. Ini ${b.tuju.nama}.` : 'Berhenti di sini, Mas?'} ${rp(n)} saja.` : `Kiri! Hati-hati. Ongkosnya ${rp(n)}, Mas.`]], pilihan: [
       { t: 'Bayar', harga: n, pokok: true, kegiatan: null, aksi: () => { g().bayarNaik(jenis, n); return bayar(false); } },

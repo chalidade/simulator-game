@@ -5,8 +5,9 @@ import { buatKisah } from './adegan-kisah.js';
 import { bahanFoto, makeCanvas, papanFoto, texture, FONT } from './bahan.js';
 import { Motor } from './motor.js';
 import { buatMakan } from './adegan-makan.js';
+import { buatKerja } from './adegan-kerja.js';
 import { buatPindah } from './adegan-pindah.js';
-import { genggam, pegangPipih, pose } from './people.js';
+import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
 import { salinOrang } from './pentas.js';
 import { tinggi } from './peta.js';
 
@@ -17,12 +18,14 @@ const { sin, cos, PI, min, max, floor, hypot, atan2 } = Math, V = (x = 0, y = 0,
 /** Diperiksa dari atas ke bawah. Yang dibaca tulisan pilihannya. */
 const ATURAN = [
   ['tidur', '^tidur|tetap tidur|lalu tidur|rebahan|istirahat satu jam'],
+  // pekerjaan tangan didahulukan, supaya “melipat cucian” tidak dikira mencuci
+  ['tempel', 'tempel|pasang papan'], ['jemur', 'jemur'], ['lipat', 'melipat|gunting kain'], ['perbaiki', 'perbaiki|betulkan|di bengkel'], ['cukur', 'potong rambut'],
   ['joget', 'joget'], ['kumpul', '^kenalkan|ojol makan di sini'], ['angkat', 'pemulung|botol bekas|yang bisa dijual|kerjakan berdua'], ['parkir', 'jaga parkir'], ['galon', 'galon'], ['cuci', 'cuci'],
   ['layani', 'jaga (toko|warung|stand)|layani|teriak|jualan|mencurangi pembeli|sif |giliran jaga'],
-  ['kantor', 'absen|kerja sampai|wawancara|lembur|kerjakan|kantor'],
+  ['kantor', 'internet|absen|kerja sampai|wawancara|lembur|kerjakan|kantor'],
   ['sapu', 'kerja bakti|sapu|selokan|bereskan|membereskan|bersihkan'],
   ['surat', 'antre|surat|formulir|loket|izin|sanggahan|fotokopi|bantuan (pemerintah|sembako)|iuran|periksa|layanan'],
-  ['tulis', 'mengajar|berhitung|isi(kan)? |catat|tulis|hitung|tempel'],
+  ['tulis', 'mengajar|berhitung|isi(kan)? |catat|tulis|hitung'],
   ['angkat', 'angkut|angkat|karung|borongan|pulung|dagangan|bawakan|barang|kardus|bagi rata|antar gas|gas '],
   ['kumpul', 'protes|bersama|ajak|hadir|ikut berdiri|saksi|bicara|ceritakan|bansos|lapor|katakan'],
   ['jalan', '^antar|mampir|cari|pulang|narik|dorong|edarkan'],
@@ -36,7 +39,7 @@ export function jenisKegiatan(teks = '', { ada, siapa } = {}) {
 }
 /** Kegiatan yang jamnya cuma maju sebentar, tapi memang ada yang dikerjakan. Selain ini tetap percakapan biasa. */
 const PENDEK = [
-  ['mandi', '^mandi'], ['padam', 'karung basah'], ['lari', '^kejar|^ikut lari'], ['angkat', '^bantu angkat|^selamatkan barang|^jual barang'], ['tulis', 'buku tamu|petisi'], ['jalan', '^gendong|^titip ke pos'], ['surat', 'bantuan sembako \\(|^minta obat'],
+  ['tempel', '^tempel(kan)? |^bantu menempel'], ['perbaiki', '^(bantu )?(perbaiki|memperbaiki|betulkan) '], ['mandi', '^mandi'], ['padam', 'karung basah'], ['lari', '^kejar|^ikut lari'], ['angkat', '^bantu angkat|^selamatkan barang|^jual barang'], ['tulis', 'buku tamu|petisi'], ['jalan', '^gendong|^titip ke pos'], ['surat', 'bantuan sembako \\(|^minta obat'],
   ['kopi', '^(kopi|teh|es teh|beli es teh|minta air putih)'], ['makan', '^(bakso|kuah dan mi|es (campur|lilin)|dua risol|mi (rebus|gelas))'],
 ].map(([k, r]) => [k, kata(r)]);
 export const kegiatanPendek = (teks = '') => PENDEK.find(([, r]) => r.test(teks))?.[0] ?? null;
@@ -53,7 +56,7 @@ const langitJam = (j, c) => { j = ((j % 24) + 24) % 24; const i = LANGIT.findInd
 /**
  * @param alat { scene, props, hero, warga, putar(daftar), pandang(a, d, max), jamLihat(menit | null), naikkan(orang, motor), lingkungan() }
  */
-export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar }) {
+export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar, truk }) {
   let L = null; const jarum = document.createElement('b'); jarum.className = 'jam'; jarum.hidden = true; document.querySelector('#adegan').append(jarum);
   const alat = (nama, s = 1) => { const g = new THREE.Group(); for (const { geometry, material } of props[nama] ?? []) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; m.userData.pinjam = true; g.add(m); } g.scale.setScalar(s); return g; };
   /** Salinan orang yang bisa digerakkan sendiri. */
@@ -96,20 +99,6 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
     const g = isiGrup(), F = lapangan(2.2), p = salin(hero, scene), [x, , z] = F.w(.05); duduk(p, x, z, F.D, L.alas); kursi(g, ...bawah(p), L.alas); const gerak = isi?.(p, g) ?? (() => {}); let t = 0;
     L.gerak = (dt) => { t += dt; p.update(dt); }; L.pasca = () => gerak(t);
     return [{ lama: 3, dari: F.w(1.9, 1.35, 1.35), ke: F.w(1.6, 1.05, 1.25), lihat: F.w(.05, 0, .85), fov: [44, 40], rasa: () => [[p, rasa, .8, null]] }, { lama: 2, wajah: [p, [-.34, .02, 1.15], [-.24, .02, .95]], rasa: () => [[p, rasa, 1, null]] }, ...lagi];
-  }
-  function mencuci() {
-    return bersila((p, g) => {
-      const s = sin(p.heading), c = cos(p.heading), x = p.position.x + s * .62, z = p.position.z + c * .62, y = L.alas; taruh(g, new THREE.CylinderGeometry(.27, .2, .3, 28, 1, true), cat('#2f7fb8', { side: THREE.DoubleSide, roughness: .45 }), x, y + .15, z); taruh(g, new THREE.CircleGeometry(.255, 28).rotateX(-PI / 2), cat('#dfeef2', { roughness: .15 }), x, y + .25, z);
-      const busa = Array.from({ length: 16 }, (_, i) => taruh(g, new THREE.SphereGeometry(.025 + (i % 4) * .012, 10, 8), cat('#ffffff', { roughness: .3 }), x + cos(i * 2.4) * (.05 + i * .011), y + .27, z + sin(i * 2.4) * (.05 + i * .011)));
-      for (let i = 0; i < 5; i++) taruh(g, new THREE.CylinderGeometry(.11, .06, .018, 24), cat('#f0ebdc', { roughness: .3 }), x + c * .5, y + .02 + i * .022, z - s * .5);
-      return (t) => { pose(p, 'dorong', .8 + sin(t * 7) * .2); busa.forEach((b, i) => { b.position.y = y + .265 + sin(t * 3 + i) * .008; }); };
-    }, 'tahan');
-  }
-  function menulis() {
-    return bersila((p, g) => {
-      const k = taruh(g, new THREE.PlaneGeometry(.21, .29), cat('#fbfaf4', { side: THREE.DoubleSide }), 0, 0, 0); p.object.add(k); const garis = new THREE.Mesh(new THREE.PlaneGeometry(.15, .2), cat('#7d8798', { side: THREE.DoubleSide, transparent: true, opacity: .5 })); garis.position.z = .002; k.add(garis);
-      return (t) => { pose(p, 'buku'); pose(p, 'ulur', .9 + sin(t * 9) * .05); pegangPipih(p, 'Left', k, .02, .08); garis.scale.y = min(1, .1 + t / 5); };
-    }, 'tahan');
   }
   function menyapu() {
     const g = isiGrup(), F = lapangan(2.6), p = salin(hero, scene), [x, , z] = F.w(.1); letak(p, x, z, F.D, L.alas); const s = new THREE.Group(); taruh(s, new THREE.CylinderGeometry(.013, .013, 1.25, 8), cat('#b98a4e'), 0, .72, 0); taruh(s, new THREE.ConeGeometry(.15, .3, 10), cat('#8a6a35', { roughness: 1 }), 0, .14, 0).scale.z = .4; p.object.add(s);
@@ -203,11 +192,32 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
     return [{ lama: 3, dari: [1.9, 1.75, 2.0], ke: [1.5, 1.6, 1.7], lihat: [-.6, 1.0, -.8], fov: [54, 50] }, { lama: 2.4, wajah: [p, [.34, .03, 1.05], [.24, .02, .86]], rasa: () => [[p, 'tahan', 1, V(-1, 2, -2.4)]] }, { lama: 1.8, dari: [-.2, 1.7, -.5], ke: [-.35, 1.72, -.7], lihat: [-1, 1.85, -2.4], fov: [46, 42] }];
   }
 
+  /** Ruang wawancara: pelamar dan pewawancaranya duduk berhadapan di meja. Dipakai selama percakapannya, lihat `buka`. */
+  function wawancara() {
+    const [s, g] = ruang(4.6, 4.2, '#dbe1e3', '#b9b6ae', 1.15), kayu = bahanFoto('wood', '#b98a5c'), hitam = cat('#22262c', { roughness: .4 }), perak = cat('#aeb6ba', { metalness: .6, roughness: .35 }); kotak(g, 1.7, .045, .8, kayu, 0, .725, 0); for (const x of [-.8, .8]) kotak(g, .05, .7, .7, kayu, x, .35, 0); kotak(g, 1.55, .45, .03, kayu, 0, .48, -.05);
+    const kursiKantor = (p, w, h) => { const [x, z] = bawah(p), k = new THREE.Group(); k.position.set(x, 0, z); k.rotation.y = h; g.add(k); taruh(k, new RoundedBoxGeometry(.5, .08, .48, 4, .03), cat(w), 0, .42, 0); taruh(k, new RoundedBoxGeometry(.48, .56, .07, 4, .03), cat(w), 0, .82, -.26); for (const a of [-.21, .21]) { kotak(k, .03, .42, .03, perak, a, .2, .19); kotak(k, .03, 1.0, .03, perak, a, .5, -.23); } };
+    const p = salin(hero, s), h = salin([warga.pengawas, warga.kantoran, warga.raka, warga.slamet].find((o) => o?.clips) ?? hero, s); duduk(p, 0, .5, PI); kursiKantor(p, '#3f6d8f', PI); duduk(h, 0, -.56, 0); kursiKantor(h, '#22262c', 0);
+    const [c, x] = makeCanvas(256, 72), papanNama = texture(c); x.fillStyle = '#1d3a5c'; x.fillRect(0, 0, 256, 72); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `44px ${FONT}`; x.fillText('HRD', 128, 52); papanNama.needsUpdate = true; const n = new THREE.Mesh(new THREE.PlaneGeometry(.24, .068), new THREE.MeshStandardMaterial({ map: papanNama, roughness: .5 })); kotak(g, .25, .075, .03, hitam, .55, .785, .26); n.position.set(.55, .785, .276); g.add(n);
+    kotak(g, .34, .014, .23, hitam, .5, .755, -.14); const tutup = kotak(g, .34, .22, .012, hitam, .5, .865, -.0); tutup.rotation.x = .2; const cv = kotak(g, .21, .004, .29, cat('#fbfaf4'), 0, .751, -.12); for (let i = 0; i < 7; i++) kotak(g, i ? .15 : .1, .001, .008, cat('#66718a'), i ? 0 : -.025, .7545, -.22 + i * .032); cv.castShadow = false; const gelas = taruh(g, new THREE.CylinderGeometry(.036, .03, .1, 22), cat('#e6f1f4', { transparent: true, opacity: .5, roughness: .08 }), -.42, .8, .12); gelas.castShadow = false;
+    kotak(g, .9, 1.7, .4, cat('#c3cace'), -1.75, .85, -1.85); for (let i = 0; i < 4; i++) kotak(g, .8, .02, .42, cat('#8f989d'), -1.75, .22 + i * .42, -1.84); for (let i = 0; i < 9; i++) kotak(g, .07, .3, .26, cat(['#c8473a', '#3f6d8f', '#e0b23a'][i % 3]), -2.05 + i * .075, 1.86, -1.85); const pot = taruh(g, new THREE.CylinderGeometry(.16, .12, .3, 24), cat('#e9e4d6'), 1.95, .15, -1.75); for (let i = 0; i < 9; i++) { const d = taruh(pot, new THREE.SphereGeometry(.1, 12, 8), cat(i % 2 ? '#4f8a4a' : '#3f7440', { roughness: .7 }), cos(i * 2.4) * .12, .32 + i * .055, sin(i * 2.4) * .12, i); d.scale.set(.5, 1.5, .25); d.rotation.x = .5; }
+    for (const [x, z] of [[1.5, .9], [1.3, -1.2]]) { const l = new THREE.PointLight('#fff4e2', 3.2, 6, 1.4); l.position.set(x, 2.2, z); s.add(l); }
+    const pena = taruh(g, new THREE.CylinderGeometry(.005, .004, .14, 10), cat('#1762a8'), 0, 0, 0); let t = 0;
+    L.gerak = (dt) => { t += dt; for (const o of [p, h]) { condongkan(o, 0); o.update(dt); } };
+    L.pasca = () => {
+      condongkan(h, .1); condongkan(p, .05); const X = .03 + sin(t * 1.3) * .03, o = h.position, q = p.position; pena.position.set(-X - .02, .81, -.17); pena.rotation.set(-.55, 0, .3); raih(h, 'Right', [-X - .055 - o.x, .815 - o.y + sin(t * 15) * .003, -.235 - o.z], [-1, -.3, -.2]); genggam(h, 'Right', [.35, -.35, 1], [.75, -.6, 0], [.75, .9, .5, .45]); raih(h, 'Left', [.2 - o.x, .785 - o.y, -.24 - o.z], [1, -.3, -.2]); genggam(h, 'Left', [-.5, -.1, 1], [0, -1, 0], [.08, .12, .1, .1]);
+      for (const [sisi, a] of [['Right', -1], ['Left', 1]]) { raih(p, sisi, [a * .1, .62 - q.y, .3], [a, -.5, -.3]); genggam(p, sisi, [-a * .35, -.1, 1], [0, -1, 0], [.2, .25, .2, .2]); }
+    };
+    return { kamu: p, lawan: h, luas: { dari: [2.0, 1.55, .75], lihat: [0, .9, -.1], fov: 46 }, dia: { dari: [.62, 1.38, 1.0], lihat: [-.03, 1.0, -.75], fov: 42 }, aku: { dari: [.72, 1.36, -.95], lihat: [-.03, .98, .65], fov: 42 } };
+  }
+  /** Hari kerja: meja sendiri di antara meja teman-temannya. */
+  const diMeja = () => { kantor(); const [a, b] = L.orang; return { kamu: L.orang.at(-1), lawan: a ?? b, luas: { dari: [1.5, 1.6, 2.0], lihat: [0, .85, -.4], fov: 50 }, aku: { dari: [.75, 1.4, 1.35], lihat: [-.03, .92, -.35], fov: 44 } }; };
+  const RUANGAN = { wawancara, kantor: diMeja };
   const karung = () => alat('goods_sack'), dus = () => { const g = new THREE.Group(); kotak(g, .4, .28, .32, cat('#b98a55'), 0, .14, 0); kotak(g, .06, .284, .324, cat('#d8bd8d'), 0, .14, 0); return g; };
   const NASKAH = {
-    tidur, emper, kantor, surat: mengantre, parkir, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, tulis: menulis, cuci: mencuci, lari: mengejar, padam: memadamkan, mandi: memandi, duduk: () => bersila(null, 'biasa'),
+    tidur, emper, kantor, surat: mengantre, parkir, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, lari: mengejar, padam: memadamkan, mandi: memandi, duduk: () => bersila(null, 'biasa'),
     ...buatAkhir({ L: () => L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }),
-    ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu }),
+    ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk }),
+    ...buatKerja({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, bawah, kursi, tamu, hero, warga, scene, props, pandang, bebas }),
     ...buatPindah({ L: () => L, salin, letak, lurus, taruh, kotak, cat, isiGrup, hero, scene }),
     angkat: () => angkut(() => (L.acak % 2 && props.goods_sack?.length ? karung() : dus()), 5),
     ...buatMakan({ L: () => L, kursi, bebas, sekitar, salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang }),
@@ -218,6 +228,21 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
   }
   return {
     get kini() { return L?.jenis ?? null; },
+    /** Ruangan yang terus digambar selama percakapan, menggantikan kota di sekitar pemain. Mengembalikan null kalau tidak bisa. */
+    buka(nama, menit) {
+      if (L || !RUANGAN[nama]) return null; L = { jenis: `ruangan-${nama}`, teks: '', kali: 0, sembunyi: [], menit, orang: [], grup: [], asal: hero.position.clone(), hadap: hero.heading, alas: 0, acak: floor(menit), gerak: null, pasca: null, cahaya: null }; let R; try { R = RUANGAN[nama](); } catch (e) { console.warn('ruangan percakapan:', nama, e); bubarkan(); return null; }
+      const milik = L, dari = V(...R.luas.dari), lihat = V(...R.luas.lihat), A = V(), B = V(); let mau = R.luas, fov = mau.fov, t = 0, tahan = 0;
+      return {
+        nama, get scene() { return milik.latar.scene; }, malam: () => milik.latar.malam,
+        /** Siapa yang bicara: kameranya pindah ke dia, dan mulutnya bergerak. */
+        bicara(id, lama) { R.kamu.talk(0); R.lawan?.talk(0); const aku = id === 'kamu'; if (id !== 'layar') (aku ? R.kamu : R.lawan)?.talk(lama); mau = id === 'layar' ? R.luas : (aku ? R.aku : R.dia) ?? R.luas; tahan = t < .1 ? 1.6 : 0; },
+        update(dt, menitKini, kamera) {
+          if (L !== milik) return; t += dt; L.cahaya?.(menitKini / 60); L.gerak?.(dt); L.pasca?.(); const m = (tahan -= dt) > 0 ? R.luas : mau, k = t < .05 ? 1 : 1 - Math.exp(-3.2 * dt); dari.lerp(A.set(...m.dari), k); lihat.lerp(B.set(...m.lihat), k); fov += (m.fov - fov) * k;
+          kamera.position.copy(dari); kamera.fov = fov * (kamera.aspect < .8 ? 1.35 : 1); kamera.updateProjectionMatrix(); kamera.lookAt(B.copy(lihat).setY(lihat.y - .16)); kamera.updateMatrixWorld();
+        },
+        tutup() { if (L === milik) bubarkan(); },
+      };
+    },
     /** jenis dari jenisKegiatan; dari, ke: menit sejak tengah malam; kali: sudah berapa kali ditonton; tambah: potongan sendiri di akhir. */
     async putar(jenis, { dari, ke: sampai, kali = 0, teks = '' } = {}) {
       if (L || !NASKAH[jenis]) return false; const p = hero.position, tampak = hero.object.visible; let tersembunyi = []; L = { jenis, teks, kali, sembunyi: [], menit: dari, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir', emper };

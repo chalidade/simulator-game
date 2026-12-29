@@ -25,7 +25,7 @@ export function lorong(a, b) { const ax = dekatnya(LX, a[0]), az = dekatnya(LZ, 
  * Misi yang dimainkan di jalan: dikejar polisi, mengejar copet, menyusup dan membawa lari teman.
  * @param alat { adegan(daftar), dodiDiLuar(ya), scene, hero, warga, laga, ramai, hari(), tembok, pandang, ajak, celetuk, kabar, play, spanduk(judul, isi, baik), naik(), turun(), bis(), diMotor(), ruangMarkas, salin(orang), kemeja(ya), gelap(teks, lama, tengah), arahKamera(yaw), pinjam(id, ya), motor(), naikMotor(m), motorBaru(rupa), naikkan(orang, klip), kuntilanak([x, z, arah] | null), pocong() => Object3D, siapkanJumadi(), siapkanPemeran(id) }
  */
-export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, hari, tembok, pandang, ajak, celetuk, kabar, play, spanduk, naik, turun, bis, ruangMarkas, salin, kemeja, gelap, arahKamera, pinjam, motor, naikMotor, motorBaru, naikkan, kuntilanak, pocong, siapkanJumadi, siapkanPemeran }) {
+export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, hari, tembok, pandang, ajak, celetuk, kabar, play, spanduk, naik, turun, bis, ruangMarkas, salin, kemeja, gelap, arahKamera, pinjam, motor, naikMotor, motorBaru, naikkan, kuntilanak, pocong, siapkanJumadi, siapkanPemeran, aturTamu }) {
   let m = null, degup = 0, tik = 0, ditawarkan = null, nanti = null;      // nanti: yang terjadi sesudah percakapan pembuka selesai
   const jarak = (p) => hypot(p.x - hero.position.x, p.z - hero.position.z);
 
@@ -156,7 +156,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     const kamu = (teks, rasa, lalu) => ({ lama: 5, teks, pudar: buka ? 0 : 1, get wajah() { return [hero, [-.36, .02, 1.05], [-.26, .02, .78]]; }, rasa: () => [[hero, rasa, .9, p]], saat: [[2.6, () => { rasakan(hero, lalu); if (!buka) tatap(hero, null); }]], tiap: diam });
     if (buka) g.s.misi.tonton.gun = true;
     return adegan(buka ? [{ lama: 4.6, teks: T[0], hitam: .5, dari: sekitar(p, 3.4, -1.3, 1.25), ke: sekitar(p, 2.3, -.8, 1.3), lihat: muka(p, 1.4), fov: [40, 34], fokus: () => p, rasa: () => [[p, 'senyum', .7, null]], tiap: diam }, kamu(T[1], 'cemas', 'tahan')]
-      : [...nama === 'gun-pegang' ? [{ lama: 2.6, dari: sekitar(p, 1.5, .4, 1.5), ke: sekitar(p, 1.2, .3, 1.5), lihat: muka(p, 1.45), fov: [34, 32], buka: .01, rasa: () => [[p, 'senang', .8, hero]], tiap: diam }] : [], { ...kamu(T[0], nama === 'gun-pegang' ? 'kecut' : 'cemas', 'tahan'), lagu: .6 }]).then(() => sembunyikan('gun'));
+      : [...nama === 'gun-pegang' ? [{ lama: 2.6, dari: sekitar(p, 1.5, .4, 1.5), ke: sekitar(p, 1.2, .3, 1.5), lihat: muka(p, 1.45), fov: [34, 32], buka: .01, rasa: () => [[p, 'senang', .8, hero]], tiap: diam }] : [], { ...kamu(T[0], nama === 'gun-pegang' ? 'kecut' : 'cemas', 'tahan'), lagu: .6 }]).then(() => { sembunyikan('gun'); aturTamu(); });      // yang menunggu di terminal langsung kembali ke tempatnya
   }
 
   // ---- warga dan teman --------------------------------------------------------------------------------------

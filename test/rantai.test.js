@@ -22,6 +22,9 @@ test('tiap mata rantai tersambung, punya pemeran, dan kalimatnya muat di adegan'
     for (const p of k.pilih) { assert.ok(p.sebut && GERAK[gerakPilihan(p.t)], p.t); if (p.ingatan) assert.equal(p.ingatan.teks.length >= 3, true); }
   }
 });
+test('Ucup menggaris di temboknya, bersama teman yang diukur dan pemain yang membantu', () => {
+  const k = RANTAI.find((q) => q.id === 'garis_ucup'), P = PERAN.garis_ucup; assert.ok(k.titik && k.bangun); assert.equal(P.orang[0][1], 'garis'); assert.equal(P.tata[0].kamu[1], 'garis'); for (const [, gerak] of [...P.orang, ...Object.values(P.tata[0])]) assert.ok(GERAK[gerak], gerak);
+});
 test('jawaban di rahasia yang dirujuk rantai benar-benar bisa dipilih', () => {
   const perlu = {}; for (const k of RANTAI) for (const [d, j] of Object.entries(k.sesudah)) if (d.startsWith('rahasia:')) (perlu[d.slice(8)] ??= new Set()), j.forEach((x) => perlu[d.slice(8)].add(x));
   for (const r of RAHASIA) { const ada = new Set(); const n0 = r.node(mulai(), () => {}).pilihan.length; for (let i = 0; i < n0; i++) { const g = mulai(); g.s.rahasia = { kunci: { hari: 1, pilih: 'ambil' } }; r.node(g, (p) => ada.add(p)).pilihan[i].aksi?.(); } for (const x of perlu[r.id] ?? []) assert.ok(ada.has(x), `${r.id}: ${x}`); }

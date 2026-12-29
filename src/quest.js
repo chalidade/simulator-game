@@ -68,5 +68,5 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   return l;
 }
 /** Titik di peta untuk sambungan cerita. */
-export const tempatRantai = (k) => k.di ?? (k.tempat === 'gang' ? [0, -14] : TEMPAT[k.tempat].di);
+export const tempatRantai = (k) => k.di ?? (k.titik ? [k.titik[0], k.titik[1] + 1.2] : k.tempat === 'gang' ? [0, -14] : TEMPAT[k.tempat].di);
 const dekat = (p) => Object.values(TEMPAT).reduce((a, t) => (jarak(t.di, p) < jarak(a.di, p) ? t : a)).nama;

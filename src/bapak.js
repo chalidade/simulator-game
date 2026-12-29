@@ -40,7 +40,7 @@ export const SIMPANG = [
     baris: [['ida', 'Ini barang penghuni lama kamarmu. Kamu boleh ambil satu. Sisanya saya jual ke tukang loak.'], layar('Di dalam kardus ada sepasang sandal, dan kain oranye yang dilipat rapi.')],
     a: ['Ambil sandalnya', 'sandal', [layar('Di dalam sandal itu terselip kuitansi. Penghuni lama sudah membayar sewa untuk bulan berikutnya.'), ['ida', 'Lho, dia sudah bayar bulan depannya? Berarti dia enggak berniat pergi. Saya baru sadar sekarang.']]],
     b: ['Ambil kain oranyenya', 'rompi', [layar('Itu rompi parkir, seperti yang dipakai anak buah Bang Rompal. Di punggungnya ada angka 1.'), ['ida', 'Nomor satu? Berarti dia anak buah pertamanya Rompal. Atau dia cuma menyimpan rompinya. Saya juga enggak tahu.']]] },
-  { id: 'orangnya', hari: [9, 12], jam: [8, 17], di: [-3.6, 3.2], siapa: 'yanto', orang: [['sum', .9, .7, 0]], nama: 'Dua orang yang ingat', tujuan: 'Mbak Sum dan Mas Yanto ingat penghuni lama kamarmu, tapi cerita mereka berbeda. Tanya di pangkalan ojol',
+  { id: 'orangnya', hari: [9, 12], jam: [8, 17], di: [-3.6, 3.2], siapa: 'yanto', orang: [], hadir: { sum: [-2.7, 3.9] }, nama: 'Dua orang yang ingat', tujuan: 'Mbak Sum dan Mas Yanto ingat penghuni lama kamarmu, tapi cerita mereka berbeda. Tanya di pangkalan ojol',
     baris: [['sum', 'Penghuni lama kamarmu? Dia orang paling baik di gang ini.'], ['yanto', 'Kata bapak saya enggak begitu, Mbak. Dia dulu tukang tagih utang.'], layar('Mereka berdua sebentar lagi harus kerja. Kamu cuma sempat mendengar cerita satu orang.')],
     a: ['Dengarkan Mbak Sum', 'surat', [['sum', 'Dulu banyak warga yang enggak bisa menulis. Dia yang menuliskan surat mereka, dan dia enggak mau dibayar.'], ['sum', 'Jadi dia tahu semua rahasia warga, termasuk utangnya. Saya baru berpikir sekarang: buat apa, ya?']]],
     b: ['Dengarkan Mas Yanto', 'ketuk', [['yanto', 'Tiap tanggal 10 bapak saya ditagih utang. Yang menagih penghuni kamar tiga itu. Orangnya sopan, enggak pernah teriak.'], ['yanto', 'Anehnya, tiap habis dia datang, utang bapak saya malah berkurang. Bapak enggak pernah berani tanya kenapa.']]] },
@@ -64,7 +64,7 @@ export const SIMPANG = [
 const simpangTerbuka = (g) => SIMPANG.find((k) => g.s.hari >= k.hari[0] && g.s.hari <= k.hari[1] && g.jam() >= k.jam[0] && g.jam() < k.jam[1] && !J(g)[k.a[1]] && !J(g)[k.b[1]]);
 const simpang = (k) => (g) => ({ baris: k.baris, pilihan: [...[k.a, k.b].map(([t, id, isi]) => ({ t, aksi: () => { temukan(g, id); g.lewat(15); return { baris: [...isi, layar('Kamu sudah memilih satu. Pilihan yang lain tidak bisa dibuka lagi. Temanmu yang main game ini mungkin memilih yang lain.')] }; } })), { t: 'Nanti saja' }] });
 /** Titik jejak yang terbuka hari ini, untuk peta dan penanda di layar. */
-export function titikJejak(g) { const k = simpangTerbuka(g); return k ? [{ id: 'jejak', nama: k.nama, di: k.di, r: 1.7, siapa: k.siapa, orang: k.orang, node: simpang(k), wajib: false, tujuan: k.tujuan }] : []; }
+export function titikJejak(g) { const k = simpangTerbuka(g); return k ? [{ id: 'jejak', nama: k.nama, di: k.di, r: 1.7, siapa: k.siapa, orang: k.orang, hadir: k.hadir, node: simpang(k), wajib: false, tujuan: k.tujuan }] : []; }
 
 // ---- jejak yang datang sendiri, paling banyak satu tiap pagi ------------------------------------------------
 const PAGI = [
