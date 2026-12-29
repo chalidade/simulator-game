@@ -8,7 +8,7 @@ export const MAKAM = {
   nama: 'Jaga malam', jam: [19, 22.6], hari: 5, di: [110.3, -106.7], jauh: 3, upah: 100, jual: 250, percaya: 4,
   // tempat yang diperiksa, lalu tempat pencurinya bekerja
   keliling: [[100, -95.8, 'Periksa sisi barat'], [124, -88.2, 'Periksa sisi timur']], pencuri: [112, -79.35], pandang: 11, dengar: 9,
-  lari: { timur: [[131.5, -80.2], [131.5, -103.9], [113.2, -103.9], [112.6, -108.9], [84, -109.2], [40, -109.2]], barat: [[95.4, -80.2], [95.4, -103.9], [110.8, -103.9], [111.4, -108.9], [84, -109.2], [40, -109.2]] }, batas: 55,
+  lari: { timur: [[131.5, -80.2], [131.5, -103], [112.3, -103], [112.3, -108.9], [84, -109.2], [40, -109.2]], barat: [[95.4, -80.2], [95.4, -103], [111.7, -103], [111.7, -108.9], [84, -109.2], [40, -109.2]] }, batas: 55,
 };
 const layar = (t) => ['layar', t], q = (g) => g.s.misi, catat = (g, hasil) => { q(g).makam = hasil; q(g).hari.makam = g.s.hari; };
 const siapHari = (g) => Math.max(MAKAM.hari, q(g).makamLagi ?? 0);

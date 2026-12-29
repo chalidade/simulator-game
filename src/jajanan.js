@@ -1,5 +1,5 @@
 import { ATUR, rp } from './data.js';
-import { GEDUNG } from './gedung-data.js';
+import { GEDUNG, titikGedung } from './gedung-data.js';
 import { warungTutup } from './nasib-warga.js';
 import { TEMPAT, rute } from './peta.js';
 
@@ -30,8 +30,18 @@ const MENU = {
     { t: 'Mi gelas dan teh', harga: 10, tenaga: 24, porsi: 1, menit: 10, kata: 'Ditunggu tiga menit, habis dalam dua.' },
     { t: 'Teh botol dingin', harga: 5, tenaga: 11, menit: 3, kata: 'Hausmu hilang. Botolnya dikembalikan ke penjualnya.' },
     { t: 'Roti cokelat, dibawa', harga: 6, bawa: 'roti', kata: 'Hampir kedaluwarsa, tapi masih aman diminum.' }] },
+  lele: { siapa: 'lele', nama: 'Pecel lele', jam: [16, 24], sapa: ['Lelenya baru digoreng, Mas. Sambalnya ambil sendiri.', 'Pakai nasi, Mas? Lalapannya gratis.'], isi: [
+    { t: 'Pecel lele dan nasi', harga: 18, tenaga: 42, porsi: 1, menit: 18, kata: 'Lelenya garing dan sambalnya pedas. Kamu kenyang.' },
+    { t: 'Tahu tempe dan nasi', harga: 10, tenaga: 28, porsi: 1, menit: 15, kata: 'Sambalnya sama dengan yang pakai lele. Lumayan mengenyangkan.' }] },
+  sate: { siapa: 'sate', nama: 'Sate Madura', jam: [15, 23.5], sapa: ['Sate ayam, Mas? Sepuluh tusuk pakai lontong.', 'Asapnya memang ke arah pembeli, Mas. Biar lapar.'], isi: [
+    { t: 'Sate ayam dan lontong', harga: 20, tenaga: 44, porsi: 1, menit: 18, kata: 'Bumbu kacangnya banyak. Enak sekali.' },
+    { t: 'Lontong bumbu kacang', harga: 7, tenaga: 18, menit: 8, kata: 'Tidak ada satenya, tapi bumbunya sama.' }] },
+  angkringan: { siapa: 'warkop', nama: 'Angkringan', jam: [16, 24], sapa: ['Monggo, Mas. Nasi bungkusnya masih banyak.', 'Duduk dulu, Mas. Tehnya saya buatkan.'], isi: [
+    { t: 'Dua nasi bungkus kecil', harga: 8, tenaga: 24, porsi: 1, menit: 12, kata: 'Porsinya kecil. Dua bungkus baru terasa.' },
+    { t: 'Teh hangat', harga: 4, tenaga: 11, menit: 8, kata: 'Tehnya manis dan hangat.' }] },
 };
-const ASET = { 'gerobak-bakso': 'bakso', 'gerobak-es': 'es', 'booth-risol': 'risol', 'kios-kopi': 'warkop', 'gerobak-nasi-goreng': 'nasgor' };
+const ASET = { 'tenda-pecel-lele': 'lele', 'gerobak-sate-madura': 'sate', 'angkringan-jogja': 'angkringan', 'warkop-kayu': 'warkop', 'warung-kelontong': 'meja', 'warung-madura': 'meja', 'gerobak-gorengan': 'risol', 'gerobak-bakso-mie': 'bakso', 'gerobak-bakso': 'bakso', 'gerobak-es': 'es', 'booth-risol': 'risol', 'kios-kopi': 'warkop', 'gerobak-nasi-goreng': 'nasgor' };
+const NAMA = { 'warung-kelontong': { nama: 'Warung kelontong', jam: [6, 22] }, 'warung-madura': { nama: 'Warung Madura', jam: [0, 24] }, 'gerobak-gorengan': { nama: 'Gorengan' } };
 const NASGOR_GANG = [16.4, 14.4];      // yang ini punya percakapannya sendiri di keseharian.js
 
 /** Meja kecil di trotoar: [x, z, arah hadap]. */
@@ -42,12 +52,14 @@ const depan = (x, z, h, d) => [x + Math.sin(h) * d, z + Math.cos(h) * d];
 
 /** Tempat pemain bisa membeli: { id, jenis, nama, di, penjual: [x, z, arah], jam }. */
 export const PENJUAL = [
-  ...GEDUNG.filter((g) => ASET[g.nama] && !(g.x === NASGOR_GANG[0] && g.z === NASGOR_GANG[1])).map((g) => ({ ...MENU[ASET[g.nama]], jenis: ASET[g.nama], di: depan(g.x, g.z, g.putar, 1.7), penjual: [...depan(g.x, g.z, g.putar, { 'kios-kopi': .2, 'booth-risol': -.35 }[g.nama] ?? -.8), g.putar] })),
+  ...[...GEDUNG].sort((a, b) => !!a.teduh - !!b.teduh).filter((g) => ASET[g.nama] && !(g.x === NASGOR_GANG[0] && g.z === NASGOR_GANG[1])).map((g) => ({ ...MENU[ASET[g.nama]], jenis: ASET[g.nama], ...NAMA[g.nama], di: depan(g.x, g.z, g.putar, { 'tenda-pecel-lele': 2.3, 'warkop-kayu': 2.1, 'warung-kelontong': 2.7, 'warung-madura': 2.7 }[g.nama] ?? 1.7), penjual: [...depan(g.x, g.z, g.putar, { 'kios-kopi': .2, 'booth-risol': -.35, 'tenda-pecel-lele': -.3, 'warkop-kayu': .1, 'warung-kelontong': -.2, 'warung-madura': .3, 'angkringan-jogja': -.65 }[g.nama] ?? -.8), g.putar] })),
   ...MEJA_JAJAN.map(([x, z, h]) => ({ ...MENU.meja, jenis: 'meja', di: depan(x, z, h, .9), penjual: [...depan(x, z, h + T, 1.05), h] })),
 ].map((p, id) => ({ id, ...p }));
 export const ECERAN = MEJA_BENSIN.map(([x, z, h], id) => ({ id, nama: 'Bensin eceran', di: depan(x, z, h, 1), penjual: [...depan(x, z, h + T, 1.05), h] }));
+/** Yang bekerja di tempat jasa: tukang cukur, tukang kunci, tambal ban, dan cuci motor. Letaknya di denah aset. */
+export const TUKANG = [['barbershop', -.3, -.2, [9, 21]], ['kios-duplikat-kunci', .75, .3, [8, 20]], ['tambal-ban-pohon', -.25, 1, [6, 22]], ['cuci-motor-steam', -.5, 1, [8, 18]], ['pangkas-rambut-pohon', -.2, -.4, [8, 17]]].map(([nama, a, v, jam]) => ({ jam: [jam], di: [[...titikGedung(nama, a, v), GEDUNG.find((g) => g.nama === nama).putar, 8]] }));
 /** Penjualnya berdiri di sini, dalam bentuk yang dipakai BERDIAM di ramai.js. */
-export const BAKUL = [...PENJUAL.map((p) => ({ jam: [p.jam], di: [[...p.penjual, 8]] })), ...ECERAN.map((p) => ({ jam: [[0, 24]], di: [[...p.penjual, 8]] }))];
+export const BAKUL = [...TUKANG, ...PENJUAL.map((p) => ({ jam: [p.jam], di: [[...p.penjual, 8]] })), ...ECERAN.map((p) => ({ jam: [[0, 24]], di: [[...p.penjual, 8]] }))];
 
 const buka = (jam, [a, b]) => jam >= a && jam < b;
 /** Semua tempat makan yang sedang buka, termasuk yang punya percakapan sendiri. */

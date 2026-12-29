@@ -11,7 +11,8 @@ import { LAPAK_PASAR } from './usaha-besar.js';
 import { dandani } from './muka-rumah.js';
 import { pilihDeret } from './deret-data.js';
 import { MEJA_BENSIN, MEJA_JAJAN } from './jajanan.js';
-import { GEDUNG, TEMBOK, kotakGedung, titikGedung } from './gedung-data.js';
+import { HP } from './perangkat.js';
+import { AC_DALAM, DI_TEMBOK, GEDUNG, PRINTILAN, TEMBOK, kotakGedung, titikGedung } from './gedung-data.js';
 import { ANGKER, diRumah } from './angker-data.js';
 import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
 
@@ -37,7 +38,7 @@ function pelana(w, d, t) {
 const MEJA_LAMA = [[23.2, 14.1], [31.4, 14.1], [23.2, 17.4], [31.6, 17.4], [31.6, 20.6]];
 
 export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }) {
-  const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), kotakLama = new Builder(), cadangan = new THREE.Group(), kotakDeret = new Builder({ kosong: adaDeret }), deretLama = new THREE.Group(), deretBaru = [], kotakTanam = new Builder(), tanamLama = new THREE.Group(), tiangDi = []; let alih = false, tanam = false;      // rumah kotak yang digantikan bangunan dari aset, lihat gedung.js
+  const kepala = new Builder({ ringan: true, dari: inti }), bagian = new Map(), kotakLama = new Builder(), cadangan = new THREE.Group(), kotakDeret = new Builder({ kosong: adaDeret }), deretLama = new THREE.Group(), deretBaru = [], kotakTanam = new Builder(), tanamLama = new THREE.Group(), tiangDi = [], benda = [], makamLama = new Builder(), makamGrup = new THREE.Group(); let alih = false, tanam = false;      // rumah kotak yang digantikan bangunan dari aset, lihat gedung.js
   const ini = (x, z) => { if (alih) return alih === 'deret' ? kotakDeret : kotakLama; if (tanam) return kotakTanam; const k = `${Math.floor(x / PETAK)},${Math.floor(z / PETAK)}`; if (!bagian.has(k)) bagian.set(k, new Builder()); return bagian.get(k); };
   const box = (k, c, x0, x1, y0, y1, z0, z1) => ini((x0 + x1) / 2, (z0 + z1) / 2).box(k, c, Math.min(x0, x1), Math.max(x0, x1), y0, y1, Math.min(z0, z1), Math.max(z0, z1));
   const add = (geo, k, c, x, y, z, rx, ry, rz) => ini(x, z).add(geo, k, c, x, y, z, rx, ry, rz);
@@ -239,9 +240,12 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     box('plain', '#a8283a', -96.4, -96.1, 0, 1.9, -117, -116.8);
   }
   { // pemakaman
-    const [x0, x1, z0, z1] = L('makam'); T.box('rumput', '#6f8550', x0, x1, -.1, .003, z0 + 1.5, z1); for (const [a, b, c, d] of [[x0, 109, -105.4, -105.2], [115, x1, -105.4, -105.2], [x0, x0 + .2, -105.4, z1], [x1 - .2, x1, -105.4, z1], [x0, x1, z1 - .2, z1]]) { box('plaster', '#dcd6c8', a, b, 0, 1.3, c, d); block(a, b, c, d, 1.3); }
-    for (let r = 0; r < 6; r++) for (let k = 0; k < 13; k++) { if (rnd() < .16 || Math.abs(x0 + 3 + k * 3 - 112) < 1.6) continue; const x = x0 + 3 + k * 3 + rnd(-.2, .2), z = -101.5 + r * 3.8; box('tile', pick(['#c9c4b8', '#9fb3ad', '#b5b0a5']), x - .45, x + .45, 0, .3, z - .95, z + .95); box('tile', '#ddd9cf', x - .3, x + .3, .3, .85, z - .95, z - .83); block(x - .45, x + .45, z - .95, z + .95, .9); }
-    for (const x of [109, 115]) { box('plaster', '#dcd6c8', x - .3, x + .3, 0, 3.4, -105.6, -105); block(x - .3, x + .3, -105.6, -105); } sign(6.4, .8, 112, 3.5, -105.7, Math.PI, (g, w, h) => tulis(g, w, h, '#3d4a3a', '#efe9d8', 'TPU KAPUK DAMAI')); mangga.push([98, 0, -100, 0, 1], [129, 0, -84, 2, 1.1], [100, 0, -82, 1, .9]);
+    const [x0, x1, z0, z1] = L('makam'); T.box('rumput', '#6f8550', x0, x1, -.1, .003, z0 + 1.5, z1); for (const [a, b, c, d] of [[x0, 107.9, -105.4, -105.2], [116.1, x1, -105.4, -105.2], [x0, x0 + .2, -105.4, z1], [x1 - .2, x1, -105.4, z1], [x0, x1, z1 - .2, z1]]) { box('plaster', '#dcd6c8', a, b, 0, 1.3, c, d); block(a, b, c, d, 1.3); }
+    for (let r = 0; r < 6; r++) for (let k = 0; k < 13; k++) { if (rnd() < .16 || Math.abs(x0 + 3 + k * 3 - 112) < 1.6) continue; const x = x0 + 3 + k * 3 + rnd(-.2, .2), z = -101.5 + r * 3.8; makamLama.box('tile', pick(['#c9c4b8', '#9fb3ad', '#b5b0a5']), x - .45, x + .45, 0, .3, z - .95, z + .95); makamLama.box('tile', '#ddd9cf', x - .3, x + .3, .3, .85, z - .95, z - .83);
+      const besar = r === 1 && k === 11 ? ['makam-cungkup', 1.25, 1.7] : r === 3 && k === 3 ? ['makam-beratap', 1.12, 1.42] : null, [nama, s] = besar ?? [['nisan-kayu', .92], ['kijing-semen', .95], ['kijing-putih', .95], ['makam-klasik', .76]][(r * 7 + k * 5 + (k >> 2)) % 9 % 4]; benda.push([nama, [x, 0, z, besar ? 0 : Math.sin(r * 5 + k * 3) * .05, besar ? 1 : s], HP ? 40 : 60]);
+      const [a, b] = besar ? besar.slice(1) : [.45, .95]; block(x - a, x + a, z - b, z + b, besar ? 2.4 : .6); }
+    for (const [x, z, h, s] of [[104.5, -93.9, 1, 1.1], [119.5, -90.1, 2.4, 1.25], [98.5, -86.3, 4, 1], [122.5, -101.5, 5.1, 1.15]]) { benda.push(['pohon-kamboja', [x, 0, z, h, s], 70]); block(x - .12, x + .12, z - .12, z + .12, 2); }
+    sign(2.6, .42, 112, 2.95, -105.62, Math.PI, (g, w, h) => tulis(g, w, h, '#3d4a3a', '#efe9d8', 'TPU KAPUK DAMAI')); mangga.push([98, 0, -100, 0, 1], [129, 0, -84, 2, 1.1], [100, 0, -82, 1, .9]);
   }
   { // rumah kosong di ujung Jalan Tikus: tembok, gerbang, dan sisa halaman di sekeliling rumahnya
     const [x0, x1, z0, z1] = ANGKER.lahan, [a, b] = ANGKER.gerbang, t = .15; T.box('rumput', '#5f6e44', x0, x1, -.1, .003, z0, z1);
@@ -289,11 +293,14 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
   const tapak = GEDUNG.filter((g) => g.ganti).map((g) => g.ganti), tercabut = ([x, , z]) => tapak.some(([a, b, c, d]) => x > a - .4 && x < b + .4 && z > c && z < d);
   { const cabut = [...pisang, ...kelapa].filter(tercabut), sisa = solid.filter((o) => !usang.has(o) && !o.lama && !cabut.some(([x, , z]) => Math.abs(o.x0 + .2 - x) < .01 && Math.abs(o.z0 + .2 - z) < .01)); solid.splice(0, solid.length, ...sisa); }
   for (const [x, z, h] of [...MEJA_BENSIN, ...MEJA_JAJAN]) { const melintang = Math.abs(Math.sin(h)) > .5, a = melintang ? .27 : .62, b = melintang ? .62 : .27; block(x - a, x + a, z - b, z + b, 1); }
+  for (const [nama, l] of Object.entries(DI_TEMBOK)) l.forEach(([x, z, s], i) => benda.push([nama, [x, nama === 'blower-ac' ? 2.55 + (i % 3) * .12 : 2.2, z, -s * Math.PI / 2, .85], 26]));
+  for (const [x, y, z, h] of AC_DALAM) benda.push(['ac-dinding', [x, y, z, h, 1], 16]);
+  for (const [nama, x, z, putar, a, b, h, jarak = 30] of PRINTILAN) { benda.push([nama, [x, 0, z, putar, 1], jarak]); if (h) block(x - a, x + a, z - b, z + b, h); }
   for (const g of GEDUNG) for (const o of kotakGedung(g)) block(o.x0, o.x1, o.z0, o.z1, o.h); for (const [x0, x1, z0, z1, h, warna] of TEMBOK) { box('plaster', warna, x0, x1, 0, h, z0, z1); if (Math.min(x1 - x0, z1 - z0) > 1) box('zinc', '#8f8a80', x0, x1, h, h + .08, z0, z1); block(x0, x1, z0, z1, h); }
   for (const [x, , z, , s = 1] of mangga) block(x - .25 * s, x + .25 * s, z - .25 * s, z + .25 * s, 3);
   const pisangJadi = pisang.filter((p) => !tercabut(p)); const pisangLama = new THREE.Group(); place(pisangLama, props.banana_plant, pisangJadi); scene.add(pisangLama); sebar(props.coconut_palm, kelapa.filter((p) => !tercabut(p))); place(tanamLama, props.mango_tree, mangga);
   // pohon peneduh di antara tiang listrik, dipangkas ramping supaya tidak menyapu atap bis
-  const peneduh = [], jauhDari = (x, z, l, r) => l.every(([a, b]) => Math.hypot(a - x, b - z) > r), ramai = [...Object.values(TEMPAT).map((t) => t.di), ...BIS.flatMap((b) => b.halte.map((h) => h[1])), ...GEDUNG.map((g) => [g.x, g.z])];
+  const peneduh = [], jauhDari = (x, z, l, r) => l.every(([a, b]) => Math.hypot(a - x, b - z) > r), ramai = [...Object.values(TEMPAT).map((t) => t.di), ...BIS.flatMap((b) => b.halte.map((h) => h[1])), ...GEDUNG.filter((g) => !g.teduh).map((g) => [g.x, g.z])];
   const tanamPeneduh = (x, z) => { if (!kosong(x, z, .7) || !jauhDari(x, z, ramai, 7) || !jauhDari(x, z, motor.map((m) => [m[0], m[2]]), 1.6) || Object.values(TEMPAT).some((t) => t.lahan && x > t.lahan[0] && x < t.lahan[1] && Math.min(Math.abs(z - t.lahan[2]), Math.abs(z - t.lahan[3])) < 3)) return; const k = peneduh.length; peneduh.push([x, 0, z, k * 2.4, .62 + (k % 3) * .05, 1.04 + (k % 4) * .06]); block(x - .15, x + .15, z - .15, z + .15, 3); box('ground', '#6b5a44', x - .42, x + .42, .001, .02, z - .42, z + .42); for (const [a, b, c, d] of [[-.46, .46, -.46, -.4], [-.46, .46, .4, .46], [-.46, -.4, -.4, .4], [.4, .46, -.4, .4]]) box('plain', '#a49c8e', x + a, x + b, 0, .07, z + c, z + d); };
   for (const d of DATAR.slice(1)) for (let x = X0 + 21.5; x < X1; x += 25) if (!simpang(TEGAK, x)) tanamPeneduh(x, d.p + d.l / 2 + .55);
   for (const t of TEGAK) for (let z = -85.5; z < 80; z += 25) if (!simpang(DATAR, z)) tanamPeneduh(t.p - t.l / 2 - .55, z);
@@ -310,10 +317,10 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     for (const [x, y, z, putar, w, n, t = .66] of papan) { const k = `${Math.floor(x / 90)},${Math.floor(z / 90)}`, geo = new THREE.PlaneGeometry(w, t), uv = geo.attributes.uv, u = (n % 2) / 2, v = 1 - (Math.floor(n / 2) + 1) / 12; for (let i = 0; i < 4; i++) uv.setXY(i, u + uv.getX(i) / 2, v + uv.getY(i) / 12); geo.rotateY(putar).translate(x, y, z); if (!per.has(k)) per.set(k, []); per.get(k).push(geo); }
     for (const l of per.values()) { const m = new THREE.Mesh(gabung(l), bahan); m.receiveShadow = true; scene.add(m); } }
 
-  kepala.finish(scene); for (const b of bagian.values()) b.finish(scene, kepala); kotakLama.finish(cadangan, kepala); scene.add(cadangan); kotakDeret.finish(deretLama, kepala); scene.add(deretLama); kotakTanam.finish(tanamLama, kepala); scene.add(tanamLama);
+  makamLama.finish(makamGrup, kepala); scene.add(makamGrup); kepala.finish(scene); for (const b of bagian.values()) b.finish(scene, kepala); kotakLama.finish(cadangan, kepala); scene.add(cadangan); kotakDeret.finish(deretLama, kepala); scene.add(deretLama); kotakTanam.finish(tanamLama, kepala); scene.add(tanamLama);
   // lingkaran cahaya di bawah lampu jalan, murah karena hanya gambar
   const [c, g] = makeCanvas(64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
   const sinar = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), cahaya.length), M = new THREE.Matrix4();
   cahaya.forEach(([x, z], i) => sinar.setMatrixAt(i, M.makeTranslation(x, .02, z))); sinar.visible = false; scene.add(sinar);
-  return { cadangan, deret: { letak: deretBaru, lama: deretLama }, tanaman: { mangga: [...mangga, ...peneduh], pisang: pisangJadi, benda: [], susulLama: [pisangLama], tiang: tiangDi, pot: pot.filter((p) => !potLama.has(p)), lama: [tanamLama] }, parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; kepala.material('jendela').emissiveIntensity = n * .9; kepala.material('isi').emissiveIntensity = .3 + n * .5; kepala.material('lampuToko').emissiveIntensity = .5 + n * 1.3; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
+  return { cadangan, deret: { letak: deretBaru, lama: deretLama }, tanaman: { mangga: [...mangga, ...peneduh], pisang: pisangJadi, benda, susulLama: [pisangLama, makamGrup], tiang: tiangDi, pot: pot.filter((p) => !potLama.has(p)), lama: [tanamLama] }, parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; kepala.material('jendela').emissiveIntensity = n * .9; kepala.material('isi').emissiveIntensity = .3 + n * .5; kepala.material('lampuToko').emissiveIntensity = .5 + n * 1.3; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
 }
