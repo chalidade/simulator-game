@@ -34,6 +34,7 @@ export const play = {
   ketuk: () => { for (let i = 0; i < 3; i++) setTimeout(() => hit(320, 1.2, .09), i * 140); },
   langkah: (lari) => hit(lari ? 520 : 420, lari ? .5 : .3, .06),
   jepret: () => { hit(2600, .8, .03); setTimeout(() => hit(1700, .7, .05), 70); },
+  ponsel: () => { for (let i = 0; i < 2; i++) setTimeout(() => { tone(148, 0, .42, .12, 'square'); tone(74, 0, .42, .1, 'sawtooth'); }, i * 700); },
   kabar: () => tone(660, 0, .18, .08, 'sine'),
   klakson: () => { tone(440, 0, .22, .12, 'square'); tone(554, 0, .22, .1, 'square'); },
   bentur: () => { hit(180, 1.6, .16); hit(900, .5, .08); },

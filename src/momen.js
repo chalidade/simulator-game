@@ -43,6 +43,7 @@ export const cariMomen = (id) => MOMEN.find((m) => m.id === id);
 const bahan = new Map(), KUBUS = new THREE.BoxGeometry(1, 1, 1), BOLA = new THREE.SphereGeometry(1, 20, 14), TABUNG = new THREE.CylinderGeometry(1, 1, 1, 18);
 const cat = (c, isi) => { const k = c + (isi ? JSON.stringify(isi) : ''); if (!bahan.has(k)) bahan.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...isi })); return bahan.get(k); };
 /** Alat menggambar di dalam satu grup. Ukuran dalam meter. */
+let asapHalus = null;
 export function alatBentuk(grup, { props, cetakan }) {
   const pasang = (g, m, x, y, z, a, b, c, r = [0, 0, 0]) => { const o = new THREE.Mesh(g, typeof m === 'string' ? cat(m) : m); o.position.set(x, y, z); o.scale.set(a, b, c); o.rotation.set(...r); o.castShadow = o.receiveShadow = true; grup.add(o); return o; };
   return {
@@ -50,6 +51,8 @@ export function alatBentuk(grup, { props, cetakan }) {
     /** Papan bertulisan. lukis(g, w, h); menyala: tetap terang waktu malam. */
     papan(l, t, x, y, z, ry, lukis, menyala = 0) { const [c, g] = makeCanvas(Math.round(l * 300), Math.round(t * 300)); g.textAlign = 'center'; g.textBaseline = 'middle'; lukis(g, c.width, c.height); const map = texture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(l, t), new THREE.MeshStandardMaterial({ map, roughness: .85, side: THREE.DoubleSide, ...(menyala ? { emissive: '#ffffff', emissiveMap: map, emissiveIntensity: menyala } : {}) })); m.position.set(x, y, z); m.rotation.y = ry; grup.add(m); return m; },
     model(nama, x, y, z, ry) { for (const { geometry, material } of props[nama]) { const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; grup.add(m); } },
+    /** Segumpal asap lembut; adegan-kejadian.js yang menaikkannya. */
+    asap(x, y, z, s) { if (!asapHalus) { const [c, g] = makeCanvas(64, 64), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(92,88,86,.75)'); r.addColorStop(.5, 'rgba(92,88,86,.35)'); r.addColorStop(1, 'rgba(92,88,86,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); asapHalus = new THREE.SpriteMaterial({ map: texture(c), depthWrite: false, transparent: true }); } const o = new THREE.Sprite(asapHalus); o.position.set(x, y, z); o.scale.setScalar(s); o.name = 'asap'; o.raycast = () => {}; grup.add(o); return o; },
     orang(bentuk, x, y, z, ry) { const m = new THREE.Mesh(bentuk, cetakan.kulit ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; grup.add(m); return m; }, cetakan, props,
   };
 }

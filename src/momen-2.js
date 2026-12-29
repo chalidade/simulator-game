@@ -23,7 +23,7 @@ export const MOMEN_LANJUTAN = [
     orang: [['cepat', 0, Math.PI / 2, .3, 2], ['hansip', -2.95, Math.PI / 2, .3, 6], [0, .75, 1.35, 1.35, 3], [3, -.5, 1.4, 1.5, 7]], buka: 'Petugas mengejar tukang bakso. Dua-duanya mendorong gerobak. Pembelinya ikut lari membawa mangkuk.', bangun: kejarGerobak, pilih: [
       { t: 'Ikut lari, sekalian pesan', akibat: { uang: -12, makan: 35, lelah: 6, menit: 15 }, jawab: 'Pedas enggak? Kuahnya jangan tumpah, tikungan!', sebut: 'Kamu makan bakso dengan kecepatan empat kilometer per jam.' },
       { t: 'Tunjuk arah yang salah', akibat: { nama: 1, menit: 3 }, jawab: '(petugasnya belok kiri dengan gerobaknya, butuh dua menit) Makasih, Bang!', sebut: 'Seorang tukang bakso menyebut namamu di pangkalan.' }] },
-  { id: 'baliho', nama: 'Baliho roboh', langka: 'langka', luas: 2.8, tempat: 'Jalan Raya', jam: [12, 18], siapa: 'warga', takarir: 'Mereka benar-benar hadir.', foto: [.7, 1.7, 7.2, 0, 1.3, 0, 52],
+  { id: 'baliho', nama: 'Baliho roboh', halang: [[0, 0, 2.4]], langka: 'langka', luas: 2.8, tempat: 'Jalan Raya', jam: [12, 18], siapa: 'warga', takarir: 'Mereka benar-benar hadir.', foto: [.7, 1.7, 7.2, 0, 1.3, 0, 52],
     orang: [[2, -1.75, 2.6, 1.3, BERDIRI], [0, 1.75, -2.5, 1.5, MEMOTRET]], buka: 'Baliho bibir tersenyum roboh menimpa pos polisi. Posnya kosong, seperti biasa. Tulisannya masih terbaca.', bangun: baliho, pilih: [
       { t: 'Bantu angkat', akibat: { lelah: 12, nama: 1, menit: 15 }, jawab: 'Satu, dua, tiga! (balihonya berdiri, senyumnya miring) Nah. Begitu lebih jujur.', sebut: 'Senyum di baliho Jalan Raya sekarang miring.' },
       { t: 'Berteduh di bawahnya', akibat: { menit: 10 }, jawab: 'Adem, ya. Baru sekali ini baliho itu ada gunanya.' }] },
@@ -75,7 +75,6 @@ function silver(a) {
 function kejarGerobak(a) {
   a.model('bakso_cart_printed', 1.15, 0, .3, 0); const x = -1.75, z = .3; a.kotak('#5a6b34', x, .6, z, 1.3, .7, .7); a.kotak('#d9dbdc', x, .97, z, 1.36, .05, .76); for (const e of [-.42, .42]) a.tabung('#22242a', x + e, .22, z + .38, .22, .06, [Math.PI / 2, 0, 0]); for (const e of [-.55, .55]) a.kotak('#8a6240', x + e, 1.4, z, .04, .85, .04); a.papan(1.24, .42, x, .62, z + .36, 0, lukisBaris('#f7f7f2', [['PENERTIBAN', .5, '#1b1b2a'], ['mohon jangan terlalu cepat', .26, '#1b1b2a']]));
   a.papan(1.9, .6, x + .05, 2.05, z, 0, lukisBaris('#a81d30', [['DILARANG BERJUALAN', .42, '#ffffff'], ['SAMBIL DIKEJAR', .42, '#ffc914']]), .15); a.kotak('#1b1b2a', x + .05, 2.05, z - .03, 1.96, .66, .04); a.bola(a.cat('#ff3a2a', { emissive: '#ff3a2a', emissiveIntensity: 1.2 }), x, 1.05, z, .09);
-  for (const [px, pz] of [[1.02, 1.42], [-.22, 1.56]]) { a.bola('#f4f7f8', px, 1.12, pz, .12, .07, .12); a.bola('#a8713c', px, 1.17, pz, .05); a.bola('#a8713c', px + .05, 1.18, pz + .02, .04); } for (const [px, py] of [[.55, 1.3], [.4, 1.5], [-.7, 1.4]]) a.bola('#a8713c', px, py, 1.5, .045);
 }
 function baliho(a) {
   const g = new THREE.Group(); g.rotation.z = -.07; a.grup.add(g); const b = alatBentuk(g, {}); b.kotak('#f4f4f1', 0, .8, -.6, 1.9, 1.6, 1.5); b.kotak('#1d4f86', 0, .35, .16, 1.92, .5, .03); b.kotak('#5f7f8c', -.35, 1.08, .16, .8, .6, .03); b.papan(1.5, .26, 0, .36, .185, 0, lukisBaris('#1d4f86', [['POS POLISI', .7, '#ffffff']])); b.kotak('#22242a', .58, .85, .17, .45, 1.2, .02);

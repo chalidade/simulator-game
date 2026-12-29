@@ -179,6 +179,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     orang.forEach((o, i) => {
       if (o.belum) { o.jauh = true; return; }
       if (o.nama) { const d = o.hadir && !o.ambil && lihat(o, 75); o.jauh = !d; if (d && !o.utuh) { if (o.v) o.fase = (o.fase + o.v / 1.413 / 1.1 * 8 * dt / o.skala) % 8; if (tampak(o) && !ganggu(o)) pasang(langkah[o.rupa][o.v ? Math.floor(o.fase) % 8 : 8], o.sx || o.sz ? { x: o.x + o.sx, z: o.z + o.sz, h: o.h } : o, o.y ?? tinggi(o.x, o.z), 1); } return; }
+      if (o.peran && !o.ambil) { o.jauh = !o.peran.object?.visible; return; }      // diperankan orang utuh, lihat adegan-kejadian.js
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
       if ([o.jam, o.jamRupa].some((l) => l && !l.some(([a, b]) => jam >= a && jam < b))) { o.jauh = true; return; }
       if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
