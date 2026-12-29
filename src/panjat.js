@@ -50,7 +50,8 @@ export class Panjat {
       n.t += dt; const t = Math.min(1, n.t / n.lama), a = jepit((t - .15) / .55, 0, 1), m = jepit((t - .45) / .55, 0, 1), h = (v) => v * v * (3 - 2 * v);
       p.set(n.dari.x + (n.x - n.dari.x) * h(m), n.dari.y + (n.y - n.dari.y) * h(a), n.dari.z + (n.z - n.dari.z) * h(m)); if (t >= 1) this.naik = null; return true;
     }
-    const t = lantai(kotak, p.x, p.z, p.y);
+    // lantai bangunan itu padat: kalau badannya terlanjur di bawahnya (dipindahkan cerita, atau masuk dari samping teras), dia diangkat ke atasnya
+    const t = Math.max(lantai(kotak, p.x, p.z, p.y), p.y > -.3 ? teras(p.x, p.z, p.y + .4) : 0);
     if (p.y - t > .2) { this.puncak ??= p.y; this.vy += 9.8 * dt; p.y = Math.max(t, p.y - this.vy * dt); if (p.y === t) { this.vy = 0; this.jatuh = this.puncak - t; this.puncak = null; } } else { this.puncak = null; this.vy = 0; p.y += (t - p.y) * Math.min(1, dt * 14); }
     return false;
   }

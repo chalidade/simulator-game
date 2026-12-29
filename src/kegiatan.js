@@ -5,7 +5,7 @@ import { buatKisah } from './adegan-kisah.js';
 import { bahanFoto, makeCanvas, papanFoto, texture, FONT } from './bahan.js';
 import { Motor } from './motor.js';
 import { buatMakan } from './adegan-makan.js';
-import { pegangPipih, pose } from './people.js';
+import { genggam, pegangPipih, pose } from './people.js';
 import { salinOrang } from './pentas.js';
 import { tinggi } from './peta.js';
 
@@ -186,7 +186,7 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
   function emper() {
     const [s, g] = ruang(6, 4, '#8f9a96', '#a9a59b', 1.7); L.gelapkan = true; const kayu = bahanFoto('wood', '#7d6040'), p = salin(hero, s); for (const z of [-1.0, -.8, -.6]) kotak(g, 2.3, .04, .16, kayu, -.4, .44, z); for (const x of [-1.4, .6]) kotak(g, .07, .42, .56, cat('#3a3f45'), x, .21, -.8);
     const koper = alat('koper'); if (!koper.children.length) kotak(koper, .46, .2, .34, cat('#7a4a2e'), 0, .1, 0); koper.position.set(-1.3, .46, -.8); g.add(koper); letak(p, 0, -.8, PI / 2); p.fall(); for (let i = 0; i < 80; i++) p.update(.05); p.position.y = .5; p.object.updateMatrixWorld(true); const k = p.object.getObjectByName('Head').getWorldPosition(V()); p.position.x += -1.24 - k.x; p.position.z += -.8 - k.z;
-    L.gerak = (dt) => p.update(dt); L.pasca = () => pose(p, 'baring'); return [{ lama: 3.6, dari: [1.6, 1.6, 1.5], ke: [1.2, 1.45, 1.25], lihat: [-.4, .6, -.8], fov: [48, 44], hitam: .6, rasa: () => [[p, 'tidur', 1, null]] }, { lama: 2.4, dari: [-.7, 1.35, .35], ke: [-.8, 1.25, .2], lihat: [-1.15, .65, -.8], fov: [38, 35], pudar: .6, rasa: () => [[p, 'tidur', 1, null]] }];
+    L.gerak = (dt) => p.update(dt); L.pasca = () => { pose(p, 'baringSempit'); for (const [s, a] of [['Left', -1], ['Right', 1]]) genggam(p, s, [a * .12, -.02, 1], [0, -1, 0], [.18, .22, .16, .15]); }; return [{ lama: 3.6, dari: [1.6, 1.6, 1.5], ke: [1.2, 1.45, 1.25], lihat: [-.4, .6, -.8], fov: [48, 44], hitam: .6, rasa: () => [[p, 'tidur', 1, null]] }, { lama: 2.4, dari: [-.7, 1.35, .35], ke: [-.8, 1.25, .2], lihat: [-1.15, .65, -.8], fov: [38, 35], pudar: .6, rasa: () => [[p, 'tidur', 1, null]] }];
   }
   function kantor() {
     const [s, g] = ruang(5, 4.4, '#d7dcdf', '#b9b6ae', -1.2), kayu = bahanFoto('wood', '#c9a87a'), hitam = cat('#22262c', { roughness: .4 }), layar = new THREE.MeshBasicMaterial({ color: '#bcd6f2' });

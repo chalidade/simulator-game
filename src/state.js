@@ -531,6 +531,7 @@ export class Hari extends EventTarget {
       return s.curian.dicari ? `${this.mobilCurian() ? 'Mobil' : 'Motor'} ini dicari. Jauhi orang, lalu jual di tepi kali atau kembalikan` : 'Milik orang. Jual di tepi kali, atau kembalikan sebelum pemiliknya sadar';
     }
     if (s.buron) return 'Kamu buronan. Jauhi orang. Kabur lewat terminal, atau menyerahkan diri di Layanan warga';
+    if (s.lirik.n >= 3) return `Hansip mencarimu. Minta maaf lewat Pak RT, ${rp(ATUR.dicari.maaf)}, supaya warga berhenti curiga`;
     if (s.tabrak.tunda) return 'Ada orang tertabrak. Berhenti dan tolong dia, atau pergi';
     if (s.jualan && !s.motor.ada && !s.sewaan) return `Jualan: sisa ${s.jualan.sisa}. Dekati orang lewat dan tawarkan, atau kembalikan sisanya ke pasar`;
     if (s.motor.ada || s.sewaan) {

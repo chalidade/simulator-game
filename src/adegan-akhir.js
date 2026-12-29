@@ -52,12 +52,14 @@ export function buatAkhir({ L, salin, letak, duduk, ruang, lapangan, taruh, kota
     const [s, g] = ruang(3, 3, '#9aa19a', '#8e8a82', .5); L().gelapkan = true; L().jam = 22; const besi = cat('#2b2f36', { metalness: .6, roughness: .4 }); for (let i = 0; i < 13; i++) taruh(g, new THREE.CylinderGeometry(.018, .018, 2.6, 10), besi, -1.4 + i * .233, 1.3, .95); for (const y of [.9, 1.9]) kotak(g, 3, .05, .05, besi, 0, y, .95); kotak(g, 1.9, .08, .5, bahanFoto('wood', '#7d6040'), -.2, .42, -1.1); const p = salin(hero, s); duduk(p, -.2, -.82, 0); L().gerak = (dt) => p.update(dt);
     L().pasca = () => pose(p, 'dorong', .85); return [{ lama: 4, teks: [null, T[0]], hitam: .7, dari: [.9, 1.55, 1.44], ke: [.6, 1.5, 1.42], lihat: [-.15, .85, -.8], fov: [56, 52], rasa: () => [[p, 'sedih', 1, null]] }, { lama: 4.2, teks: [null, T[1]], wajah: [p, [.3, .03, 1], [.22, .02, .84]], pudar: 1, rasa: () => [[p, 'tahan', 1, null]] }];
   }
+  /** Gerak dan sikapnya dipasang waktu potongannya mulai, karena potongan sebelumnya (menarik koper) memasang miliknya sendiri. */
+  function tidurDiBangku() { const l = L(), q = l.emper(), { gerak, pasca } = l; return q.map((p) => ({ ...p, mulai() { l.gerak = gerak; l.pasca = pasca; } })); }
   const K = KATA_AKHIR, pagi = 6.3;
   return {
     'akhir-naik': () => [...diKamar(K.naik, { dinding: '#d9d2bd', jam: 8.5, rasa: 'senyum', lalu: 'haru', benda: 'uang' }), ...pergi(K.naik[2], pagi, 'senyum')],
     'akhir-pas': () => [...diKamar(K.pas, { dinding: '#b9c4b4', jam: 20, rasa: 'biasa', lalu: 'tahan', benda: 'uang' }), ...pergi(K.pas[2], pagi, 'biasa')],
     'akhir-berutang': () => [...diKamar(K.berutang, { dinding: '#a9b0b8', jam: 23, rasa: 'cemas', lalu: 'tahan', gelap: true }), ...pergi(K.berutang[2], pagi, 'cemas')],
-    'akhir-terusir': () => [...pergi(K.terusir[0], 18.2, 'sedih'), ...L().emper().map((q, i) => ({ ...q, lama: 4, teks: [null, K.terusir[i + 1]], pudar: i ? 1 : 0 }))],
+    'akhir-terusir': () => [...pergi(K.terusir[0], 18.2, 'sedih'), ...tidurDiBangku().map((q, i) => ({ ...q, lama: 4, teks: [null, K.terusir[i + 1]], pudar: i ? 1 : 0 }))],
     'akhir-tangan': () => [...diKamar(K.tangan, { dinding: '#cbb58a', lantai: '#8d5c3a', jam: 21, rasa: 'kecut', lalu: 'sedih', sprei: '#7a1f2c', penuh: true }), ...pergi(K.tangan[2], pagi, 'tahan', true)],
     'akhir-buronan': () => [...diKamar(K.buronan, { dinding: '#8f9a9a', jam: 3.5, rasa: 'cemas', lalu: 'kaget', gelap: true }), ...pergi(K.buronan[2], 4.8, 'cemas')],
     'akhir-kabur': () => diBus(K.kabur), 'akhir-sel': () => diSel(K.sel),
