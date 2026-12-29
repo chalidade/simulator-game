@@ -102,8 +102,8 @@ export function buatAtap({ scene, hero, hari, muat, play }) {
     /** Yang bisa dilakukan di atas atap, atau null. */
     pilihan() {
       const p = hero.position; if (p.y < 2.4) return null;
-      if (burung?.object.visible && terbang === null && n === HINGGAP.length - 1 && jarak(burung.position.x, burung.position.z) < 1.5 && Math.abs(p.y - burung.position.y) < .6) return { aksi: 'Tangkap burungnya', node: () => tangkapBurung(hari()), beres: () => { if (burung) burung.object.visible = false; } };
-      const h = HARTA.find((q) => Math.abs(q.di[1] - p.y) < .8 && jarak(q.di[0], q.di[2]) < 1.25 && ada(q)); return h ? { aksi: h.aksi, node: () => h.node(hari(), () => ambil(h)) } : null;
+      if (burung?.object.visible && terbang === null && n === HINGGAP.length - 1 && jarak(burung.position.x, burung.position.z) < 1.5 && Math.abs(p.y - burung.position.y) < .6) return { quest: 'atap-burung', aksi: 'Tangkap burungnya', node: () => tangkapBurung(hari()), beres: () => { if (burung) burung.object.visible = false; } };
+      const h = HARTA.find((q) => Math.abs(q.di[1] - p.y) < .8 && jarak(q.di[0], q.di[2]) < 1.25 && ada(q)); return h ? { quest: h.tiapHari ? null : `atap-${h.id}`, barang: h.tiapHari ? null : h.di, aksi: h.aksi, node: () => h.node(hari(), () => ambil(h)) } : null;
     },
     update(dt) {
       const dekat = jarak(-2, 22) < 75 || jarak(-46, 0) < 60 || jarak(118, 0) < 60; grup.visible = dekat; if (!dekat) return; HARTA.forEach((h, i) => { barang[i].visible = h.tiapHari || ada(h); });

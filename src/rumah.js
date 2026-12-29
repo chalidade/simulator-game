@@ -34,9 +34,11 @@ export function pulang(g) {
 export const kembaliKeIda = (g) => { const s = g.s; return { baris: [['ida', s.rumah.id ? 'Jarang yang sudah pindah masih mampir ke sini. Senang saya.' : 'Kamu kurusan. (melihat kopermu) Tidur di mana?']], pilihan: [
   { t: 'Sewa kamar lama', harga: ATUR.sewa, kunci: s.utang.some(([k]) => /^Sewa/.test(k)) ? 'Lunasi dulu yang kemarin' : s.musuh.ida && 'Bu Ida tidak lupa', aksi: () => { g.pindahRumah(1); return { baris: [['ida', 'Kasurnya masih yang itu. Belum ada yang menempati.']] }; } }, { t: 'Pamit' }] }; };
 /** Jual barang sendiri ke Bang Udin, separuh harga. */
+/** Barang selain baju yang dibeli Bang Udin: [nama, harga]. */
+const BEKAS = { kipas: ['Kipas angin', 15], jamemas: ['Jam tangan emas', 280] };
 export const jualBarang = (g) => {
-  const s = g.s, isi = s.koper.filter((id) => BAJU[id]?.harga && !BAJU[id].sewa || id === 'kipas'), harga = (id) => (id === 'kipas' ? 15 : Math.floor(BAJU[id].harga / 2)); if (!isi.length) return false;
-  return { t: 'Jual barangku', aksi: () => ({ baris: [['udin', 'Separuh harga. Namanya juga barang bekas.']], pilihan: [...isi.map((id) => ({ t: `${id === 'kipas' ? 'Kipas angin' : BAJU[id].nama}, ${rp(harga(id))}`, aksi: () => { g.buang(id); g.dapat(harga(id), 'Jual barang'); return { baris: [['udin', 'Kalau nanti mau dibeli lagi, harganya baru, ya.']] }; } })), { t: 'Tidak jadi' }] }) };
+  const s = g.s, isi = s.koper.filter((id) => BAJU[id]?.harga && !BAJU[id].sewa || BEKAS[id]), harga = (id) => BEKAS[id]?.[1] ?? Math.floor(BAJU[id].harga / 2); if (!isi.length) return false;
+  return { t: 'Jual barangku', aksi: () => ({ baris: [['udin', 'Separuh harga. Namanya juga barang bekas.']], pilihan: [...isi.map((id) => ({ t: `${BEKAS[id]?.[0] ?? BAJU[id].nama}, ${rp(harga(id))}`, aksi: () => { g.buang(id); g.dapat(harga(id), 'Jual barang'); return { baris: [['udin', 'Kalau nanti mau dibeli lagi, harganya baru, ya.']] }; } })), { t: 'Tidak jadi' }] }) };
 };
 export function ingatRumah(g) {
   const R = g.s.rumah; return [R.usir === g.s.hari && 'Kamu diusir, karena dua minggu tidak membayar sewa.', R.id === 0 && 'Kamu tidur di bangku terminal, karena belum punya kamar.', R.id > 1 && R.sejak === g.s.hari && 'Kamu pindah ke tempat baru. Ibu minta dikirimi fotonya.', g.s.rumah.nunggak === 1 && 'Kamu belum membayar sewa seminggu. Kalau minggu depan belum lunas juga, kamu diusir.'];

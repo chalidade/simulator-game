@@ -1,5 +1,7 @@
 import { MAHIR, tingkatMahir } from './mahir.js';
 import { STIKER, jumlahStiker } from './stiker.js';
+import { catatanRahasia } from './rahasia-data.js';
+import { catatanRantai } from './rantai.js';
 import { ingatMisi } from './misi-data.js';
 import { ADEGAN, ATUR, BARANG, ORANG, parkiran, penutup, rp } from './data.js';
 import { BABAK, BUKTI, ENDING, buktiku, ceritaBerikut } from './babak.js';
@@ -165,7 +167,7 @@ export function diriku(g) {
   const sewa = s.sewa.status === 'jalan' ? g.sisaSewa() : 0, utang = g.totalUtang(), t = $('#total-utang'); t.textContent = sewa + utang ? rp(sewa + utang) : 'Lunas'; t.classList.toggle('utang', sewa + utang > 0);
   isi('#tagihan', [...(sewa ? [baris('Sewa kamar', rp(sewa), `Hari ini, jam ${ATUR.jamTagih}.00`)] : []), ...s.utang.map(([k, n]) => baris(k, rp(n)))], 'Tidak ada utang.');
   isi('#kenal', [...Object.entries(s.dekat).filter(([k, n]) => n > 0 && (k !== 'tini' || s.tanda.kenalTini)).map(([k, n]) => baris(ORANG[k].nama, titik(n))), baris('Nama baik di gang', `${s.nama}`)]);
-  { const n = jumlahStiker(g); isi('#temuan', [baris('Stiker SenyumCash disobek', `${n} dari ${STIKER.length}`, n ? n === STIKER.length ? 'Tembok kota bersih, untuk sementara' : 'Sisanya masih menempel di dinding kota' : 'Cari stiker kuning di dinding kota')]); }
+  { const n = jumlahStiker(g); isi('#temuan', [baris('Stiker SenyumCash disobek', `${n} dari ${STIKER.length}`, n ? n === STIKER.length ? 'Tembok kota bersih, untuk sementara' : 'Sisanya masih menempel di dinding kota' : 'Cari stiker kuning di dinding kota'), ...catatanRahasia(g).map((q) => baris(...q)), ...catatanRantai(g).map((q) => baris(...q))]); }
   { const k = ceritaTerbuka(s); isi('#jalan', arahan(g, { bukti: buktiku(g).length, perlu: { bukti: BABAK.bukti, nama: BABAK.nama, jejak: BABAK.jejak }, berikut: k ? k.hari === s.hari ? `Hari ini. ${k.tujuan ?? 'Nanti malam, di kamarmu'}.` : `Hari ke-${k.hari}.` : 'Tidak ada lagi. Tunggu akhir ceritanya.' }).map((q) => baris(...q))); }
   { const l = jejakku(g); $('#jejak-judul').textContent = s.cerita.jejak?.tulisan ? 'Jejak Bapak' : 'Penghuni lama kamar 3'; isi('#jejak', [baris('Jejak ditemukan', `${l.length} dari ${JUMLAH_JEJAK}`, 'Kamu tidak bisa menemukan semuanya dalam satu permainan'), ...l.map((id) => baris(JEJAK[id].judul, '', JEJAK[id].isi)).reverse()]); }
   isi('#bukti', buktiku(g).map((id) => baris(BUKTI[id])), 'Belum ada.');
