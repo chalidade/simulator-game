@@ -4,6 +4,7 @@ import { kreditMalam, lapakMalam } from './usaha-besar.js';
 import { BAJU, TULISAN } from './baju.js';
 import { ADEGAN, ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, parkiran, rp } from './data.js';
 import { PESAN, cariPesan } from './ponsel-data.js';
+import { PESAN_SUARA } from './pesan-suara.js';
 import { RUMAH } from './rumah.js';
 import { gajian, kantorAwal, suratSampai, tujuanKantor, tutupHari } from './kantor.js';
 import { tentukan, tutupBabak } from './babak.js';
@@ -346,8 +347,13 @@ export class Hari extends EventTarget {
   // ---- ponsel ----
   #pesanMasuk() {
     const s = this.s, j = this.jam(); if (s.sewa.status === 'belum') return;
-    for (const p of PESAN) { if (j < p.jam || (p.hari !== null ? p.hari !== s.hari : j > p.jam + 6) || s.pesan.some((m) => m.id === p.id) || p.syarat && !p.syarat(s)) continue; s.pesan.push({ id: p.id, hari: s.hari, menit: s.menit, balas: null, baca: false }); this.#umum('pesan', { pesan: p }); }
-    gajian(this); for (const m of s.kantor.surat.filter((q) => q.hari < s.hari || q.hari === s.hari && q.jam <= j)) { s.kantor.surat.splice(s.kantor.surat.indexOf(m), 1); s.pesan.push({ id: `${m.dari}#${++s.kantor.nomor}`, teks: m.teks, hari: s.hari, menit: s.menit, balas: -1, baca: false }); suratSampai(this, m.aksi); this.#umum('pesan', { pesan: { dari: m.dari } }); }
+    for (const p of PESAN) { if (p.suara || j < p.jam || (p.hari !== null ? p.hari !== s.hari : j > p.jam + 6) || s.pesan.some((m) => m.id === p.id) || p.syarat && !p.syarat(s)) continue; s.pesan.push({ id: p.id, hari: s.hari, menit: s.menit, balas: null, baca: false }); this.#umum('pesan', { pesan: p }); }
+    this.#suaraMasuk(j); gajian(this); for (const m of s.kantor.surat.filter((q) => q.hari < s.hari || q.hari === s.hari && q.jam <= j)) { s.kantor.surat.splice(s.kantor.surat.indexOf(m), 1); s.pesan.push({ id: `${m.dari}#${++s.kantor.nomor}`, teks: m.teks, hari: s.hari, menit: s.menit, balas: -1, baca: false }); suratSampai(this, m.aksi); this.#umum('pesan', { pesan: { dari: m.dari } }); }
+  }
+  /** Pesan suara Ibu tidak pernah hilang: kalau harinya sudah lewat (tidur cepat, atau simpanan lama), datangnya menyusul di tanggal aslinya. */
+  #suaraMasuk(j) {
+    const s = this.s, baru = PESAN_SUARA.filter((p) => (p.hari < s.hari || p.hari === s.hari && j >= p.jam) && !s.pesan.some((m) => m.id === p.id)); if (!baru.length) return;
+    for (const p of baru) s.pesan.push({ id: p.id, hari: p.hari, menit: p.jam * 60, balas: -1, baca: false, putar: false }); s.pesan.sort((a, b) => a.hari - b.hari || a.menit - b.menit); this.#umum('pesan', { pesan: baru.at(-1) });
   }
   belumDibaca() { return this.s.pesan.filter((m) => !m.baca).length; }
   #akibatPesan(a, nama) { if (!a) return; const s = this.s; for (const [id, n] of Object.entries(a.dekat ?? {})) this.dekat(id, n); if (a.uang) this.bayar(-a.uang, nama); if (a.nama) this.namaBaik(a.nama); if (a.sehat) s.sehat = jepit(s.sehat + a.sehat, 1, 10); if (a.kinerja && s.kantor.kerja) s.kantor.kerja.kinerja += a.kinerja; if (a.lelah) this.lelah(a.lelah); if (a.tanda) s.tanda[a.tanda] = true; if (a.menit) this.lewat(a.menit); }

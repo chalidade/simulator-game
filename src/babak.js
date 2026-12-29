@@ -1,3 +1,4 @@
+import { akhirSuara } from './pesan-suara.js';
 import { nilaiUsaha } from './usaha-besar.js';
 import { ATUR, rp } from './data.js';
 import { TEMPAT } from './peta.js';
@@ -209,7 +210,7 @@ function epilog(g, awal) {
   const s = g.s, a = q(g), pergi = a.penagihan === 'bongkar', e = (s.ending = tentukan(g)), barang = ['Foto keluarga', g.punya('domisili') && 'surat domisili', a.iuran === 'bayar' && 'kartu Iuran Sehat', buktiku(g).length && `${buktiku(g).length} bukti`, g.totalUtang() > 0 && 'surat tagihan'].filter(Boolean);
   return { baris: awal, pilihan: [{ t: 'Pagi berikutnya', aksi: () => ({
     baris: [...(pergi ? [layar('Bang Rompal pergi dari gang ini. Warga berkumpul di warung dan tertawa keras. Tidak ada lagi yang takut ditagih.'), ...(a.slot === 'temani' && a.dodi !== 'biar' ? [layar('Dodi sudah berhenti main slot. Sekarang dia bekerja di warung Bu Tini.')] : [])] : [layar('Gang sepi. Bang Rompal masih menagih warga seperti biasa. Kamar Dodi sudah kosong. Dia pergi karena barangnya habis diambil.')]), ...TUTUP[e],
-      ...(e === 'pas' && sisaBersih(g) >= B.ending.naik && !g.punya('domisili') ? [layar('Uangmu sebenarnya cukup untuk pindah ke tempat yang lebih baik. Tapi kamu tidak bisa, karena belum punya surat domisili.')] : [])],
+      ...(e === 'pas' && sisaBersih(g) >= B.ending.naik && !g.punya('domisili') ? [layar('Uangmu sebenarnya cukup untuk pindah ke tempat yang lebih baik. Tapi kamu tidak bisa, karena belum punya surat domisili.')] : []), ...akhirSuara(g, e)],
     pilihan: [{ t: 'Kemasi koper', aksi: () => ({
       baris: [layar(`Isi kopermu: ${barang.join(', ')}, baju, dan uang ${rp(s.uang)}.`), ...(pergi ? [layar('Roda kopermu yang rusak sudah diperbaiki warga, sebagai tanda terima kasih.')] : []), layar('Di mulut gang, petugas menempel pengumuman baru: “Semua warga wajib punya Kartu Warga Tertib. Syarat membuatnya: punya Kartu Warga Tertib.” Aturannya aneh lagi.'), layar('Kamu berjalan ke jalan raya, meninggalkan Gang Sempit.'), ...akhirBapak(g), layar('Season 1 tamat. Uang, barang, dan keputusanmu disimpan untuk Season 2.')],
       selesai: () => g.tamat() }) }] }) }] };

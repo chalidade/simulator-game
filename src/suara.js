@@ -34,6 +34,14 @@ export function ucapkan(siapa, teks, keras = 1) {
   });
   return d.durasi;
 }
+/** Lamanya sebuah kalimat dalam detik; ditaksir dari hurufnya kalau tidak ada rekamannya. */
+export const lamaKalimat = (siapa, teks) => cari(siapa, teks)?.durasi ?? .8 + teks.length * .06;
+/** Putar beberapa kalimat berurutan seperti pesan suara. tiap(i) waktu kalimat ke-i mulai. Tanpa suara pun tetap berjalan, supaya tulisannya terbaca. Mengembalikan fungsi untuk menghentikannya. */
+export function putarPesan(siapa, kalimat, { jeda = .45, tiap, selesai }) {
+  let w = 0, i = 0; siapkan(kalimat.map((t) => [siapa, t]));
+  const maju = () => { if (i >= kalimat.length) { w = 0; return selesai(); } const t = kalimat[i]; tiap(i++); ucapkan(siapa, t); w = setTimeout(maju, (lamaKalimat(siapa, t) + jeda) * 1000); };
+  maju(); return () => { if (!w) return; clearTimeout(w); w = 0; diamkan(); };
+}
 /** Rekaman penyiar radio, lewat pengeras suara `ke`. Mengembalikan { lama, henti } atau null kalau tidak ada rekamannya. */
 export function siarkan(penyiar, teks, ke) {
   const d = cari(penyiar, teks), k = konteks(); if (!d || !k || !volume) return null; let s = null, batal = false;

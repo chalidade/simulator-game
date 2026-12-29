@@ -184,7 +184,7 @@ async function start(panas) {
     h.addEventListener('larut', () => { larut = true; });
     gerobak.atur(h.s.usaha); lapak.atur(h.s.lapak); h.addEventListener('gerobak', (e) => { gerobak.atur(h.s.usaha); lapak.atur(h.s.lapak); if (e.pindah) { const p = gerobak.di(); hero.position.set(p.x, 0, p.z + Math.sign(p.z - gerobak.grup.position.z) * .5); } });
     lemari(h.s.baju); h.addEventListener('baju', () => lemari(h.s.baju)); h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
-    h.addEventListener('pesan', (e) => { play.bunyi(); kabar(`Pesan dari ${ORANG[e.pesan.dari].nama}`); ponsel.lencana(); });
+    h.addEventListener('pesan', (e) => { play.bunyi(); kabar(`${e.pesan.suara ? 'Pesan suara' : 'Pesan'} dari ${ORANG[e.pesan.dari].nama}`); ponsel.lencana(); });
     h.addEventListener('sewa', () => { aturSewa(); if (!h.s.sewaan && naik && motor === motorSewa) turun(); });
     h.addEventListener('curian', (e) => { if (!h.s.curian && naik && motor === motorCuri) turun(); aturParkir(); if (h.s.curian) motorCuri.taruh(h.s.curian.x, h.s.curian.z, h.s.curian.h); else kejar = null; if (e.baru) { jejak.length = 0; kabar('Jual di bengkel tanpa papan, Tepi kali. Tandanya K di peta', 'biasa'); if (!h.mobilCurian()) motorCuri.taruh(motorCuri.x, motorCuri.z, motorCuri.h + Math.PI);      // motor parkir menghadap tembok, jadi diputar dulu ke jalan
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
@@ -586,7 +586,7 @@ async function start(panas) {
     if (!main || bicara.aktif || tiba) return; jeda = true; keys.clear(); if (id === 'ponsel') { petunjuk.sudah('ponsel'); ponsel.buka(); $('#ponsel').hidden = false; $('#ponsel [data-tutup]').focus(); return; }
     $('#menu').hidden = false; $('#menu-ringkas').replaceChildren(Object.assign(document.createElement('b'), { textContent: rp(g.s.uang) }), `Hari ${g.s.hari}, jam ${g.jamTeks()}`); bukaTab(id);
   };
-  const tutup = () => { $('#menu').hidden = $('#ponsel').hidden = true; petaBesar.tutup(); jeda = false; document.activeElement?.blur?.(); };
+  const tutup = () => { ponsel.hentikan(); $('#menu').hidden = $('#ponsel').hidden = true; petaBesar.tutup(); jeda = false; document.activeElement?.blur?.(); };
   /** Tombol selama menu terbuka: huruf yang sama membuka tabnya, atau menutup kalau tabnya sudah terbuka. */
   function tombolMenu(e) {
     const c = e.code, diMenu = !$('#menu').hidden, ke = { KeyM: 'peta', KeyI: 'koper' }[c], geser = { KeyQ: -1, KeyE: 1 }[c];

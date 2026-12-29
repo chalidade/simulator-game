@@ -5,6 +5,8 @@ import { ambilIjazah, izin, kapanGajian, lamar, lawanPalsu, lowongan, lowonganHa
 import { ATUR, ORANG, rp } from './data.js';
 import { JUMLAH_MOMEN, MOMEN, TINGKAT } from './momen.js';
 import { cariPesan } from './ponsel-data.js';
+import { belumDiputar, dengarkan } from './pesan-suara.js';
+import { lamaKalimat, putarPesan } from './suara.js';
 import { TITIPAN, takBisaTitip } from './jajanan.js';
 import { play } from './sound.js';
 
@@ -18,7 +20,7 @@ const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['
 
 /** @param alat { hari(), peta(), foto(swafoto), tujuan(): string } */
 export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar }) {
-  let kini = 'depan', obrolan = null, halaman = 'uang', pilih = null; const isi = $('#hp-isi');
+  let kini = 'depan', obrolan = null, halaman = 'uang', pilih = null, putaran = null; const isi = $('#hp-isi');
   const baris = (a, b) => { const li = el('li'); li.append(el('span', '', a), el('b', '', b)); return li; };
   const LAYAR = {
     depan() {
@@ -28,7 +30,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
     pesan() {
       const g = hari(), s = g.s; if (obrolan) return percakapan(g); const l = [...new Set([...s.pesan].reverse().map((m) => cariPesan(m.id).dari))];
       if (!l.length) return [el('p', 'hp-kosong', 'Belum ada pesan.')];
-      return l.map((dari) => { const m = s.pesan.filter((q) => cariPesan(q.id).dari === dari), b = el('button', 'hp-orang'), baru = m.filter((q) => !q.baca).length; const i = el('i', '', ORANG[dari].nama[0]); i.style.background = ORANG[dari].warna; const t = el('span'); t.append(el('b', '', ORANG[dari].nama), el('small', '', m.at(-1).teks ?? cariPesan(m.at(-1).id).teks)); b.append(i, t); if (baru) b.append(el('em', '', String(baru))); b.onclick = () => { obrolan = dari; gambar(); }; return b; });
+      return l.map((dari) => { const m = s.pesan.filter((q) => cariPesan(q.id).dari === dari), b = el('button', 'hp-orang'), baru = m.filter((q) => !q.baca).length; const i = el('i', '', ORANG[dari].nama[0]); i.style.background = ORANG[dari].warna; const t = el('span'); t.append(el('b', '', ORANG[dari].nama), dari === 'ibu' && belumDiputar(s).length ? el('small', 'belum', `${belumDiputar(s).length} pesan suara belum diputar`) : el('small', '', m.at(-1).teks ?? cariPesan(m.at(-1).id).teks)); b.append(i, t); if (baru) b.append(el('em', '', String(baru))); b.onclick = () => { obrolan = dari; gambar(); }; return b; });
     },
     peta() { peta(); return []; },
     kamera() {
@@ -92,15 +94,29 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar })
     }
     ATUR.pinjol.pilihan.forEach(([cair, kembali], i) => { const b = el('button', '', `Pinjam ${rp(cair)}`), kurang = g.cairPinjol(i) < 0; b.append(el('small', '', kurang ? 'tidak cukup menutup yang lama' : `kembali ${rp(kembali)}`)); b.disabled = kurang; b.onclick = () => { pilih = i; gambar(); }; kotak.append(b); }); return [kotak];
   }
+  /** Pesan suara: tombol putar, garis suara, dan tulisannya yang muncul sambil didengar. Kemajuannya disimpan di `putaran` supaya bisa dihentikan. */
+  function balonSuara(g, m, p) {
+    const b = el('div', `balon suara${m.putar ? '' : ' baru'}`), tombol = el('button', 'putar'), garis = el('span', 'garis'), detik = p.suara.reduce((a, t) => a + lamaKalimat(p.dari, t) + .45, 0), lama = el('small', '', `0.${String(Math.max(1, Math.round(detik))).padStart(2, '0')}`), kata = el('p');
+    for (let i = 0; i < 26; i++) { const t = el('i'); t.style.height = `${22 + Math.abs(Math.sin(i * 1.9 + p.hari) * Math.cos(i * .7 + p.hari * 2)) * 78}%`; garis.append(t); }
+    const tanda = (main) => { tombol.innerHTML = `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${main ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4l13 8-13 8z'}"/></svg>`; tombol.setAttribute('aria-label', main ? 'Hentikan pesan suara' : 'Putar pesan suara'); }; tanda(false);
+    const sampai = (n) => [...garis.children].forEach((t, i) => t.classList.toggle('on', i < n * 26)); kata.textContent = m.putar ? p.suara.join(' ') : ''; kata.hidden = !m.putar; sampai(0);
+    tombol.onclick = () => {
+      const ini = putaran?.id === m.id; hentikan(); if (ini) return; tanda(true); kata.hidden = false; kata.textContent = '';
+      const berhenti = putarPesan(p.dari, p.suara, { tiap(i) { sampai((i + 1) / p.suara.length); kata.textContent = p.suara.slice(0, i + 1).join(' '); isi.scrollTop = Math.max(isi.scrollTop, b.offsetTop + b.offsetHeight - isi.clientHeight + 14); }, selesai() { putaran = null; dengarkan(g, m.id); simpan(); b.classList.remove('baru'); tanda(false); sampai(0); lencana(); } });
+      putaran = { id: m.id, henti() { berhenti(); tanda(false); sampai(0); if (!m.putar) kata.hidden = true; else kata.textContent = p.suara.join(' '); } };
+    };
+    const atas = el('div'); atas.append(tombol, garis, lama); b.append(atas, kata); return b;
+  }
+  function hentikan() { const p = putaran; putaran = null; p?.henti(); }
   function percakapan(g) {
     const l = [el('p', 'hp-nama', ORANG[obrolan].nama)], balon = (t, saya) => { const p = el('p', saya ? 'balon saya' : 'balon', t); l.push(p); }; let akhir = null;
-    for (const m of g.s.pesan) { const p = cariPesan(m.id); if (p.dari !== obrolan) continue; m.baca = true; l.push(el('p', 'hp-kecil', `Hari ke-${m.hari}, ${g.jamTeks(m.menit)}`)); balon(m.teks ?? p.teks); if (p.balas.length && m.balas >= 0 && m.balas !== null) { const b = p.balas[m.balas]; balon(b.t, true); if (b.jawab) balon(b.jawab); } if (m.balas === null) akhir = p; }
+    for (const m of g.s.pesan) { const p = cariPesan(m.id); if (p.dari !== obrolan) continue; m.baca = true; l.push(el('p', 'hp-kecil', `Hari ke-${m.hari}, ${g.jamTeks(m.menit)}`)); if (p.suara) { l.push(balonSuara(g, m, p)); continue; } balon(m.teks ?? p.teks); if (p.balas.length && m.balas >= 0 && m.balas !== null) { const b = p.balas[m.balas]; balon(b.t, true); if (b.jawab) balon(b.jawab); } if (m.balas === null) akhir = p; }
     if (akhir) { const kotak = el('div', 'hp-balas'); akhir.balas.forEach((b, i) => { const q = el('button', '', b.t), mahal = -(b.akibat?.uang ?? 0); q.disabled = mahal > g.s.uang; if (q.disabled) q.append(el('small', '', ' (uangmu kurang)')); q.onclick = () => { g.balasPesan(akhir.id, i); play.kata(); simpan(); gambar(); }; kotak.append(q); }); l.push(kotak); }
     return l;
   }
-  function gambar(x) { $('#hp-judul').textContent = kini === 'depan' ? '' : kini === 'foto' ? 'Kamera' : IKON[kini][0]; $('#hp-kembali').hidden = kini === 'depan'; isi.className = kini; isi.replaceChildren(...LAYAR[kini](x)); isi.scrollTop = obrolan && kini === 'pesan' ? isi.scrollHeight : 0; lencana(); }
+  function gambar(x) { hentikan(); $('#hp-judul').textContent = kini === 'depan' ? '' : kini === 'foto' ? 'Kamera' : IKON[kini][0]; $('#hp-kembali').hidden = kini === 'depan'; isi.className = kini; isi.replaceChildren(...LAYAR[kini](x)); isi.scrollTop = obrolan && kini === 'pesan' ? isi.scrollHeight : 0; lencana(); }
   function buka(id = 'depan') { kini = id; obrolan = null; pilih = null; if (id === 'peta') { kini = 'depan'; return peta(); } gambar(); }
   function lencana() { const n = hari()?.belumDibaca() ?? 0, e = $('#hp-baru'); e.hidden = !n; e.textContent = n; }
   $('#hp-kembali').onclick = () => { if (kini === 'pesan' && obrolan) { obrolan = null; gambar(); } else buka(kini === 'foto' ? 'kamera' : 'depan'); };
-  return { buka, lencana };
+  return { buka, lencana, hentikan };
 }
