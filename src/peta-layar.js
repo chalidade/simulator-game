@@ -1,3 +1,4 @@
+import { kotak, titik } from './layar.js';
 import { FONT } from './bahan.js';
 import { BIS, BLOK, DATAR, TEGAK, TEMPAT, TEPI, petak, rute } from './peta.js';
 import { JENIS } from './quest.js';
@@ -53,17 +54,17 @@ export function petaKecil(c, s) {
 
 /** Peta besar yang bisa digeser dan diperbesar. pilih(q) dipanggil waktu tanda quest ditekan. */
 export function buatPetaBesar(c, pilih) {
-  const g = c.getContext('2d'), lihat = { x: 0, z: 0, k: 3 }, jari = new Map(); let s = null, w = 0, h = 0, tanda = [], minta = 0, geser = 0, cubit = 0;
+  const g = c.getContext('2d'), lihat = { x: 0, z: 0, k: 3 }, jari = new Map(), di = (e) => { const r = kotak(c), [x, y] = titik(e); return [x - r.left, y - r.top]; }; let s = null, w = 0, h = 0, tanda = [], minta = 0, geser = 0, cubit = 0;
   const batas = () => { const kecil = Math.min(w / L, h / T); lihat.k = Math.min(12, Math.max(kecil, lihat.k)); const a = Math.max(0, L / 2 - w / 2 / lihat.k), b = Math.max(0, T / 2 - h / 2 / lihat.k); lihat.x = Math.min(X + L / 2 + a, Math.max(X + L / 2 - a, lihat.x)); lihat.z = Math.min(Z + T / 2 + b, Math.max(Z + T / 2 - b, lihat.z)); };
   const gambar = () => { minta = 0; if (!s) return; batas(); tanda = lukis(g, w, h, lihat, s, true); }, ulang = () => { minta ||= requestAnimationFrame(gambar); };
   const besarkan = (f, px = w / 2, py = h / 2) => { const x = lihat.x + (px - w / 2) / lihat.k, z = lihat.z + (py - h / 2) / lihat.k; lihat.k *= f; batas(); lihat.x = x - (px - w / 2) / lihat.k; lihat.z = z - (py - h / 2) / lihat.k; ulang(); };
-  c.onwheel = (e) => { e.preventDefault(); besarkan(Math.exp(-e.deltaY * .0015), e.offsetX, e.offsetY); };
-  c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); jari.set(e.pointerId, [e.offsetX, e.offsetY]); if (jari.size === 1) geser = 0; cubit = 0; };
-  c.onpointermove = (e) => { const p = jari.get(e.pointerId); if (!p) { const q = s && tanda.findLast((t) => Math.hypot(t[0] - e.offsetX, t[1] - e.offsetY) < 16)?.[2].nama; if (s && q !== s.sorot) { s.sorot = q; ulang(); } return; } const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; jari.set(e.pointerId, [e.offsetX, e.offsetY]); geser += Math.hypot(dx, dy); if (jari.size === 1) { lihat.x -= dx / lihat.k; lihat.z -= dy / lihat.k; ulang(); return; } const [a, b] = jari.values(), d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cubit) besarkan(d / cubit, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); cubit = d; };
-  c.onpointerup = (e) => { if (jari.size === 1 && geser < 8) { const q = tanda.findLast((t) => Math.hypot(t[0] - e.offsetX, t[1] - e.offsetY) < 20); if (q) pilih(q[2]); } jari.delete(e.pointerId); }; c.onpointercancel = (e) => jari.delete(e.pointerId);
+  c.onwheel = (e) => { e.preventDefault(); besarkan(Math.exp(-e.deltaY * .0015), ...di(e)); };
+  c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); jari.set(e.pointerId, di(e)); if (jari.size === 1) geser = 0; cubit = 0; };
+  c.onpointermove = (e) => { const p = jari.get(e.pointerId), [ex, ey] = di(e); if (!p) { const q = s && tanda.findLast((t) => Math.hypot(t[0] - ex, t[1] - ey) < 16)?.[2].nama; if (s && q !== s.sorot) { s.sorot = q; ulang(); } return; } const dx = ex - p[0], dy = ey - p[1]; jari.set(e.pointerId, [ex, ey]); geser += Math.hypot(dx, dy); if (jari.size === 1) { lihat.x -= dx / lihat.k; lihat.z -= dy / lihat.k; ulang(); return; } const [a, b] = jari.values(), d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cubit) besarkan(d / cubit, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); cubit = d; };
+  c.onpointerup = (e) => { if (jari.size === 1 && geser < 8) { const [ex, ey] = di(e), q = tanda.findLast((t) => Math.hypot(t[0] - ex, t[1] - ey) < 20); if (q) pilih(q[2]); } jari.delete(e.pointerId); }; c.onpointercancel = (e) => jari.delete(e.pointerId);
   return {
     besarkan, pusat(di, k = Math.max(lihat.k, 4)) { Object.assign(lihat, { x: di[0], z: di[1], k }); ulang(); },
-    buka(keadaan) { if (!dasar) buatDasar(); s = keadaan; const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); w = r.width; h = r.height; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); lihat.k = Math.max(w / L, h / T); lihat.x = s.x; lihat.z = s.z; gambar(); },
+    buka(keadaan) { if (!dasar) buatDasar(); s = keadaan; const r = kotak(c), d = Math.min(devicePixelRatio, 2); w = r.width; h = r.height; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); lihat.k = Math.max(w / L, h / T); lihat.x = s.x; lihat.z = s.z; gambar(); },
     segarkan(keadaan) { s = keadaan; ulang(); }, tutup() { s = null; jari.clear(); },
   };
 }

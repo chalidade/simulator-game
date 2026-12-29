@@ -8,9 +8,9 @@ export const LAMA = 10, ULANG = 50, SELA = 5, KALI = 3, CENTANG = .9;      // de
  * k: keadaan dari main.js { tiba, naik, bis, jenis, lari, pilihan, pesan, radio, barang, jalan, main, tahu(id) }
  */
 export const PETUNJUK = [
-  { id: 'jalan', segera: true, siap: (k) => !k.naik, laptop: 'Tekan [W] [A] [S] [D] untuk berjalan', hp: 'Geser lingkaran di kiri bawah untuk berjalan', sorot: '#stick' },
-  { id: 'gas', segera: true, siap: (k) => k.naik, laptop: 'Tekan [W] untuk jalan, [S] untuk mengerem, [A] [D] untuk belok', hp: 'Dorong lingkaran ke atas untuk jalan, ke bawah untuk mengerem', sorot: '#stick' },
-  { id: 'lari', segera: true, siap: (k) => !k.naik && k.tahu('jalan') && (k.tiba || k.jalan > 14), laptop: 'Tahan [Shift] sambil berjalan untuk berlari', hp: 'Sentuh tombol panah di kanan bawah untuk berlari', sorot: '#lari' },
+  { id: 'jalan', segera: true, siap: (k) => !k.naik, laptop: 'Tekan [W] [A] [S] [D] untuk berjalan', hp: 'Geser lingkaran di kiri bawah untuk berjalan', sorot: '#cincin' },
+  { id: 'gas', segera: true, siap: (k) => k.naik, laptop: 'Tekan [W] untuk jalan, [S] untuk mengerem, [A] [D] untuk belok', hp: 'Dorong lingkaran ke atas untuk jalan, ke bawah untuk mengerem', sorot: '#cincin' },
+  { id: 'lari', segera: true, siap: (k) => !k.naik && k.tahu('jalan') && (k.tiba || k.jalan > 14), laptop: 'Tahan [Shift] sambil berjalan untuk berlari', hp: 'Geser lingkaran sampai mentok untuk berlari', sorot: '#cincin' },
   { id: 'bicara', segera: true, siap: (k) => !k.tiba && !k.naik && k.pilihan, laptop: 'Tekan [E] untuk melakukan yang tertulis di bawah ini', hp: 'Sentuh tombol kuning untuk melakukan yang tertulis di situ', sorot: '#ajak' },
   { id: 'kamera', siap: (k) => !k.tiba && !k.naik && k.jalan > 4, laptop: 'Tahan klik kiri lalu geser mouse untuk melihat sekeliling', hp: 'Geser jari di layar untuk melihat sekeliling' },
   { id: 'dicari', segera: true, kali: 1, siap: (k) => !k.tiba && k.dicari > 0, laptop: 'Sirene menyala: kamu sedang dicari. Jauhi orang, atau ganti baju', hp: 'Sirene menyala: kamu sedang dicari. Jauhi orang, atau ganti baju', sorot: '#dicari' },

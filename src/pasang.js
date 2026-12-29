@@ -25,6 +25,9 @@ async function rapikan() {
   for (const a of yangBasi([...punya], sah)) await c.delete(a);
 }
 
+const NANTI = 'gang-sempit-pasang-nanti', JEDA = 3 * 864e5, ingat = () => { try { return Number(localStorage.getItem(NANTI)) || 0; } catch { return 0; } };
+export const bolehAjak = (ditolak, kini = Date.now()) => kini - ditolak > JEDA;
+
 const mb = (n) => `${Math.max(1, Math.round(n / 1e6))} MB`;
 /** Tombol di setelan: unduh semuanya sekaligus, hanya kalau pemain memintanya. */
 async function tombolUnduh() {
@@ -42,13 +45,20 @@ async function tombolUnduh() {
 
 /** Tombol pasang di layar awal dan di setelan. Dipanggil selagi game masih memuat. */
 export function siapkanPasang() {
+  const kartu = $('#ajak-pasang'), nanti = () => { kartu.hidden = true; try { localStorage.setItem(NANTI, Date.now()); } catch { /* jendela pribadi */ } };
+  $('#ap-nanti').onclick = nanti;
   if (!bisa) return; const tombol = document.querySelectorAll('[data-pasang]'), cara = $('#pasang-cara');
-  const tampil = () => { const ya = !terpasang() && (!!window.PASANG || iOS()); for (const b of tombol) { b.hidden = !ya; b.textContent = HP ? 'Pasang di HP' : 'Pasang di laptop'; } if (!ya) cara.hidden = true; };
+  const tampil = () => { const ya = !terpasang() && (!!window.PASANG || iOS()); for (const b of tombol) { b.hidden = !ya; b.textContent = HP ? 'Pasang di HP' : 'Pasang di laptop'; } if (!ya) cara.hidden = true; if (ya) ajak(); };
+  /** Kartu ajakan di layar awal, hanya di HP. Sesudah ditolak, baru muncul lagi beberapa hari kemudian. */
+  const ajak = () => {
+    if (!HP || $('#judul').hidden || !bolehAjak(ingat())) return; const manual = !window.PASANG; kartu.hidden = false; $('#ap-cara').hidden = $('#ap-iphone').hidden = !manual; $('#ap-pasang').hidden = manual; if (manual) $('#ap-nanti').textContent = 'Mengerti';
+  };
+  $('#ap-pasang').onclick = async () => { const p = window.PASANG; nanti(); if (!p) return; window.PASANG = null; p.prompt(); await p.userChoice.catch(() => {}); tampil(); };
   for (const b of tombol) b.onclick = async () => {
     if (!window.PASANG) { b.after(cara); cara.hidden = !cara.hidden; return; }
     const p = window.PASANG; window.PASANG = null; p.prompt(); await p.userChoice.catch(() => {}); tampil();
   };
-  addEventListener('bisa-pasang', tampil); addEventListener('appinstalled', () => { window.PASANG = null; tampil(); navigator.storage?.persist?.().catch(() => {}); }); tampil();
+  addEventListener('bisa-pasang', tampil); addEventListener('appinstalled', () => { window.PASANG = null; tampil(); if (HP && !$('#judul').hidden) { kartu.hidden = false; $('#ap-judul').textContent = 'Sudah terpasang'; $('#ap-isi').textContent = 'Tutup browser ini, lalu buka Disuruh Sabar dari layar utama HP. Simpananmu tetap ada.'; $('#ap-pasang').hidden = true; $('#ap-nanti').textContent = 'Main di sini saja'; } navigator.storage?.persist?.().catch(() => {}); }); tampil();
 }
 /** Dipanggil begitu game bisa dimainkan. */
 export function sesudahSiap() { if (!bisa) return; if (terpasang()) navigator.storage?.persist?.().catch(() => {}); rapikan().catch(console.warn).then(tombolUnduh).catch(console.warn); }
