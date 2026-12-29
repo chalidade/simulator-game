@@ -2,6 +2,7 @@ import { MAHIR, PENGARUH, awalMahir, tingkatMahir } from './mahir.js';
 import { awalMisi } from './misi-data.js';
 import { kreditMalam, lapakMalam } from './usaha-besar.js';
 import { BAJU, TULISAN } from './baju.js';
+import { sesudahSalat } from './salat-data.js';
 import { ADEGAN, ATUR, BARANG, KEJADIAN, KOPER_AWAL, ORANG, PESANAN, daftarPesanan, kataKendaraan, nomorMobil, parkiran, rp } from './data.js';
 import { PESAN, cariPesan } from './ponsel-data.js';
 import { PESAN_SUARA } from './pesan-suara.js';
@@ -181,6 +182,8 @@ export class Hari extends EventTarget {
   pakai(id) { const b = BARANG[id]; if (!b.tenaga || !this.punya(id)) return false; this.buang(id); this.makan(b.tenaga, b.makan); return true; }
 
   makan(tenaga, porsi = 0) { this.s.makan += porsi; this.istirahat(tenaga); }
+  /** Salat di masjid. Tiap waktu sekali sehari; badannya jadi sedikit lebih segar. Mengembalikan percakapan sesudahnya. */
+  salat({ id, jamaah }) { const s = this.s; if (s.salat?.hari !== s.hari) s.salat = { hari: s.hari, sudah: [], total: s.salat?.total ?? 0 }; s.salat.sudah.push(id); s.salat.total++; this.lewat(jamaah ? 15 : 8); this.istirahat(6); if (jamaah && s.salat.total % 5 === 0) this.namaBaik(1); return sesudahSalat(this, { jamaah, total: s.salat.total }); }
   istirahat(n) { this.s.tenaga = jepit(this.s.tenaga + n, 0, 100); }
   lelah(n) { this.istirahat(-n); }
   sembuh(n) { this.s.sehat = jepit(this.s.sehat + n, 1, 10); this.kabar('Sehatmu naik', 'baik'); }
