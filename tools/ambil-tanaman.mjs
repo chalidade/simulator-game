@@ -21,6 +21,12 @@ export const DAFTAR = {
   'toren-atap': { salah: .012, rata: /./ }, 'toren-menara': { salah: .016, rata: /./, buang: /Grass|Bolt/ }, 'kursi-plastik': { salah: .003, rata: /./ }, 'bangku-bakso': { salah: .003, rata: /./ },
   'payung-kotak': { salah: .005, rata: /./ }, 'payung-pelangi': { salah: .005, rata: /./ }, 'payung-lusuh': { salah: .006, rata: /./, buang: /^Bag$/ }, 'sangkar-burung': { salah: .002, rata: /./ },
   'jemuran-tali': { salah: .005, rata: /^(?!Batik|Handuk|Kain)/, buang: /Grass/ }, 'jemuran-lipat': { salah: .004, rata: /^(?!Blus|Handuk)/ }, 'jemuran-bulat': { salah: .003, rata: /./ },
+  // pemakaman: bunga tabur dan rumputnya dibuang, karena rumputnya sudah ada di tanah
+  ...Object.fromEntries(['kijing-putih', 'kijing-semen', 'makam-klasik', 'nisan-kayu'].map((n) => [n, { salah: .008, buang: /Rumput|Karat|Sulur/ }])), 'makam-cungkup': { salah: .008, buang: /Bunga|Rumput/ }, 'makam-beratap': { salah: .008, buang: /Bunga|Rumput/ },
+  'pohon-kamboja': { salah: .006 }, 'sumur-genteng': { salah: .008, buang: /Rumput/ }, 'sumur-pompa': { salah: .008, buang: /Rumput/ }, 'sumur-timba': { salah: .008, buang: /Rumput/ },
+  // dinding gang kampung dan barang di sekitar warung
+  'jemuran-tarik': { salah: .004, rata: /^(?!Handuk|Lap)/ }, 'ac-dinding': { salah: .003, rata: /./ }, 'toren-gang': { salah: .01, rata: /./ }, 'bangku-kayu': { salah: .005 }, 'tumpukan-kursi': { salah: .005, rata: /./ },
+  'perintilan-gudang': { salah: .005 }, 'perintilan-cuci': { salah: .005, rata: /./ }, 'perintilan-malam': { salah: .005 }, 'perintilan-rambu': { salah: .005 },
   'tiang-listrik': { salah: .012, jauhSalah: .05, jauh: [1, 1], buang: /^(Cable|Soil|Kertas4|Bahaya)$/ },
 };
 const rata = (b) => { const { data } = jpeg.decode(b, { useTArray: true }), n = [0, 0, 0]; let k = 0; for (let i = 0; i < data.length; i += 4 * 17, k++) for (let q = 0; q < 3; q++) n[q] += (data[i + q] / 255) ** 2.2; return n.map((v) => v / k); };

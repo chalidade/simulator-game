@@ -36,8 +36,29 @@ export const GEDUNG = [
   { nama: 'kios-kopi', x: -70, z: -114.9, putar: 0, s: 1 }, { nama: 'gerobak-bakso', x: 8, z: -114.6, putar: 0, s: 1 }, { nama: 'gerobak-nasi-goreng', x: -125, z: -114.6, putar: 0, s: 1 },
   { nama: 'gerobak-nasi-goreng', x: 135.1, z: -92, putar: T, s: 1 }, { nama: 'gerobak-es', x: 135, z: 46, putar: T, s: 1 }, { nama: 'booth-risol', x: 64.9, z: -12, putar: -T, s: 1 },
   { nama: 'gerobak-bakso', x: -64.9, z: -17, putar: T, s: 1 }, { nama: 'gerobak-es', x: -100, z: 89, putar: U, s: 1 },
+  // warung, jajanan, dan jasa pinggir jalan di tanah yang tadinya kosong. teduh: pohon di trotoar depannya tetap ada
+  { nama: 'tenda-pecel-lele', x: 29.6, z: -1.4, putar: 0, s: 1, teduh: true }, { nama: 'warkop-kayu', x: 36.2, z: 16.4, putar: U, s: .95, ganti: [33.7, 38.7, 14, 24], teduh: true },
+  { nama: 'warung-kelontong', x: -109.6, z: 17.4, putar: U, s: 1, ganti: [-113.6, -104.2, 14, 24], teduh: true }, { nama: 'barbershop', x: -68.2, z: 18.2, putar: U, s: 1, ganti: [-71.6, -64.6, 14, 24], teduh: true },
+  { nama: 'warung-madura', x: 12.6, z: -61.6, putar: 0, s: 1, ganti: [9, 17.4, -69.6, -58.5], teduh: true }, { nama: 'cuci-motor-steam', x: 4.4, z: -61.4, putar: 0, s: 1, ganti: [1, 8, -65, -58.5], teduh: true },
+  { nama: 'angkringan-jogja', x: -12.5, z: 79.4, putar: 0, s: 1, teduh: true }, { nama: 'kios-duplikat-kunci', x: -31.2, z: 78.6, putar: 0, s: .95, teduh: true },
+  { nama: 'tambal-ban-pohon', x: 89, z: 77, putar: 0, s: 1, ganti: [86.2, 91.8, 71, 81], teduh: true }, { nama: 'pangkas-rambut-pohon', x: -126.4, z: -50.6, putar: U, s: 1, ganti: [-128.8, -124.2, -53, -44.6], teduh: true },
+  { nama: 'gerobak-sate-madura', x: -15.6, z: -59.9, putar: 0, s: 1, teduh: true }, { nama: 'gerobak-gorengan', x: 113.2, z: 80.6, putar: 0, s: 1, teduh: true }, { nama: 'gerobak-bakso-mie', x: -119.8, z: -53.35, putar: U, s: 1, teduh: true },
+  { nama: 'sepeda-kopi', x: 42.6, z: 2, putar: 0, s: 1, teduh: true }, { nama: 'gapura-makam', x: 112, z: -105.3, putar: U, s: 1, teduh: true },
   { nama: 'menara-kaca', x: 46, z: -172, putar: 0, s: 1 },
 ];
+/** Barang kecil yang selalu ada, dibuat tools/ambil-tanaman.mjs: [nama, x, z, putar, separuh lebar, separuh dalam, tinggi tabrakan (0: bisa dilewati), jarak terlihat]. */
+export const PRINTILAN = [
+  ['sumur-pompa', 13, -41, 0, .75, .75, .9, 40], ['sumur-genteng', 5.2, -88, 0, .75, .75, .9, 45], ['sumur-timba', -38, -61.6, 0, .75, .75, .9, 40], ['perintilan-cuci', 15.6, -42.6, 0, .9, .4, .7], ['toren-gang', 9.6, -42.6, 0, .55, .55, 2, 50],
+  ['perintilan-gudang', -106, 16.6, U, 1, .5, .5], ['perintilan-gudang', 16.4, -61.2, 0, 1, .5, .5], ['perintilan-gudang', -55.3, 24, T, .5, 1, .5], ['perintilan-malam', -14.4, 77.6, T, .4, .7, .5], ['tumpukan-kursi', 32.9, -2.6, 0, .55, .3, 1], ['tumpukan-kursi', -10.9, 77.4, 1, .4, .4, 1],
+  ['perintilan-rambu', -98.4, -17.6, 0, 1.7, .9, .8], ['bangku-kayu', 107.2, -103.9, 0, .92, .28, .5], ['bangku-kayu', 117, -103.9, 0, .92, .28, .5], ['bangku-kayu', -35.2, -60, T, .28, .92, .5], ['bangku-kayu', 1.6, -72, T, .28, .92, .5],
+];
+/** Yang menempel di tembok samping rumah di gang kampung: [x muka tembok, z, sisi gang: 1 timur, -1 barat]. Letaknya diukur dari muka tembok rumah aset. */
+export const DI_TEMBOK = {
+  'blower-ac': [[-101.4, -104, -1], [-101.4, -99, -1], [-98.56, -71, 1], [-101.45, -67, -1], [-101.45, -63, -1], [-17.51, -47, 1], [-20.4, -45, -1], [-20.42, -30, -1], [-20.42, -26, -1], [-20.4, -22, -1], [20.42, -67, 1], [17.52, -49, -1], [17.52, -45, -1], [20.42, -26, 1], [98.56, -67, -1], [98.55, -49, -1], [98.55, -45, -1], [101.44, -39, 1], [98.55, -30, -1], [98.55, -26, -1], [98.55, -22, -1], [101.44, -20, 1], [101.45, -9, 1], [101.44, -5, 1], [98.6, -3, -1], [-98.55, 64, 1], [-98.6, 77, 1], [-20.42, 51, -1], [20.41, 28, 1], [20.4, 51, 1], [20.41, 64, 1], [17.52, 71, -1], [17.52, 76, -1], [101.4, 15, 1], [101.4, 19, 1], [101.44, 28, 1]],
+  'jemuran-tarik': [[-98.56, -101, 1], [-98.56, -77, 1], [-98.56, -65, 1], [-20.4, -49, -1], [-20.42, -41, -1], [-17.52, -28, 1], [20.42, -101, 1], [20.42, -63, 1], [20.42, -30, 1], [20.41, -22, 1], [101.45, -47, 1], [98.56, -41, -1], [101.44, -28, 1], [101.44, -24, 1], [98.56, -11, -1], [98.56, -7, -1], [-98.55, 51, 1], [-98.6, 73, 1], [-17.52, 53, 1], [20.41, 41, 1], [20.41, 68, 1], [20.41, 74, 1], [98.6, 17, -1], [98.6, 21, -1]],
+};
+/** AC di dalam ruangan: [x, tinggi, z, putar]. */
+export const AC_DALAM = [[-83.2, 2.45, 34.15, U], [-94.4, 2.45, 34.15, U], [84.15, 2.45, -31, -T], [47.4, 2.3, -10.3, 0]];
 /** Tembok samping dan belakang, supaya tidak ada celah kosong di sekitar bangunan baru: [x0, x1, z0, z1, tinggi, warna]. */
 export const TEMBOK = [
   [-12.5, -7.3, 18.8, 24.6, 4.3, '#c9bda6'], [3.9, 17.6, 32, 34.4, 3, '#cdb79a'], [3.9, 5.35, 24.6, 32, 3, '#cdb79a'], [38.95, 39.1, 15.4, 32.3, 3, '#c3b8a4'], [38.95, 55.5, 32.3, 34.4, 3, '#c3b8a4'],
@@ -49,7 +70,7 @@ export const TEMBOK = [
 /** Yang detail diunduh pada jarak MUAT, dan baru dihapus pada jarak LEPAS supaya tidak bolak-balik di batasnya. */
 export const MUAT = HP ? 45 : 70, LEPAS = HP ? 62 : 100;
 /** Gerobak dan lapak kecil baru terlihat bedanya dari dekat. */
-const KECIL = { muat: 35, lepas: 50 }, kecil = new Set(['halte-bis', 'gerobak-es', 'gerobak-bakso', 'gerobak-nasi-goreng', 'stand-teh', 'booth-risol', 'kios-kopi']);
+const KECIL = HP ? { muat: 24, lepas: 34 } : { muat: 35, lepas: 50 }, kecil = new Set(['halte-bis', 'gerobak-es', 'gerobak-bakso', 'gerobak-nasi-goreng', 'stand-teh', 'booth-risol', 'kios-kopi', ...GEDUNG.filter((g) => g.teduh).map((g) => g.nama)]);
 
 const keKota = ({ x, z, putar, s }, daftar) => {
   const c = Math.round(Math.cos(putar)), d = Math.round(Math.sin(putar));

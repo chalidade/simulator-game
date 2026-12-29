@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
-import { GEDUNG, LEPAS, MUAT, kotakGedung, kursiGedung, perluDetail, teras } from '../src/gedung-data.js';
+import { MAKAM } from '../src/makam-data.js';
+import { AC_DALAM, DI_TEMBOK, GEDUNG, PRINTILAN, LEPAS, MUAT, kotakGedung, kursiGedung, perluDetail, teras } from '../src/gedung-data.js';
 import { KASIR } from '../src/keseharian.js';
 import { TEMPAT, jalanDi, petak } from '../src/peta.js';
 
@@ -30,4 +31,13 @@ test('bangunan yang bisa dimasuki: ada jalan dari trotoar ke kasirnya, dan kursi
     while (antre.length && !sampai) { const [i, j] = antre.shift(), x = dari[0] + i * K, z = dari[1] + j * K; if (Math.hypot(x - ke[0], z - ke[1]) < .5) sampai = true; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${i + a},${j + b}`; if (!lihat.has(k) && Math.hypot(i + a, j + b) < 200 && bebas(x + a * K, z + b * K)) { lihat.add(k); antre.push([i + a, j + b]); } } }
     assert.ok(sampai, nama); assert.ok(kursiGedung(nama).length > 3);
   }
+});
+
+test('barang kecil tidak di jalan dan tidak menembus bangunan, dan yang di tembok berada di gang', () => {
+  const kotak = GEDUNG.flatMap(kotakGedung);
+  for (const [n, x, z, , a, b] of PRINTILAN) { for (const [p, q] of [[x - a, z - b], [x + a, z + b]]) assert.equal(jalanDi(p, q), undefined, `${n} di jalan`); assert.ok(!kotak.some((r) => x + a > r.x0 && x - a < r.x1 && z + b > r.z0 && z - b < r.z1), `${n} ${x}, ${z} menembus bangunan`); }
+  const { gang } = petak(); for (const [n, l] of Object.entries(DI_TEMBOK)) for (const [x, z, s] of l) assert.ok(gang.some(([a, b, c, d]) => x - s * .3 > a && x - s * .3 < b && z > c && z < d), `${n} ${x}, ${z}`); assert.ok(AC_DALAM.length);
+});
+test('jalur lari pencuri makam lewat celah gapura', () => {
+  const kotak = kotakGedung(GEDUNG.find((g) => g.nama === 'gapura-makam')); for (const l of Object.values(MAKAM.lari)) for (let i = 1; i < l.length; i++) for (let t = 0; t <= 1; t += .01) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * t, z = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * t; assert.ok(!kotak.some((r) => x > r.x0 - .25 && x < r.x1 + .25 && z > r.z0 - .25 && z < r.z1 + .25), `${x}, ${z}`); }
 });

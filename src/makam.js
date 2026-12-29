@@ -15,7 +15,7 @@ export function buatMakam({ scene, adegan, sekitar, kini, mulai, bubar, usai, ta
   function bangunPagar() {
     const besi = new THREE.MeshStandardMaterial({ color: '#3c4a44', roughness: .55, metalness: .6 }), ruas = [];
     // yang hilang duluan: tengah tembok belakang, lalu di kiri dan kanan gerbang
-    for (let x = X0 + 1; x < X1 - 1.5; x += RUAS) ruas.push([x + RUAS / 2, BELAKANG, abs(x + RUAS / 2 - 112)]); ruas.sort((a, b) => a[2] - b[2]); const depan = []; for (let x = X0 + .5; x + RUAS < 109; x += RUAS) depan.push([x + RUAS / 2, DEPAN, 9]); for (let x = 115.4; x + RUAS < X1; x += RUAS) depan.push([x + RUAS / 2, DEPAN, 9]);
+    for (let x = X0 + 1; x < X1 - 1.5; x += RUAS) ruas.push([x + RUAS / 2, BELAKANG, abs(x + RUAS / 2 - 112)]); ruas.sort((a, b) => a[2] - b[2]); const depan = []; for (let x = X0 + .5; x + RUAS < 107.9; x += RUAS) depan.push([x + RUAS / 2, DEPAN, 9]); for (let x = 116.2; x + RUAS < X1; x += RUAS) depan.push([x + RUAS / 2, DEPAN, 9]);
     const semua = [...ruas.slice(0, 4), depan[6], depan[7], ...ruas.slice(4), ...depan.filter((_, i) => i !== 6 && i !== 7)], batang = 8, g = new THREE.BoxGeometry(1, 1, 1), satu = batang + 2;
     const mesh = new THREE.InstancedMesh(g, besi, semua.length * satu), M = new THREE.Matrix4(); let n = 0;
     for (const [x, z] of semua) { for (let i = 0; i < batang; i++) mesh.setMatrixAt(n++, M.makeScale(.022, .72 + (i % 2) * .07, .022).setPosition(x - RUAS / 2 + (i + .5) * RUAS / batang, TEMBOK + .36, z)); for (const y of [.12, .6]) mesh.setMatrixAt(n++, M.makeScale(RUAS, .03, .03).setPosition(x, TEMBOK + y, z)); }
