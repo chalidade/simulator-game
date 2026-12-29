@@ -108,6 +108,22 @@ export function buatTeleponRumah({ mainkan: putarDaftar, hero, props, cahayaLang
       dekat('ibu', T[1], 4.6, ({ ibu, sari }) => [[ibu, 'senyum', .8, sari]], { hening: 1.8, saat: [[2.4, () => { rasakan(R.orang.ibu, 'haru'); tatap(R.orang.ibu, null); }]] }),
       barang(T[2], 4.6, [-1.4, .3, -.5], { pudar: 1, mulai: () => { R.benda.air.position.y = .255; R.benda.air.scale.setScalar(1.06); }, dari: [-1.75, 1.3, 1.0], ke: [-1.68, 1.1, .62] }),
     ] },
+    25: { buka: (T) => [
+      luas(T[0], 5, { hitam: .7, mulai: () => R.angkat(1), rasa: () => [[R.orang.ibu, 'tahan', .8, R.tulis], [R.orang.sari, 'biasa', .6, R.orang.ibu]] }),
+      dekat('ibu', T[1], 5.6, ({ ibu }) => [[ibu, 'haru', .9, R.tulis]], { pudar: .5, saat: [[3.2, () => rasakan(R.orang.ibu, 'sedih', .8)]] }),
+    ],
+    telepon: (T) => [
+      dekat('ibu', T[0], 5, ({ ibu, sari }) => [[ibu, 'senyum', 1, sari]], { hitam: .5, mulai: () => R.angkat(0) }),
+      luas(T[1], 4, { pudar: 1, rasa: () => [[R.orang.ibu, 'senyum', .9, R.orang.sari], [R.orang.sari, 'senyum', .8, R.orang.ibu]] }),
+    ],
+    dengar: (T) => [
+      dekat('ibu', T[0], 4.6, ({ ibu }) => [[ibu, 'senyum', .8, R.tulis]], { hitam: .5, mulai: () => R.angkat(1) }),
+      luas(T[1], 4.8, { pudar: 1, rasa: () => [[R.orang.ibu, 'haru', .7, R.tulis], [R.orang.sari, 'biasa', .7, R.orang.ibu]] }),
+    ],
+    biar: (T) => [
+      dekat('ibu', T[0], 4.6, ({ ibu }) => [[ibu, 'tahan', .9, R.tulis]], { hitam: .5, mulai: () => R.angkat(1), saat: [[2.4, () => rasakan(R.orang.ibu, 'sedih', .9)]] }),
+      barang(T[1], 5.2, [-.26, .76, -.33], { pudar: 1, mulai: () => R.angkat(0) }),
+    ] },
   };
 
   return {

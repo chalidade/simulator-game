@@ -1,3 +1,4 @@
+import { giliranIbu, ingatSuara, malamIbu } from './pesan-suara.js';
 import { ingatBabak, judulBabak, malamBabak, menungguBabak, pagiBabak, sambung, titikBabak } from './babak.js';
 import { malamGantung, pagiGantung } from './gantung.js';
 import { pagiJejak, tanyaTeori, titikJejak } from './bapak.js';
@@ -133,7 +134,7 @@ const MALAM_LAIN = ['Kamu menghitung sisa uangmu, lalu tidur.', 'Di kamar sebela
 const penutupMalam = (g) => { const l = malamGantung(g); return { baris: l.length ? l : [['layar', MALAM_LAIN[g.s.hari % MALAM_LAIN.length]]], selesai: () => g.tamat() }; };
 /** Percakapan sebelum tidur, hari ke-2 dan seterusnya. */
 export function malam(g) {
-  const s = g.s, c = s.cerita, selesai = () => g.tamat(); const babak = malamBabak(g); if (babak) return s.hari === HARI_TERAKHIR ? babak : sambung(g, babak, () => penutupMalam(g));
+  const s = g.s, c = s.cerita, selesai = () => g.tamat(); const babak = malamBabak(g) ?? (s.hari < HARI_TERAKHIR && giliranIbu(g) ? malamIbu(g) : null); if (babak) return s.hari === HARI_TERAKHIR ? babak : sambung(g, babak, () => penutupMalam(g));
   if (s.hari !== 7) return penutupMalam(g);
   const jujur = s.ibu === 'jujur', tutup = [['ibu', '(batuk lama sekali) Enggak apa-apa, Nak. Cuma kena debu.'], ['layar', 'Telepon ditutup. Kamu khawatir. Batuk Ibu lebih lama dari minggu lalu.'], ['layar', 'Di seberang gang ada spanduk baru dari Senyum Rakyat. Tulisannya: “Segera dibangun di sini: apartemen impian Anda.”'], ['layar', 'Kalau apartemen itu jadi dibangun, gang ini bisa digusur.'], ...malamGantung(g)];
   return {
@@ -149,7 +150,7 @@ export function malam(g) {
 export function ingatCerita(g) {
   const s = g.s, c = s.cerita, h = s.hari; if (h < 2) return [];
   return [
-    ...ingatKantor(g), ...ingatRumah(g), ...ingatBabak(g), ...ingatNasib(g),
+    ...ingatKantor(g), ...ingatRumah(g), ...ingatBabak(g), ingatSuara(g), ...ingatNasib(g),
     h === 2 && (c.surat === 'antre' ? 'Kamu sudah punya surat domisili yang sah.' : c.surat === 'calo' ? 'Surat domisilimu dari calo. Tanggal lahirnya salah dua tahun.' : 'Kamu belum punya surat domisili. Tanpa surat itu, beberapa urusan jadi lebih mahal.'),
     h === 3 && !c.surat && c.kerja === 'ojol' && 'Kamu bayar biaya tambahan karena tidak punya surat domisili.',
     h === 3 && !c.kerja && 'Tiga tawaran kerja masih menunggu jawabanmu di warung.',

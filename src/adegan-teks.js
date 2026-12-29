@@ -21,6 +21,13 @@ export const RUMAH = {
     separuh: [['ibu', 'Separuh. Berarti dia juga makan. Bagus.'], [null, 'Malam itu Ibu bisa makan lebih banyak.']],
     belum: [['sari', 'Ibu percaya?'], ['ibu', 'Ibu harus percaya sama anak sendiri.'], [null, 'Jam dua malam embernya penuh. Ibu bangun sendirian untuk membuang airnya.']],
   },
+  25: {
+    kos: [null, 'Malam ini tidak ada yang mencarimu. Kamu sendirian dengan ponselmu.'],
+    buka: [[null, 'Di kampung, Ibu memegang ponselnya. Dia melihat pesan-pesan suara yang sudah dia kirim kepadamu.'], [null, 'Tiap pesan dia rekam berkali-kali. Yang ada batuknya dia hapus, supaya kamu tidak khawatir.']],
+    telepon: [[null, 'Sesudah teleponnya ditutup, Ibu masih tersenyum. Dia bercerita ke Sari sampai dua kali.'], [null, 'Malam itu Ibu tidur nyenyak.']],
+    dengar: [[null, 'Di ponsel Ibu ada tanda bahwa semua pesannya sudah kamu dengar.'], [null, 'Ibu senang. Dia menunggu sebentar, siapa tahu kamu menelepon.']],
+    biar: [[null, 'Di ponsel Ibu ada tanda bahwa masih ada pesan yang belum kamu putar.'], [null, 'Ibu tidak marah. Tapi sejak malam itu, dia tidak mengirim pesan suara lagi.']],
+  },
 };
 
 export const RANI = {

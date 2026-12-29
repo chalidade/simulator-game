@@ -3022,5 +3022,101 @@
  "rani|Data peminjam ada di komputer pengawas. Untuk membukanya, Mas butuh sandi dan nomor staf. Sandinya di papan tulis, nomornya di lemari arsip.": {
   "berkas": "rani-0af22969.mp3",
   "durasi": 9.02
+ },
+ "ibu|Nak, ini Ibu.": {
+  "berkas": "ibu-ca44f8be.mp3",
+  "durasi": 1.34
+ },
+ "ibu|Sudah sampai, belum?": {
+  "berkas": "ibu-d226c415.mp3",
+  "durasi": 1.26
+ },
+ "ibu|Kabari Ibu, ya.": {
+  "berkas": "ibu-adf8e509.mp3",
+  "durasi": 1.26
+ },
+ "ibu|Sudah makan, Nak?": {
+  "berkas": "ibu-760ef0e9.mp3",
+  "durasi": 1.04
+ },
+ "ibu|Jangan mi terus.": {
+  "berkas": "ibu-2bd36319.mp3",
+  "durasi": 1.09
+ },
+ "ibu|Di sini hujan.": {
+  "berkas": "ibu-89d501e9.mp3",
+  "durasi": 1.04
+ },
+ "ibu|Di sana hujan juga, nggak?": {
+  "berkas": "ibu-5b8ed4a3.mp3",
+  "durasi": 1.34
+ },
+ "ibu|Jaketnya dipakai, ya.": {
+  "berkas": "ibu-2cc720c0.mp3",
+  "durasi": 1.36
+ },
+ "ibu|Tadi Ibu masak sayur asem.": {
+  "berkas": "ibu-b426696a.mp3",
+  "durasi": 2.1
+ },
+ "ibu|Kebanyakan.": {
+  "berkas": "ibu-eeec7437.mp3",
+  "durasi": 1.0
+ },
+ "ibu|Ibu lupa, kamu nggak di rumah.": {
+  "berkas": "ibu-0de205c6.mp3",
+  "durasi": 2.09
+ },
+ "ibu|Kata Sari, kamu lagi sibuk.": {
+  "berkas": "ibu-24850d5f.mp3",
+  "durasi": 2.13
+ },
+ "ibu|Syukurlah.": {
+  "berkas": "ibu-ddbdde46.mp3",
+  "durasi": 0.78
+ },
+ "ibu|Berarti ada kerjaan.": {
+  "berkas": "ibu-021281e5.mp3",
+  "durasi": 1.42
+ },
+ "ibu|Semalam Ibu mimpi kamu pulang.": {
+  "berkas": "ibu-468fc219.mp3",
+  "durasi": 2.94
+ },
+ "ibu|Pintunya sudah Ibu buka.": {
+  "berkas": "ibu-4c7ae70f.mp3",
+  "durasi": 1.83
+ },
+ "ibu|Nggak usah dibalas kalau capek.": {
+  "berkas": "ibu-5ce8c90f.mp3",
+  "durasi": 1.82
+ },
+ "ibu|Yang penting kamu sehat.": {
+  "berkas": "ibu-413b8072.mp3",
+  "durasi": 1.61
+ },
+ "ibu|Tidur, ya, Nak.": {
+  "berkas": "ibu-465d6b92.mp3",
+  "durasi": 1.37
+ },
+ "ibu|Halo? Nak? Ada apa? Kamu sakit?": {
+  "berkas": "ibu-e0ec75b3.mp3",
+  "durasi": 3.22
+ },
+ "ibu|Ibu juga, Nak. Ibu juga kangen.": {
+  "berkas": "ibu-7f26ef7b.mp3",
+  "durasi": 2.58
+ },
+ "ibu|Sudah makan?": {
+  "berkas": "ibu-438ecb31.mp3",
+  "durasi": 1.09
+ },
+ "kamu|Nggak, Bu. Aku nggak apa-apa.": {
+  "berkas": "kamu-4e4b0cd3.mp3",
+  "durasi": 2.02
+ },
+ "kamu|Aku cuma mau dengar suara Ibu.": {
+  "berkas": "kamu-ff0a03d7.mp3",
+  "durasi": 2.1
  }
 }
