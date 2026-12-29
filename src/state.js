@@ -1,6 +1,7 @@
 import { MAHIR, PENGARUH, awalMahir, tingkatMahir } from './mahir.js';
 import { awalMisi } from './misi-data.js';
 import { kreditMalam, lapakMalam } from './usaha-besar.js';
+import { tokoMalam } from './toko-sendiri.js';
 import { BAJU, TULISAN } from './baju.js';
 import { sesudahSalat } from './salat-data.js';
 import { pagiGadai } from './tetangga-data.js';
@@ -587,7 +588,7 @@ export class Hari extends EventTarget {
     if (s.tabrak.tunda) this.tabrakLari(s.tabrak.tunda.saksi, s.tabrak.tunda.id);
     if (s.motor.ada) this.kembaliMotor(ATUR.denda); if (s.sewaan) this.kembaliSewa(s.sewaan.jenis === 'mobil' ? ATUR.mobil.telat : ATUR.denda);
     if (s.curian) s.maling.motor.push({ i: s.curian.i, akhir: 'ditinggal', ganti: false });
-    tutupBabak(this); siapkanGantung(this); tetapMalam(this); this.#usahaMalam(); lapakMalam(this); kreditMalam(this); tutupHari(this); this.pesanDidiamkan(); s.alasan = []; const tempo = s.utang.find((u) => u[0] === TEMPO);
+    tutupBabak(this); siapkanGantung(this); tetapMalam(this); this.#usahaMalam(); lapakMalam(this); tokoMalam(this); kreditMalam(this); tutupHari(this); this.pesanDidiamkan(); s.alasan = []; const tempo = s.utang.find((u) => u[0] === TEMPO);
     if (tempo && s.hari >= 4) { tempo[0] = 'Sewa kamar'; s.sewa.status = 'utang'; s.tanda.tempoLewat = true; this.namaBaik(-1); }
     if (s.hari % 7 === 0 && s.utang.some(([k]) => !/^Kasbon/.test(k) && k !== PINJOL)) { s.tanda.bunga = true; for (const u of s.utang) if (!/^Kasbon/.test(u[0]) && u[0] !== PINJOL) u[1] = Math.round(u[1] * (1 + CERITA.bunga)); }
     if (s.makan >= 2 && s.tenaga >= 35 && s.sehat < 8 && s.hari > 1) s.sehat++;
