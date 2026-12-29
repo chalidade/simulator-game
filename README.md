@@ -15,7 +15,9 @@ npm test         # aturan hari: uang, sewa, antar, utang
 npm run build    # siap terbit di dist/, termasuk aset kecil untuk HP di dist/hp/
 ```
 
-Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M` peta, `Esc` menu, `T` dan `X` untuk menerima atau melewati pesanan ojol, `X` juga membatalkan pesanan yang sudah diterima, `F` pukul, `G` tendang. Di motor: `W` gas, `S` rem, `A` `D` belok, `Spasi` klakson, `E` turun. Juga: seret layar untuk memutar kamera. Di layar sentuh muncul stik dan tombol.
+Kontrol: `WASD` atau panah untuk jalan, `Shift` lari, `E` bicara, `I` koper, `M` peta, `Esc` menu, `T` dan `X` untuk menerima atau melewati pesanan ojol, `X` juga membatalkan pesanan yang sudah diterima, `F` pukul, `G` tendang. Di motor: `W` gas, `S` rem, `A` `D` belok, `Spasi` klakson, `E` turun. Juga: seret layar untuk memutar kamera. Di HP: geser lingkaran di kiri bawah sedikit untuk jalan, sampai mentok untuk lari; tombol lompat, pukul, dan tendang di kanan bawah.
+
+Di HP game selalu mendatar. Aplikasi yang dipasang dan layar penuh di Android dikunci oleh browser; selain itu halamannya yang diputar (`src/layar.js` dan awal `src/style.css`). Karena itu pakai `cqw`, `cqh`, dan `@container` di CSS, bukan `vw`, `vh`, dan `@media` untuk ukuran; dan pakai `layar`, `titik(e)`, dan `kotak(el)` di JS, bukan `innerWidth`, `clientX`, dan `getBoundingClientRect()`. Tombol yang ditekan sambil bergerak dipasang lewat `ketuk()`.
 
 Setiap perubahan di `main` otomatis diuji dan diterbitkan ke GitHub Pages.
 

@@ -33,7 +33,7 @@ const daftar = JSON.stringify(suara); await tulis('suara/daftar.json', daftar);
 // supaya bisa dipasang: ikon, keterangan aplikasi, dan penjaga simpanan berkas
 const ikon = await baca('ikon/ikon.svg'), kecilIkon = (n) => sharp(ikon, { density: 144 }).resize(n, n).png().toBuffer();
 for (const n of [180, 192, 512]) await tulis(`ikon/${n}.png`, await kecilIkon(n));
-await tulis('app.webmanifest', JSON.stringify({ id: './', name: 'Disuruh Sabar', short_name: 'Disuruh Sabar', description: 'Simulator hidup di gang sempit Jakarta.', lang: 'id', start_url: './', scope: './', display: 'fullscreen', background_color: '#2a2f4d', theme_color: '#2a2f4d', categories: ['games'], icons: [192, 512].flatMap((n) => ['any', 'maskable'].map((purpose) => ({ src: `ikon/${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))) }));
+await tulis('app.webmanifest', JSON.stringify({ id: './', name: 'Disuruh Sabar', short_name: 'Disuruh Sabar', description: 'Simulator hidup di gang sempit Jakarta.', lang: 'id', start_url: './', scope: './', display: 'fullscreen', orientation: 'landscape', background_color: '#2a2f4d', theme_color: '#2a2f4d', categories: ['games'], icons: [192, 512].flatMap((n) => ['any', 'maskable'].map((purpose) => ({ src: `ikon/${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))) }));
 await cp(at('src/sw.js'), at('dist/sw.js'));
 // gambar sponsor dari folder iklan/
 const jenis = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }, iklan = {};

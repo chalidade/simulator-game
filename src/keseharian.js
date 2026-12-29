@@ -1,3 +1,4 @@
+import { layar } from './layar.js';
 import * as THREE from 'three';
 import { rp } from './data.js';
 import { alatBentuk, lukisBaris } from './momen.js';
@@ -173,7 +174,7 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
       P.set(g.o.x, (g.o.gaya === 10 ? 1.55 : 2) * (g.o.skala ?? 1), g.o.z).project(camera); const depan = P.z < 1; g.suara?.atur(Math.max(0, 1 - Math.max(0, d - 2.5) / 17) ** 1.6, depan ? Math.max(-.7, Math.min(.7, P.x * .7)) : 0);
       if (g === gelembung[2]) { if (!depan) P.x = P.x > 0 ? -.8 : .8; P.x = Math.max(-.8, Math.min(.8, P.x)); P.y = depan ? Math.max(-.2, Math.min(.7, P.y)) : -.1; }      // teriakan dari belakang tetap kelihatan di tepi layar
       else if (!depan || Math.abs(P.x) > .96 || Math.abs(P.y) > .92) { g.b.hidden = true; continue; }
-      if (g.b.hidden || g.b.textContent !== g.teks) { g.b.textContent = g.teks; g.b.hidden = false; } g.b.style.transform = `translate(-50%, -100%) translate(${((P.x * .5 + .5) * innerWidth).toFixed(1)}px, ${((-P.y * .5 + .5) * innerHeight).toFixed(1)}px)`;
+      if (g.b.hidden || g.b.textContent !== g.teks) { g.b.textContent = g.teks; g.b.hidden = false; } g.b.style.transform = `translate(-50%, -100%) translate(${((P.x * .5 + .5) * layar.w).toFixed(1)}px, ${((-P.y * .5 + .5) * layar.h).toFixed(1)}px)`;
     }
   }
   return { update, diam, mulai, teriak, gelembung, bola, get obrolan() { return obrolan; }, aturKasar(ya) { kasar = ya; if (!ya) diam(); } };

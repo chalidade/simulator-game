@@ -24,12 +24,13 @@
   <symbol id="i-bensin" viewBox="0 0 24 24"><path d="M12 1.500S4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 12 1.5 12 1.500z"/></symbol>
   <symbol id="i-radio" viewBox="0 0 24 24"><path d="M17 2.5 18 4.3 9.5 8H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 21H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 8h1zM8 11.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm6 1V15h5v-2.5z"/></symbol>
   <symbol id="i-lompat" viewBox="0 0 24 24"><path d="M12 2.5 20 11h-4.800v6H8.800v-6H4zM5 19h14v2.5H5z"/></symbol>
-  <symbol id="i-lari" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7V5zm9 0 8 7-8 7z"/></symbol>
+  <symbol id="i-klakson" viewBox="0 0 24 24"><path d="M2 9h4l8-5v16l-8-5H2zm14.500-.8a5 5 0 0 1 0 7.600zM18 4.600a9 9 0 0 1 0 14.800l-1-1.600a7 7 0 0 0 0-11.600z"/></symbol>
 </svg>
 <canvas id="view" aria-label="Gang sempit di Jakarta, dilihat dari belakang pemain"></canvas>
 <div id="marks" aria-hidden="true"></div>
 
 <div id="hud" hidden>
+  <div id="stick" aria-hidden="true"><div id="cincin"><div id="knob"></div></div></div>
   <div id="kanan"><button id="jam" title="Lihat tujuan lagi (Tab)">06.00</button>
     <p id="uang"><b></b><span id="selisih" aria-hidden="true"></span></p>
     <p id="dicari" role="img" hidden><span><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg></span><b></b></p>
@@ -52,8 +53,7 @@
   <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
   <button id="sudahi" hidden>Langsung ke hari pertama</button>
   <nav id="tombol" aria-label="Menu permainan"><button id="radio" aria-label="Ganti stasiun radio" hidden><svg><use href="#i-radio"/></svg></button><button id="buka-hp" aria-label="Ponsel" title="Ponsel (P)"><svg><use href="#i-hp"/></svg><em id="hp-baru" hidden></em></button><button id="buka-menu" aria-label="Menu dan peta" title="Menu dan peta (Esc)"><svg><use href="#i-menu"/></svg></button></nav>
-  <div id="gerak"><button id="lari" aria-pressed="false"><svg><use href="#i-lari"/></svg><span>Lari</span></button><button id="lompat"><svg><use href="#i-lompat"/></svg><span>Lompat</span></button></div>
-  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+  <div id="gerak"><button id="lompat" aria-label="Lompat"><svg class="kaki"><use href="#i-lompat"/></svg><svg class="klakson"><use href="#i-klakson"/></svg></button></div>
 </div>
 
 <section id="dialog" hidden aria-live="polite"><p id="siapa"></p><p id="kata"></p><div id="kartu" hidden></div><div id="pilihan"></div><button id="lanjut">Lanjut <kbd>Spasi</kbd></button></section>
@@ -82,7 +82,7 @@
     <label class="saklar" id="s-hitung" hidden>Ikut dihitung sebagai pemain, tanpa nama<input type="checkbox" id="ikut-hitung" checked></label>
     <label class="saklar">Petunjuk untuk pemain baru<input type="checkbox" id="petunjuk-aktif" checked></label>
     <details class="kendali"><summary>Cara bermain</summary>
-    <div class="cara-hp"><ul><li><span>Jalan dan berkendara</span><b>Lingkaran kiri bawah</b></li><li><span>Lihat sekeliling</span><b>Geser layar</b></li><li><span>Bicara, ambil, naik, turun</span><b>Tombol kuning</b></li><li><span>Lari</span><b>Panah ke kanan</b></li><li><span>Lompat, klakson</span><b>Panah ke atas</b></li><li><span>Peta</span><b>Peta kecil</b></li><li><span>Pesan, uang, foto, loker</span><b>Gambar ponsel</b></li><li><span>Tas dan setelan</span><b>Garis tiga</b></li><li><span>Lihat tujuan</span><b>Sentuh jam</b></li></ul></div>
+    <div class="cara-hp"><ul><li><span>Jalan dan berkendara</span><b>Lingkaran kiri bawah</b></li><li><span>Lihat sekeliling</span><b>Geser layar</b></li><li><span>Bicara, ambil, naik, turun</span><b>Tombol kuning</b></li><li><span>Lari</span><b>Geser lingkaran sampai mentok</b></li><li><span>Lompat</span><b>Panah ke atas</b></li><li><span>Klakson</span><b>Gambar terompet</b></li><li><span>Peta</span><b>Peta kecil</b></li><li><span>Pesan, uang, foto, loker</span><b>Gambar ponsel</b></li><li><span>Tas dan setelan</span><b>Garis tiga</b></li><li><span>Lihat tujuan</span><b>Sentuh jam</b></li></ul></div>
     <div class="cara-laptop">
     <h3>Jalan kaki</h3><ul><li><span>Jalan</span><b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></b></li><li><span>Lari</span><b><kbd>Shift</kbd></b></li><li><span>Lompat, naik ke benda</span><b><kbd>Spasi</kbd></b></li><li><span>Bicara, ambil, duduk, naik</span><b><kbd>E</kbd></b></li><li><span>Pukul preman</span><b><kbd>F</kbd></b></li><li><span>Tendang preman</span><b><kbd>G</kbd></b></li></ul>
     <h3>Berkendara</h3><ul><li><span>Gas dan rem</span><b><kbd>W</kbd><kbd>S</kbd></b></li><li><span>Belok</span><b><kbd>A</kbd><kbd>D</kbd></b></li><li><span>Klakson</span><b><kbd>Spasi</kbd></b></li><li><span>Turun</span><b><kbd>E</kbd></b></li><li><span>Batalkan pesanan</span><b><kbd>X</kbd></b></li><li><span>Ganti stasiun radio</span><b><kbd>R</kbd></b></li></ul>
@@ -114,8 +114,10 @@
   <button data-pasang hidden></button>
   <p id="pasang-cara" hidden>Ketuk tombol Bagikan di browser, lalu pilih “Tambahkan ke Layar Utama”. Pasang dulu sebelum mulai main, karena simpanan di browser tidak ikut pindah.</p>
   <p id="dukung-mulai" hidden></p>
-  <small class="hanya-baru">Satu hari di game sekitar 22 menit, dan tersimpan otomatis. Paling enak di laptop.</small>
+  <small class="hanya-baru">Satu hari di game sekitar 22 menit, dan tersimpan otomatis.<span class="cara-laptop"> Paling enak di laptop.</span></small>
 </div></div>
+
+<div class="layar" id="ajak-pasang" role="dialog" aria-labelledby="ap-judul" hidden><div><img src="./ikon/192.png" alt=""><h2 id="ap-judul">Main lebih enak kalau dipasang</h2><div><p id="ap-isi">Layarnya penuh, langsung mendatar, dan bisa dibuka dari layar utama HP. Tidak perlu Play Store.</p><ol id="ap-cara" hidden><li>Ketuk tombol Bagikan di browser.</li><li>Pilih “Tambahkan ke Layar Utama”.</li><li>Buka Disuruh Sabar dari layar utama.</li></ol><p id="ap-iphone" hidden>Pasang sebelum mulai main, karena simpanan di browser tidak ikut pindah.</p></div><nav><button id="ap-pasang">Pasang sekarang</button><button id="ap-nanti">Nanti saja</button></nav></div></div>
 
 <div class="layar" id="akhir" hidden><div class="isi">
   <div class="a-kepala"><p id="a-hari"></p><div id="a-jejak" aria-hidden="true"></div><h2 id="a-judul"></h2><p id="a-teks"></p></div>
