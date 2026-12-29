@@ -56,6 +56,7 @@ import { buatLapakPasar, lapakPasar } from './usaha-besar.js';
 import { RUMAH, isiRumahku, pulang, rumahku, tanyaBeli, tanyaKamar } from './rumah.js';
 import { RUANG, depanPintu, ruangDi, titikRuang } from './rumah-data.js';
 import { buatMaling } from './maling.js';
+import { punyaToko, tawarToko, tokoku } from './toko-sendiri.js';
 import { catatanMaling, jualBarang, rumahKorban, sudahDimasuki } from './maling-data.js';
 import { gantiBaju } from './baju.js';
 import { buatLemari } from './baju.js';
@@ -72,7 +73,7 @@ import { GEROBAK, KASIR, buatKeseharian, kafe, nasiGoreng, warteg } from './kese
 import { $, akhir, bicara, celetuk, dialog, diriku, gelap, hud, ingatkanTujuan, kabar, koper, spanduk, tawaran, tampilkanPoster, tombolDialog, uangBerubah } from './ui.js';
 import { buatDalam } from './dalam.js';
 import { buatSiaga } from './siaga.js';
-import { aturCuaca, jalan, pasangFoto } from './bahan.js';
+import { FONT, aturCuaca, board, jalan, pasangFoto } from './bahan.js';
 import { cuacaPada } from './cuaca.js';
 import { buatPartikel } from './partikel.js';
 import { aturVolume, diamkan, dodiDiLuar, ngomong, volumeSuara } from './suara.js';
@@ -202,7 +203,7 @@ async function start(panas) {
     h.addEventListener('tagih', () => { kabar(h.s.rumah.id === 1 ? 'Bu Ida sudah berdiri di depan kamarmu' : `Hari bayar ${h.kataSewa()}. Bayar di rumah atau lewat Dompet`, 'buruk'); play.ketuk(); });
     h.addEventListener('mahir', (e) => { play.masuk(); spanduk(`${e.nama} tingkat ${e.tingkat}`, e.isi, true); });
     h.addEventListener('larut', () => { larut = true; }); h.addEventListener('masuk', () => masukRumah()); h.addEventListener('rumah', () => { world.rumah.papan(h.s.rumah.id === 4); world.rumah.atur(h.s.rumah.id, h.s.rumah.milik?.perabot); });
-    gerobak.atur(h.s.usaha); lapak.atur(h.s.lapak); h.addEventListener('gerobak', (e) => { gerobak.atur(h.s.usaha); lapak.atur(h.s.lapak); if (e.pindah) { const p = gerobak.di(); hero.position.set(p.x, 0, p.z + Math.sign(p.z - gerobak.grup.position.z) * .5); } });
+    aturToko(h); h.addEventListener('tokoku', () => aturToko(h)); gerobak.atur(h.s.usaha); lapak.atur(h.s.lapak); h.addEventListener('gerobak', (e) => { gerobak.atur(h.s.usaha); lapak.atur(h.s.lapak); if (e.pindah) { const p = gerobak.di(); hero.position.set(p.x, 0, p.z + Math.sign(p.z - gerobak.grup.position.z) * .5); } });
     lemari(h.s.baju); h.addEventListener('baju', () => lemari(h.s.baju)); h.addEventListener('motor', () => { if (h.s.motor.ada) motorYanto.taruh(h.s.motor.x, h.s.motor.z, h.s.motor.h); else if (naik && motor === motorYanto) turun(); motorYanto.object.visible = h.s.motor.ada; });
     h.addEventListener('pesan', (e) => { play.bunyi(); kabar(`${e.pesan.suara ? 'Pesan suara' : 'Pesan'} dari ${ORANG[e.pesan.dari].nama}`); ponsel.lencana(); });
     h.addEventListener('sewa', () => { aturSewa(); if (!h.s.sewaan && naik && motor === motorSewa) turun(); });
@@ -456,9 +457,13 @@ async function start(panas) {
   /** Wajah penghuninya tetap untuk satu pintu. */
   function rupaPintu(i, sisi) { const l = [...new Set(ramai.orang.filter((o) => !o.diam && !o.nama && !o.aman && !o.bola && !o.khusus && !o.untuk && !o.dalam).map((o) => o.rupa))].filter((r) => !sisi || ramai.perempuan.has(r) === (sisi === 'p')).sort((a, b) => a - b); return l[Math.floor(Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1 * l.length)] ?? 2; }
   function bukakan(p, rupa) { pintuTerbuka = p; Object.assign(tuan, { x: p.x - Math.sin(p.hadap) * .55, z: p.z - Math.cos(p.hadap) * .55, h: p.hadap, rupa, peran: undefined }); }
+  /** Spanduk di atas pintu toko yang dibeli pemain. */
+  const spandukToko = {}; function aturToko(h) {
+    for (const [i, p] of PINTU_JALAN.entries()) { if (p.toko === null) continue; const ada = !!h.s.tokoku?.[i]; if (ada && !spandukToko[i]) { const b = spandukToko[i] = board(2.3, .5, (c, w, t) => { c.fillStyle = '#ffc917'; c.fillRect(0, 0, w, t); c.strokeStyle = '#23262b'; c.lineWidth = 5; c.strokeRect(7, 7, w - 14, t - 14); c.fillStyle = '#23262b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${t * .48}px ${FONT}`; c.fillText('PEMILIK BARU: KAMU', w / 2, t * .53, w * .9); }); b.position.set(p.x + Math.sin(p.hadap) * .12, 2.42, p.z + Math.cos(p.hadap) * .12); b.rotation.y = p.hadap; scene.add(b); } if (spandukToko[i]) spandukToko[i].visible = ada; }
+  }
   function tutupPintu() { if (pintuTerbuka && Math.hypot(pintuTerbuka.x - hero.position.x, pintuTerbuka.z - hero.position.z) > 5) { pintuTerbuka = null; tuan.peran = true; } }
-  benda.push({ r: 1.6, berat: .3, di: () => { const p = !naik && !kejar && !g.s.antar && cariPintu(); return p ? V(p.x, 0, p.z) : null; }, get ketuk() { return pintuKini?.toko === null; }, get siapa() { return pintuKini?.toko === null ? 'pintu' : 'penjagatoko'; }, aksi: () => (pintuKini.toko === null ? 'Ketuk pintu rumah ini' : `${bukaToko(g, pintuKini.toko) ? 'Mampir ke' : 'Lihat'} ${namaToko(pintuKini)}`),
-    node: () => { const p = pintuKini, i = PINTU_JALAN.indexOf(p), sepi = p.toko === null && (kosong(g, i) || tidurnya(g)), n = p.toko === null ? !sepi && rumahKorban(g, i) || ketukRumah(g, i, sepi ? maling.pilihan(p, i, huni(i).rupa, !kosong(g, i), sudahDimasuki(g, i) ? 'Kuncinya sudah diganti sejak kemalingan' : g.s.buron ? 'Polisi sedang mencarimu. Jangan sekarang' : saksiDi(p.x, p.z) > 3 && 'Terlalu banyak orang yang melihat') : null) : masukToko(g, i, p.toko, namaToko(p), { milik: JENIS_TOKO[p.toko].gadai && catatanMaling(g).barang.length ? { t: 'Jual barang dari tasmu', jalur: 'gelap', aksi: () => jualBarang(g, 'gadai') } : null }); if (!n.kosong) bukakan(p, rupaPintu(i, p.toko === null ? huni(i).rupa : null)); return n; } });
+  benda.push({ r: 1.6, berat: .3, di: () => { const p = !naik && !kejar && !g.s.antar && cariPintu(); return p ? V(p.x, 0, p.z) : null; }, get ketuk() { return pintuKini?.toko === null; }, get siapa() { return pintuKini?.toko === null ? 'pintu' : 'penjagatoko'; }, aksi: () => (pintuKini.toko === null ? 'Ketuk pintu rumah ini' : punyaToko(g, PINTU_JALAN.indexOf(pintuKini)) ? `Masuk ke tokomu, ${namaToko(pintuKini)}` : `${bukaToko(g, pintuKini.toko) ? 'Mampir ke' : 'Lihat'} ${namaToko(pintuKini)}`),
+    node: () => { const p = pintuKini, i = PINTU_JALAN.indexOf(p), sepi = p.toko === null && (kosong(g, i) || tidurnya(g)), n = p.toko === null ? !sepi && rumahKorban(g, i) || ketukRumah(g, i, sepi ? maling.pilihan(p, i, huni(i).rupa, !kosong(g, i), sudahDimasuki(g, i) ? 'Kuncinya sudah diganti sejak kemalingan' : g.s.buron ? 'Polisi sedang mencarimu. Jangan sekarang' : saksiDi(p.x, p.z) > 3 && 'Terlalu banyak orang yang melihat') : null) : punyaToko(g, i) ? tokoku(g, i) : masukToko(g, i, p.toko, namaToko(p), { milik: JENIS_TOKO[p.toko].gadai && catatanMaling(g).barang.length ? { t: 'Jual barang dari tasmu', jalur: 'gelap', aksi: () => jualBarang(g, 'gadai') } : tawarToko(g, i, p.toko, namaToko(p)) }); if (!n.kosong && !(punyaToko(g, i) && !punyaToko(g, i).jaga)) bukakan(p, rupaPintu(i, p.toko === null ? huni(i).rupa : null)); return n; } });
   { const [bx, bz] = TEPI_LAPANGAN, [mx, mz] = TEMPAT_MANCING, senggang = () => !naik && !kejar && !g.s.buron && !misi.kini, bola = V(bx, 0, bz), kali = V(mx, 0, mz);      // main bola dan memancing: yang pertama kali diajak langsung
     benda.push({ r: 9, berat: -7.6, di: () => (senggang() && bisaBola(g) ? bola : null), aksi: 'Main bola bersama Ucup', siapa: 'ucup', quest: () => !catatanBola(g).main && { quest: 'main-bola', sekali: true }, node: () => ajakBola(g, mainBola) });
     benda.push({ r: 3.4, berat: -1.8, di: () => (senggang() && bisaMancing(g) ? kali : null), aksi: 'Memancing bersama Pak Karyo', siapa: 'pemancing', quest: () => !catatanMancing(g).kali && { quest: 'memancing', sekali: true }, node: () => ajakMancing(g, memancing) }); }
