@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { pose } from './people.js';
-import { HP } from './perangkat.js';
+import { HP, jangkau } from './perangkat.js';
 import { kulit as kulitnya } from './kulit.js';
 import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { CAT_JALAN, MOBIL_PARKIR, PARKIRAN } from './data.js';
@@ -162,8 +162,8 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const pandangan = buatPandangan(dekat), tampak = pandangan.terlihat, UKURAN = { motor: [1, 2], becak: [1.5, 2.2], hatchback: [2, 1.8], keluarga: [2.2, 1.9], angkot: [2.2, 2.3], pickup: [2.2, 2.3], bus: [4.6, 3.4] };
   function update(dt, jam, titik, camera, { rintangan = [], tokoh = [], kosong = null, sepi = null } = {}) {
     const halangi = (o) => kosong && !o.tetap && Math.hypot(o.x - kosong.x, o.z - kosong.z) < kosong.r;
-    pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); pandangan.arahkan(camera, muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
-    lalu.update(dt, pemburu.length ? [...rintangan, ...pemburu.map((p) => ({ x: p.x, z: p.z, h: p.h, l: 1.9, w: .7 }))] : rintangan, { x: titik.x, z: titik.z, lihat: (c) => lihat(c, 120) > 0 }, (c, mau) => { if (c.cegat) return 0; if (sibuk && Math.abs(c.z - DATAR[2].p) < 5) mau *= c.jenis === 'motor' ? .55 : .24; return c.halte ? berhentiDiHalte(c, mau, dt) : mau; });
+    pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); pandangan.arahkan(camera, muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r * jangkau.kali && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
+    lalu.update(dt, pemburu.length ? [...rintangan, ...pemburu.map((p) => ({ x: p.x, z: p.z, h: p.h, l: 1.9, w: .7 }))] : rintangan, { x: titik.x, z: titik.z, lihat: (c) => lihat(c, HP ? 200 : 120) > 0 }, (c, mau) => { if (c.cegat) return 0; if (sibuk && Math.abs(c.z - DATAR[2].p) < 5) mau *= c.jenis === 'motor' ? .55 : .24; return c.halte ? berhentiDiHalte(c, mau, dt) : mau; });
     for (const c of kendaraan) {
       if (malam && (c.halte ? !c.isi : c.id % 3)) continue;
       const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || !tampak(c, ...UKURAN[c.jenis]) || halangi(c) || sepi && !c.cegat && Math.hypot(c.x - sepi.x, c.z - sepi.z) < sepi.r || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.bentuk ?? c.jenis];      // jangan menggambar kendaraan yang menutupi kamera

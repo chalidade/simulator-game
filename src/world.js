@@ -285,7 +285,8 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   const iklanMalam = pasangIklan(scene, block);
   b.finish(scene);
   // bekas kotor dan teduh di kaki bangunan; kendaraan parkir bisa pindah, jadi tidak ikut
-  { const pindah = new Set(kota.parkir.map((p) => p.kotak)); scene.add(kakiDinding(solid.filter((o) => !pindah.has(o) && !o.lapak && o.x1 - o.x0 < 60 && o.z1 - o.z0 < 60 && o.x1 - o.x0 > .25 && o.z1 - o.z0 > .1).map((o) => { const besar = Math.min(o.x1 - o.x0, o.z1 - o.z0) > 1.5 && (o.h ?? 3) > 2; return [o.x0, o.x1, o.z0, o.z1, besar ? .85 : .35, besar ? .55 : .32, !besar]; }))); }
+  { const pindah = new Set(kota.parkir.map((p) => p.kotak)); const kaki = new Map(); for (const o of solid.filter((o) => !pindah.has(o) && !o.lapak && o.x1 - o.x0 < 60 && o.z1 - o.z0 < 60 && o.x1 - o.x0 > .25 && o.z1 - o.z0 > .1) ) { const petak = `${Math.floor(o.x0 / 40)},${Math.floor(o.z0 / 40)}`, besar = Math.min(o.x1 - o.x0, o.z1 - o.z0) > 1.5 && (o.h ?? 3) > 2; if (!kaki.has(petak)) kaki.set(petak, []); kaki.get(petak).push([o.x0, o.x1, o.z0, o.z1, besar ? .85 : .35, besar ? .55 : .32, !besar]); }
+    for (const l of kaki.values()) { const m = kakiDinding(l); if (HP) m.userData.jarak = [0, 105]; scene.add(m); } }      // per petak, supaya yang di belakang kamera tidak ikut digambar
 
   const markas = buatRuangMarkas(scene, b, solid, lampu);
 

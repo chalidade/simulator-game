@@ -52,7 +52,7 @@ export async function muatTanaman(scene, letak, hemat) {
   const bola = new THREE.Sphere(), gabung = () => {
     for (const { m, bayang, isi: l } of antre.values()) {
       const bentuk = [...new Set(l.map((o) => o.g))], b = new THREE.BatchedMesh(l.length, bentuk.reduce((a, g) => a + g.attributes.position.count, 0), bentuk.reduce((a, g) => a + (g.index?.count ?? 0), 0), m), nomor = new Map(bentuk.map((g) => [g, b.addGeometry(g)]));
-      b.sortObjects = false; b.frustumCulled = false; b.matrixAutoUpdate = false; b.castShadow = bayang && !m.transparent; b.receiveShadow = true;
+      b.sortObjects = false; b.matrixAutoUpdate = false; b.castShadow = bayang && !m.transparent; b.receiveShadow = true;
       for (const o of l) { const i = b.addInstance(nomor.get(o.g)); b.setMatrixAt(i, o.M); if (!o.g.boundingSphere) o.g.computeBoundingSphere(); hemat.titip(b, i, bola.copy(o.g.boundingSphere).applyMatrix4(o.M), o.jarak); } akar.add(b);
     } antre = new Map();
   };
