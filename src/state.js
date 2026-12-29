@@ -54,7 +54,7 @@ export const awal = () => ({
   mahir: awalMahir(),   // lihat mahir.js
   misi: awalMisi(),   // lihat misi-data.js
   radio: 1,   // nomor stasiun, 0 mati
-  dibantu: {},   // dibantu: id ke nomor pilihan; jualan: { sisa, laku, mahal, razia }
+  dibantu: {},   // dibantu: id ke nomor pilihan, tidak pernah dikosongkan; jualan: { sisa, laku, mahal, razia }
   buron: null, buronPada: null,   // buron: { curiga }; buronPada: menit namamu sampai ke polisi
   jejakKotor: 0,                // yang sungguh dilakukan; nama baik adalah yang diketahui orang
   kejadian: 0, hantu: true, tamat: false, ending: null,   // ending: kunci di ENDING, babak.js
@@ -148,7 +148,7 @@ export class Hari extends EventTarget {
     if (this.s.sewa.bayar >= harga) { this.s.sewa.status = 'lunas'; this.s.rumah.nunggak = 0; if (!this.punya('sukuan')) this.ambil('sukuan'); this.kabar(M ? M.sisa ? `Cicilan minggu ini lunas. Sisanya ${rp(M.sisa)}` : 'Rumahmu lunas!' : 'Sewa minggu ini lunas', 'baik'); }
   }
   /** Buka puasa atau tidak, sore hari ada nasi kotak di teras masjid. Sekali sehari. */
-  makanMasjid() { this.s.tanda.masjid = true; this.lewat(25); this.makan(35, 1); }
+  makanMasjid() { this.s.tanda.masjid = true; (this.s.tonton ??= {}).masjid = 1; this.lewat(25); this.makan(35, 1); }
   tempo() { this.utang(this.sisaSewa(), 'Sewa, tempo tiga hari'); this.s.sewa.status = 'tempo'; }
   gagalSewa() { if (this.s.rumah.id === 4) { this.s.sewa.status = 'utang'; this.s.rumah.nunggak++; this.namaBaik(-1); return; } this.utang(this.sisaSewa(), 'Sewa kamar'); this.s.sewa.status = 'utang'; this.s.rumah.nunggak++; this.namaBaik(-1); }
   /** Bayar minggu pertama dan panjarnya. Panjar rumah lama kembali. */
@@ -310,7 +310,7 @@ export class Hari extends EventTarget {
   /** Turun lalu lari tanpa bayar. */
   lariOngkos(jenis) { this.s.jejakKotor++; this.namaBaik(-1); if (this.acak() < ATUR[jenis === 'becak' ? 'naikBecak' : 'naikAngkot'].lari) this.naikDicari(1); }
 
-  /** Membantu warga berjadwal, sekali sehari. a: akibat di jadwal-data.js */
+  /** Membantu warga berjadwal, sekali saja untuk selamanya. a: akibat di jadwal-data.js */
   bantu(id, n, a) {
     this.s.dibantu[id] = n; (this.s.hariBantu ??= {})[id] = true; if (a.menit) this.lewat(a.menit); if (a.lelah) this.lelah(a.lelah); if (a.uang > 0) this.dapat(a.uang, `Bantu ${ORANG[id].nama}`); else if (a.uang) this.bayar(-a.uang, `Bantu ${ORANG[id].nama}`);
     if (a.jejak) this.s.jejakKotor += a.jejak; if (a.nama) this.namaBaik(a.nama); if (a.dekat) this.dekat(id, a.dekat);
@@ -406,7 +406,8 @@ export class Hari extends EventTarget {
     if (a.level) { this.naikDicari(a.level); kejar = true; }
     return { baris, kejar };
   }
-  lewatiKejadian(k) { (k.langka ? this.s.momen.temu : this.s.acak.hasil)[k.id] ??= -1; }
+  /** jauh: pemain cuma lewat dari kejauhan dan belum ditanya, jadi kejadiannya boleh datang lagi di hari lain. */
+  lewatiKejadian(k, jauh = false) { (k.langka ? this.s.momen.temu : this.s.acak.hasil)[k.id] ??= jauh ? -2 : -1; }
 
   // ---- jualan keliling ----
   ambilDagangan(mahal) { this.bayar(ATUR.jualan.modal, 'Modal jualan'); this.s.shift.jualan++; this.s.jualan = { sisa: ATUR.jualan.isi, laku: 0, mahal, razia: false }; }
@@ -524,7 +525,7 @@ export class Hari extends EventTarget {
   besok() {
     const s = this.s, a = awal(), T = s.tanda, tetap = ['kenalIda', 'kenalTini', 'kenalYanto', 'rompal', 'tertipu']; if (!this.bisaLanjut()) return false;
     s.kemarin = { sel: !!(T.sel || T.serah), dicuri: s.maling.dicuri > 0, preman: s.preman.menang > 0, nebeng: !!T.nebeng, harian: !!T.harian, dijual: s.maling.dijual > 0 }; if (T.ibu) s.ibu = T.ibu;
-    s.sudah = [...new Set([...s.sudah, ...Object.keys(s.acak.hasil), ...Object.keys(s.momen.temu)])];
+    s.sudah = [...new Set([...s.sudah, ...Object.keys(s.acak.hasil).filter((id) => s.acak.hasil[id] !== -2), ...Object.keys(s.momen.temu)])];
     if (s.titip?.datang) this.namaBaik(-1); s.titip = null;      // kurirnya menunggu sampai malam
     this.#bajuMalam(); s.hari++; const lemah = s.sehat < 3, siang = s.sehat <= 1 && !s.kemarin.sel; s.sehat = Math.max(2, s.sehat);
     this.#usir(); this.#dicariOrang(); this.#penagih(); nasibPagi(this); rantaiPagi(this); pagiGadai(this); const p = this.pinjaman(); if (p && s.hari > p[2] && (s.hari - p[2]) % 7 === 1) p[1] = Math.round(p[1] * (1 + ATUR.pinjol.bunga));      // tumbuh tiap minggu sesudah jatuh tempo
@@ -532,7 +533,7 @@ export class Hari extends EventTarget {
     for (const k of ['makan', 'catatan', 'disapa', 'antar', 'antarKe', 'antarBuka', 'motor', 'motorKe', 'bensin', 'ojek', 'ojekKe', 'ojekBuka', 'narik', 'dilewati', 'bintang', 'sewaan', 'pakaiSewa', 'pesananKe', 'tabrak', 'curian', 'pakaiCuri', 'hilang', 'jahat', 'shift', 'jualan', 'ganti', 'tuju', 'kejadian', 'tamat', 'alasan', 'buron']) s[k] = a[k];
     s.maling = { ...a.maling, dikenali: s.maling.dikenali, hasil: s.maling.hasil }; s.acak = { ...a.acak, baik: s.acak.baik }; s.momen.temu = {}; s.lirik = { n: s.lirik.n > 2 ? 3 : 0, pada: 0, curiga: 0 }; if (s.buronPada !== null) s.buronPada = 8 * 60;
     const dicari = bosMencari(this); s.preman = { ...a.preman, selesai: s.hari % 7 === 1 ? {} : Object.fromEntries(Object.entries(s.preman.selesai).filter(([, v]) => v === 'lawan' || v === 'warga')), dendam: s.preman.dendam === null && !dicari ? null : 16 * 60 };      // tiap minggu ada preman baru
-    this.#bonPagi(); if (s.hari % 3 === 1) s.dibantu = {}; s.hariBantu = {}; s.tanda = Object.fromEntries(Object.entries(T).filter(([k]) => tetap.includes(k)));
+    this.#bonPagi(); s.hariBantu = {}; s.tanda = Object.fromEntries(Object.entries(T).filter(([k]) => tetap.includes(k)));
     for (const id of ['galon', 'paket', 'botol']) while (this.punya(id)) this.buang(id);
     if (s.rumah.id === 3 || punya(this, 'dapur')) s.makan = 1; if (!s.rumah.id && s.uang > 20 && this.acak() < .25) { const n = Math.min(50, Math.floor(s.uang / 4)); s.uang -= n; s.uangPagi = s.uang; s.rumah.hilang = [s.hari, n]; }
     if (s.hari % 7 === 0) { s.sewa = { status: this.hargaSewa() ? 'jalan' : 'bebas', bayar: 0 }; if (s.cerita.kerja === 'ojol') s.utang.push(['Cicilan motor', CERITA.cicilan]); } else if (s.sewa.status === 'jalan') s.sewa.status = 'utang';

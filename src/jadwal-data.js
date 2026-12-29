@@ -37,7 +37,7 @@ export const KATA = {
 };
 
 /**
- * Minta tolong, sekali sehari tiap orang. Tiap pilihan punya akibat.
+ * Minta tolong, sekali saja tiap orang selama satu permainan. Tiap pilihan punya akibat.
  * akibat: { menit, lelah, uang, nama, jejak, dekat }; uang negatif berarti kamu yang keluar uang; sebut: catatan di akhir hari.
  */
 export const BANTU = {

@@ -8,7 +8,7 @@ export function buatOtomatis() {
   return {
     /** Dipanggil tiap gambar. bebas: pemain sedang memegang kendali. */
     update(dt, bebas, [x, z]) { napas = bebas ? Math.max(0, napas - dt) : OTOMATIS.napas; for (const e of ingat.values()) if (!e.pergi && Math.hypot(e.x - x, e.z - z) > OTOMATIS.jauh) e.pergi = true; },
-    /** sekali: paling banyak sekali sehari. */
+    /** sekali: paling banyak sekali sehari. Yang sudah selesai tidak ditawarkan lagi oleh pemanggilnya. */
     boleh(id, { hari, menit }, sekali = false) { if (napas > 0 || !id) return false; const e = ingat.get(id); return !e || e.hari !== hari || !sekali && e.pergi && menit - e.menit >= OTOMATIS.menit; },
     mulai(id, { hari, menit }, [x, z]) { ingat.set(id, { hari, menit, x, z, pergi: false }); },
     lupakan() { ingat.clear(); napas = OTOMATIS.napas; },
