@@ -136,6 +136,7 @@ export const BARANG = {
   ijazah: { nama: 'Ijazah', isi: 'Bukti kamu lulus kuliah. Dipakai untuk melamar kerja.', jenis: 'Surat' },
   kemeja: { nama: 'Kemeja putih', isi: 'Dipakai sekali, waktu wawancara.', jenis: 'Baju' },
   kuitansi: { nama: 'Kuitansi seragam', isi: 'Bukti kamu bayar seragam Rp300 ribu ke lowongan palsu. Simpan, nanti berguna.', jenis: 'Bukti' },
+  jamemas: { nama: 'Jam tangan emas', isi: 'Ditemukan di lumpur Tepi kali. Bang Udin mau membelinya.', jenis: 'Barang' },
   kipas: { nama: 'Kipas angin', isi: 'Kipas dari Sari, adikmu. Kamarmu jadi tidak terlalu panas.', jenis: 'Barang' },
   jashujan: { nama: 'Jas hujan', isi: 'Kata Ibu, Jakarta banjir terus di tivi.', jenis: 'Barang' },
   foto: { nama: 'Foto keluarga', isi: 'Ibu, Sari, kamu, dan satu kursi kosong.', jenis: 'Kenangan' },
@@ -423,10 +424,7 @@ export const DIALOG = {
           g.utang(15, 'Makan, dicatat Bu Tini'); g.makan(42, 1); g.lewat(25);
           return { baris: [['tini', 'Saya catat jadi utang, ya. Pakai pensil, biar gampang dihapus kalau sudah dibayar.']] };
         } },
-        !s.tanda.galon && g.jam() < 17.5 && { t: 'Tanya kerjaan', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => ({
-          baris: [['tini', `Antar galon ke rumah Kakek Darmo, belok di gang samping. ${rp(ATUR.galon)}.`], ['tini', 'Jangan ditinggal di depan pintu. Dia enggak kuat angkat.']],
-          pilihan: [{ t: 'Angkat galonnya', aksi: () => { s.tanda.galon = 'bawa'; g.ambil('galon'); return { baris: [['tini', 'Pelan-pelan. Jangan sampai jatuh, itu galon pinjaman.']] }; } }, { t: 'Nanti dulu' }],
-        }) },
+        !s.tanda.galon && g.jam() < 17.5 && { t: 'Tanya kerjaan', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => DIALOG.galon(g) },
         { t: 'Pamit', aksi: () => (s.dekat.tini >= 3 ? { baris: [['tini', 'Hati-hati. Kalau lapar jangan ditahan, nanti kamu sakit.']] } : null) },
       ],
     };
@@ -603,11 +601,17 @@ export const DIALOG = {
   },
   ketahuanBis: (g) => ({ baris: [['kernet', 'Yang belakang! Ongkosnya mana?'], ['kamu', 'Sudah tadi.'], ['kernet', 'Belum. Saya ingat siapa yang sudah bayar. Turun di depan, ya.'], ['layar', 'Satu bis menoleh. Bahkan yang tidur.']], selesai: () => { g.namaBaik(-1); g.naikDicari(1); } }),
   // ---- warga yang punya kesibukan sendiri ------------------------------------------------
+  galon: (g) => ({
+    baris: [['tini', `Antar galon ke rumah Kakek Darmo, belok di gang samping. ${rp(ATUR.galon)}.`], ['tini', 'Jangan ditinggal di depan pintu. Dia enggak kuat angkat.']],
+    pilihan: [{ t: 'Angkat galonnya', aksi: () => { g.s.tanda.galon = 'bawa'; g.ambil('galon'); return { baris: [['tini', 'Pelan-pelan. Jangan sampai jatuh, itu galon pinjaman.']] }; } }, { t: 'Nanti dulu' }],
+  }),
+  /** Dia yang minta tolong lebih dulu, waktu didatangi. */
+  minta: (g, id) => ({ baris: [[id, BANTU[id].minta]], pilihan: [...BANTU[id].pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }),
   /** kerja: yang sedang dia lakukan. */
   warga: (g, id, kerja) => {
     const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
     return { baris: [[id, n && sudah !== undefined && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
-      b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => ({ baris: [[id, b.minta]], pilihan: [...b.pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }) },
+      b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => DIALOG.minta(g, id) },
       id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'udin' && !s.buron && jualBeliGerobak(g), id === 'udin' && !s.buron && jualBarang(g), id === 'rt' && !s.buron && urusIzin(g), id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
       id === 'rt' && !s.buron && s.lirik.n >= 3 && { t: 'Titip maaf ke korban lewat Pak RT', harga: ATUR.dicari.maaf, aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf langsung kepada korbannya. Permintaan maafmu diterima.']] }; } },
       { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
