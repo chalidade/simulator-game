@@ -16,12 +16,12 @@ export function isiKartu(akar) {
   return { bentuk, gambar };
 }
 
-/** @param pusat () => letak pemain, @param sasaran(kerja) menjalankan kerja dengan sasaran gambar yang dipakai waktu bermain */
+/** @param pusat () => letak yang sedang dilihat: pemain, atau pusat adegan, @param sasaran(kerja) menjalankan kerja dengan sasaran gambar yang dipakai waktu bermain */
 export function buatDalam({ renderer, scene, camera, pusat, sasaran }) {
   let kota = new Set(), bentuk = [], gambar = [], sibuk = null;
-  const dekat = (o) => { const p = pusat(); return Math.hypot(o.position.x - p.x, o.position.z - p.z) < DEKAT; }, cahaya = (o) => o.isLight || o.name === 'sasaran-cahaya';
+  const dekat = (o) => { const p = pusat(); return o.userData.ruangan || Math.hypot(o.position.x - p.x, o.position.z - p.z) < DEKAT; }, cahaya = (o) => o.isLight || o.name === 'sasaran-cahaya';
   const pilih = () => scene.children.filter((o) => cahaya(o) || !kota.has(o) || dekat(o));
-  const catat = () => { if (!kota.size) kota = new Set(scene.children.filter((o) => !cahaya(o) && !dekat(o) && !o.userData.ruangan)); };
+  const catat = () => { if (!kota.size) kota = new Set(scene.children.filter((o) => !cahaya(o) && !dekat(o) && !o.children.some(dekat))); };
   const dengan = (isi, kerja) => { const semua = scene.children; scene.children = isi; try { return kerja(); } finally { scene.children = semua; } };
   return {
     get dilepas() { return bentuk.length + gambar.length; },

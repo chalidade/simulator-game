@@ -1057,7 +1057,7 @@ async function start(panas) {
   // siang hari lampu-lampunya dimatikan penuh; siapkan juga versi malamnya supaya sore nanti tidak tersendat
   world.semuaLampu(true); if (lensa.tingkat) { lensa.siap(); renderer.setRenderTarget(lensa.target); } renderer.compileAsync(scene, camera).catch(() => {}); renderer.setRenderTarget(null); world.semuaLampu(false);
   siaga = buatSiaga({ renderer, scene, camera, lampu: { get nyala() { return world.lampuNyala; }, atur: world.semuaLampu }, kanvas(kerja) { const lama = renderer.getRenderTarget(); if (lensa.tingkat) { lensa.siap(); renderer.setRenderTarget(lensa.target); } try { kerja(); } finally { renderer.setRenderTarget(lama); } } });
-  dalam = buatDalam({ renderer, scene, camera, pusat: () => hero.position, sasaran(kerja) { const lama = renderer.getRenderTarget(); if (lensa.tingkat) { lensa.siap(); renderer.setRenderTarget(lensa.target); } try { kerja(); } finally { renderer.setRenderTarget(lama); } } });
+  dalam = buatDalam({ renderer, scene, camera, pusat: () => (adegan.di && adegan.pusat ? { x: adegan.pusat[0], z: adegan.pusat[2] } : hero.position), sasaran(kerja) { const lama = renderer.getRenderTarget(); if (lensa.tingkat) { lensa.siap(); renderer.setRenderTarget(lensa.target); } try { kerja(); } finally { renderer.setRenderTarget(lama); } } });
   const irama = buatIrama({ kunci: HP, ringankan, tajam: () => detail > 1.2 }); let last = performance.now();
   renderer.setAnimationLoop((now) => { if (irama.giliran(now - last)) frame(now); });
 
