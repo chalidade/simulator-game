@@ -1,13 +1,12 @@
 import * as THREE from 'three';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { Character } from '../vendor/character-3d/character.js';
 import { buatAkhir } from './adegan-akhir.js';
 import { buatKisah } from './adegan-kisah.js';
 import { bahanFoto, makeCanvas, papanFoto, texture, FONT } from './bahan.js';
 import { Motor } from './motor.js';
 import { buatMakan } from './adegan-makan.js';
 import { pegangPipih, pose } from './people.js';
+import { salinOrang } from './pentas.js';
 import { tinggi } from './peta.js';
 
 // Adegan pendek pengganti layar gelap waktu jam dilompati: yang dikerjakan pemain diperlihatkan, jamnya berputar.
@@ -58,8 +57,7 @@ export function buatKegiatan({ scene, props, hero, warga, putar, pandang, jamLih
   const alat = (nama, s = 1) => { const g = new THREE.Group(); for (const { geometry, material } of props[nama] ?? []) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; m.userData.pinjam = true; g.add(m); } g.scale.setScalar(s); return g; };
   /** Salinan orang yang bisa digerakkan sendiri. */
   function salin(asal, induk) {
-    const akar = asal.object.children.find((c) => c.getObjectByName('Hips')), tubuh = SkeletonUtils.clone(akar), lama = [], baru = []; akar.traverse((o) => lama.push(o)); tubuh.traverse((o) => baru.push(o)); baru.forEach((o, i) => { o.visible = lama[i].visible && !o.name.startsWith('Prop_'); }); tubuh.visible = true;      // baju di lemari tetap tersembunyi
-    const p = new Character({ scene: tubuh, animations: asal.clips }); p.hips = asal.hips; p.look = asal.look; p.object.scale.copy(asal.object.scale); p.salinan = true; induk.add(p.object); L.orang.push(p); return p;
+    const p = salinOrang(asal); induk.add(p.object); L.orang.push(p); return p;
   }
   const TAMU = ['sinta', 'raka', 'wati', 'slamet', 'pelamar', 'kantoran'], tamu = (n, induk) => { const l = TAMU.filter((id) => warga[id]?.clips && !warga[id].object.visible); return Array.from({ length: min(n, l.length) }, (_, i) => salin(warga[l[(i + L.acak) % l.length]], induk)); };
   const letak = (p, x, z, h, y = 0) => { p.position.set(x, y, z); p.heading = h; p.speed = 0; p.update(0); return p; };

@@ -75,6 +75,11 @@ export class LaluLintas {
       if (c.macet > SABAR && Math.hypot(c.x - mata.x, c.z - mata.z) > JAUH && !mata.lihat(c)) this.pindah(c, mata);
     }
   }
+  /** Pindahkan c ke jalur j di jarak s, mundur sedikit kalau tempatnya sedang dipakai. Mengembalikan false kalau tidak ada tempat; c lalu tetap di jalurnya. */
+  alihkan(c, j, s) {
+    const lama = [c.j, c.s]; c.j = j; for (let n = 0; n < 8; n++) { this.#letakkan(c, s - n * 2.5); if (this.semua.some((o) => o !== c && bertumpuk(c, o, .2))) continue; for (const a of this.simpang) for (const e of a) if (e.c === c) a.delete(e); c.antre = null; c.macet = 0; return true; }
+    c.j = lama[0]; this.#letakkan(c, lama[1]); return false;
+  }
   /** Yang macet lama di luar pandangan muncul lagi di ruas yang kosong, juga di luar pandangan. */
   pindah(c, mata) {
     for (const a of this.simpang) for (const e of a) if (e.c === c) a.delete(e); c.antre = null;
