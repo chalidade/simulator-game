@@ -23,7 +23,7 @@ const PETAK = 60;
 const DINDING = ['#d9c3a2', '#8fb0aa', '#c48a76', '#b3bb92', '#bfb3c4', '#e0d2ab', '#e4e3dc', '#d6a79f', '#a3bac6', '#cdbb9f', '#d6b07c', '#a9bda3', '#d6d0c2', '#b98c7a'];
 const GENTENG = ['#b5563a', '#a5673f', '#8f4a36', '#c26b45', '#7d5344'], SENG = ['#9a8f86', '#8fa3a4', '#97867a', '#7e8f93'];
 const PINTU = ['#6b4a30', '#2f6db3', '#4e7d6a', '#8a4a3a', '#5a3b57', '#3d5a56'];
-const TOKO = [['SEBLAK MERCON', '#c9302c', 'Level satu sampai menyesal'], ['LAUNDRY KILOAN', '#1762a8', 'Bersih, wangi, kadang tertukar'], ['KONTER PULSA', '#d9861c', 'Pulsa, token, dan curhat'], ['BENGKEL MOTOR', '#22262b', 'Bunyi aneh? Kami juga dengar'], ['AYAM GEPREK', '#b3264a', 'Digeprek dengan perasaan'], ['FOTOKOPI', '#2f8f5b', 'Skripsi, KTP, surat pindah'], ['PANGKAS RAMBUT', '#33506b', 'Mirip foto? Diusahakan'], ['TAMBAL BAN', '#8a4a3a', 'Paku tidak kami sebar'],
+export const TOKO = [['SEBLAK MERCON', '#c9302c', 'Level satu sampai menyesal'], ['LAUNDRY KILOAN', '#1762a8', 'Bersih, wangi, kadang tertukar'], ['KONTER PULSA', '#d9861c', 'Pulsa, token, dan curhat'], ['BENGKEL MOTOR', '#22262b', 'Bunyi aneh? Kami juga dengar'], ['AYAM GEPREK', '#b3264a', 'Digeprek dengan perasaan'], ['FOTOKOPI', '#2f8f5b', 'Skripsi, KTP, surat pindah'], ['PANGKAS RAMBUT', '#33506b', 'Mirip foto? Diusahakan'], ['TAMBAL BAN', '#8a4a3a', 'Paku tidak kami sebar'],
   ['WARUNG MADURA', '#c9302c', 'Buka 24 jam, tutup kalau kiamat'], ['RM PADANG JAYA', '#1f6b4a', 'Rendang sejak pagi'], ['JAHIT & PERMAK', '#6b5aa8', 'Kecilkan perut tidak termasuk'], ['KOST PUTRI', '#b3568a', 'Putri, tertib, jam sepuluh'], ['GROSIR SEMBAKO', '#1762a8', 'Beras, minyak, telur, utang'], ['MARTABAK 88', '#d9861c', 'Telur dua, tiga, terserah'], ['ES TEH JUMBO', '#2f7d76', 'Jumbo gelasnya, bukan harganya'], ['CUCI MOTOR', '#1762a8', 'Kinclong sampai hujan'],
   ['TOKO BANGUNAN', '#7a4a20', 'Semen, paku, cat, saran'], ['OPTIK TERANG', '#22262b', 'Lihat dulu, baru percaya'], ['SALON CANTIKA', '#b3264a', 'Potong, creambath, gosip'], ['PECEL LELE', '#2f8f5b', 'Sambalnya tidak bercanda'], ['TOKO EMAS IMITASI', '#b98a1a', 'Kilau asli, emasnya jangan ditanya'], ['GADAI KILAT', '#c9302c', 'Cepat cairnya, lama tebusnya'], ['WARNET', '#33506b', 'Sejam lima ribu, sinyal seadanya'], ['TOKO KELONTONG', '#8a4a3a', 'Boleh utang, asal kenal']];
 
@@ -81,6 +81,8 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
 
   // ---- rumah dan toko ---------------------------------------------------------------------------
   const sewa = ['minimarket', 'toko-helm'];      // toko pertama di Jalan Raya memakai nama dari sponsor.js
+  const pintu = [];         // pintu yang bisa diketuk di pinggir jalan: { x, z, hadap, toko: nomor di TOKO atau null, u0, u1 }
+  const catatPintu = (m, w, s, tukar, toko) => pintu.push({ x: tukar ? w + s * .8 : m, z: tukar ? m : w + s * .8, hadap: tukar ? (s > 0 ? Math.PI / 2 : -Math.PI / 2) : s > 0 ? 0 : Math.PI, toko });
   const papan = [];         // [x, y, z, putar, lebar, nomor toko]
   const pot = [], pisang = [], mangga = [], kelapa = [], motor = [];
   /** o: u0..u1 lebar muka, w muka bangunan, s arah hadap, d dalamnya. ke(u, w) memetakan ke dunia. */
@@ -118,7 +120,7 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
       const n = W > 6.4 ? 3 : 2; for (let i = 0; i < n; i++) jendela();
       if (rnd() < .4) { muka.balkon = true; K('plain', '#3d5a56', u0 + .1, u1 - .1, h + .8, h + .85, w2 + s * .42, w2 + s * .46); K('plain', '#6f675d', u0, u1, h - .05, h + .05, w2, w2 + s * .5); for (let u = u0 + .15; u < u1; u += .42) K('plain', '#3d5a56', u, u + .03, h, h + .8, w2 + s * .43, w2 + s * .455); }
     }
-    muka.atas = atas;
+    muka.atas = atas; if (!alih && !khusus) catatPintu(m, w, s, tukar, toko ? muka.n : null);
     if (rnd() < .6) { muka.genteng = true; const g = pelana(W + .3, d + .9, rnd(1.1, 1.6)), x = m, z = (w + blk) / 2; if (tukar) add(g, 'genteng', pick(GENTENG), z, atas, x, 0, Math.PI / 2, 0); else add(g, 'genteng', pick(GENTENG), x, atas, z); }
     else { muka.warnaSeng = pick(SENG); if (rnd() < .5) { const x = tukar ? w - s * 2 : m, z = tukar ? m : w - s * 2; add(new THREE.CylinderGeometry(.5, .5, 1.1, 12), 'plain', pick(['#e0702a', '#3d6fa8', '#e0702a']), x, atas + 1.75, z); add(new THREE.CylinderGeometry(.16, .42, .16, 12), 'plain', '#c9622a', x, atas + 2.36, z); for (const [a, b] of [[-.36, -.36], [.36, -.36], [-.36, .36], [.36, .36]]) box('plain', '#555a5e', x + a - .03, x + a + .03, atas, atas + 1.2, z + b - .03, z + b + .03); box('plain', '#555a5e', x - .44, x + .44, atas + 1.14, atas + 1.2, z - .44, z + .44); } }
     if (toko) {
@@ -132,7 +134,7 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
   function rumahDeret(o, tukar = false) {
     const ganti = o.toko && o.jalan && !tukar && Math.abs(o.w - 8) < 9 && Math.abs((o.u0 + o.u1) / 2) > 14 && sewa.length ? [] : pilihDeret(o, tukar); if (!ganti.length) return rumah(o, tukar);      // toko sponsor tetap
     const p = papan.length; alih = 'deret'; rumah(o, tukar); alih = false; papan.length = p;
-    for (const [i, b] of ganti.entries()) { deretBaru.push(b); if (b.papan) papan.push([b.papan.x, b.papan.y, b.papan.z, b.papan.putar, b.papan.lebar, Math.abs(Math.round(b.x * 3 + b.z * 7) + i) % TOKO.length, b.papan.tinggi]); }
+    for (const [i, b] of ganti.entries()) { const n = Math.abs(Math.round(b.x * 3 + b.z * 7) + i) % TOKO.length; deretBaru.push(b); catatPintu(tukar ? b.z : b.x, o.w, o.s, tukar, o.toko ? n : null); if (b.papan) papan.push([b.papan.x, b.papan.y, b.papan.z, b.papan.putar, b.papan.lebar, n, b.papan.tinggi]); }
   }
   const { rumah: deret, gang } = petak();
   const bangun = (r, f = rumahDeret) => f({ u0: r.x0, u1: r.x1, w: r.hadap > 0 ? r.z1 : r.z0, s: r.hadap, d: r.z1 - r.z0, tingkat: r.tingkat, toko: r.toko, jalan: r.jalan, kiri: r.kiri, kanan: r.kanan });
@@ -322,5 +324,5 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
   const [c, g] = makeCanvas(64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
   const sinar = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), cahaya.length), M = new THREE.Matrix4();
   cahaya.forEach(([x, z], i) => sinar.setMatrixAt(i, M.makeTranslation(x, .02, z))); sinar.visible = false; scene.add(sinar);
-  return { cadangan, deret: { letak: deretBaru, lama: deretLama }, tanaman: { mangga: [...mangga, ...peneduh], pisang: pisangJadi, benda, susulLama: [pisangLama, makamGrup], tiang: tiangDi, pot: pot.filter((p) => !potLama.has(p)), lama: [tanamLama] }, parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; kepala.material('jendela').emissiveIntensity = n * .9; kepala.material('isi').emissiveIntensity = .3 + n * .5; kepala.material('lampuToko').emissiveIntensity = .5 + n * 1.3; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
+  return { pintu, cadangan, deret: { letak: deretBaru, lama: deretLama }, tanaman: { mangga: [...mangga, ...peneduh], pisang: pisangJadi, benda, susulLama: [pisangLama, makamGrup], tiang: tiangDi, pot: pot.filter((p) => !potLama.has(p)), lama: [tanamLama] }, parkir: [...motor.map(([x, , z, h], i) => ({ i, x, z, h, kotak: kotakMotor[i] })), ...MOBIL_PARKIR.map(({ di: [x, z, h] }, i) => ({ i: 100 + i, x, z, h, kotak: kotakMobil[i] }))], malam(n) { kepala.material('window').emissiveIntensity = n * .7; kepala.material('lamp').emissiveIntensity = n * 1.4; kepala.material('jendela').emissiveIntensity = n * .9; kepala.material('isi').emissiveIntensity = .3 + n * .5; kepala.material('lampuToko').emissiveIntensity = .5 + n * 1.3; sinar.material.opacity = n * .3; sinar.visible = n > .02; } };
 }
