@@ -15,8 +15,27 @@ export function buka(b) {
   return { j, baca, mime: (i) => j.images[i].mimeType, gambar: (i) => { const v = j.bufferViews[j.images[i].bufferView]; return isi.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength); } };
 }
 
-/** Sederhanakan satu bagian, buang titik yang tidak terpakai. */
+/**
+ * Pisahkan lembar yang dibuat dua kali, depan dan belakang, di tempat yang persis sama: { biasa, lembar }, nomor titik. Dari tiap pasangan
+ * cukup satu yang masuk `lembar`. Kalau disederhanakan bersama, kedua sisinya saling menghapus dan lembarnya hilang.
+ */
+export function pisahLembar({ idx, pos }) {
+  const nomor = new Map(), titik = (i) => { const k = [0, 1, 2].map((q) => Math.round(pos[i * 3 + q] * 2e4)).join(); if (!nomor.has(k)) nomor.set(k, nomor.size); return nomor.get(k); };
+  // urutan titiknya diputar supaya yang terkecil di depan: kembarannya punya tiga titik yang sama dengan arah terbalik
+  const putar = (a, b, c) => (a < b && a < c ? [a, b, c] : b < c ? [b, c, a] : [c, a, b]).join(), menunggu = new Map(), pasangan = new Map();
+  for (let k = 0; k < idx.length; k += 3) { const [a, b, c] = [idx[k], idx[k + 1], idx[k + 2]].map(titik); if (a === b || b === c || a === c) continue; const balik = menunggu.get(putar(a, c, b)); if (balik?.length) { pasangan.set(balik.pop(), true); pasangan.set(k, false); } else { const n = putar(a, b, c); if (!menunggu.has(n)) menunggu.set(n, []); menunggu.get(n).push(k); } }
+  const biasa = [], lembar = []; for (let k = 0; k < idx.length; k += 3) { const p = pasangan.get(k); if (p === undefined) biasa.push(idx[k], idx[k + 1], idx[k + 2]); else if (p) lembar.push(idx[k], idx[k + 1], idx[k + 2]); }
+  return { biasa, lembar };
+}
+
+/** Sederhanakan satu bagian, buang titik yang tidak terpakai. Lembar dua sisi disederhanakan sebagai satu sisi, lalu sisi belakangnya dibuat lagi. */
 export function ringkas(b, salah, rapat) {
+  const { biasa, lembar } = pisahLembar(b); if (!lembar.length) return satuSisi(b, salah, rapat);
+  const out = satuSisi({ ...b, idx: biasa }, salah, rapat), l = satuSisi({ ...b, idx: lembar }, salah, rapat);
+  for (const s of [1, -1]) { const m = out.pos.length / 3; for (const a of ['pos', 'war', 'uv']) if (l[a]) for (const x of l[a]) out[a].push(x); for (const x of l.nor) out.nor.push(x * s); for (let k = 0; k < l.idx.length; k += 3) out.idx.push(l.idx[k] + m, l.idx[k + (s > 0 ? 1 : 2)] + m, l.idx[k + (s > 0 ? 2 : 1)] + m); }
+  return out;
+}
+function satuSisi(b, salah, rapat) {
   // titik yang sama persis disatukan supaya permukaannya tersambung
   const ke = new Map(), pos = [], sifat = [], uv = [], idx = new Uint32Array(b.idx.length);
   b.idx.forEach((i, k) => { const kunci = [0, 1, 2].map((q) => Math.round(b.pos[i * 3 + q] * 2e4)).join() + [0, 1, 2].map((q) => Math.round(b.nor[i * 3 + q] * 24)).join() + (b.uv ? `${b.uv[i * 2].toFixed(4)},${b.uv[i * 2 + 1].toFixed(4)}` : ''); let n = ke.get(kunci); if (n === undefined) { n = ke.size; ke.set(kunci, n); for (let q = 0; q < 3; q++) pos.push(b.pos[i * 3 + q]); sifat.push(...[0, 1, 2].map((q) => b.nor[i * 3 + q]), ...[0, 1, 2].map((q) => b.war[i * 3 + q])); if (b.uv) uv.push(b.uv[i * 2], b.uv[i * 2 + 1]); } idx[k] = n; });

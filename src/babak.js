@@ -249,7 +249,7 @@ const hariIni = (g) => QUEST.find((k) => k.hari === g.s.hari && !q(g)[k.id]);
 export function titikBabak(g) {
   const s = g.s, k = hariIni(g), j = g.jam();
   if (s.hari === 21 && q(g).dodi === 'cari' && j < 22) return [{ id: 'babak', nama: 'Dodi', di: [104.8, 79], r: 2.2, siapa: 'dodi', node: dodiKetemu, wajib: true, tujuan: 'Cari Dodi di bangku terminal. Bisa naik bis' }];
-  const t = k?.titik; return t && j >= t.jam[0] && j < t.jam[1] ? [{ id: 'babak', nama: t.nama, di: t.di, r: t.r, siapa: k.siapa, node: k.node, wajib: true, tujuan: k.tujuan, orang: t.orang }] : [];
+  const t = k?.titik; return t && j >= t.jam[0] && j < t.jam[1] ? [{ id: 'babak', nama: t.nama, di: t.di, r: t.r, siapa: k.siapa, node: k.node, wajib: true, tujuan: k.tujuan, orang: t.orang, hadir: t.hadir }] : [];
 }
 /** Cerita terdekat sesudah hari ini. */
 export const ceritaBerikut = (hari) => QUEST.filter((k) => k.hari > hari).sort((a, b) => a.hari - b.hari)[0];

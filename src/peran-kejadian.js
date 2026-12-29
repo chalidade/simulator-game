@@ -9,6 +9,8 @@
  * benda: letak kamera [x, y, z, ke x, ke y, ke z, bidang pandang] untuk kalimat kedua, kalau yang penting bendanya.
  * dekat: nomor orang yang wajahnya ditampilkan di kalimat kedua; bawaannya orang yang bicara.
  * pergi: { nomor pilihan: [nomor orang yang pergi] }. lari: mereka berlari, bukan berjalan.
+ * tata: { nomor pilihan: { kamu atau nomor orang: [[x, arah hadap, z], gerak, tinggi garisnya] } } tempat baru mereka waktu pilihan itu dikerjakan bersama.
+ * luas: sudut lebar yang tetap [x, y, z, ke x, ke y, ke z, bidang pandang], kalau yang dicari sendiri terhalang.
  * suara: nomor orang yang bicara atas nama 'warga' dan sejenisnya; bawaannya orang pertama.
  * lalu: { nomor pilihan: nama adegan di kegiatan.js } yang diputar sesudahnya, kalau hasilnya terjadi di tempat lain.
  * Rupa `slamet` tidak dipakai untuk orang jahat.
@@ -74,7 +76,7 @@ export const PERAN = {
   ponsel_cari: { orang: [['rini', 'baca', 'sedih', { bawa: 'kertas' }]] },
   atap_saksi: { orang: [['bapak-kuli', 'pinggang', 'biasa']] },
   radio_suara: { orang: [['sinta', 'tanya', 'biasa']] },
-  garis_ucup: { orang: [['ucup', 'tunjuk', 'senang']] },
+  garis_ucup: { orang: [['ucup', 'garis', 'senang', { di: [.44, -Math.PI / 2, .3] }], ['anak-sd-poni', 'diam', 'senyum', { di: [-.05, 0, .19] }], ['anak-sd-kuncir', 'tepuk', 'senang', { di: [-.68, 1.0, .55] }]], tata: { 0: { kamu: [[.46, -Math.PI / 2, .34], 'garis', 1.42], 0: [[-.05, 0, .19], 'diam'], 1: [[-.68, 1.25, .4], 'tepuk'], 2: [[-.6, 2.1, 1.05], 'tepuk'] } }, benda: [.75, 1.45, 1.75, .1, .98, .1, 40], luas: [.6, 1.5, 2.35, .05, 1.02, .2, 50] },
   koran_foto: { orang: [['bapak-kuli', 'periksa', 'biasa', { bawa: 'kertas' }]] },
   loker_sewa: { orang: [['satpam', 'pegang', 'biasa', { bawa: 'kertas' }]] },
   // ---- kejadian-wni.js

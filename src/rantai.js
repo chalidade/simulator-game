@@ -7,6 +7,11 @@ import { KEJADIAN_LORE } from './kejadian-lore.js';
 // Disimpan di s.rantai: { id: { pilih, hari } }; pilih -1: dibiarkan sampai lewat.
 // Aturan bapak.js berlaku: tentang penghuni lama kamar 3 semuanya benar, artinya terbuka, dan tidak pernah dijawab apakah dia masih hidup. Di ingatan pun dia tidak pernah tampak.
 export const BATAS = 5;
+/** Garis tinggi badan yang digambar anak-anak dengan kapur di tembok ujung gang. */
+const garisTinggi = (a) => {
+  const k = '#f3eee2'; a.kotak(k, -.36, .82, .006, .014, 1.56, .004); for (let i = 0; i < 16; i++) a.kotak(k, -.32 + (i % 5 ? 0 : .03), .1 + i * .095, .006, i % 5 ? .06 : .12, .009, .004);
+  for (const [y, w, l] of [[1.2, '#f2a7b5', .3], [1.29, '#a9d3f2', .34], [1.37, '#f5e08a', .28]]) a.kotak(w, -.19, y, .006, l, .013, .004);
+};
 export const RANTAI = [
   // ---- jam yang mati di halte
   { id: 'halte_surat', sesudah: { jam_halte: [0] }, jeda: 2, nama: 'Surat dari anaknya', tempat: 'halte', jam: [8, 22], orang: [[1, 0, 0]], tujuan: 'Ibu yang menunggu bus mencarimu di halte.', pesan: ['grup_rt', 'Ada ibu di halte yang mencari anak muda dari gang ini. Katanya kamu pernah menemaninya duduk.'],
@@ -126,7 +131,7 @@ export const RANTAI = [
     ingat: 'Kamu pernah mendengar suara ini dari radio tua di atap.', buka: 'Seorang perempuan bertanya arah kepadamu. Kamu langsung mengenali suaranya. Dialah yang membacakan utang warga di radio itu.', pilih: [
       { t: 'Tanya kenapa kamar 3 ditulis lunas', akibat: { menit: 15, baik: 1 }, jawab: 'Saya cuma dibayar untuk membaca. Rekaman itu dibuat belasan tahun lalu. Kertas untuk nomor tiga memang sudah begitu dari dulu.', sebut: 'Rekaman daftar utang itu dibuat belasan tahun lalu. Kamar 3 sudah tertulis lunas sejak dulu.', ingatan: { jam: 22, orang: [['sinta', 0, 0, 0]], teks: ['Dia membaca dua ratus nama dalam satu malam, dengan upah lima puluh ribu.', 'Di nomor tiga, orang yang merekam mematikan alatnya sebentar.', 'Katanya: “Yang ini bacanya paling akhir. Dan jangan pakai nada menagih.”'] } },
       { t: 'Marahi dia, warga jadi malu', akibat: { nama: 0, baik: -1 }, jawab: '(menunduk) Nama ibu saya ada di daftar itu juga. Saya yang membacanya.', sebut: 'Kamu memarahi pembaca daftar utang. Ternyata ibunya juga ada di daftar itu.' }] },
-  { id: 'garis_ucup', sesudah: { 'rahasia:tinggi': ['ukur', 'hapus'] }, jeda: 2, nama: 'Garis baru di tembok', tempat: 'gang', jam: [13, 18], orang: [['ucup', 0, 0]], siapa: 'ucup', tujuan: 'Ucup ingin menunjukkan sesuatu soal garis di tembok gang.', pesan: ['grup_rt', 'Siapa yang mengajari anak-anak menggaris tembok gang? Sekarang semua minta diukur tingginya.'],
+  { id: 'garis_ucup', sesudah: { 'rahasia:tinggi': ['ukur', 'hapus'] }, jeda: 2, nama: 'Garis baru di tembok', tempat: 'gang', titik: [-.4, -35.93, 0], jam: [13, 18], orang: [['ucup', .44, -Math.PI / 2, .3], ['ucup', -.05, 0, .19], ['ucup', -.68, 1, .55]], bangun: garisTinggi, siapa: 'ucup', tujuan: 'Ucup ingin menunjukkan sesuatu soal garis di tembok gang.', pesan: ['grup_rt', 'Siapa yang mengajari anak-anak menggaris tembok gang? Sekarang semua minta diukur tingginya.'],
     ingat: 'Kamu pernah berdiri di depan garis tinggi badan di ujung gang.', buka: 'Ucup menarik tanganmu. Dia dan teman-temannya mau membuat garis tinggi badan sendiri. Tapi mereka butuh orang dewasa untuk menggaris yang lurus.', pilih: [
       { t: 'Garis tinggi mereka satu per satu', jalur: 'baik', akibat: { menit: 20, baik: 2 }, jawab: 'Bang, yang ini enggak pakai “kira-kira”, ya! Kan Abang lihat aku beneran!', sebut: 'Anak-anak gang sekarang punya garis tinggi badan sendiri, dan tidak ada yang ditebak.' },
       { t: 'Suruh mereka pulang belajar', akibat: { menit: 5 }, jawab: 'Yah. Bapakku juga selalu bilang nanti.', sebut: 'Ucup menggaris temboknya sendiri. Garisnya miring.' }] },

@@ -82,9 +82,9 @@ export function buatPentas({ scene, hero, warga, orangLain, hangatkan }) {
   function pemeran(id) {
     if (id === 'yanto' && orangLain.ojolLain) id = 'ojolLain'; const asal = [orangLain[id], warga[id], warga.slamet].find((p) => p?.clips) ?? hero, p = salinOrang(asal), h = PENUNGGANG[id]?.[1]; if (h && asal !== warga.slamet) helm(p, h, hero); return p;
   }
-  /** Panggung di kendaraan c. Kendaraannya sendiri berhenti digambar sampai `selesai()`. */
+  /** Panggung di kendaraan c. Baru tampak, dan kendaraannya sendiri baru berhenti digambar, sesudah `siap()`: kalau lebih awal, pemain dan salinannya terlihat berdua. */
   function buka(c) {
-    const grup = new THREE.Group(), y0 = tinggi(c.x, c.z), orang = [], pemilik = []; scene.add(grup); c.sembunyi = true;
+    const grup = new THREE.Group(), y0 = tinggi(c.x, c.z), orang = [], pemilik = []; scene.add(grup); grup.visible = false;
     const S = {
       grup, orang, y0, h: c.h,
       /** Titik di sekitar kendaraan: ke kiri, ke depan, dan naik dari jalannya. */
@@ -101,7 +101,7 @@ export function buatPentas({ scene, hero, warga, orangLain, hangatkan }) {
       lepas(p) { if (p.state !== 'riding') return; const q = p.position.clone(), h = p.heading; p.leave(); p.position.copy(q); p.heading = h; },
       /** p tidak ikut dibuang waktu panggungnya selesai. */
       titip(p) { orang.splice(orang.indexOf(p), 1); scene.add(p.object); return p; },
-      siap: () => Promise.race([hangatkan([grup]), new Promise((r) => { setTimeout(r, 900); })]),
+      siap: () => Promise.race([hangatkan([grup]), new Promise((r) => { setTimeout(r, 900); })]).then(() => { grup.visible = true; c.sembunyi = true; hero.object.visible = false; }),
       selesai() { c.sembunyi = false; for (const b of pemilik) b.buang(); for (const p of orang) buang(p); grup.removeFromParent(); },
     };
     return S;

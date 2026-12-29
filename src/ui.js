@@ -81,12 +81,12 @@ let langkah = null;
 /** siapa: yang diajak bicara. sorot: yang sedang bicara, diikuti kamera. */
 export const bicara = { aktif: false, siapa: null, sorot: null };
 /** Play a dialogue node and everything it leads to. Resolves when the talk is over. */
-export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null } = {}) {
+export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null, tempat = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
   const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); typeof nama === 'function' ? await nama() : await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
   while (node) {
-    await putar(node.adegan); const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
+    await putar(node.adegan); tempat?.(node.tempat ?? null); const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
     const sela = node.sesudahBaris ?? node.baris.length;      // adegan sesudah diputar setelah baris sebanyak ini
     for (let i = 0; i < node.baris.length; i++) {
       if (i === sela) await putar(node.sesudah);
@@ -123,7 +123,7 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat =
     if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }
     else if (g.s.menit - mulai >= 18) { box.hidden = true; diamkan(); if (!await lompat?.(o, mulai, g.s.menit)) await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
-  langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
+  tempat?.(null); langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
 }
 $('#lanjut').onclick = () => langkah?.lanjut?.();
 /** Keys while talking. Returns true if the key was used. */
