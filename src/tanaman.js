@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { ambilGlb } from './loader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tembusCahaya } from './bahan.js';
+import { pembuatBayangan } from './bayangan.js';
+import { HP } from './perangkat.js';
+import { letakkan } from './rumah-gang.js';
 
 // Pohon, pot tanaman, dan tiang listrik dari aset character-3d (salinan ringannya dibuat tools/ambil-tanaman.mjs).
 // Sampai berkasnya terunduh, bentuk lamanya yang tampil.
@@ -8,6 +12,9 @@ import { tembusCahaya } from './bahan.js';
 const POT = ['lidah-mertua', 'paku-hias', 'bougenville', 'sirih-gading'];
 /** Jarak ganti dari bentuk rinci ke bentuk jauh, dalam meter. Pot tidak punya bentuk jauh: dari sana sudah tidak kelihatan. */
 const GANTI = { 'pohon-mangga': 26, 'pohon-pisang': 24, 'tiang-listrik': 22, pot: 32 };
+
+/** Sirih gading punya tiang sendiri; di gang ia tergantung di kanopi, jadi tiangnya ditinggal. */
+const tiangGantung = ({ geometry: g, matrix }) => { g.computeBoundingBox(); return g.boundingBox.clone().applyMatrix4(matrix).min.y < .1; };
 
 /** Dahan yang menjulur ke jalan bergoyang pelan; batangnya diam. */
 const angin = { value: 0 };
@@ -37,6 +44,10 @@ export async function muatTanaman(scene, letak, daftarkan) {
   const dua = (n, di) => { const g = GANTI[n]; tanam(n, di, [0, g], true); tanam(`${n}_jauh`, di, [g, 1e9], false); };
   for (const p of letak.mangga) dua('pohon-mangga', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
   letak.pot.forEach(([x, z], i) => tanam(POT[Math.abs(Math.round(x * 7 + z * 13) + i) % 3], [x, 0, z, x + z, 1.05], [0, GANTI.pot], true));
+  // pot di Gang Sempit rapat, jadi digabung menurut bahannya: puluhan pot cukup digambar belasan kali
+  { const per = new Map(), putih = new THREE.Color('#ffffff');
+    for (const [n, x, y, z, putar, s] of letak.rimbun ?? []) { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, s, s)); for (const b of isi[n]) { if (n === 'sirih-gading' && tiangGantung(b)) continue; if (!per.has(b.material)) per.set(b.material, []); per.get(b.material).push(letakkan({ geometry: b.geometry, matrixWorld: b.matrix }, T, putih)); } }
+    const l = [...per].map(([m, g]) => { const o = new THREE.Mesh(mergeGeometries(g), m); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) akar.add(...l, ...(HP ? [] : pembuatBayangan(l))); }
   const terdaftar = new Set(), pajang = (lama) => { akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); daftarkan(o); } }); for (const o of lama) o.visible = false; };
   scene.add(akar); akar.updateMatrixWorld(true); pajang(letak.lama);
   return {

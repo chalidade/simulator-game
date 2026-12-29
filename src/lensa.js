@@ -56,6 +56,20 @@ void main(){
   vec3 c=min(texture2D(gambar,p).rgb,vec3(6.));gl_FragColor=vec4(c/(1.+max(c.r,max(c.g,c.b))),1.)*e.x*e.y*(1.-smoothstep(50.,70.,j));
 }`;
 
+// Sinar yang kelihatan di udara: sepanjang garis pandang ditanya ke peta bayangan matahari, mana yang kena cahaya dan mana yang teduh
+const SINAR = `varying vec2 u;uniform highp sampler2DShadow peta;uniform mat4 keDunia,kePeta;uniform vec3 arah;${DALAM}
+void main(){
+  float j=jarak(u);vec3 P=letak(u,1.),V=normalize(P);float jauh=min(j,34.)*length(P),s=0.,o=derau(gl_FragCoord.xy);
+  vec3 A=(keDunia*vec4(0.,0.,0.,1.)).xyz,W=mat3(keDunia)*V;
+  for(int i=0;i<18;i++){
+    float a=(float(i)+o)/18.,t=jauh*a*a;vec3 q=A+W*t;vec4 h=kePeta*vec4(q,1.);h.xyz/=h.w;
+    vec2 e=smoothstep(vec2(0.),vec2(.06),h.xy)*smoothstep(vec2(0.),vec2(.06),1.-h.xy);float kena=mix(.3,texture(peta,vec3(clamp(h.xy,0.,1.),h.z-.0004)),e.x*e.y);
+    s+=kena*a*exp(-max(0.,q.y)*.16)*exp(-t*.03);
+  }
+  float c=dot(V,arah),g=.62,f=(1.-g*g)/pow(1.+g*g-2.*g*c,1.5);
+  gl_FragColor=vec4(s*jauh/9.*(.06+.34*f)*.034,j,0.,1.);
+}`;
+
 const TERANG = `varying vec2 u;uniform sampler2D isi;uniform vec2 titik;uniform float ambang;
 vec3 ambil(vec2 p){vec3 c=min(texture2D(isi,p).rgb,vec3(12.));float l=max(c.r,max(c.g,c.b));return c*smoothstep(ambang,ambang*2.2,l)/(1.+l*.12);}
 void main(){vec2 t=titik;gl_FragColor=vec4((ambil(u+t*vec2(-1.,-1.))+ambil(u+t*vec2(1.,-1.))+ambil(u+t*vec2(-1.,1.))+ambil(u+t))*.25,1.);}`;
@@ -66,7 +80,7 @@ void main(){vec2 t=titik;vec3 c=texture2D(isi,u+vec2(-2.*t.x,0.)).rgb+texture2D(
   c+=2.*(texture2D(isi,u-t).rgb+texture2D(isi,u+t).rgb+texture2D(isi,u+vec2(t.x,-t.y)).rgb+texture2D(isi,u-vec2(t.x,-t.y)).rgb);gl_FragColor=vec4(c/12.*kuat,1.);}`;
 
 const AKHIR = `varying vec2 u;uniform sampler2D gambar;uniform sampler2D teduh;uniform sampler2D pantul;uniform sampler2D pendar;
-uniform float adaTeduh,adaPantul,kuatPendar,cahaya,malam,laju,detik,buka,fokus;uniform mat4 kembali,lalu;uniform vec4 pusat;uniform vec3 atas;${DALAM}
+uniform sampler2D sinar;uniform vec3 warnaKabut,warnaSinar,arah;uniform float adaTeduh,adaPantul,kabut,adaSinar,kuatPendar,cahaya,malam,laju,detik,buka,fokus;uniform mat4 kembali,lalu;uniform vec4 pusat;uniform vec3 atas;${DALAM}
 vec3 netral(vec3 c){const float S=.8-.04,D=.15;float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<S)return c;
   float d=1.-S,n=1.-d*d/(p+d-S);c*=n/p;float g=1.-1./(D*(p-n)+1.);return mix(c,vec3(n),g);}
 void main(){
@@ -87,6 +101,10 @@ void main(){
     float basah=1.-s.a;vec2 t=vec2(1.,1.4)/vec2(textureSize(pantul,0));vec4 r=vec4(0.);for(int y=-2;y<=2;y++)for(int x=-1;x<=1;x++)r+=texture2D(pantul,u+t*vec2(x,y))*(x==0?2.:1.)*(y==0?3.:y*y==1?2.:1.);r/=36.;
     float k=1.-max(0.,dot(-normalize(letak(u,1.)),atas)),F=.05+.95*pow(k,4.);if(r.a>.001){vec3 q=r.rgb/r.a;q/=max(.12,1.-max(q.r,max(q.g,q.b)));c=mix(c,q,min(1.,r.a*F*basah));}
   }
+  if(kabut>0.){                                   // kabut tipis, makin hangat ke arah matahari
+    float j=jarak(u),f=(1.-exp(-kabut*max(0.,j-4.)))*(d>.99999?.22:1.),h=pow(max(0.,dot(normalize(letak(u,1.)),arah)*.5+.5),5.);
+    c=mix(c,mix(warnaKabut,warnaSinar,h*.75),min(.7,f));if(adaSinar>.5)c+=warnaSinar*texture2D(sinar,u).r;
+  }
   c+=texture2D(pendar,u).rgb*kuatPendar;
   c=netral(c*cahaya);
   // warna film: bayangan sedikit kebiruan, sorotan hangat, hitamnya tidak mati, tepi sedikit teduh
@@ -104,24 +122,25 @@ export function buatLensa(renderer) {
   const olah = (fragmentShader, uniforms, lain) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])), depthTest: false, depthWrite: false, ...lain });
   const V2 = () => new THREE.Vector2(), sasaran = (type = THREE.HalfFloatType, format = THREE.RGBAFormat) => new THREE.WebGLRenderTarget(1, 1, { type, format, depthBuffer: false });
   const utama = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }); utama.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
-  const [ao1, ao2] = [0, 1].map(() => sasaran(THREE.HalfFloatType, THREE.RGFormat)), cermin = sasaran(), pendar = Array.from({ length: 5 }, () => sasaran()), lensa = new THREE.Vector4(), atas = new THREE.Vector3();
+  const [ao1, ao2] = [0, 1].map(() => sasaran(THREE.HalfFloatType, THREE.RGFormat)), sinar1 = sasaran(THREE.HalfFloatType, THREE.RGFormat), sinar2 = sinar1.clone(), cermin = sasaran(), pendar = Array.from({ length: 5 }, () => sasaran()), lensa = new THREE.Vector4(), atas = new THREE.Vector3();
   const D = { dalam: utama.depthTexture, lensa };
   const teduh = olah(TEDUH, { ...D, titik: V2() }), halus = olah(HALUS, { isi: null, arah: V2() }), pantul = olah(PANTUL, { ...D, gambar: utama.texture, atas, riak: 0, waktu: 0 });
   const terang = olah(TERANG, { isi: utama.texture, titik: V2(), ambang: 1 }), turun = olah(TURUN, { isi: null, titik: V2() }), naik = olah(NAIK, { isi: null, titik: V2(), kuat: 1 }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
-  const akhir = olah(AKHIR, { ...D, gambar: utama.texture, teduh: ao1.texture, pantul: cermin.texture, pendar: pendar[0].texture, adaTeduh: 0, adaPantul: 0, kuatPendar: 0, cahaya: 1, malam: 0, laju: 0, detik: 0, buka: 0, fokus: 1, kembali: new THREE.Matrix4(), lalu: new THREE.Matrix4(), pusat: new THREE.Vector4(), atas });
+  const akhir = olah(AKHIR, { ...D, gambar: utama.texture, teduh: ao1.texture, pantul: cermin.texture, pendar: pendar[0].texture, sinar: sinar1.texture, warnaKabut: new THREE.Color(), warnaSinar: new THREE.Color(), arah: new THREE.Vector3(0, 1, 0), kabut: 0, adaSinar: 0, adaTeduh: 0, adaPantul: 0, kuatPendar: 0, cahaya: 1, malam: 0, laju: 0, detik: 0, buka: 0, fokus: 1, kembali: new THREE.Matrix4(), lalu: new THREE.Matrix4(), pusat: new THREE.Vector4(), atas });
+  const tembus = olah(SINAR, { ...D, peta: null, keDunia: new THREE.Matrix4(), kePeta: new THREE.Matrix4(), arah: new THREE.Vector3() });
   const ukuran = V2(), kini = V2(), lalu = new THREE.Matrix4(); let adaLalu = false, detik = 0;
 
   function atur(w, h) {
     if (kini.x === w && kini.y === h) return; kini.set(w, h); utama.samples = HP || w * h > 2.6e6 ? 2 : 4; utama.setSize(w, h); utama.depthTexture.image.width = w; utama.depthTexture.image.height = h;
-    const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin]) t.setSize(...s(2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
+    const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin, sinar1, sinar2]) t.setSize(...s(2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
   }
   function ke(target, material, bersih = true) { layar.material = material; renderer.setRenderTarget(target); renderer.autoClear = bersih; renderer.render(panggung, kamera); renderer.autoClear = true; }
 
   const alat = {
     tingkat: 2, target: utama, lompat() { adaLalu = false; },
     siap() { renderer.getDrawingBufferSize(ukuran); atur(ukuran.x, ukuran.y); },
-    /** ket: { malam 0..1, basah 0..1, hujan 0..1, laju 0..1, pusat: Vector3, jari, dt, fokus: jarak yang tajam dalam meter, buka: kuatnya kabur } */
-    gambar(scene, camera, { malam = 0, basah = 0, hujan = 0, laju = 0, pusat = null, jari = 2, dt = .016, fokus = 0, buka = 0 } = {}) {
+    /** ket: { malam 0..1, basah 0..1, hujan 0..1, laju 0..1, pusat: Vector3, jari, dt, fokus: jarak yang tajam dalam meter, buka: kuatnya kabur, udara: { kabut, sinar, warna, hangat, matahari } } */
+    gambar(scene, camera, { malam = 0, basah = 0, hujan = 0, laju = 0, pusat = null, jari = 2, dt = .016, fokus = 0, buka = 0, udara = null } = {}) {
       if (!alat.tingkat) { renderer.render(scene, camera); return; }
       alat.siap(); const penuh = alat.tingkat > 1; titipBasah.value = penuh ? 1 : 0;
       renderer.setRenderTarget(utama); renderer.render(scene, camera); titipBasah.value = 0; const info = renderer.info.autoReset; renderer.info.autoReset = false;
@@ -131,6 +150,14 @@ export function buatLensa(renderer) {
         teduh.uniforms.titik.value.set(1 / kini.x, 1 / kini.y); ke(ao1, teduh); const H = halus.uniforms;
         H.isi.value = ao1.texture; H.arah.value.set(1 / ao1.width, 0); ke(ao2, halus); H.isi.value = ao2.texture; H.arah.value.set(0, 1 / ao1.height); ke(ao1, halus);
         if (basah > .02) { pantul.uniforms.riak.value = hujan; pantul.uniforms.waktu.value = detik; ke(cermin, pantul); }
+      }
+      A.kabut.value = udara?.kabut > .0005 ? udara.kabut : 0; A.adaSinar.value = 0;
+      if (A.kabut.value) {
+        const m = udara.matahari; A.warnaKabut.value.copy(udara.warna); A.warnaSinar.value.copy(udara.hangat); A.arah.value.copy(m.position).sub(m.target.position).transformDirection(camera.matrixWorldInverse);
+        const peta = m.shadow.map?.depthTexture; if (penuh && peta?.compareFunction && udara.sinar > .02) {
+          const U = tembus.uniforms, H = halus.uniforms; U.peta.value = peta; U.keDunia.value.copy(camera.matrixWorld); U.kePeta.value.copy(m.shadow.matrix); U.arah.value.copy(A.arah.value); ke(sinar1, tembus);
+          H.isi.value = sinar1.texture; H.arah.value.set(1 / sinar1.width, 0); ke(sinar2, halus); H.isi.value = sinar2.texture; H.arah.value.set(0, 1 / sinar1.height); ke(sinar1, halus); A.adaSinar.value = 1; A.warnaSinar.value.multiplyScalar(.4 + .6 * Math.min(1, udara.sinar));
+        }
       }
       terang.uniforms.ambang.value = 1.25 - .45 * malam; terang.uniforms.titik.value.set(1 / kini.x, 1 / kini.y); ke(pendar[0], terang);
       for (let i = 1; i < pendar.length; i++) { const q = pendar[i - 1]; turun.uniforms.isi.value = q.texture; turun.uniforms.titik.value.set(1 / q.width, 1 / q.height); ke(pendar[i], turun); }

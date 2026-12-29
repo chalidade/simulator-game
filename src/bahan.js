@@ -110,6 +110,17 @@ function gambarBintik() {
   bintik = new THREE.DataTexture(d, n, n); bintik.wrapS = bintik.wrapT = THREE.RepeatWrapping; bintik.magFilter = THREE.LinearFilter; bintik.minFilter = THREE.LinearMipmapLinearFilter; bintik.generateMipmaps = true; bintik.needsUpdate = true; return bintik;
 }
 const TANAH = `float m = texture2D(bintik, vP.xz * .037).r, n = texture2D(bintik, vP.zx * .23).r; diffuseColor.rgb *= mix(.74, 1.16, m) * mix(.86, 1.08, n);`;
+// lantai Gang Sempit: tepinya berlumut dan bertanah, tengahnya bernoda tumpahan
+const LANTAI_GANG = `if (vQ.y > .5 && vP.y < .1 && vP.z < 0. && vP.z > -36.) {
+  float utama = step(abs(vP.x), 1.71), tepi = utama > .5 ? 1.7 - abs(vP.x) : (vP.x > 1.7 && vP.x < 14. && vP.z < -16. && vP.z > -18.4 ? min(vP.z + 18.4, -16. - vP.z) : 9.);
+  float g = texture2D(bintik, vP.xz * .31 + .2).r, l = smoothstep(.62, .0, tepi + (g - .5) * .9), t = smoothstep(.62, .74, texture2D(bintik, vP.zx * .12 + .6).r) * step(tepi, 2.);
+  diffuseColor.rgb *= mix(vec3(1.), vec3(.6, .55, .46), max(l * .85, t * .5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.085, .115, .035) * (.6 + n), l * smoothstep(.5, .68, n * .6 + g * .45) * .85);
+}`;
+/** Lumut dan rembesan di tembok Gang Sempit. Memakai h, m, s, k dari DINDING. */
+const LUMUT = `if (vP.z < 0. && vP.z > -37. && vP.x > -1.78 && vP.x < 14.5) {
+  float a = smoothstep(.95, .0, vP.y + (k - .5) * 1.1 + (m - .5) * .8), r = smoothstep(.55, .85, s) * smoothstep(3.4, 1.2, vP.y);
+  diffuseColor.rgb *= mix(vec3(1.), vec3(.46, .43, .36), max(r * .85, smoothstep(.42, .7, m) * .2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.09, .12, .04) * (.55 + k), a * smoothstep(.3, .58, k) * .85);
+}`;
 /** Keadaan jalan: basah 0..1, hujan 0..1 (riak di genangan), waktu untuk geraknya. */
 export const jalan = { basah: { value: .12 }, hujan: { value: 0 }, waktu: { value: 0 } };
 // genangan mengumpul di cekungan yang tetap tempatnya; aspal lembap di sekelilingnya
@@ -121,10 +132,16 @@ const DINDING = `if (vQ.y < .5) {
   diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, .8) * mix(.8, 1.1, m);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.56, .52, .45), smoothstep(.56, .95, s) * smoothstep(.3, .75, m) * .5);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.5, .45, .38), smoothstep(1.2, -.1, vP.y + (k - .5) * 1.5) * .62);
+  LUMUT
   KELUPAS
-}`;
-const CUACA = { ground: TANAH, paving: TANAH, aspal: TANAH, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
+}`.replace('LUMUT', LUMUT);
+const KAYU = `{ float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h * .13, vP.y * .11 + vP.x * .05)).r, k = texture2D(bintik, vec2(h * .9, vP.y * .16)).r;
+  diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, mix(.5, 1., m)) * mix(.62, 1.12, k) * mix(1., .55, smoothstep(.7, .0, vP.y + (k - .5) * .6)); }`;
+const SENG = `{ float m = texture2D(bintik, vP.xz * .23 + vP.y * .1).r, k = texture2D(bintik, vec2(vP.z * .9 + vP.x * .1, vP.x * .5)).r;
+  diffuseColor.rgb *= mix(.7, 1.1, k); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, .45, .24), smoothstep(.45, .75, m * .7 + k * .35) * .85); }`;
+const CUACA = { gangKayu: KAYU, gangSeng: SENG, ground: TANAH + LANTAI_GANG, paving: TANAH, aspal: TANAH, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
   plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);') };
+CUACA.gangCat = CUACA.plaster;
 /** Daun, kain jemuran, dan payung ikut menyala saat matahari ada di baliknya. */
 export function tembusCahaya(m, kuat = .55) {
   if (m.userData.tembus) return m; m.userData.tembus = true;
@@ -139,7 +156,7 @@ const bercuaca = new Set(); let cuacaNyala = true;
 function cuaca(m, key) {
   bercuaca.add(m); if (cuacaNyala) m.defines = { ...m.defines, CUACA: 1 };
   m.onBeforeCompile = (s) => {
-    const tanah = CUACA[key] === TANAH; Object.assign(s.uniforms, { bintik: { value: gambarBintik() }, ...(tanah && { basah: jalan.basah, hujan: jalan.hujan, waktu: jalan.waktu, titip: titipBasah }) }); const v = 'varying vec3 vP;varying vec3 vQ;\n';
+    const tanah = CUACA[key].startsWith(TANAH); Object.assign(s.uniforms, { bintik: { value: gambarBintik() }, ...(tanah && { basah: jalan.basah, hujan: jalan.hujan, waktu: jalan.waktu, titip: titipBasah }) }); const v = 'varying vec3 vP;varying vec3 vQ;\n';
     s.vertexShader = v + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vQ = abs(normal);');
     s.fragmentShader = 'uniform sampler2D bintik;' + v + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${tanah ? `\nfloat genang = 0., lembap = 0.;\n${BASAH}` : ''}`);
     if (tanah) s.fragmentShader = 'uniform float basah;uniform float hujan;uniform float waktu;uniform float titip;' + s.fragmentShader
@@ -150,6 +167,8 @@ function cuaca(m, key) {
   };
   m.customProgramCacheKey = () => 'cuaca-' + key;
 }
+/** Bekas cuaca untuk rumah gang dari aset. Titiknya harus sudah dalam koordinat dunia. Di HP hanya tembok dan sengnya. */
+export function kusamkan(m) { const k = { Cat: 'gangCat', Aduk: 'gangCat', Zinc: 'gangSeng', ...(!HP && { Wood: 'gangKayu', 'Papan kayu': 'gangKayu', Polos: 'gangKayu', Tiles: 'gangSeng' }) }[m.name]; if (k) cuaca(m, k); return m; }
 /** Kualitas ringan mematikan hitungan cuaca di setiap titik gambar. Mengembalikan apakah ada yang berubah. */
 export function aturCuaca(ya) { if (ya === cuacaNyala) return false; cuacaNyala = ya; for (const m of bercuaca) { if (ya) m.defines.CUACA = 1; else delete m.defines.CUACA; m.needsUpdate = true; } return true; }
 

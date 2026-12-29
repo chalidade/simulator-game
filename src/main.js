@@ -632,7 +632,7 @@ async function start(panas) {
   /** Gambar dunia dari satu titik ke canvas. pusat: { x, z, r } yang dibersihkan dari kendaraan dan orang lewat. */
   function potret(dari, ke, fov, l = 1080, t = 1330, pusat = null, jam = g.jam()) {
     const c = new THREE.PerspectiveCamera(fov, l / t, .05, 340), k = Object.assign(document.createElement('canvas'), { width: l, height: t }); c.position.copy(dari); c.lookAt(ke); c.updateMatrixWorld();
-    ramai.update(0, jam, pusat ?? hero.position, c, { kosong: pusat }); const malam = world.light(jam, look.set(hero.position.x, 0, hero.position.z), null, true); renderer.setPixelRatio(1); renderer.setSize(l, t, false); renderer.shadowMap.needsUpdate = true; lensa.lompat(); lensa.gambar(scene, c, { malam, basah: jalan.basah.value }); k.getContext('2d').drawImage(canvas, 0, 0); resize(); return k;
+    ramai.update(0, jam, pusat ?? hero.position, c, { kosong: pusat }); const malam = world.light(jam, look.set(hero.position.x, 0, hero.position.z), null, true); renderer.setPixelRatio(1); renderer.setSize(l, t, false); renderer.shadowMap.needsUpdate = true; lensa.lompat(); lensa.gambar(scene, c, { malam, basah: jalan.basah.value, udara: world.langit.udara }); k.getContext('2d').drawImage(canvas, 0, 0); resize(); return k;
   }
   /** Momen viral punya sudut kameranya sendiri. Tanpa momen: pemandangan di depan pemain, atau wajah pemain. */
   async function memotret(saya = false) {
@@ -949,7 +949,7 @@ async function start(panas) {
   function butiran(dt, jam, malam) {
     const { matahari, hemi } = world.langit, dalam = terkurung(); udara.copy(matahari.color).multiplyScalar(matahari.intensity * .16).add(P2.copy(hemi.color).multiplyScalar(hemi.intensity * .45)).multiplyScalar(1).add(P2.setRGB(.1, .09, .07).multiplyScalar(malam));
     const l = ramai.kendaraan.filter((c) => !c.diam && c.v !== undefined).map((c) => ({ x: c.x, z: c.z, h: c.h, v: c.v ?? 0, panjang: c.l ?? 2, asap: false })); if (naik) l.push({ x: motor.x, z: motor.z, h: motor.h, v: motor.v, panjang: motor.model.panjang, asap: motor.model.jenis !== 'becak' });
-    partikel.update(dt, { jam, malam, hujan: jalan.hujan.value, basah: jalan.basah.value, cahaya: udara, camera, pusat: hero.position, kaki: main && !naik && !bis ? { x: hero.position.x, z: hero.position.z, laju: hero.speed } : null, kendaraan: l, lampu: world.lampu, tinggiLayar: canvas.height / 2 });
+    partikel.update(dt, { jam, malam, hujan: jalan.hujan.value, basah: jalan.basah.value, cahaya: udara, sinar: world.langit.udara.sinar, camera, pusat: hero.position, kaki: main && !naik && !bis ? { x: hero.position.x, z: hero.position.z, laju: hero.speed } : null, kendaraan: l, lampu: world.lampu, tinggiLayar: canvas.height / 2 });
     const b = main ? Math.round(jalan.hujan.value * (dalam ? .1 : .3) * 50) / 50 : -1; if (b !== bunyiHujan && !film.di) { if (b >= 0) air(b); bunyiHujan = b; }
   }
 
@@ -1019,7 +1019,7 @@ async function start(panas) {
   function gambar(c, dt = .016) {
     const ngebut = main && naik ? THREE.MathUtils.smoothstep(Math.abs(motor.v), 5, 13) : 0;
     kulit.emissiveIntensity = malamKini * .09;
-    lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
+    lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, udara: adegan.latar ? null : world.langit.udara, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: 3.2 }[motor.model.jenis] : 1, ...c === camera && adegan.lensa });
   }
   const frame = (now) => {
     const dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = giliran++ % (HP ? 3 : 2) === 0; if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar, di HP tiap tiga

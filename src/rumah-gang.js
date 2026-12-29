@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ambilGlb } from './loader.js';
 import { pembuatBayangan } from './bayangan.js';
+import { kusamkan } from './bahan.js';
 import { BERKAS_GANG, RUMAH_GANG } from './deret-data.js';
 
 // Rumah di dalam gang dari aset character-3d (salinannya dibuat tools/ambil-gang.mjs). Semua rumah digabung
 // menurut bahannya, jadi satu gang cukup digambar belasan kali. Sampai asetnya datang, rumah kotak yang tampil.
 
 /** Bentuk satu bagian rumah di tempatnya, angkanya diseragamkan supaya bisa digabung. */
-function letakkan(o, M, cat) {
+export function letakkan(o, M, cat) {
   const { position: p, normal: n, color: c, uv } = o.geometry.attributes, N = p.count, T = new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld), R = new THREE.Matrix3().getNormalMatrix(T), v = new THREE.Vector3();
   const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), war = new Float32Array(N * 3), g = new THREE.BufferGeometry(), idx = Uint32Array.from(o.geometry.index.array);
   for (let i = 0; i < N; i++) {
@@ -36,7 +37,7 @@ export async function muatRumahGang(scene, renderer, lama) {
     await new Promise((s) => setTimeout(s, 30));
   }
   for (const [nama, l] of per) {
-    const m = bahan.get(nama); m.envMapIntensity = .9; if (m.map) { m.map.anisotropy = 4; renderer.initTexture(m.map); } if (nama === 'Kaca') m.emissive.set('#ffc98a');
+    const m = kusamkan(bahan.get(nama)); m.envMapIntensity = .9; if (m.map) { m.map.anisotropy = 4; renderer.initTexture(m.map); } if (nama === 'Kaca') m.emissive.set('#ffc98a');
     const o = new THREE.Mesh(mergeGeometries(l), m); m.emissiveIntensity = 0; o.receiveShadow = true; o.matrixAutoUpdate = false; grup.add(o);
   }
   grup.add(...pembuatBayangan(grup.children.filter((o) => /^(Cat|Zinc|Tiles|Papan kayu|Wood)$/.test(o.material.name))).map((m) => { m.matrixAutoUpdate = false; return m; }));
