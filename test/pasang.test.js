@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { semuaBerkas, yangBasi } from '../src/pasang.js';
+import { bolehOtomatis, semuaBerkas, yangBasi } from '../src/pasang.js';
 
 const AKAR = 'https://game.test/', sidik = (t) => createHash('sha256').update(t).digest('hex').slice(0, 10);
 /** Jalankan sw.js dengan internet dan simpanan tiruan. internet: (alamat) => Response, atau melempar kalau putus. */
@@ -26,4 +26,8 @@ test('lagu radio dan alamat lain tidak disentuh', async () => { const p = penjag
 test('berkas versi lama dikenali, halamannya tidak ikut dibuang', () => {
   const sah = semuaBerkas({ hp: { 'a.glb': '1' }, penuh: { 'a.glb': '2' }, suara: '3' }, { x: { berkas: 'tini.mp3?v=4' } }, AKAR, ['hp', 'penuh']);
   assert.deepEqual(sah, ['hp/a.glb?v=1', 'a.glb?v=2', 'suara/daftar.json?v=3', 'suara/tini.mp3?v=4'].map((p) => AKAR + p)); assert.deepEqual(yangBasi([AKAR, `${AKAR}hp/a.glb?v=0`, sah[0]], sah), [`${AKAR}hp/a.glb?v=0`]);
+});
+test('menyimpan sendiri di belakang layar: yang sudah memasang, atau lewat Wi-Fi, dan tidak pernah saat hemat data', () => {
+  assert.equal(bolehOtomatis(true, undefined), true); assert.equal(bolehOtomatis(true, { type: 'cellular', effectiveType: '4g' }), true); assert.equal(bolehOtomatis(false, { type: 'wifi', effectiveType: '4g' }), true);
+  for (const s of [undefined, { type: 'cellular', effectiveType: '4g' }, { effectiveType: '4g' }, { type: 'wifi', saveData: true }]) assert.equal(bolehOtomatis(false, s), false); assert.equal(bolehOtomatis(true, { saveData: true }), false); assert.equal(bolehOtomatis(true, { effectiveType: '2g' }), false);
 });
