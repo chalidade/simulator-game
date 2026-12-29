@@ -11,6 +11,7 @@ import { DATAR, TEGAK, keJalan, lokasi, tinggi } from './peta.js';
  * Kejadian acak di jalan, dari rancangan "Kota yang hidup". tempat: kunci di peta.js atau nama jalan; jam: [dari, sampai].
  * orang: rupa orang yang tampak di sana, [rupa, geser, arah hadap]; benda: yang digambar bersama mereka, lihat main.js.
  * akibat: { menit, lelah, uang, baik, nama, jejak, makan, sehat, level, utang: [kepada, n], untung: [peluang, uang], kata: [untung, tidak], ketahuan: [peluang, nama] }.
+ * Tiap kejadian hanya sekali dalam satu permainan. rutin: boleh datang lagi di hari lain, tanpa adegannya.
  * baik dihitung setengah: dua kali menolong baru menjadi Nama baik +1. sebut: lanjutannya, muncul di akhir hari.
  */
 export const KEJADIAN_ACAK = [
@@ -24,7 +25,7 @@ export const KEJADIAN_ACAK = [
   { id: 'hajatan', nama: 'Hajatan', tempat: 'Jalan Kenanga', jam: [9, 22], orang: [[1, -1.4, 0], [0, .2, .4], [2, 1.5, -.4]], benda: 'tenda', buka: 'Tenda biru di pinggir jalan. Organ tunggal sedang cek suara, sudah dua jam.', pilih: [
     { t: 'Mampir, isi amplop', akibat: { menit: 30, uang: -20, makan: 38, baik: 1 }, jawab: 'Silakan, silakan! Teman pengantin pria? Oh, wanita? Oh, bukan dua-duanya? Silakan!', sebut: 'Kamu ikut difoto di hajatan orang yang tidak kamu kenal.' },
     { t: 'Mampir, amplopnya kosong', akibat: { menit: 30, makan: 38, ketahuan: [.4, -1], jejak: 1 }, jawab: 'Silakan! (amplopmu ditimbang dengan dua jari)', sebut: 'Yang punya hajatan tahu amplopmu kosong.' }] },
-  { id: 'razia', nama: 'Razia surat', tempat: 'Jalan Raya', jam: [8, 17], berkendara: true, orang: [['polisi', -.8, 0]], benda: 'kerucut', siapa: 'polisi', buka: 'Polisi memberi tanda berhenti dengan sangat sopan.', pilih: [
+  { id: 'razia', rutin: true, nama: 'Razia surat', tempat: 'Jalan Raya', jam: [8, 17], berkendara: true, orang: [['polisi', -.8, 0]], benda: 'kerucut', siapa: 'polisi', buka: 'Polisi memberi tanda berhenti dengan sangat sopan.', pilih: [
     { t: 'Tunjukkan surat', akibat: { surat: true, menit: 5 }, jawab: 'Suratnya lengkap. Silakan jalan lagi, Mas.' },
     { t: 'Damai di tempat', akibat: { uang: -50, jejak: 1 }, jawab: 'Lho, kok tahu? Hati-hati di jalan. Besok saya di sini juga.', sebut: 'Kamu menyuap polisi waktu razia. Besok dia bisa minta lagi.' },
     { t: 'Putar balik', akibat: { level: 2, kejar: true }, jawab: '(meniup peluit, lalu mencari motornya)' }] },
@@ -124,7 +125,7 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
   /** Sesudah dipilih, orangnya tetap di sana sampai pemain menjauh. */
   const node = () => {
     const q = kini, gaib = q.k.langka === 'gaib', n = dialogKejadian(hari(), q.k, (akibat) => { q.usai = true; if (q.k.benda === 'dompet') q.grup.visible = false; if (akibat === 'gerebek') hari().digerebek(); else if (akibat) kejar(); });
-    q.tampil = true; if (!panggung?.kini) return n;
+    q.tampil = true; if (!panggung?.kini || q.k.rutin && hari().s.sudah.includes(q.k.id)) return n;
     // pembukanya sudah ditonton: percakapannya cukup mengulang kalimat terakhirnya, supaya pilihannya jelas
     if (!gaib && !q.dibuka) { q.dibuka = true; n.adegan = async () => { if (q.k.ingat) await kenangan({ teks: [q.k.ingat] }, q); if (await panggung.buka()) n.baris = [['layar', panggung.kalimatAkhir(q.k.buka)]]; }; }
     for (const [i, o] of n.pilihan.slice(0, q.k.pilih.length).entries()) { const { aksi } = o; o.aksi = () => { const m = aksi(); return m && { ...m, adegan: async () => { await panggung.hasil(i); const l = panggung.kini?.naskah.lalu?.[i]; if (l) await lalu(l); if (q.k.pilih[i].ingatan) await kenangan(q.k.pilih[i].ingatan, q); } }; }; }
@@ -144,7 +145,7 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
   function cari() {
     if (cariRantaiBaru()) return;
     if (cariMomenBaru()) return; const g = hari(), s = g.s, jam = g.jam(), naik = menyetir(); if (s.acak.muncul >= ATUR.acak.maks || s.menit < s.acak.buka || !boleh() || acak() > .3) return;
-    const bisa = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !rantaiUsai(g, k.id) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1] && s.hari >= (k.hari ?? 1)), baru = bisa.filter((k) => !s.sudah.includes(k.id)), lore = baru.filter((k) => k.lore), daftar = lore.length && acak() < .4 ? lore : baru.length ? baru : bisa;      // yang belum pernah didahulukan; sesudah habis boleh terulang
+    const bisa = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !rantaiUsai(g, k.id) && (k.rutin || !s.sudah.includes(k.id)) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1] && s.hari >= (k.hari ?? 1)), lore = bisa.filter((k) => k.lore), daftar = lore.length && acak() < .4 ? lore : bisa;
     while (daftar.length) { const [k] = daftar.splice(Math.floor(acak() * daftar.length), 1), p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 75 && d > (k.tempat === 'gang' ? 9 : 24)) return mulai(k, p); }
   }
   function update(dt) {
@@ -152,7 +153,7 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
     const s = hari().s, d = jarak(), k = kini.k;
     if (!kini.lihat && d < 14) { kini.lihat = true; if (k.langka) { s.momen.hari = s.hari; kabar(`Momen ${TINGKAT[k.langka][0].toLowerCase()}! Foto sebelum bubar.`, 'baik'); } else { s.acak.muncul++; s.acak.buka = s.menit + ATUR.acak.jeda; } if (k.id === 'hujan') { hujan.visible = true; kabar('Hujan turun', 'biasa'); } }
     if (kini.orang.some((o) => o.ambil)) { hari().lewatiKejadian(k); return bubar(); }       // salah satunya tertabrak
-    if (d > (kini.usai || kini.lihat ? 45 : 110)) { if (kini.lihat && !kini.usai && !k.langka) { hari().lewatiKejadian(k); if (k.lewat) kabar(k.lewat, 'buruk'); } return bubar(); }
+    if (d > (kini.usai || kini.lihat ? 45 : 110)) { if (kini.lihat && !kini.usai && !k.langka) { hari().lewatiKejadian(k, !kini.tampil && !k.lewat); if (k.lewat) kabar(k.lewat, 'buruk'); } return bubar(); }
     if (!kini.usai && !kini.tampil && !k.berkendara && k.langka !== 'gaib' && d < 4.6 + (k.luas ?? 0) * .5 && panggung?.kini && siapTampil()) { ajak(node(), 'warga'); return; }      // lewat di dekatnya: adegannya mulai sendiri, sekali saja
     if (k.berkendara && !kini.usai && menyetir() && d < 8.5) { berhenti(); kini.usai = true; ajak(node(), 'polisi'); }
   }

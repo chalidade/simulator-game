@@ -1,7 +1,7 @@
 import { questAtap } from './atap.js';
 import { questAngker } from './angker-data.js';
 import { questMakam } from './makam-data.js';
-import { ATUR, ORANG, rp } from './data.js';
+import { ATUR, ORANG, pernahAntar, rp } from './data.js';
 import { ceritaBerikut } from './babak.js';
 import { CERITA, titikCerita, tujuanCerita } from './cerita.js';
 import { tanyaBesok } from './gantung.js';
@@ -53,10 +53,10 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   if (s.curian) { tambah('sampingan', `Jual ${g.kataCurian()} curian`, `Bengkel tanpa papan di Tepi kali. Masuk pelan-pelan, dan jangan sambil dikejar. Bisa ada polisi.`, TEMPAT.kali.di); if (s.curian.asal) tambah('sampingan', `Kembalikan ${g.kataCurian()}nya`, 'Parkir lagi di tempat asalnya sebelum pemiliknya sadar.', s.curian.asal); }
   if (T.galon === 'bawa') tambah('sampingan', 'Antar galon', 'Ke Kakek Darmo, belok di gang samping.', letak('kakek') ?? [12.4, -16.6]);
   if (!s.buron) {
-    if (!T.galon && j < 17.5) tambah('sampingan', 'Galon untuk Kakek Darmo', `Tanya kerjaan ke Bu Tini. ${rp(ATUR.galon)}.`, WARUNG);
+    if (!T.galon && j < 17.5) tambah(pernahAntar(g) ? 'kerja' : 'sampingan', 'Galon untuk Kakek Darmo', `Tanya kerjaan ke Bu Tini. ${rp(ATUR.galon)}.`, WARUNG);
     for (const k of rantaiTerbuka(g)) { const nanti = j < k.jam[0]; if (j < k.jam[1] && !(k.id in s.acak.hasil)) tambah('sampingan', k.nama, `${k.tujuan} ${nanti ? `Mulai jam ${jamTeks(k.jam[0])}.` : `Sampai jam ${jamTeks(k.jam[1])}.`}`, tempatRantai(k), nanti); }
     if (acara && !rantaiTerbuka(g).some((k) => k.nama === acara.nama)) tambah('sampingan', acara.nama, 'Sedang terjadi sekarang. Bubar kalau kamu menjauh.', acara.di);
-    if (j >= 16.5 && j < 19 && !T.masjid) tambah('sampingan', 'Nasi kotak gratis', 'Di teras masjid, sampai jam 19.00.', TEMPAT.masjid.di);
+    if (j >= 16.5 && j < 19 && !T.masjid && (!s.tonton?.masjid || s.uang < 30)) tambah('sampingan', 'Nasi kotak gratis', 'Di teras masjid, sampai jam 19.00.', TEMPAT.masjid.di);
     const bantu = Object.keys(BANTU).filter((id) => s.dibantu[id] === undefined).map((id) => [id, letak(id)]).filter(([, di]) => di).sort((a, b) => jarak(a[1], pemain) - jarak(b[1], pemain)); for (const [id, di] of bantu.slice(0, BANTUAN)) tambah('sampingan', `Bantu ${ORANG[id].nama}`, `Sedang butuh bantuan, di dekat ${dekat(di)}.`, di);
     // ---- cari uang
     if (!s.motorKe && !s.motor.ada && j >= ATUR.jamMotor && j < ATUR.jamPinjam) tambah('kerja', 'Ngojek', 'Pinjam motor Mas Yanto, atau antar jalan kaki di gang.', PANGKALAN);

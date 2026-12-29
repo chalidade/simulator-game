@@ -15,7 +15,7 @@ import { HP, jangkau } from './perangkat.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { buatCahayaLangit, loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
-import { ATUR, DIALOG, rp, MOTOR_YANTO, ORANG, DI_BIS, daftarPesanan, parkiran } from './data.js';
+import { ATUR, DIALOG, rp, MOTOR_YANTO, ORANG, DI_BIS, pernahAntar, daftarPesanan, parkiran } from './data.js';
 import { Hari, VERSI } from './state.js';
 import { KURSI, Panjat, cariPijakan, menghalangi, teguran } from './panjat.js';
 import { BIS_TERMINAL, DATAR, LUBANG, TEGAK, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
@@ -467,7 +467,7 @@ async function start(panas) {
   { const [bx, bz] = TEPI_LAPANGAN, [mx, mz] = TEMPAT_MANCING, senggang = () => !naik && !kejar && !g.s.buron && !misi.kini, bola = V(bx, 0, bz), kali = V(mx, 0, mz);      // main bola dan memancing: yang pertama kali diajak langsung
     benda.push({ r: 9, berat: -7.6, di: () => (senggang() && bisaBola(g) ? bola : null), aksi: 'Main bola bersama Ucup', siapa: 'ucup', quest: () => !catatanBola(g).main && { quest: 'main-bola', sekali: true }, node: () => ajakBola(g, mainBola) });
     benda.push({ r: 3.4, berat: -1.8, di: () => (senggang() && bisaMancing(g) ? kali : null), aksi: 'Memancing bersama Pak Karyo', siapa: 'pemancing', quest: () => !catatanMancing(g).kali && { quest: 'memancing', sekali: true }, node: () => ajakMancing(g, memancing) }); }
-  benda.push({ r: 4, berat: -.8, di: () => (g.jam() >= 16.5 && g.jam() < 19 && !g.s.tanda.masjid ? V(TEMPAT.masjid.di[0], 0, TEMPAT.masjid.di[1]) : null), aksi: 'Nasi kotak di teras masjid', siapa: 'warga', quest: () => ({ quest: 'masjid', sekali: true }), node: () => DIALOG.masjid(g) });
+  benda.push({ r: 4, berat: -.8, di: () => (g.jam() >= 16.5 && g.jam() < 19 && !g.s.tanda.masjid ? V(TEMPAT.masjid.di[0], 0, TEMPAT.masjid.di[1]) : null), aksi: 'Nasi kotak di teras masjid', siapa: 'warga', quest: () => !g.s.tonton?.masjid && { quest: 'masjid', sekali: true }, node: () => DIALOG.masjid(g) });
   benda.push({ r: 1.9, berat: -.5, di: () => V(KASIR.toko[0], 0, KASIR.toko[1]), aksi: 'Ke kasir', siapa: 'bos', node: () => toko(g) }, { r: 2.3, berat: -.6, di: () => V(-27, 0, 13.4), aksi: 'Lihat stand es teh', siapa: 'bos', node: () => stand(g) }, { r: 2.3, berat: -.6, di: () => V(-52, 0, 15.6), aksi: 'Bicara dengan agen grosir', siapa: 'agen', node: () => agen(g) });
   STIKER.forEach((_, i) => { const [x, z] = depanStiker(i), p = V(x, 0, z); benda.push({ r: 1.1, berat: .3, di: () => (g.s.stiker?.sobek.includes(i) ? null : p), aksi: 'Sobek stiker', node: () => { const n = sobek(g, i); stiker(g); return n; } }); });
   for (const id of BERJADWAL) benda.push({ r: 1.6, di: () => (warga[id].object.visible && !warga[id].laga && !jadwal.cari(id).ambil ? warga[id].position : null), kata: ORANG[id].nama, siapa: id, lebih: .6, quest: () => butuh(id), node: () => denganNasib(g, id, DIALOG.warga(g, id, jadwal.cari(id).kini.kerja)) });
@@ -615,7 +615,7 @@ async function start(panas) {
     if (b.ketuk) { play.ketuk(); await new Promise((r) => setTimeout(r, 420)); }
     if (b.kursi) { hero.sit(b.kursi); const t = performance.now(); while (hero.state !== 'sitting' && hero.state !== 'free' && performance.now() - t < 5000) await new Promise((r) => setTimeout(r, 60)); }
     if (b.adegan) await b.adegan();
-    { let n = b.node(); if (sendiri) { if (b.tunda) n = denganNanti(n); if (n && !n.adegan && !b.adegan) await temui(b); } sibuk = false; await ajak(n, b.siapa); } b.beres?.();
+    { let n = b.node(); if (sendiri) { if (b.tunda) n = denganNanti(n); if (n && !n.adegan && !b.adegan) { const T = (g.s.tonton ??= {}), k = `temu-${b.quest}`; if (!T[k] && !(b.quest === 'galon-antar' && pernahAntar(g))) { T[k] = 1; await temui(b); } } } sibuk = false; await ajak(n, b.siapa); } b.beres?.();
     if (hero.state === 'sitting' && !naik) hero.stand();
   }
   // ---- quest sampingan mulai sendiri, lihat otomatis.js -----------------------------------------------------
@@ -625,8 +625,8 @@ async function start(panas) {
     const s = g.s; if (s.musuh[id] || warga[id].laga || warga[id].misi || misi.pakai(id) || preman.pakai(id)) return null; const bawa = s.tanda.galon === 'bawa';
     if (id === 'kakek') { if (bawa) return { quest: 'galon-antar', nama: 'Galon untuk Kakek Darmo', node: () => DIALOG.kakek(g) }; if (burungKakek(g)) return { quest: `burung-${s.burung}`, nama: 'Burung Kakek Darmo', node: () => burungKakek(g) }; }
     if (bawa) return null; if (terbuka(g, id)) return { quest: `nasib-${id}`, nama: `Masalah ${ORANG[id].nama}`, node: () => bukaNasib(g, id) };
-    if (id === 'tini' && s.tanda.kenalTini && !s.tanda.galon && g.jam() < 17.5) return { quest: 'galon', nama: 'Galon untuk Kakek Darmo', node: () => DIALOG.galon(g) };
-    return BANTU[id] && s.dibantu[id] === undefined && s.tenaga >= 15 && selaBantu <= 0 ? { quest: `bantu-${id}`, nama: `Bantu ${ORANG[id].nama}`, node: () => DIALOG.minta(g, id) } : null;
+    if (id === 'tini' && s.tanda.kenalTini && !s.tanda.galon && !pernahAntar(g) && g.jam() < 17.5) return { quest: 'galon', nama: 'Galon untuk Kakek Darmo', node: () => DIALOG.galon(g) };
+    return BANTU[id] && s.dibantu[id] === undefined && s.tenaga >= 15 && selaBantu <= 0 ? { quest: `bantu-${id}`, harian: true, nama: `Bantu ${ORANG[id].nama}`, node: () => DIALOG.minta(g, id) } : null;
   }
   /** Quest sampingan yang tempatnya sedang dipijak pemain, atau null. */
   function questDiSini() {
@@ -642,7 +642,7 @@ async function start(panas) {
     const s = g.s, bebas = waktu && !tiba && terjatuh <= 0 && !ruangDi(hero.position.x, hero.position.z), di = [hero.position.x, hero.position.z]; otomatis.update(dt, bebas, di); if (bebas) selaBantu -= dt;
     if (!bebas || bis || kejar || korban || s.buron || s.sewa.status === 'belum' || misi.kini || laga.panas || laga.sedang || preman.siaga() || panjat.naik || tumpangan.menunggu || s.antar || s.jualan || s.ojek && s.ojek.tahap !== 'tawar' || diMarkas(hero.position.x) || !naik && hero.state !== 'free') return;
     if (s.sewa.status === 'jalan' && g.jam() > ATUR.jamTagih - .5 && g.jam() < ATUR.jamTagih + 1 || naik && Math.abs(motor.v) > 1) return;
-    const b = questDiSini(); if (!b || !otomatis.boleh(b.quest, s, b.sekali)) return; if (naik) { if (!s.ojek && !b.sekali) turun(); return; }
+    const b = questDiSini(); if (!b || !otomatis.boleh(b.quest, s, b.sekali || b.harian)) return; if (naik) { if (!s.ojek && !b.sekali) turun(); return; }
     otomatis.mulai(b.quest, s, di); if (b.quest.startsWith('bantu-')) selaBantu = 80; jalankan(b, true);
   }
   /** Pembuka pendek untuk quest yang tidak punya adegan sendiri: pemain mendatangi orangnya. */
@@ -842,7 +842,7 @@ async function start(panas) {
   }
   /** Jam dilompati: perlihatkan yang dikerjakan. Mengembalikan false kalau harus memakai layar gelap biasa. */
   async function lompatWaktu(teks, dari, ke, lain) {
-    if (naik || bis || laga.panas || kejar || g.s.tamat) return false; const j = lain?.pendek ? lain.ada === undefined ? kegiatanPendek(teks) : lain.ada : jenisKegiatan(teks, lain); if (!j) return false; if (j.startsWith('pindah-')) await siapkanRumah(); const n = (g.s.tonton ??= {})[j] ?? 0; if (!await kegiatan.putar(j, { dari, ke, kali: n, teks })) return false; g.s.tonton[j] = n + 1; return true;
+    if (naik || bis || laga.panas || kejar || g.s.tamat) return false; const j = lain?.pendek ? lain.ada === undefined ? kegiatanPendek(teks) : lain.ada : jenisKegiatan(teks, lain); if (!j || j === 'galon' && g.s.tonton?.galon) return false; if (j.startsWith('pindah-')) await siapkanRumah(); const n = (g.s.tonton ??= {})[j] ?? 0; if (!await kegiatan.putar(j, { dari, ke, kali: n, teks })) return false; g.s.tonton[j] = n + 1; return true;
   }
   const mainkan = Object.assign(async (daftar) => { const s = sibuk; sibuk = true; keys.clear(); hero.move(0, 0); await adegan.putar(daftar); sibuk = s; }, { di: () => adegan.di });
   const teleponRumah = buatTeleponRumah({ mainkan, hero, props, cahayaLangit: sky.light });

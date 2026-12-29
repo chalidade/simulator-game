@@ -19,6 +19,6 @@ test('sepanjang hari tiap orang sampai ke tempatnya', () => {
   for (const [id, d] of Object.entries(JADWAL)) for (const [i, e] of d.jadwal.entries()) if (e.tempat && !e.dalam && e.jam > 6 && (d.jadwal[i + 1]?.jam ?? 22) - e.jam >= 2) assert.ok(pernah[id].has(e.tempat), `${id} tidak sampai ke ${e.tempat}`);
   for (const id of Object.keys(KELUAR)) for (const e of KELUAR[id]) if (!e.dalam) assert.ok(pernah[id]?.has(e.tempat), `${id} tidak sampai ke ${e.tempat}`); assert.equal(j.cari('ida').hadir, false);
 });
-test('membantu warga: sekali sehari, dengan akibat', () => {
+test('membantu warga: sekali saja, dengan akibat', () => {
   for (const id of Object.keys(BANTU)) for (const k of [0, 1]) { const g = new Hari(); g.s.menit = 600; const n = DIALOG.warga(g, id, 'bekerja').pilihan.filter(Boolean).find((o) => o.t.startsWith('Ada')).aksi(), a = BANTU[id].pilih[k].akibat, u = g.s.uang; n.pilihan[k].aksi(); assert.equal(g.s.uang, u + (a.uang ?? 0)); assert.equal(g.s.jejakKotor, a.jejak ?? 0); assert.ok(!DIALOG.warga(g, id, 'bekerja').pilihan.filter(Boolean).some((o) => o.t.startsWith('Ada'))); }
 });
