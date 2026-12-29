@@ -34,7 +34,8 @@ export const NASIB = {
 };
 /** 'baik', 'biar', atau undefined kalau belum jadi. */
 export const nasibnya = (g, id) => g.s.cerita.nasib?.[id]?.jadi;
-const terbuka = (g, id) => { const K = NASIB[id], h = g.s.hari; return !!K.pilih && !N(g)[id] && h >= K.hari && h < K.hari + TEMPO_BANTU; };
+/** Masalahnya sedang terbuka, dan pemain masih bisa membantu. */
+export const terbuka = (g, id) => { const K = NASIB[id], h = g.s.hari; return !!K?.pilih && !N(g)[id] && h >= K.hari && h < K.hari + TEMPO_BANTU; };
 
 /** Dipanggil tiap bangun pagi: masalah baru dikabarkan, dan yang sudah waktunya jadi. */
 export function nasibPagi(g) {
@@ -55,6 +56,8 @@ export function denganNasib(g, id, node) {
     } })), { t: 'Dengarkan saja', aksi: () => ({ baris: [layar('Kamu mendengarkan ceritanya. Dia sedikit lega, tapi masalahnya belum selesai.')] }) }] }) };
   const daftar = (node.pilihan ?? []).filter(Boolean); return { ...node, pilihan: daftar.length ? [bantu, ...daftar] : [bantu, { t: 'Pamit' }] };
 }
+/** Dia sendiri yang membuka pembicaraan soal masalahnya, waktu didatangi. */
+export const bukaNasib = (g, id) => denganNasib(g, id, {}).pilihan[0].aksi();
 /** Catatan di akhir hari dan di layar tamat. */
 export function ingatNasib(g) {
   const s = g.s, n = N(g), nama = (id) => ORANG[id].nama; return Object.entries(NASIB).flatMap(([id, K]) => [

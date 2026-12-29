@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { ATUR } from './data.js';
 import { MOMEN, TINGKAT, alatBentuk, cariMomen } from './momen.js';
 import { KEJADIAN_JALAN } from './kejadian-jalan.js';
+import { KEJADIAN_LORE } from './kejadian-lore.js';
+import { cariRantai, rantaiTerbuka, rantaiUsai } from './rantai.js';
 import { KEJADIAN_WNI } from './kejadian-wni.js';
 import { DATAR, TEGAK, keJalan, lokasi, tinggi } from './peta.js';
 
@@ -58,18 +60,18 @@ export const KEJADIAN_ACAK = [
     { t: 'Peringatkan dia', akibat: { menit: 15, baik: 1 }, jawab: 'Penipuan? Padahal saya sudah kasih fotokopi KTP. (diam) Untung saya belum bayar. Makasih, Bang.', sebut: 'Pemuda yang kamu peringatkan selamat dari penipuan. Sekarang dia kerja di pasar.' },
     { t: 'Tunjukkan jalannya', akibat: {}, jawab: 'Makasih, Bang! Doakan, ya!', sebut: 'Pemuda yang kamu tunjukkan jalannya kena tipu, sama seperti kamu dulu.' },
     { t: 'Antar, minta ongkos', akibat: { menit: 25, uang: 20, jejak: 1 }, jawab: 'Dua puluh ribu? Boleh. Kan sebentar lagi saya gajian.', sebut: 'Pemuda yang kamu antar kena tipu. Dia masih mengira kamu orang baik.' }] },
-  ...KEJADIAN_WNI, ...KEJADIAN_JALAN,
+  ...KEJADIAN_WNI, ...KEJADIAN_JALAN, ...KEJADIAN_LORE,
 ];
-export const cariKejadian = (id) => KEJADIAN_ACAK.find((k) => k.id === id) ?? cariMomen(id);
+export const cariKejadian = (id) => KEJADIAN_ACAK.find((k) => k.id === id) ?? cariRantai(id) ?? cariMomen(id);
 
 /** Titik di trotoar tempat kejadian berlangsung, atau null kalau di situ tidak bisa. hero: [x, z] */
 export function titikKejadian(k, hero, bebas, acak) {
   if (k.titik) return { x: k.titik[0], z: k.titik[1], h: k.titik[2] };
   if (k.tempat === 'gang') { for (let z = -8; z > -34; z -= 1.3) if (Math.abs(z - hero[1]) > 9 && [-1.3, 0, 1.3].every((d) => bebas(-.62, z + d))) return { x: -.62, z, h: Math.PI / 2 }; return null; }
-  const jalan = [...DATAR.map((d) => ({ ...d, tegak: false })), ...TEGAK.map((d) => ({ ...d, tegak: true }))].find((j) => j.nama === k.tempat); let tegak, garis, e, s;
+  const jalan = !k.di && [...DATAR.map((d) => ({ ...d, tegak: false })), ...TEGAK.map((d) => ({ ...d, tegak: true }))].find((j) => j.nama === k.tempat); let tegak, garis, e, s;
   if (jalan) { const maju = (acak() < .5 ? -1 : 1) * (32 + acak() * 24); tegak = jalan.tegak; e = k.luas ? -1 : acak() < .5 ? -1 : 1; garis = jalan;      // luas: butuh tempat lapang di sisi yang kena matahari
     s = tegak ? Math.max(-100, Math.min(78, hero[1] + maju)) : Math.max(-134, Math.min(134, hero[0] + maju)); }
-  else { const p = lokasi(k.tempat).di, j = keJalan(p); tegak = j.tegak; garis = (tegak ? TEGAK : DATAR)[j.i]; e = Math.sign(p[tegak ? 0 : 1] - garis.p) || 1; s = p[tegak ? 1 : 0] + 5; }
+  else { const p = k.di ?? lokasi(k.tempat).di, j = keJalan(p); tegak = j.tegak; garis = (tegak ? TEGAK : DATAR)[j.i]; e = Math.sign(p[tegak ? 0 : 1] - garis.p) || 1; s = p[tegak ? 1 : 0] + 5; }
   for (let i = 0; i < 16; i++) { const a = s + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 1.6, t = garis.p + e * (garis.l / 2 + 1.5), [x, z] = tegak ? [t, a] : [a, t], [dx, dz] = tegak ? [0, 1.3] : [1.3, 0]; if ((tegak ? DATAR : TEGAK).some((q) => Math.abs(q.p - a) < q.l / 2 + 4)) continue; if (bebas(x, z) && bebas(x + dx, z + dz) && bebas(x - dx, z - dz) && (!k.luas || [-1, -.75, -.5, -.25, .25, .5, .75, 1].every((q) => [0, .9, 1.6].every((m) => bebas(tegak ? x - e * m : x + q * k.luas, tegak ? z + q * k.luas : z - e * m))))) return { x, z, h: tegak ? -e * Math.PI / 2 : e > 0 ? Math.PI : 0 }; }
   return null;
 }
@@ -100,7 +102,7 @@ const BENDA = {
  * Menaruh kejadian di sekitar pemain, paling banyak ATUR.acak.maks sehari.
  * @param alat { scene, props, ramai, hari(), hero, bebas(x, z), boleh(berkendara), menyetir(), berhenti(), ajak, kabar, kejar(), rupa(nama), cetakan, acak }
  */
-export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, menyetir, berhenti, ajak, kabar, kejar, rupa, cetakan, adeganGaib = () => null, panggung = null, lalu = () => null, siapTampil = () => false, acak = Math.random }) {
+export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, menyetir, berhenti, ajak, kabar, kejar, rupa, cetakan, adeganGaib = () => null, panggung = null, lalu = () => null, kenangan = () => null, siapTampil = () => false, acak = Math.random }) {
   const bahan = new Map(), kubus = new THREE.BoxGeometry(1, 1, 1), warna = (c) => { if (!bahan.has(c)) bahan.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: .85 })); return bahan.get(c); };
   let kini = null, tik = 0;      // kini: { k, x, z, h, orang, grup, lihat, usai }
   const hujan = { visible: false };      // digambar oleh partikel.js
@@ -124,8 +126,8 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
     const q = kini, gaib = q.k.langka === 'gaib', n = dialogKejadian(hari(), q.k, (akibat) => { q.usai = true; if (q.k.benda === 'dompet') q.grup.visible = false; if (akibat === 'gerebek') hari().digerebek(); else if (akibat) kejar(); });
     q.tampil = true; if (!panggung?.kini) return n;
     // pembukanya sudah ditonton: percakapannya cukup mengulang kalimat terakhirnya, supaya pilihannya jelas
-    if (!gaib && !q.dibuka) { q.dibuka = true; n.adegan = async () => { if (await panggung.buka()) n.baris = [['layar', panggung.kalimatAkhir(q.k.buka)]]; }; }
-    for (const [i, o] of n.pilihan.slice(0, q.k.pilih.length).entries()) { const { aksi } = o; o.aksi = () => { const m = aksi(); return m && { ...m, adegan: async () => { await panggung.hasil(i); const l = panggung.kini?.naskah.lalu?.[i]; if (l) await lalu(l); } }; }; }
+    if (!gaib && !q.dibuka) { q.dibuka = true; n.adegan = async () => { if (q.k.ingat) await kenangan({ teks: [q.k.ingat] }, q); if (await panggung.buka()) n.baris = [['layar', panggung.kalimatAkhir(q.k.buka)]]; }; }
+    for (const [i, o] of n.pilihan.slice(0, q.k.pilih.length).entries()) { const { aksi } = o; o.aksi = () => { const m = aksi(); return m && { ...m, adegan: async () => { await panggung.hasil(i); const l = panggung.kini?.naskah.lalu?.[i]; if (l) await lalu(l); if (q.k.pilih[i].ingatan) await kenangan(q.k.pilih[i].ingatan, q); } }; }; }
     return n;
   };
 
@@ -135,9 +137,14 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
     let daftar = MOMEN.filter((k) => !(k.id in s.momen.temu) && !s.sudah.includes(k.id) && jam >= k.jam[0] && jam < k.jam[1] && (k.langka !== 'gaib' || s.hantu) && (!k.syarat || k.syarat(s)) && (!k.butuh || cetakan[k.butuh]));
     while (daftar.length) { let r = acak() * daftar.reduce((a, k) => a + TINGKAT[k.langka][2], 0); const k = daftar.find((q) => (r -= TINGKAT[q.langka][2]) <= 0) ?? daftar[0]; daftar = daftar.filter((q) => q !== k); const p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 80 && (k.dekat ? d < 6 : d > 22)) { mulai(k, p); return true; } }
   }
+  /** Sambungan cerita yang sudah terbuka selalu ada di tempatnya, tidak diundi. */
+  function cariRantaiBaru() {
+    const g = hari(), jam = g.jam(); if (!boleh()) return; for (const k of rantaiTerbuka(g)) { if (k.id in g.s.acak.hasil || jam < k.jam[0] || jam >= k.jam[1]) continue; const p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 70 && d > (k.tempat === 'gang' ? 7 : 11)) { mulai(k, p); return true; } }
+  }
   function cari() {
+    if (cariRantaiBaru()) return;
     if (cariMomenBaru()) return; const g = hari(), s = g.s, jam = g.jam(), naik = menyetir(); if (s.acak.muncul >= ATUR.acak.maks || s.menit < s.acak.buka || !boleh() || acak() > .3) return;
-    const bisa = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1] && s.hari >= (k.hari ?? 1)), baru = bisa.filter((k) => !s.sudah.includes(k.id)), daftar = baru.length ? baru : bisa;      // yang belum pernah didahulukan; sesudah habis boleh terulang
+    const bisa = KEJADIAN_ACAK.filter((k) => !(k.id in s.acak.hasil) && !rantaiUsai(g, k.id) && !!k.berkendara === naik && jam >= k.jam[0] && jam < k.jam[1] && s.hari >= (k.hari ?? 1)), baru = bisa.filter((k) => !s.sudah.includes(k.id)), lore = baru.filter((k) => k.lore), daftar = lore.length && acak() < .4 ? lore : baru.length ? baru : bisa;      // yang belum pernah didahulukan; sesudah habis boleh terulang
     while (daftar.length) { const [k] = daftar.splice(Math.floor(acak() * daftar.length), 1), p = titikKejadian(k, [hero.position.x, hero.position.z], bebas, acak), d = p && Math.hypot(p.x - hero.position.x, p.z - hero.position.z); if (p && d < 75 && d > (k.tempat === 'gang' ? 9 : 24)) return mulai(k, p); }
   }
   function update(dt) {
@@ -149,5 +156,5 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
     if (!kini.usai && !kini.tampil && !k.berkendara && k.langka !== 'gaib' && d < 4.6 + (k.luas ?? 0) * .5 && panggung?.kini && siapTampil()) { ajak(node(), 'warga'); return; }      // lewat di dekatnya: adegannya mulai sendiri, sekali saja
     if (k.berkendara && !kini.usai && menyetir() && d < 8.5) { berhenti(); kini.usai = true; ajak(node(), 'polisi'); }
   }
-  return { panggung, get hujan() { return !!kini && hujan.visible; }, update, bubar, momen: () => (kini?.k.langka && kini.lihat && jarak() < 16 ? { k: kini.k, x: kini.x, z: kini.z, h: kini.h, y: kini.grup.position.y } : null), mulai, uji: (id, dekat) => { const k = cariKejadian(id); return { k, t: titikKejadian(k, dekat, bebas, acak) }; }, get kini() { return kini; }, pilihan: { r: 3.8, berat: -.9, di: () => (kini && !kini.usai && !kini.k.berkendara ? kini.grup.position : null), aksi: () => (kini ? kini.k.nama : ''), siapa: 'warga', node, adegan: () => (kini?.k.langka === 'gaib' ? adeganGaib(kini) : null) }, tanda: () => (kini && kini.lihat && !kini.usai && !kini.k.berkendara ? [kini.k.nama, kini.grup.position, kini.k.benda === 'tenda' ? 2.9 : kini.k.langka ? 3.4 : 2] : null) };
+  return { panggung, get hujan() { return !!kini && hujan.visible; }, update, bubar, momen: () => (kini?.k.langka && kini.lihat && jarak() < 16 ? { k: kini.k, x: kini.x, z: kini.z, h: kini.h, y: kini.grup.position.y } : null), mulai, uji: (id, dekat) => { const k = cariKejadian(id); return { k, t: titikKejadian(k, dekat, bebas, acak) }; }, get kini() { return kini; }, pilihan: { r: 3.8, berat: -.9, di: () => (kini && !kini.usai && !kini.k.berkendara ? kini.grup.position : null), aksi: () => (kini ? kini.k.nama : ''), siapa: 'warga', quest: () => ({ quest: `acara-${kini.k.id}`, sekali: true }), node, adegan: () => (kini?.k.langka === 'gaib' ? adeganGaib(kini) : null) }, tanda: () => (kini && kini.lihat && !kini.usai && !kini.k.berkendara ? [kini.k.nama, kini.grup.position, kini.k.benda === 'tenda' ? 2.9 : kini.k.langka ? 3.4 : 2] : null) };
 }

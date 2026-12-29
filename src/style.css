@@ -14,6 +14,7 @@ body { container-type: size; overscroll-behavior: none; }
   body { position: fixed; left: 100%; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); }
 }
 p, h1, h2, h3, ul { margin: 0; padding: 0; }
+.ingatan #view { filter: sepia(.72) contrast(1.08) saturate(.8); }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 canvas:active { cursor: grabbing; }
 button { font: 700 16px/1.2 Figtree, "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: var(--kain); border: 0; border-radius: 8px; min-height: 44px; padding: 10px 16px; cursor: pointer;

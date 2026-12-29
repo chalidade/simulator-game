@@ -7,6 +7,7 @@ import { CERITA, titikCerita, tujuanCerita } from './cerita.js';
 import { tanyaBesok } from './gantung.js';
 import { BANTU } from './jadwal-data.js';
 import { tujuanKantor } from './kantor.js';
+import { rantaiTerbuka } from './rantai.js';
 import { questMisi } from './misi-data.js';
 import { KASIR } from './keseharian.js';
 import { TEMPAT } from './peta.js';
@@ -53,7 +54,8 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   if (T.galon === 'bawa') tambah('sampingan', 'Antar galon', 'Ke Kakek Darmo, belok di gang samping.', letak('kakek') ?? [12.4, -16.6]);
   if (!s.buron) {
     if (!T.galon && j < 17.5) tambah('sampingan', 'Galon untuk Kakek Darmo', `Tanya kerjaan ke Bu Tini. ${rp(ATUR.galon)}.`, WARUNG);
-    if (acara) tambah('sampingan', acara.nama, 'Sedang terjadi sekarang. Bubar kalau kamu menjauh.', acara.di);
+    for (const k of rantaiTerbuka(g)) { const nanti = j < k.jam[0]; if (j < k.jam[1] && !(k.id in s.acak.hasil)) tambah('sampingan', k.nama, `${k.tujuan} ${nanti ? `Mulai jam ${jamTeks(k.jam[0])}.` : `Sampai jam ${jamTeks(k.jam[1])}.`}`, tempatRantai(k), nanti); }
+    if (acara && !rantaiTerbuka(g).some((k) => k.nama === acara.nama)) tambah('sampingan', acara.nama, 'Sedang terjadi sekarang. Bubar kalau kamu menjauh.', acara.di);
     if (j >= 16.5 && j < 19 && !T.masjid) tambah('sampingan', 'Nasi kotak gratis', 'Di teras masjid, sampai jam 19.00.', TEMPAT.masjid.di);
     const bantu = Object.keys(BANTU).filter((id) => s.dibantu[id] === undefined).map((id) => [id, letak(id)]).filter(([, di]) => di).sort((a, b) => jarak(a[1], pemain) - jarak(b[1], pemain)); for (const [id, di] of bantu.slice(0, BANTUAN)) tambah('sampingan', `Bantu ${ORANG[id].nama}`, `Sedang butuh bantuan, di dekat ${dekat(di)}.`, di);
     // ---- cari uang
@@ -65,4 +67,6 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   }
   return l;
 }
+/** Titik di peta untuk sambungan cerita. */
+export const tempatRantai = (k) => k.di ?? (k.tempat === 'gang' ? [0, -14] : TEMPAT[k.tempat].di);
 const dekat = (p) => Object.values(TEMPAT).reduce((a, t) => (jarak(t.di, p) < jarak(a.di, p) ? t : a)).nama;
