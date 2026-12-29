@@ -60,6 +60,15 @@ body:has(#dialog:not([hidden])) :is(#tombol, #gerak, #stick, #radar, #bawah, #si
 #stick { display: none; } .touch kbd { display: none; }
 .tiba :is(#kanan, #radar, #laga, #tombol) { display: none; } #sudahi { position: absolute; right: calc(14px + var(--aman-kanan)); top: calc(14px + var(--aman-atas)); pointer-events: auto; }
 
+/* Main bola dan memancing: seluruh layar bisa ditekan. */
+#tangkas { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px; padding: 16px 16px calc(22px + var(--aman-bawah)); color: #fff; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; } #tangkas[hidden], #tangkas [hidden] { display: none; }
+#tangkas .judul { max-width: calc(100cqw - 260px); font-size: 19px; line-height: 1.35; font-weight: 700; text-align: center; text-wrap: balance; text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 10px rgba(0, 0, 0, .5); min-height: 1.35em; }
+#tangkas .bar { position: relative; width: min(420px, 74cqw); height: 26px; border-radius: 13px; background: rgba(14, 16, 32, .78); border: 2px solid rgba(255, 255, 255, .85); overflow: hidden; } #tangkas .bar.tengah::before { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, .5); }
+#tangkas .zona { position: absolute; top: 0; height: 100%; border-radius: 0; background: #2f9e62; } #tangkas .jarum { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--kuning); }
+#tangkas .nilai { display: flex; gap: 8px; margin-bottom: auto; min-height: 14px; } #tangkas .nilai i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: rgba(14, 16, 32, .6); } #tangkas .nilai .ya { background: #43c47c; } #tangkas .nilai .tidak { background: var(--merah); }
+#tangkas .tekan { min-width: 150px; background: var(--kuning); font-size: 18px; } #tangkas .tekan.mati { visibility: hidden; } #tangkas .henti { position: absolute; right: calc(16px + var(--aman-kanan)); top: calc(16px + var(--aman-atas)); background: rgba(14, 16, 32, .74); color: #fff; }
+body:has(#tangkas:not([hidden])) :is(#tombol, #gerak, #stick, #radar, #bawah, #siaran, #pesanan, #kanan, #kabar, #marks) { visibility: hidden; }
+
 /* Layar sentuh: peta kecil pindah ke kiri atas karena kiri bawah dipakai tongkat. */
 .touch #hud { --tepi: 12px; } .touch #kiri { bottom: auto; top: calc(var(--tepi) + var(--aman-atas)); width: 108px; } .touch #badan { gap: 6px; padding: 5px 2px 2px; } .touch #badan svg { display: none; } .touch #kabar { max-width: min(220px, 58cqw); } .touch #kabar p { font-size: 12.5px; padding: 5px 9px; } .touch #kabar p:nth-last-child(n+3) { display: none; } .touch #laju { font-size: 17px; top: 7px; right: 8px; }
 .touch #jam { font-size: 22px; } .touch #uang { font-size: 17px; } .touch :is(#jam, #uang) { -webkit-text-stroke-width: 3px; } .touch #dicari svg { width: 18px; height: 18px; } .touch #dicari b { font-size: 13px; } .touch .bar i { width: 84px; } .touch .bar { font-size: 13.5px; }

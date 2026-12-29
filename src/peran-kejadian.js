@@ -60,6 +60,8 @@ export const PERAN = {
   antrean_akhir: { orang: [['heru', 'catat', 'cemas'], ['ibu-belanja', 'bicara', 'senyum']] },
   koper_buku: { orang: [['bapak-kuli', 'baca', 'haru', { bawa: 'buku' }]] },
   resep_ucap: { orang: [['bapak-kuli', 'lambai', 'senang']] },
+  siomay_sakit: { orang: [['wati', 'sakit', 'tahan'], ['bapak-kuli', 'sakit', 'sedih']] },
+  siomay_dituduh: { orang: [['bapak-kuli', 'bicara', 'cemas'], ['raka', 'pinggang', 'marah']] },
   resep_rawat: { orang: [['bapak-kuli', 'baca', 'sedih', { bawa: 'kertas' }]] },
   amplop_calo: { orang: [['cepat', 'tunjuk', 'kecut']] },
   amplop_rani: { orang: [['rani', 'baca', 'cemas', { bawa: 'kertas' }]] },

@@ -1,3 +1,4 @@
+import { JAM_BOLA } from './bola-data.js';
 import { layar } from './layar.js';
 import * as THREE from 'three';
 import { rp } from './data.js';
@@ -113,11 +114,13 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
   a.kotak('#2f8f5b', 0, .55, 0, 1.5, .8, .7); a.kotak('#c9ccce', 0, .97, 0, 1.56, .05, .76); for (const x of [-.55, .55]) a.tabung('#22242a', x, .2, .38, .2, .06, [Math.PI / 2, 0, 0], .2); for (const x of [-.7, .7]) for (const z of [-.3, .3]) a.kotak('#6f6a62', x, 1.5, z, .04, 1.1, .04); a.kotak('#c9302c', 0, 2.08, 0, 1.8, .06, 1.1);
   a.papan(1.5, .42, 0, .56, .36, 0, lukisBaris('#ffc914', [['NASI GORENG', .5, '#a81d30'], ['pedasnya sesuai nasib', .3, '#1b1b2a']])); a.tabung('#1b1b1d', -.3, 1.03, 0, .24, .06); a.bola('#c9772b', -.3, 1.06, 0, .19, .05, .19); for (let i = 0; i < 4; i++) a.bola('#f4efe2', .25 + i * .1, 1.03, .12, .035, .045, .035);
   const lampu = a.bola(a.cat('#fff3d6', { emissive: '#ffd890', emissiveIntensity: 2.4 }), 0, 1.9, 0, .07), cahaya = new THREE.PointLight('#ffcf8a', 0, 9, 1.6); cahaya.position.set(GEROBAK.di[0], 1.75, GEROBAK.di[2] - .2); scene.add(cahaya);
-  const [gx, , gz] = GEROBAK.di; ramai.orang.push({ diam: true, tetap: true, jam: [GEROBAK.jam], x: gx, z: gz + .75, h: Math.PI, rupa: 2, gaya: 8, skala: 1, fase: 0 }, { diam: true, tetap: true, jam: [[19, 22.5]], x: gx + 1.3, z: gz - .6, h: 1.9, rupa: 3, gaya: 9, skala: 1, fase: 0 });
+  const [gx, , gz] = GEROBAK.di; ramai.orang.push({ diam: true, tetap: true, jam: [GEROBAK.jam], x: gx, z: gz + .75, h: Math.PI, rupa: 2, gaya: 8, skala: 1, fase: 0 }, { diam: true, tetap: true, jam: [[19, 22.5]], x: gx + 1.3, z: gz - .6, h: 1.9, rupa: 3, gaya: 9, skala: 1, fase: 0 }, { diam: true, tetap: true, jam: [[5.8, 21.2]], x: -51.6, z: -116.2, h: Math.PI, rupa: 2, gaya: 8, skala: 1, fase: 0 });      // yang terakhir Pak Karyo, lihat olahraga.js
+  const hasil = { tonton: false };      // tonton: anak-anak minggir dan melihat pemain menendang, lihat olahraga.js
   // ---- main bola di lapangan masjid
   const bola = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), new THREE.MeshStandardMaterial({ color: '#f4f4f1', roughness: .6 })); bola.castShadow = true; scene.add(bola); const B = { x: -4, z: -82, tx: -4, tz: -74, v: 0 };
-  const pemain = Array.from({ length: 6 }, (_, i) => ({ diam: true, jam: [BOLA], x: -8 + (i % 3) * 4, z: -88 + Math.floor(i / 3) * 12, h: 0, v: 0, rupa: ramai.ucup ?? 3, aman: true, bola: true, gaya: 8, skala: 1 - (i % 3) * .06, fase: i, i })); ramai.orang.push(...pemain);
+  const pemain = Array.from({ length: 6 }, (_, i) => ({ diam: true, jam: [JAM_BOLA], x: -8 + (i % 3) * 4, z: -88 + Math.floor(i / 3) * 12, h: 0, v: 0, rupa: ramai.ucup ?? 3, aman: true, bola: true, gaya: 8, skala: 1 - (i % 3) * .06, fase: i, i })); ramai.orang.push(...pemain);
   function mainBola(dt) {
+    if (hasil.tonton) return void pemain.forEach((o) => { const e = o.i % 2 ? 1 : -1; o.x = -4 + e * (3.6 + (o.i % 3) * .3); o.z = -73.6 + Math.floor(o.i / 2) * 2; o.h = -e * 1.1; o.v = 0; o.gaya = 8; });      // pemain sedang menendang penalti
     B.v = Math.max(0, B.v - dt * 2.6); const dx = B.tx - B.x, dz = B.tz - B.z, d = Math.hypot(dx, dz); if (d > .1 && B.v) { const m = Math.min(d, B.v * dt); B.x += dx / d * m; B.z += dz / d * m; bola.rotation.x += m * 6; } bola.position.set(B.x, .13, B.z);
     for (const o of pemain) {
       const sudut = o.i * 1.05, jauh = o.i < 2 ? 0 : 2 + o.i * .5, tx = B.x + Math.cos(sudut) * jauh, tz = B.z + Math.sin(sudut) * jauh, a = tx - o.x, b = tz - o.z, l = Math.hypot(a, b); o.v = l > .5 ? Math.min(3, l * 1.4) * (1 - o.i * .05) : 0; if (o.v) { o.x += a / l * o.v * dt; o.z += b / l * o.v * dt; o.h = Math.atan2(a, b); o.fase = (o.fase + o.v * dt * 7.5) % 8; o.gaya = Math.floor(o.fase); } else { o.gaya = 8; o.h = Math.atan2(B.x - o.x, B.z - o.z); }
@@ -166,7 +169,7 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
   /** boleh: tidak sedang berbicara, dikejar, atau ngebut. */
   function update(dt, boleh) {
     const jam = hari().jam(), malam = jam >= GEROBAK.jam[0] && jam < GEROBAK.jam[1]; lampu.visible = malam; cahaya.intensity = malam ? 9 : 0;
-    const main = jam >= BOLA[0] && jam < BOLA[1]; bola.visible = main; if (main && Math.hypot(hero.position.x + 4, hero.position.z + 82) < 90) mainBola(dt);
+    const main = jam >= JAM_BOLA[0] && jam < JAM_BOLA[1]; bola.visible = main; if (main && Math.hypot(hero.position.x + 4, hero.position.z + 82) < 90) mainBola(dt);
     if (!boleh) return diam(); jedaTeriak -= dt; periksaTertahan(dt);
     if (obrolan) { if (obrolan.orang.some((o) => !kelihatan(o, 19))) { obrolan = null; tutup(gelembung[0]); tutup(gelembung[1]); jeda = 2; } else if ((obrolan.t -= dt) < 0) { if (obrolan.n < obrolan.baris.length) lanjut(); else { obrolan = null; jeda = 4 + acak() * 5; } } } else if ((jeda -= dt) < 0) jeda = mulai() ? 0 : 1.5;
     for (const g of gelembung) {
@@ -177,10 +180,10 @@ export function buatKeseharian({ scene, props, ramai, hero, camera, hari, wadah,
       if (g.b.hidden || g.b.textContent !== g.teks) { g.b.textContent = g.teks; g.b.hidden = false; } g.b.style.transform = `translate(-50%, -100%) translate(${((P.x * .5 + .5) * layar.w).toFixed(1)}px, ${((-P.y * .5 + .5) * layar.h).toFixed(1)}px)`;
     }
   }
-  return { update, diam, mulai, teriak, gelembung, bola, get obrolan() { return obrolan; }, aturKasar(ya) { kasar = ya; if (!ya) diam(); } };
+  return Object.assign(hasil, { update, diam, mulai, teriak, gelembung, bola, obrolan: () => obrolan, aturKasar(ya) { kasar = ya; if (!ya) diam(); } });
 }
 export const GEROBAK = { di: [16.4, 0, 14.4], jam: [18, 24] };
-const BOLA = [15, 17.9];
+
 
 // ---- percakapan di kafe, warteg, dan gerobak malam ----
 const LAYAR = (...t) => ({ baris: t.map((x) => (Array.isArray(x) ? x : ['layar', x])) });
