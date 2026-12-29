@@ -49,7 +49,7 @@ export const ATUR = {
   // melawan preman itu baik: namanya naik, tapi mereka ingat
   preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, hadiah: [25, 45], nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
   // menyetir. gas, rem, dan mundur dalam meter per detik kuadrat; dorong: laju kalau bensin (atau tenaga) habis
-  setir: { mobil: { maks: 14, gas: 4.4, rem: 12, mundur: 2.6, dorong: 1.1 }, becak: { maks: 4.6, gas: 2.2, rem: 6, mundur: .9, dorong: 1.9 } },
+  setir: { mobil: { maks: 14, gas: 4.4, rem: 12, mundur: 2.6, dorong: 1.1 }, niaga: { maks: 12, gas: 3.5, rem: 10, mundur: 2.4, dorong: 1 }, bis: { maks: 11, gas: 2.4, rem: 8, mundur: 2, dorong: .8 }, becak: { maks: 4.6, gas: 2.2, rem: 6, mundur: .9, dorong: 1.9 } },
   mobil: { sewa: 200, bensin: 50, awal: 40, perMeter: .032, penyok: 25, maksPenyok: 250, tutup: 21, telat: 50, jual: 5000 },
   becak: { sewa: 20, lelah: .025, razia: 60, waktuRaya: 9 },
   kerja: { ojek: { catat: 'Ngojek' }, taksi: { catat: 'Narik taksi online', dasar: 40, per100m: 10, tip: 10, laju: 4.8 }, becak: { catat: 'Narik becak', dasar: 10, per100m: 4, tip: 5, laju: 2.5 } },
@@ -226,6 +226,13 @@ export const SOPIR_JALAN = [
   { mohon: [['sopir', 'Mas, jangan. Saya narik taksi online pakai mobil ini.'], ['sopir', 'Kalau hilang, cicilannya tetap harus saya bayar.']], besok: 'Sopir taksi online yang mobilnya kamu rampas tidak bisa kerja. Cicilannya tetap jalan.' },
   { mohon: [['sopir', 'Ambil dompet saya saja, Mas. Mobilnya punya kantor.'], ['sopir', 'Kalau mobilnya hilang, saya yang dipecat.']], besok: 'Orang yang mobilnya kamu rampas dipecat, karena mobil itu milik kantornya.' },
   { mohon: [['sopir', 'Tolong, Mas. Di belakang ada obat buat ibu saya.'], ['sopir', 'Obatnya harus diminum malam ini.']], besok: 'Di mobil yang kamu rampas ada obat untuk ibu sopirnya. Dia harus menebus obat itu lagi.' },
+  // 3 dan 4 sopir angkot, 5 dan 6 sopir pikap, 7 dan 8 sopir bis. Urutannya ikut tersimpan, jadi yang baru ditaruh di belakang, paling banyak sepuluh
+  { mohon: [['sopirangkot', 'Jangan, Bang! Setoran hari ini belum dapat separuh!']], besok: 'Angkot yang kamu rampas bukan milik sopirnya. Dia harus tetap menyetor Rp120 ribu sehari ke juragannya.' },
+  { mohon: [['sopirangkot', 'Itu penumpang saya mau diturunkan di mana, Bang?!']], besok: 'Penumpang angkot yang kamu rampas pulang jalan kaki. Salah satunya ibu yang membawa beras lima kilo.' },
+  { mohon: [['sopir', 'Pikapnya boleh. Muatannya jangan, Mas. Itu pesanan orang.']], besok: 'Barang di pikap yang kamu rampas pesanan orang. Sopirnya disuruh mengganti semuanya.' },
+  { mohon: [['sopir', 'Mas, ini pikap sewaan. KTP saya ditahan pemiliknya.']], besok: 'Pikap yang kamu rampas ternyata sewaan. KTP sopirnya ditahan sampai pikapnya kembali.' },
+  { mohon: [['sopir', 'Ini bis, Mas! Bis! Kamu mau parkir di mana?!']], besok: 'Bis yang kamu rampas satu-satunya bis pagi ke Kantor Layanan. Empat puluh orang terlambat antre.' },
+  { mohon: [['sopir', 'Turunkan penumpangnya dulu, Mas. Kasihan, ada yang mau ke rumah sakit.']], besok: 'Seorang penumpang bis yang kamu rampas sedang menuju rumah sakit. Dia melanjutkan perjalanan naik becak.' },
 ];
 /** Pengendara motor yang dirampas di jalan. ojol: pengemudi ojol, yang lain orang biasa. */
 export const PENGENDARA_JALAN = [
@@ -243,7 +250,16 @@ const motorDariJalan = (i) => { const n = i - 1000; return { rupa: [MOTOR_JALAN[
 export const nomorMobil = (i) => i >= 100 && i < 1000;
 /** Nomor mobil yang dirampas di jalan: 200 ke atas, supaya bisa disimpan sebagai satu angka. */
 export const mobilJalan = (jenis, cat, sopir) => 200 + jenis * 100 + cat * 10 + sopir;
-const dariJalan = (i) => { const n = i - 200, j = Math.floor(n / 100), s = SOPIR_JALAN[n % 10]; return { rupa: [['mobil-hatchback', 'mobil-keluarga'][j], CAT_JALAN[Math.floor(n / 10) % 10]], lihat: '', kunci: 'gantung', bensin: 35 + n % 7 * 6, harga: [6000, 8000][j], besok: s.besok }; };
+/** Mobil yang bisa dirampas di jalan. Urutannya ikut tersimpan, paling banyak delapan supaya nomornya tetap di bawah 1000. sopir: nomor di SOPIR_JALAN; ikut: penumpang yang lari turun. */
+export const RAMPASAN = [
+  { model: 'mobil-hatchback', kata: 'mobil', harga: 6000, sopir: [0, 1, 2] }, { model: 'mobil-keluarga', kata: 'mobil', harga: 8000, sopir: [0, 1, 2] },
+  { model: 'angkot-biru', kata: 'angkot', harga: 4500, sopir: [3, 4], ikut: ['wati', 'raka'] }, { model: 'angkot-merah', kata: 'angkot', harga: 4500, sopir: [4, 3], ikut: ['sinta', 'slamet'] },
+  { model: 'pikap-bak', kata: 'pikap', harga: 5000, sopir: [5, 6] }, { model: 'pikap-terpal', kata: 'pikap', harga: 5500, sopir: [5, 6] }, { model: 'pikap-warung', kata: 'pikap', harga: 5200, sopir: [5] },
+  { model: 'bus-putih', kata: 'bis', harga: 3000, sopir: [7, 8], ikut: ['wati', 'raka', 'sinta'] },      // murah: penadahnya tidak punya tempat untuk menyembunyikan bis
+];
+const dariJalan = (i) => { const n = i - 200, r = RAMPASAN[Math.floor(n / 100)], s = SOPIR_JALAN[n % 10]; return { rupa: [r.model, CAT_JALAN[Math.floor(n / 10) % 10]], lihat: '', kunci: 'gantung', bensin: 35 + n % 7 * 6, harga: r.harga, besok: s.besok }; };
+/** Sebutan kendaraan nomor i. */
+export const kataKendaraan = (i) => (!nomorMobil(i) ? 'motor' : i >= 200 ? RAMPASAN[Math.floor((i - 200) / 100)].kata : 'mobil');
 /** Data kendaraan nomor i. Mobil parkir dinomori mulai dari 100, mobil rampasan mulai dari 200, motor rampasan mulai dari 1000. */
 export const parkiran = (i) => (i >= 1000 ? motorDariJalan(i) : i >= 200 ? dariJalan(i) : i >= 100 ? MOBIL_PARKIR[i - 100] : PARKIRAN[i % PARKIRAN.length]);
 

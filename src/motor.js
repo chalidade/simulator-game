@@ -12,7 +12,10 @@ export const MODEL = {
   // menyusul sesudah game bisa dimainkan; sebelum itu digambar sebagai motor-matic. kursi: pakai kursi motornya sendiri
   'motor-matic-ramping': { ...RODA2, klip: 'RideScooter', kursi: true }, ...Object.fromEntries(['bebek-standar', 'bebek-pedagang', 'bebek-harian', 'anti-banjir', 'ojek-paket'].map((n) => [`motor-${n}`, { ...RODA2, klip: 'RideTrail', kursi: true }])),
   'mobil-hatchback': { jenis: 'mobil', klip: 'Drive', tamu: ['SitIdle', 1], titik: [1.12, 0, -1.12], r: .84, panjang: 3.9, dekat: 2.3, samping: -1.45 },
-  'mobil-keluarga': { jenis: 'mobil', klip: 'Drive', tamu: ['SitIdle', 1], titik: [1.32, 0, -1.32], r: .88, panjang: 4.4, dekat: 2.4, samping: -1.5 },
+  'mobil-keluarga': { jenis: 'mobil', klip: 'Drive', kursiSopir: true, tamu: ['SitIdle', 1], titik: [1.32, 0, -1.32], r: .88, panjang: 4.4, dekat: 2.4, samping: -1.5 },
+  // dari lalu lintas, rodanya dipisahkan waktu dimuat (roda.js). setir: angka gas dan rem di ATUR.setir; kamera: mundurnya kamera
+  ...Object.fromEntries(['angkot-biru', 'angkot-merah', 'pikap-bak', 'pikap-terpal', 'pikap-warung'].map((n) => [n, { jenis: 'mobil', setir: 'niaga', klip: 'Drive', kursiSopir: true, tamu: ['SitIdle', 0], titik: [1.1, 0, -1.1], r: .84, panjang: 4, dekat: 2.4, samping: -1.5, kamera: 3.8 }])),
+  'bus-putih': { jenis: 'mobil', setir: 'bis', klip: 'Drive', kursiSopir: true, tamu: ['SitIdle', 0], titik: [3.3, 1.65, 0, -1.65, -3.3], r: 1.18, panjang: 9, dekat: 4.6, samping: -1.95, maju: 3.5, kamera: 7.5, atas: .9, rendah: .17 },
   becak: { jenis: 'becak', klip: 'Pedal', tamu: ['SitIdle', 0], titik: [.62, -.65], r: .5, panjang: 2.5, dekat: 1.8, samping: 1 },
 };
 const PUTAR = new THREE.Vector3(), TAPAK = new THREE.Vector3(), ATAS = new THREE.Vector3(0, 1, 0), DEPAN = new THREE.Vector3(0, 0, 1);
@@ -48,7 +51,7 @@ export class Motor {
 
   /** gas -1..1, belok -1..1 (positif ke kanan). geser(p, r) mendorong titik keluar dari tembok. Mengembalikan keras benturan. */
   update(dt, gas, belok, kosong, geser, lincah = 1) {
-    const roda2 = this.model.jenis === 'motor', M = roda2 ? ATUR.motor : ATUR.setir[this.model.jenis], maks = kosong ? M.dorong : M.maks, v0 = this.v; if (roda2) gas = this.gas += (gas - this.gas) * (1 - Math.exp(-dt * (Math.abs(gas) < Math.abs(this.gas) ? 14 : 7)));      // putaran gas dan tarikan rem tidak langsung penuh
+    const roda2 = this.model.jenis === 'motor', M = roda2 ? ATUR.motor : ATUR.setir[this.model.setir ?? this.model.jenis], maks = kosong ? M.dorong : M.maks, v0 = this.v; if (roda2) gas = this.gas += (gas - this.gas) * (1 - Math.exp(-dt * (Math.abs(gas) < Math.abs(this.gas) ? 14 : 7)));      // putaran gas dan tarikan rem tidak langsung penuh
     if (gas > 0) this.v += (this.v < 0 ? M.rem : M.gas * (1 - this.v / (maks + .01))) * gas * dt; else if (gas < 0) this.v = this.v > .2 ? Math.max(0, this.v + M.rem * gas * dt) : Math.max(-M.mundur, this.v + 3 * gas * dt); else this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 1.6 * dt);
     if (this.v > maks) this.v = Math.max(maks, this.v - 6 * dt);
     // pegas teredam: tombol yang hanya bisa penuh atau lepas tetap terasa seperti setang yang diputar pelan
@@ -91,7 +94,7 @@ export class Motor {
   }
   /** Letakkan orang yang sedang memutar klip naik kendaraan. Klipnya dibuat untuk tinggi 1, jadi kursinya disamakan dulu. tamu: duduk di kursi penumpang. */
   dudukkan(orang, tamu = false) {
-    const klip = orang.info[orang.current], asal = Array.isArray(klip.seat) ? klip.seat : [0, klip.seat, klip.back], s = orang.look?.height ?? 1, kursi = (this.model.kursi ? this.info[tamu ? 'pillion' : 'seat'] : tamu ? this.model.tamu[1] === null ? null : this.info.passengers[this.model.tamu[1]] : this.nama === 'mobil-keluarga' ? this.info.seat : null) ?? asal, o = orang.object;
+    const klip = orang.info[orang.current], asal = Array.isArray(klip.seat) ? klip.seat : [0, klip.seat, klip.back], s = orang.look?.height ?? 1, kursi = (this.model.kursi ? this.info[tamu ? 'pillion' : 'seat'] : tamu ? this.model.tamu[1] === null ? null : this.info.passengers[this.model.tamu[1]] : this.model.kursiSopir ? this.info.seat : null) ?? asal, o = orang.object;
     if (this.pedal && !tamu) { const a = orang.actions.Pedal; a.timeScale = 0; a.time = this.kayuh * orang.info.Pedal.duration; }
     const depan = tamu && this.model.jenis === 'becak'; PUTAR.set((depan ? 0 : kursi[0]) - asal[0] * s, kursi[1] - asal[1] * s, kursi[2] - asal[2] * s - (tamu && this.model.jenis === 'motor' ? MUNDUR : 0)); let h = this.h;
     if (depan) { const p = this.setang[0].getWorldPosition(new THREE.Vector3()), c = Math.cos(this.h), d = Math.sin(this.h), lx = (p.x - this.x) * c - (p.z - this.z) * d, lz = (p.x - this.x) * d + (p.z - this.z) * c; PUTAR.x -= lx; PUTAR.z -= lz; PUTAR.applyAxisAngle(ATAS, this.sudut); PUTAR.x += lx; PUTAR.z += lz; h += this.sudut; }      // kabin depan ikut berbelok

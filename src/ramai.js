@@ -228,7 +228,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   /** Bis kota dan bis yang menunggu di terminal, dari muatBis. isi: bentuk sopir dan penumpangnya; di: [x, y, z, arah][] */
   function gantiBis(kota, isi, antar, di) {
     const J = JENIS.bus; for (const m of [...J.dekat.m, ...J.dekat.b]) m.removeFromParent();
-    Object.assign(J, { dekat: K(kota.dekat, 8), jauh: K(kota.jauh, 8), isi: K(satu(isi), 8), batas: 24 });
+    Object.assign(J, { sumber: { dekat: kota.dekat, info: kota.info }, dekat: K(kota.dekat, 8), jauh: K(kota.jauh, 8), isi: K(satu(isi), 8), batas: 24 });
     Object.assign(terminal, { dekat: K(antar.dekat, 4), jauh: K(antar.jauh, 4), di: di.map(([x, , z, h]) => ({ x, z, h })) });
   }
   /** Angkot atau pikap dari aset, dari muatBis. isi: bentuk sopir dan penumpangnya. Dibagi bergantian ke kendaraan sejenis yang sudah berjalan. */

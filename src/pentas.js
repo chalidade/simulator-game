@@ -53,6 +53,10 @@ export function potongPintu(bagian, sisi, tepi, pola) {
 const PINTU = {
   hatchback: { sisi: -1, tepi: .56, pola: [[-.24, .3], [.82, .3], [.82, .95], [.3, 1.5], [-.24, 1.5]], engsel: [-.83, .82] },
   keluarga: { sisi: -1, tepi: .56, pola: [[-.15, .32], [.88, .32], [.88, 1.0], [.42, 1.62], [-.15, 1.62]], engsel: [-.86, .88] },
+  'angkot-biru': { sisi: -1, tepi: .62, pola: [[.58, .72], [1.62, .72], [1.6, 1.22], [1.2, 1.86], [.61, 1.86]], engsel: [-.84, 1.62] },
+  'angkot-merah': { sisi: -1, tepi: .6, pola: [[.66, .7], [1.73, .7], [1.67, 1.22], [1.28, 1.8], [.69, 1.8]], engsel: [-.8, 1.73] },
+  pikap: { sisi: -1, tepi: .62, pola: [[.69, .72], [1.73, .72], [1.7, 1.26], [1.34, 1.87], [.73, 1.87]], engsel: [-.84, 1.73] },
+  'bus-putih': { sisi: -1, tepi: .95, pola: [[3.17, .83], [3.93, .83], [3.93, 2.78], [3.17, 2.78]], engsel: [-1.17, 3.93] },
   merah: { sisi: 1, tepi: .6, pola: [[-.2, .3], [.47, .3], [.47, 1.8], [-.2, 1.8]], geser: .7 },
 };
 /** Taruh p yang sedang memutar klip duduk di kursi [x, y, z] kendaraan c. putar: arah duduknya terhadap kendaraan; y: tinggi jalannya. */

@@ -72,7 +72,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/isi-rumah.js` | meja makan, kaleng biskuit, dan isi rumah di video |
 | `src/ramai.js` | orang lewat dan lalu lintas |
 | `src/motor.js` | cara motor bergerak |
-| `src/cegat.js` | merampas motor dan mobil di jalan, dengan cutscene-nya |
+| `src/cegat.js`, `src/roda.js` | merampas motor, mobil, angkot, pikap, dan bis di jalan, dengan cutscene-nya |
 | `src/otomatis.js` | side quest yang mulai sendiri begitu pemain sampai, tanpa klik |
 | `src/rahasia.js`, `src/rahasia-data.js` | rahasia kota: uang jatuh, benda di atap, jam emas, dan ceritanya |
 | `src/kejadian-lore.js`, `src/rantai.js` | kejadian yang bersambung: tiap jawaban membuka akibatnya beberapa hari kemudian |
