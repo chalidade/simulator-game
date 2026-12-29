@@ -79,6 +79,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/kenangan.js` | adegan ingatan berwarna foto tua di tempat kejadiannya |
 | `src/salat.js`, `src/salat-data.js` | salat di masjid: waktu, gerakan, dan percakapan sesudahnya |
 | `src/olahraga.js`, `src/tangkas.js`, `src/bola-data.js`, `src/mancing-data.js` | adu penalti di lapangan dan memancing di Tepi kali |
+| `src/tetangga-data.js` | rumah yang bisa diketuk dan toko yang bisa didatangi di pinggir jalan |
 | `src/tumpangan.js`, `src/tumpangan-data.js` | naik angkot dan becak, dibayar waktu turun |
 | `src/pentas.js` | salinan orang dan kendaraan utuh untuk cutscene di jalan, termasuk pintu yang dibuka |
 | `src/laga.js` | berkelahi, saksi, dan keroyokan |
