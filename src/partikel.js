@@ -49,7 +49,7 @@ export function buatPartikel(scene, { terkurung }) {
     /** di dalam bangunan beratap, supaya hujan tidak terdengar dan terlihat menembus */
     beratap: (x, z) => ATAP.some((a) => x > a[0] + .4 && x < a[1] - .4 && z > a[2] + .4 && z < a[3] - .4),
     /** ket: { jam, malam, hujan, basah, matahari: Color, mata: Camera, kaki: {x,z,laju}|null, kendaraan: [{x,z,h,v,jenis,panjang}], lampu: [[x,y,z]], tinggiLayar } */
-    update(dt, { jam, malam, hujan, basah, cahaya, camera, pusat, kaki, kendaraan, lampu, tinggiLayar }) {
+    update(dt, { jam, malam, hujan, basah, cahaya, sinar = 0, camera, pusat, kaki, kendaraan, lampu, tinggiLayar }) {
       const p = pusat, dekat = (x, z, r) => (x - p.x) ** 2 + (z - p.z) ** 2 < r * r; terang.value.copy(cahaya); for (const k of ['r', 'g', 'b']) terang.value[k] = Math.max(.24, terang.value[k]); skala.value = tinggiLayar / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / 1; const luar = !terkurung();
       for (const [i, [j, x, y, z, a, b]] of SUMBER.entries()) if (jam > a && jam < b && dekat(x, z, 30)) for (let k = giliran(i, j === 'uap' ? 9 : 8, dt); k > 0; k--) tambah(j, x + R(.12), y, z + R(.12), R(.06), R(.05), R(.06));
       for (const [i, c] of kendaraan.entries()) { if (!dekat(c.x, c.z, 24)) continue; const s = Math.sin(c.h), q = Math.cos(c.h), v = Math.abs(c.v), L = c.panjang * .5;
@@ -57,7 +57,7 @@ export function buatPartikel(scene, { terkurung }) {
         if (basah > .35 && v > 2.5) for (let k = giliran(`r${i}`, Math.min(70, v * 7) * basah, dt); k > 0; k--) { const e = R(.25), d = Math.random() < .5 ? L * .6 : -L * .7; tambah('air', c.x + s * d + q * e, tinggi(c.x, c.z) + .05, c.z + q * d - s * e, -s * v * .25 + q * Math.sign(e) * (.6 + Math.random()), 1 + Math.random() * v * .16, -q * v * .25 - s * Math.sign(e) * (.6 + Math.random())); } }
       if (kaki && basah > .4 && kaki.laju > .8) for (let k = giliran('kaki', kaki.laju * 7 * basah, dt); k > 0; k--) tambah('air', kaki.x + R(.14), tinggi(kaki.x, kaki.z) + .03, kaki.z + R(.14), R(.7), .7 + Math.random() * .7, R(.7));
       if (luar && hujan > .05) for (let k = giliran('jatuh', 190 * hujan, dt) + giliran('jatuh2', 130 * hujan, dt); k > 0; k--) { const a = Math.random() * 6.283, r = 1 + Math.sqrt(Math.random()) * 9, x = camera.position.x + Math.cos(a) * r, z = camera.position.z + Math.sin(a) * r; tambah('air', x, tinggi(x, z) + .02, z, R(.5), .5 + Math.random() * .6, R(.5)); }
-      if (luar && malam < .3 && hujan < .05 && jam > 6) for (let k = giliran('debu', 5, dt); k > 0; k--) tambah('debu', camera.position.x + R(4), .3 + Math.random() * 2.6, camera.position.z + R(4), R(.06), 0, R(.06));
+      if (luar && malam < .3 && hujan < .05 && jam > 6) for (let k = giliran('debu', 5 + 9 * sinar, dt); k > 0; k--) tambah('debu', camera.position.x + R(4), .3 + Math.random() * 2.6, camera.position.z + R(4), R(.06), 0, R(.06));
       if (malam > .5 && hujan < .05) for (const [i, q] of lampu.entries()) if (dekat(q[0], q[2], 22)) for (let k = giliran(`l${i}`, 1.6, dt); k > 0; k--) tambah('laron', q[0], q[1], q[2]);
       n = 0;
       for (let i = l.length - 1; i >= 0; i--) {
