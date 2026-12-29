@@ -34,7 +34,9 @@ export function buatKerja({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
     if (!calon.length) return null; const l = []; scene.traverseVisible((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.geometry?.attributes.position || [o.material].flat().some((m) => m.transparent)) return; l.push(o); });
     for (const c of calon.sort((p, q) => p.n - q.n).slice(0, 7)) {
       const jarak = []; for (const [s, y] of [[0, 1.45], ...[-.26, .2, .3, .72].flatMap((a) => [[a, 1.1], [a, 1.42], [a, 1.72]]), [0, .8], [0, .4]]) { sinar.set(V(c.x + c.dz * s, y0 + y, c.z - c.dx * s), V(c.dx, 0, c.dz)); sinar.far = 3.8; const q = sinar.intersectObjects(l, false)[0]; if (!q) break; jarak.push(q.distance); }
-      if (jarak.length < 15 || max(...jarak) - min(...jarak) > .035 || jarak[0] < .3) continue; const d = min(...jarak), x = c.x + c.dx * d, z = c.z + c.dz * d; if (!bebas(x - c.dx * .5, z - c.dz * .5, .2) || pandang(V(x - c.dx * .3, y0 + 1.4, z - c.dz * .3), V(-c.dx, 0, -c.dz), 2.2) < 1.3) continue; return { x, z, h: c.h };
+      if (jarak.length < 15 || max(...jarak) - min(...jarak) > .035 || jarak[0] < .3) continue; const d = min(...jarak), x = c.x + c.dx * d, z = c.z + c.dz * d; if (!bebas(x - c.dx * .5, z - c.dz * .5, .2) || pandang(V(x - c.dx * .3, y0 + 1.4, z - c.dz * .3), V(-c.dx, 0, -c.dz), 2.2) < 1.3) continue;
+      // tidak ada pot gantung atau dagangan di tempat kepala dan badannya
+      if ([[0, .5], [.2, .5], [-.2, .5], [0, .3], [0, .75]].some(([s, m]) => { sinar.set(V(x - c.dx * m + c.dz * s, y0 + 2.2, z - c.dz * m - c.dx * s), V(0, -1, 0)); sinar.far = 1.5; return sinar.intersectObjects(l, false).length; })) continue; return { x, z, h: c.h };
     }
     return null;
   }
