@@ -49,6 +49,7 @@ import { loadProps, MOTOR_BARU, muatBis, muatMotor } from './props.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, helm, makePerson, gerakLaga, pose } from './people.js';
+import { teras } from './gedung-data.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
 import { buatLapakPasar, lapakPasar } from './usaha-besar.js';
 import { RUMAH, pulang, rumahku, tanyaKamar } from './rumah.js';
@@ -502,13 +503,15 @@ async function start(panas) {
     const c = g.s.curian, b = g.s.buron, l = g.s.lirik, catat = kejar?.catat ?? dicatat(), hansip = catat === l, K = ATUR.kejar, diatas = naik && motor === motorCuri, x = diatas ? motor.x : hero.position.x, z = diatas ? motor.z : hero.position.z; ramai.pemburu.length = 0;
     if (!kejar && l.n === 2) l.n = 3;       // lolos dari warga: sekarang giliran hansip yang mencari
     if (!catat) return; if (c) jauhCuri = Math.max(jauhCuri, Math.hypot(motorCuri.x - c.asal[0], motorCuri.z - c.asal[1]));
-    if (diatas || kejar || b || hansip) { const a = jejak.at(-1), l = a ? Math.hypot(x - a[0], z - a[1]) : 1; if (l > .5) { jejak.push([x, z, (a?.[2] ?? 0) + (a ? l : 0)]); if (jejak.length > 900) jejak.shift(); } }
+    if (diatas || kejar || b || hansip) { const a = jejak.at(-1), l = a ? Math.hypot(x - a[0], z - a[1]) : 1; if (l > .5) { jejak.push([x, z, (a?.[2] ?? 0) + (a ? l : 0), !naik && (teras(x, z, 9) > .18 || partikel.beratap(x, z))]); if (jejak.length > 900) jejak.shift(); } }
     if (!kejar) { // setelah dilaporkan, lewat di dekat orang menambah curiga
       if (b || hansip || diatas && c.dicari) { if ((dekatOrangLain -= dt) < 0) { dekatOrangLain = .5; catat.curiga = Math.min(1, Math.max(0, catat.curiga + (saksiDi(x, z) ? (naik ? .02 : .03) * (b || hansip ? ATUR.dicari.laju[g.tingkat()] ?? 1 : 1) + (hansip && !bis && warga.hansip.object.visible && warga.hansip.position.distanceTo(hero.position) < 6 ? .09 : 0) : -.012))); if (catat.curiga >= 1) mulaiKejar(); } } return; }
     const L = jejak.at(-1)[2]; kejar.t += dt; if ((kejar.tunda -= dt) > 0 && L < K.jarak) return; kejar.tunda = 0;
     for (const p of kejar.p) {
       p.v = Math.min(naik ? diatas && g.mobilCurian() ? ATUR.curiMobil.laju : K.laju : K.lajuLari, p.v + K.gas * dt); p.d = Math.min(p.d + p.v * dt, L); let i = jejak.length - 1; while (i > 0 && jejak[i][2] > p.d) i--; const a = jejak[i], b = jejak[Math.min(i + 1, jejak.length - 1)], t = b[2] > a[2] ? THREE.MathUtils.clamp((p.d - a[2]) / (b[2] - a[2]), 0, 1) : 0;
       p.x = a[0] + (b[0] - a[0]) * t; p.z = a[1] + (b[1] - a[1]) * t; if (b !== a) { const h = Math.atan2(b[0] - a[0], b[1] - a[1]); p.h += Math.atan2(Math.sin(h - p.h), Math.cos(h - p.h)) * Math.min(1, dt * 7); } if (p.d >= 0) ramai.pemburu.push(p);
+      // motornya tidak ikut masuk bangunan: berhenti di depan pintu, yang kedua sedikit di belakangnya
+      if (jejak[i][3]) { let k = i; while (k > 0 && jejak[k][3]) k--; k = Math.max(0, k - 2 - kejar.p.indexOf(p) * 4); const q = jejak[k], r = jejak[k + 1] ?? q; p.x = q[0]; p.z = q[1]; if (r !== q) p.h = Math.atan2(r[0] - q[0], r[1] - q[1]); }
     }
     const sela = L - kejar.p[0].d; kejar.dekat = sela < K.tangkap ? kejar.dekat + dt : 0;
     if (sela > K.lolos || kejar.t > K.lama) { kejar = null; ramai.pemburu.length = 0; catat.curiga = .35; kabar(b || hansip ? 'Mereka kehilangan jejakmu. Untuk sementara.' : `Mereka kehilangan jejakmu. ${g.mobilCurian() ? 'Mobilnya' : 'Motornya'} masih dicari.`, 'baik'); }
