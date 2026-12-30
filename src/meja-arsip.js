@@ -26,13 +26,13 @@ export function buatMejaArsip({ scene, halang, hangatkan }) {
     hangatkan?.([grup]);
   }
   const di = (x, y, z) => [MEJA.x + x, y, MEJA.z + z], teks = (t) => ['layar', t];
-  const pembuka = () => [{ lama: 3.2, pusat: [MEJA.x, 0, MEJA.z], dari: di(2.3, 1.75, -1.5), ke: di(1.8, 1.65, -1.2), lihat: di(-.1, 1.02, .25), fov: [50, 46], teks: teks('Pak Heru menunggu di meja, di depan kantor Layanan warga.') }, { lama: 2.8, pusat: [MEJA.x, 0, MEJA.z], dari: di(.02, 1.55, -.75), ke: di(0, 1.42, -.5), lihat: di(0, MEJA.tinggi, -.03), fov: [40, 36], teks: teks('Dua map lama. Di dua-duanya tertulis: Kamar 3.') }];
+  const pembuka = (sisih) => [{ lama: 3.2, tiap: sisih, pusat: [MEJA.x, 0, MEJA.z], dari: di(2.3, 1.75, -1.5), ke: di(1.8, 1.65, -1.2), lihat: di(-.1, 1.02, .25), fov: [50, 46], teks: teks('Pak Heru menunggu di meja, di depan kantor Layanan warga.') }, { lama: 2.8, pusat: [MEJA.x, 0, MEJA.z], dari: di(.02, 1.55, -.75), ke: di(0, 1.42, -.5), lihat: di(0, MEJA.tinggi, -.03), fov: [40, 36], teks: teks('Dua map lama. Di dua-duanya tertulis: Kamar 3.') }];
   /** Map ke-i dibuka: sampulnya diangkat, lalu kameranya turun membaca isinya. */
   const buka = (i) => { const x = i ? -.2 : .2; return [{ lama: 3.8, pusat: [MEJA.x, 0, MEJA.z], dari: di(x * 1.1, 1.5, -.62), ke: di(x, 1.24, -.3), lihat: di(x, MEJA.tinggi, -.055), fov: [38, 34], tiap(t) { const k = Math.min(1, Math.max(0, (t - .3) / .9)); map[i].sampul.rotation.z = (k * k * (3 - 2 * k)) * (PI - .06); }, akhir() { map[i].sampul.rotation.z = PI - .06; } }]; };
   return {
     grup, get ada() { return grup.visible; }, jarak: (x, z) => hypot(x - MEJA.x, z - MEJA.z),
     tampil(ya) { if (ya === grup.visible) return; if (ya && !map) siapkan(); if (ya) for (const m of map) m.sampul.rotation.z = 0; grup.visible = ya; halang(batas, ya); halang(batasKardus, ya); },
-    /** Percakapan questnya, ditambah adegan pembuka dan adegan membuka map. main(daftar) memutar adegan. */
-    hias: (n, main) => ({ ...n, adegan: () => main(pembuka()), pilihan: n.pilihan.map((p, i) => (i < 2 ? { ...p, aksi: (g) => ({ ...p.aksi(g), adegan: () => main(buka(i)) }) } : p)) }),
+    /** Percakapan questnya, ditambah adegan pembuka dan adegan membuka map. main(daftar) memutar adegan; sisih() menyembunyikan orang lewat yang menutupi mejanya. */
+    hias: (n, main, sisih) => ({ ...n, adegan: () => main(pembuka(sisih)), pilihan: n.pilihan.map((p, i) => (i < 2 ? { ...p, aksi: (g) => ({ ...p.aksi(g), adegan: () => main(buka(i)) }) } : p)) }),
   };
 }
