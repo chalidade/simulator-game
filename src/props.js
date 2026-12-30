@@ -106,10 +106,15 @@ export const MOBIL_BARU = ['mobil-mpv-besar', 'mobil-lcgc', 'mobil-suv', 'mobil-
 /** Mobil yang menyusul, dari folder mobil/, untuk lalu lintas. Sebagian juga bisa dibeli pemain. */
 export const muatMobil = (out, nama) => sekaliSaja(nama, async () => { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`mobil/${n}.glb`)).scene); });
 
+/** Kelompok bahan di berkas kendaraan (logam, licin, kasar, kaca) diganti dengan bahan yang dipakai bersama. */
+export function bahanBersama(scene) {
+  scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });
+}
+
 /** Kendaraan: bahannya diganti dengan yang dipakai bersama. Yang bisa bergerak disimpan utuh di out.rakitan. */
 function kendaraan(out, name, scene) {
   gambarPelat();
-  scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });
+  bahanBersama(scene);
   const datar = () => { const by = new Map(); scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isMesh) return; const g = polosin(o.geometry).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); }); return [...by].map(([material, l]) => ({ material, geometry: Object.assign(mergeGeometries(l), { name }) })); };
   out[name] = datar(); if (!scene.getObjectByName('Crank') && !scene.getObjectByName('SteerL') && !scene.getObjectByName('Stand')) return;
   (out.rakitan ??= {})[name] = scene; if (!scene.getObjectByName('Stand')) return; standar(scene, true); out[`${name}_parkir`] = datar(); standar(scene, false);

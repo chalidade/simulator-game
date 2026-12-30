@@ -6,11 +6,12 @@ import { pose } from './people.js';
 // Adegan pindahan dan tidur di tempat tinggal yang baru. Alatnya sama dengan adegan lompatan waktu di kegiatan.js,
 // tapi berlangsung di depan bangunan dan di dalam ruangan yang sebenarnya (ruang-rumah.js).
 const { sin, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-/** Selimut dari dada sampai lewat kaki, mengikuti badan yang terlentang di bawahnya. */
-function bentukSelimut(l, p = 1.47) {
+/** Selimut dari dada sampai lewat kaki, mengikuti badan yang terlentang di bawahnya. k: panjang badannya dibanding pemain. */
+export function bentukSelimut(l, k = 1) {
+  const p = 1.47 * k;
   const g = new THREE.PlaneGeometry(l, p, 48, 64).rotateX(-Math.PI / 2), a = g.attributes.position, halus = THREE.MathUtils.smoothstep;
   for (let i = 0; i < a.count; i++) {
-    const x = a.getX(i), z = a.getZ(i) + p / 2, kaki = Math.exp(-(((z - 1.03) / .19) ** 2)), tinggi = .32 - .07 * halus(z, .25, .8) + .06 * kaki;
+    const x = a.getX(i), z = (a.getZ(i) + p / 2) / k, kaki = Math.exp(-(((z - 1.03) / .19) ** 2)), tinggi = .32 - .07 * halus(z, .25, .8) + .06 * kaki;
     const badan = 1 - halus(Math.abs(x), .3, .455), ujung = 1 - halus(z, 1.18, 1.42), lipat = (Math.sin(z * 21 + x * 9) + Math.sin(z * 13 - x * 17)) * .0045;
     a.setY(i, .035 + tinggi * badan * ujung + lipat * (1 - badan * .5) - .04 * halus(Math.abs(x), l / 2 - .05, l / 2));
   }

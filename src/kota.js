@@ -14,7 +14,7 @@ import { MEJA_BENSIN, MEJA_JAJAN } from './jajanan.js';
 import { HP } from './perangkat.js';
 import { AC_DALAM, DI_TEMBOK, GEDUNG, PRINTILAN, TEMBOK, kotakGedung, titikGedung } from './gedung-data.js';
 import { ANGKER, diRumah } from './angker-data.js';
-import { AMBLES, BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, dalamLubang, petak, tepiLubang } from './peta.js';
+import { AMBLES, BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, TOILET, dalamLubang, petak, tepiLubang } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
 // jadi petak yang tidak terlihat kamera tidak ikut digambar.
@@ -234,7 +234,11 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     for (let x = x0 + 3; x < x1; x += 6) { box('kaca', '#7e97a0', x - 1.6, x + 1.6, .4, 2.6, z0 + 7, z0 + 7.05); box('plain', '#e9b13a', x - 2, x + 2, 2.8, 3.1, z0 + 7, z0 + 7.06); }
     sebar(props.city_bus, BIS_TERMINAL); for (const [x, , z] of BIS_TERMINAL) block(x - 1.45, x + 1.45, z - 6.1, z + 6.1, 3.2);
     for (const x of [104, 120]) { box('plain', '#1d4f86', x - .2, x + .2, 0, 5.2, 80.8, 81.2); block(x - .2, x + .2, 80.8, 81.2); } sign(16.4, 1.3, 112, 5.4, 81.1, 0, (g, w, h) => tulis(g, w, h, '#1d4f86', '#ffc914', 'TERMINAL KAPUK', 'hati-hati barang bawaan, dan ajakan'));
-    sign(2.2, .8, 117, 2.4, z0 + 7.12, 0, (g, w, h) => tulis(g, w, h, '#fff', '#1d4f86', 'TOILET', 'Rp2.000, tisu tidak termasuk')); lamps.push([112, 4.6, 56, 15, '#eef6ff'], [120, 4.6, 74, 14, '#ffe2b0']);
+    { // toilet umum: dua pintu di bawah papannya, dan bangku tunggu di sebelahnya
+      const z = z0 + 7; for (const [e, warna] of [[-.6, '#2f6f8f'], [.6, '#a8506a']]) { const a = TOILET.x + e; box('plain', '#f0ede2', a - .5, a + .5, 0, 2.08, z, z + .05); box('plain', warna, a - .43, a + .43, .02, 2.0, z + .05, z + .085); box('plain', '#d8d2c0', a + .28, a + .36, .98, 1.04, z + .085, z + .14); sign(.34, .17, a, 1.62, z + .095, 0, (g, w, h) => tulis(g, w, h, '#fff', '#1d4f86', e < 0 ? 'PRIA' : 'WANITA', '')); }
+      const [x, b] = TOILET.bangku; box('wood', '#8a6240', x - .8, x + .8, .4, .46, b - .2, b + .2); for (const e of [-.65, .65]) box('plain', '#4b4f52', x + e - .04, x + e + .04, 0, .4, b - .17, b + .17); block(x - .8, x + .8, b - .2, b + .2, .5);
+    }
+    sign(2.2, .7, TOILET.x, 2.47, z0 + 7.12, 0, (g, w, h) => tulis(g, w, h, '#fff', '#1d4f86', 'TOILET', 'Rp2.000, tisu tidak termasuk')); lamps.push([112, 4.6, 56, 15, '#eef6ff'], [120, 4.6, 74, 14, '#ffe2b0']);
   }
   { // halte
     const x = 36; sementara(() => { box('zinc', '#5b7c8a', x - 4, x + 4, 2.6, 2.7, .1, 2.4); for (const e of [-3.8, 3.8]) { box('plain', '#4b4f52', x + e - .06, x + e + .06, 0, 2.6, .3, .42); block(x + e - .1, x + e + .1, .25, .5); } box('kaca', '#9db7c0', x - 3.7, x + 1, .5, 2.2, .2, .24); block(x - 3.8, x + 3.8, .1, .3); box('plain', '#c9ccce', x - 3, x + .6, .42, .47, .45, .85); block(x - 3, x + .6, .4, .85, .5); });

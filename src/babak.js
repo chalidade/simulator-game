@@ -5,7 +5,7 @@ import { nilaiUsaha } from './usaha-besar.js';
 import { nilaiToko } from './toko-sendiri.js';
 import { sisaModal } from './jenjang.js';
 import { ATUR, rp } from './data.js';
-import { TEMPAT } from './peta.js';
+import { TEMPAT, TOILET } from './peta.js';
 import { rumahku } from './rumah.js';
 import { akhirBapak, jejakku } from './bapak.js';
 import { PINDAH, dimainkan } from './hari-main.js';
@@ -95,7 +95,7 @@ const dodiHilang = (g) => ({
     { t: 'Biarkan', aksi: () => { biarkanDodi(g); return { baris: [['tini', 'Ya sudah. Semoga dia baik-baik saja.']] }; } }],
 });
 const biarkanDodi = (g) => { pilih(g, 'dodi', 'biar'); g.namaBaik(-1); };
-const dodiKetemu = (g) => ({ adegan: 'kisah-dodi-terminal', baris: [layar('Kamu menemukan Dodi di dekat toilet umum terminal. Dia sudah enam jam duduk di sana.'), ['dodi', 'Gue belum bayar toiletnya. Uang gue habis, dua ribu saja enggak punya.']], pilihan: [{ t: 'Bayar dua ribu, ajak pulang', harga: 2, pokok: true, aksi: () => { pilih(g, 'dodi', 'ketemu'); g.bayar(2, 'Toilet terminal', 'pokok'); g.lewat(50); g.lelah(12); sakit(g); g.namaBaik(1); g.dekat('dodi', 2); return { baris: [layar('Kalian pulang berjalan kaki. Sampai di mulut gang, Dodi bilang terima kasih. Dia terlalu malu untuk melihatmu.')] }; } }, { t: 'Beri dia waktu' }] });
+const dodiKetemu = (g) => ({ adegan: 'kisah-dodi-terminal', baris: [layar('Dodi duduk di bangku depan toilet umum terminal. Dia sudah enam jam di sana.'), ['dodi', 'Gue belum bayar toiletnya. Uang gue habis, dua ribu saja enggak punya.']], pilihan: [{ t: 'Bayar dua ribu, ajak pulang', harga: 2, pokok: true, aksi: () => { pilih(g, 'dodi', 'ketemu'); g.bayar(2, 'Toilet terminal', 'pokok'); g.lewat(50); g.lelah(12); sakit(g); g.namaBaik(1); g.dekat('dodi', 2); return { baris: [layar('Kalian pulang berjalan kaki. Sampai di mulut gang, Dodi bilang terima kasih. Dia terlalu malu untuk melihatmu.')] }; } }, { t: 'Beri dia waktu' }] });
 
 const aduDomba = (g) => {
   const berani = g.s.nama >= 5; return {
@@ -272,7 +272,7 @@ export const QUEST = [
 export const ceritaHari = (g) => QUEST.filter((k) => (k.hari === g.s.hari || k.dulu === g.s.hari && !g.melompat) && !q(g)[k.id]);
 export function titikBabak(g) {
   const s = g.s, j = g.jam();
-  if (s.hari === 21 && q(g).dodi === 'cari' && j < 22) return [{ id: 'babak', nama: 'Dodi', di: [104.8, 79], r: 2.2, siapa: 'dodi', node: dodiKetemu, wajib: true, tujuan: 'Cari Dodi di bangku terminal. Bisa naik bis' }];
+  if (s.hari === 21 && q(g).dodi === 'cari' && j < 22) return [{ id: 'babak', nama: 'Dodi', di: [TOILET.bangku[0] + .4, TOILET.bangku[1] + 1.5], r: 2.4, siapa: 'dodi', hadir: { dodi: [...TOILET.bangku, 0] }, node: dodiKetemu, wajib: true, tujuan: 'Cari Dodi di depan toilet umum terminal. Bisa naik bis' }];
   return ceritaHari(g).filter(({ titik: t }) => t && j >= t.jam[0] && j < t.jam[1]).sort((a, b) => a.titik.jam[1] - b.titik.jam[1]).map((k) => { const t = k.titik; return { id: 'babak', nama: t.nama, di: t.di, r: t.r, siapa: k.siapa, node: k.node, wajib: true, tujuan: k.tujuan, orang: t.orang, hadir: t.hadir }; });
 }
 /** Cerita terdekat sesudah hari ini, di hari yang dimainkan. */
