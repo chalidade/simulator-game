@@ -6,13 +6,17 @@ import { lokasi, tinggi } from './peta.js';
  * Perkelahiannya sendiri diurus laga.js, uang dan nama baik diurus state.js.
  * @param alat { hero, warga, laga, hari(), tembok, pandang, bebas(id), ajak, celetuk, kabar, boleh() }
  */
-export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, ajak, celetuk, kabar, boleh }) {
+export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, ajak, celetuk, kabar, boleh, dandani = () => null }) {
   const SEMUA = ['codet', 'gondrong'];
+  const GENG = ['preman-jalanan', 'preman-penagih'];      // tubuh kelompok kedua, dipakai codet dan gondrong selama satu kejadian
+  let lepasBaju = null, ganti = null;
+  /** Kelompok kedua diunduh dulu; sementara itu belum ada yang muncul. Kalau gagal, yang datang kelompok pertama. */
+  function geng(lanjut) { if (ganti) return; const d = dandani(SEMUA, GENG); if (!d) return lanjut(); ganti = d.then((l) => { ganti = null; if (kini || !boleh()) return l?.(); lepasBaju = l; lanjut(); if (!kini) { l?.(); lepasBaju = null; } }); }
   let kini = null, tik = 0;     // kini: { a: adegan atau null kalau balas dendam, ids, korban, fase: palak | lawan | usai, t }
 
   function taruh(id, x, z, h) { const p = warga[id]; p.leave?.(); p.position.set(x, 0, z); tembok(p.position, .3); p.position.y = tinggi(p.position.x, p.position.z); p.heading = h; p.speed = 0; p.state = 'free'; p.object.visible = true; }
   const jarak = (id) => Math.hypot(warga[id].position.x - hero.position.x, warga[id].position.z - hero.position.z);
-  function bubar() { if (!kini) return; for (const id of kini.ids) { const f = laga.semua.find((q) => q.id === id); if (f) laga.lepas(f); warga[id].object.visible = false; } if (kini.korban) { warga[kini.korban].handsUp(false); warga[kini.korban].object.visible = false; } kini = null; }
+  function bubar() { if (!kini) return; for (const id of kini.ids) { const f = laga.semua.find((q) => q.id === id); if (f) laga.lepas(f); warga[id].object.visible = false; } if (kini.korban) { warga[kini.korban].handsUp(false); warga[kini.korban].object.visible = false; } kini = null; lepasBaju?.(); lepasBaju = null; }
 
   function mulai(a) {
     const [x, z] = lokasi(a.di).di, [gx, gz, h] = a.geser; kini = { a, ids: SEMUA.slice(0, a.jumlah), korban: a.korban, fase: 'palak', t: 0, tegur: false };
@@ -38,8 +42,8 @@ export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, aj
     const g = hari(), s = g.s;
     if (!kini) {
       if ((tik -= dt) > 0) return; tik = .5; if (!boleh()) return;
-      if (s.preman.dendam !== null && s.menit >= s.preman.dendam && !laga.panas) return balas();
-      for (const a of ADEGAN) { if (s.preman.selesai[a.id] || s.hari < (a.hari ?? 1) || g.jam() < a.jam[0] || g.jam() > a.jam[1] || !bebas(a.korban)) continue; const [x, z] = lokasi(a.di).di, d = Math.hypot(x + a.geser[0] - hero.position.x, z + a.geser[1] - hero.position.z); if (d > 14 && d < 48) return mulai(a); }
+      if (s.preman.dendam !== null && s.menit >= s.preman.dendam && !laga.panas) return geng(balas);
+      for (const a of ADEGAN) { if (s.preman.selesai[a.id] || s.hari < (a.hari ?? 1) || g.jam() < a.jam[0] || g.jam() > a.jam[1] || !bebas(a.korban)) continue; const [x, z] = lokasi(a.di).di, d = Math.hypot(x + a.geser[0] - hero.position.x, z + a.geser[1] - hero.position.z); if (d > 14 && d < 48) return a.geng ? geng(() => { if (bebas(a.korban) && Math.hypot(x + a.geser[0] - hero.position.x, z + a.geser[1] - hero.position.z) > 12) mulai(a); }) : mulai(a); }
       return;
     }
     kini.t += dt; const k = kini, d = Math.min(...k.ids.map(jarak));
