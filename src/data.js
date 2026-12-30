@@ -437,7 +437,7 @@ export const DIALOG = {
         else if (s.tanda.galon === 'dalam' && !s.tanda.dipuji) { s.tanda.dipuji = true; g.dekat('tini', 1); g.namaBaik(1); }
       },
       pilihan: [
-        s.lirik.n >= 2 && !s.buron && dibelaWarga(g) && { jalur: 'baik', t: 'Minta disembunyikan', aksi: () => { g.lupakan(); g.lewat(20); return { baris: [['tini', 'Sini, ke belakang. Pura-pura cuci piring.'], ['warga', 'Bu, lihat orang lari ke sini?'], ['tini', 'Dari tadi yang di sini cuma yang mau makan. Kamu mau makan?'], ['layar', 'Mereka pergi. Karena namamu baik di sini, Bu Tini tidak bertanya apa-apa.']] }; } },
+        s.lirik.n >= 2 && !s.buron && dibelaWarga(g) ? { jalur: 'baik', t: 'Minta disembunyikan', aksi: () => { g.lupakan(); g.lewat(20); return { baris: [['tini', 'Sini, ke belakang. Pura-pura cuci piring.'], ['warga', 'Bu, lihat orang lari ke sini?'], ['tini', 'Dari tadi yang di sini cuma yang mau makan. Kamu mau makan?'], ['layar', 'Mereka pergi. Karena namamu baik di sini, Bu Tini tidak bertanya apa-apa.']] }; } } : null,
         { t: 'Ngobrol', aksi: () => ngobrol(g, 'tini') },
         beli(g, 'makan', 15, 'Makan di sini'),
         beli(g, 'kopi', 5, 'Kopi hitam'),

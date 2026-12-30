@@ -206,7 +206,8 @@ export function tentukan(g) {
   if (q(g).penagihan === 'rebut') return 'penguasa'; if (q(g).penagihan === 'ikut') return 'tangan';
   if (s.tanda.kabur || s.buron || s.buronPada !== null) return 'buronan';
   if (s.ditangkap >= 3 || !s.rumah.id && bersih < E.naik || u >= E.terusir && !s.rumah.milik && (s.uang < E.sisa || s.nama <= E.nama)) return 'terusir';
-  if (u < E.utang && bersih >= E.naik && s.sehat >= E.sehat && g.punya('domisili')) return 'naik'; if (ibuSembuh(s) && !s.gelap.tahap && s.nama > E.nama) return 'utuh';
+  const rs = s.utang.filter(([k]) => k === 'Cicilan rumah sakit').reduce((n, [, v]) => n + v, 0);      // cicilan rumah sakit tidak menghalangi naik, asal uangnya cukup untuk melunasinya
+  if (u - rs < E.utang && bersih >= E.naik && s.sehat >= E.sehat && g.punya('domisili')) return 'naik'; if (ibuSembuh(s) && !s.gelap.tahap && s.nama > E.nama) return 'utuh';
   return u >= E.utang ? 'berutang' : 'pas';
 }
 const TUTUP = {
