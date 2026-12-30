@@ -1,3 +1,4 @@
+import { urusUsaha } from './usaha-tumbuh.js';
 import { ceritaHari } from './babak.js';
 import { CERITA, awalPagi } from './cerita.js';
 import { rp } from './data.js';
@@ -19,7 +20,7 @@ export const akanMelompat = (g) => g.bisaLanjut() && hariTuju(g) > g.s.hari + 1;
 
 /** Bangun di hari pertama yang dilewati. */
 export function mulaiLompat(g) {
-  const s = g.s, c = { dari: s.hari, ke: hariTuju(g), hari: [], buku: new Map(), uang: s.uang, utang: g.totalUtang(), sehat: s.sehat, nama: s.nama, gerobak: s.usaha.buka === 'titip' ? s.usaha.upah : 1, lapak: s.lapak.buka === 'titip' ? s.lapak.upah : 1 };
+  const s = g.s, c = { dari: s.hari, ke: hariTuju(g), hari: [], buku: new Map(), uang: s.uang, utang: g.totalUtang(), sehat: s.sehat, nama: s.nama };
   g.melompat = c; g.senyap = true; const jadi = g.besok(); g.senyap = false; if (!jadi) { g.melompat = null; return null; }
   c.kemarin = { ...s.kemarin }; curi(g); return c;
 }
@@ -46,8 +47,6 @@ export function ceritaLewat(g) { const k = ceritaHari(g)[0]; return k ? { k, mal
 /** Majukan jam sampai jam j, tanpa kabar di layar. */
 export function sampaiJam(g, j) { const n = j * 60 - g.s.menit; if (n <= 0) return; g.senyap = true; g.lewat(n); g.senyap = false; }
 
-/** Penjaga usaha: yang punya gerobak atau lapak menitipkannya, dengan upah yang terakhir. Hasilnya dihitung malam hari di Hari.tamat(). */
-function jagaUsaha(g) { const s = g.s, c = g.melompat; if (s.usaha.jenis && !s.usaha.buka) g.titipGerobak(c.gerobak); if (s.lapak.jenis && !s.lapak.buka) g.titipLapak(c.lapak); }
 function makan(g) {
   const s = g.s, perlu = s.makan ? L.makanDapur : L.makan; if (s.uang >= perlu) { g.bayar(perlu, 'Makan'); s.makan = 2; return; }
   if (s.uang >= L.makanSekali) { g.bayar(L.makanSekali, 'Makan'); s.makan++; } else s.makan = Math.max(1, s.makan);      // nasi kotak di teras masjid
@@ -60,7 +59,7 @@ function bayarTagihan(g) {
 }
 /** Jalankan satu hari sesudah rencananya dipilih. Mengembalikan yang perlu ditampilkan: { hari, adegan, kata, masuk, keluar }. */
 export function jalani(g, rencana) {
-  const s = g.s, c = g.melompat, k = s.cerita, sakit = s.sehat < 3, kerja = kerjaan(g), libur = kerja === 'kantor' && !harusMasuk(s), separuh = rencana !== 'keras'; let adegan, kata, tenaga = 30; g.senyap = true; jagaUsaha(g);
+  const s = g.s, c = g.melompat, k = s.cerita, sakit = s.sehat < 3, kerja = kerjaan(g), libur = kerja === 'kantor' && !harusMasuk(s), separuh = rencana !== 'keras'; let adegan, kata, tenaga = 30; g.senyap = true; urusUsaha(g);
   if (sakit) { adegan = 'duduk'; kata = 'Kamu sakit, dan istirahat di kamar'; tenaga = 60; if (harusMasuk(s)) s.kantor.kerja.izin.push(s.hari); }
   else if (kerja === 'kantor' && !libur) { masukRingkas(g); adegan = 'kantor'; kata = 'Kamu masuk kantor'; if (!separuh) g.dapat(L.lembur, 'Kerja sampingan malam'); }
   else {
