@@ -4,6 +4,7 @@ import { rp } from './data.js';
 // Semua angka, nama, dan kalimat di sini usulan Claude, dan sengaja dikumpulkan supaya gampang diubah. Uang dalam ribuan rupiah.
 const layar = (t) => ['layar', t];
 export const GELAP = {
+  hansip: 150,                                         // menyuap hansip lewat Bang Rompal supaya berhenti mencarimu
   hari: 3, jam: [10, 21], sehari: 2,                   // tagihan paling banyak dalam sehari
   lunas: { balok: 2, setoran: 5 },                     // tagihan yang masuk sebelum dapat balok kayu, dan sebelum dipercaya membawa setoran
   bagian: [.2, .3],                                    // bagianmu dari tagihan: tukang tagih, lalu orang kepercayaan

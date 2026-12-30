@@ -1,6 +1,8 @@
 // Rumah dan toko di pinggir jalan: siapa yang membuka pintu, apa yang dijual, dan apa yang mereka ingat tentang pemain. Tidak tahu apa-apa soal tampilan.
 // Aturan bapak.js berlaku: cerita tentang penghuni lama kamar 3 benar semua, artinya terbuka, dan tidak pernah dijawab apakah dia masih hidup.
+import { dirawat } from './beban.js';
 import { rp } from './data.js';
+import { ibuDiam } from './gelap.js';
 const layar = (t) => ['layar', t], dadu = (a, b = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 /** s.tetangga: nomor pintu ke { kenal, hari, jasa }: berapa kali diketuk di hari berbeda, hari terakhir, dan jumlah jasa pemain. */
 export const ingatan = (g, i) => ((g.s.tetangga ??= {})[i] ??= { kenal: 0, hari: 0, jasa: 0 });
@@ -48,7 +50,7 @@ const RUMOR = ['Layar menampilkan iklan SenyumCash di setiap halaman. Kolom kome
 export const JENIS_TOKO = [
   makanan('Seblak', 15, 24, 'Level berapa? Level satu saja sudah ada yang minta maaf ke ibunya.'),
   { kata: 'Kiloan atau satuan? Kalau hilang satu kaus kaki, itu sudah biasa.', jasa: (g) => ({ t: 'Cuci semua baju', harga: 15, aksi: () => { g.bayar(15, 'Laundry'); g.s.baju.kotor = []; g.s.baju.lama = {}; g.lewat(40); g.dispatchEvent(new Event('baju')); return { baris: [['penjagatoko', 'Selesai. Wangi, rapi, dan semoga punya kamu semua.']] }; } }), kerja: ['Bantu melipat cucian (45 menit)', 45, 8, 30, 'Lipatanmu lebih rapi dari hidup saya.'] },
-  { kata: 'Pulsa, token, paket data? Curhat juga boleh, tarifnya sama.', jasa: (g) => ({ t: 'Isi pulsa, lalu telepon Ibu', harga: 10, kunci: sekali(g, 'pulsaIbu') && 'Kamu sudah menelepon Ibu hari ini', aksi: () => { g.bayar(10, 'Pulsa'); g.s.tanda.pulsaIbu = true; g.lewat(15); g.dekat('ibu', 1); g.istirahat(4); return { baris: [['ibu', 'Tumben menelepon siang-siang. Kamu tidak apa-apa, kan? Sudah makan?'], ['kamu', 'Sudah, Bu. Cuma mau dengar suara Ibu.']] }; } }) },
+  { kata: 'Pulsa, token, paket data? Curhat juga boleh, tarifnya sama.', jasa: (g) => ({ t: 'Isi pulsa, lalu telepon Ibu', harga: 10, kunci: sekali(g, 'pulsaIbu') && 'Kamu sudah menelepon Ibu hari ini', aksi: () => { g.bayar(10, 'Pulsa'); g.s.tanda.pulsaIbu = true; g.lewat(15); g.dekat('ibu', 1); g.istirahat(4); if (ibuDiam(g.s)) return { baris: [['layar', 'Nada sambungnya berbunyi lama. Tidak ada yang mengangkat.']] }; if (dirawat(g.s)) return { baris: [['layar', 'Yang mengangkat suster. Ibu sedang tidur, dan kamu titip salam.']] }; return { baris: [['ibu', 'Tumben menelepon siang-siang. Kamu tidak apa-apa, kan? Sudah makan?'], ['kamu', 'Sudah, Bu. Cuma mau dengar suara Ibu.']] }; } }) },
   bengkel('Bunyinya bagaimana? Tek-tek-tek, atau tok-tok-tok? Harganya beda.'), makanan('Ayam geprek', 18, 32, 'Sambalnya saya geprek sambil ingat mantan bos.'),
   { kata: 'Fotokopi KTP lagi? Hari ini sudah empat puluh orang. Semuanya untuk pinjaman.', kerja: ['Jaga mesin fotokopi (60 menit)', 60, 8, 35, 'Tadi ada yang fotokopi surat cerai dan undangan nikah. Orangnya sama.'] }, potong('Mau model apa? Foto boleh, hasilnya jangan ditagih.'), bengkel('Tambal atau ganti? Pakunya bukan dari kami, sumpah.'),
   { ...warung('Kami buka terus. Kiamat pun, setengah hari.'), selalu: true }, makanan('Nasi rendang', 22, 38, 'Kuahnya disiram semua? Nasinya sampai berenang, ya.'),

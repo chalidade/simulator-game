@@ -7,7 +7,7 @@ import { rasakan } from './peran.js';
 const { sin, cos, PI, max, min, floor } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** Kalimatnya tulisan saja, tanpa suara: satu untuk tiap potongan. */
 export const KATA_AKHIR = {
-  naik: ['Kamar barumu ada di atas kios. Jendelanya bisa dibuka.', 'Semua tagihan sudah dibayar, dan uangnya masih ada.', 'Kamu meninggalkan Gang Sempit dengan uang tabungan.'],
+  naik: ['Kamar barumu ada di atas kios. Jendelanya bisa dibuka.', 'Sewa sudah dibayar, dan uangnya masih ada.', 'Kamu meninggalkan Gang Sempit dengan uang tabungan.'],
   utuh: ['Uangmu hampir habis. Semuanya dipakai untuk mengobati Ibu.', 'Ibu mengirim foto. Dia dan Sari sedang makan bersama.', 'Kamu meninggalkan Gang Sempit, dan semua orang mengantarmu.'],
   pas: ['Uangnya kamu hitung dua kali. Jumlahnya tetap sama.', 'Cukup untuk makan dan sewa. Tidak ada yang bisa ditabung.', 'Kamu meninggalkan Gang Sempit. Besok kamu kerja lagi.'],
   berutang: ['Kamu sudah pindah, tapi pesan tagihan tetap datang.', 'Penagihnya sudah tahu nomor barumu.', 'Kamu meninggalkan Gang Sempit. Utangmu ikut pindah.'],
