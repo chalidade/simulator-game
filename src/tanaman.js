@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { ambilGlb } from './loader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tembusCahaya } from './bahan.js';
-import { pembuatBayangan } from './bayangan.js';
+import { LAPIS_BAYANGAN, bisaDigabung, pembuatBayangan } from './bayangan.js';
+import { padatkanPetak } from './padat.js';
 import { HP } from './perangkat.js';
 import { letakkan } from './rumah-gang.js';
 
@@ -40,7 +41,7 @@ const GANTI_PERABOT = { plastic_chair: [['kursi-plastik'], 24], plastic_stool: [
  * @param letak { mangga, ketapang, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, rimbun: pot, [nama, x, y, z, putar, s][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
  * @param hemat penghemat gambar di pandangan.js, yang menyalakan dan mematikan tiap benda menurut jaraknya
  */
-export async function muatTanaman(scene, letak, hemat) {
+export async function muatTanaman(scene, letak, hemat, renderer) {
   if (!location.protocol.startsWith('http')) return null;
   const ambil = async (n) => {
     const { scene: isi } = await ambilGlb(`tanaman/${n}.glb`), l = []; isi.updateMatrixWorld(true);
@@ -49,12 +50,15 @@ export async function muatTanaman(scene, letak, hemat) {
   const nama = ['pohon-mangga', 'pohon-mangga_jauh', 'ketapang-kencana', 'ketapang-kencana_jauh', 'tiang-listrik', 'tiang-listrik_jauh', ...POT], isi = Object.fromEntries((await Promise.all(nama.map(ambil))).map((v, i) => [nama[i], v]));
   const akar = new THREE.Group(), T = new THREE.Matrix4(), q = new THREE.Quaternion(), atas = new THREE.Vector3(0, 1, 0); akar.name = 'tanaman'; akar.matrixAutoUpdate = false;
   // semua pohon, tiang, dan perabot sejenis berbagi bahan: satu bahan satu kali gambar, seberapa pun banyaknya
-  let antre = new Map();
-  const tanam = (n, [x, y, z, putar, s = 1, tinggi = s], jarak, bayang) => { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, tinggi, s)); for (const b of isi[n]) { const k = `${b.material.uuid}${bayang}`; if (!antre.has(k)) antre.set(k, { m: b.material, bayang, isi: [] }); antre.get(k).isi.push({ g: b.geometry, M: T.clone().multiply(b.matrix), jarak }); } };
+  let antre = new Map(); const pembayang = {};      // bayangan satu benda dari semua bahannya, jadi seluruh kota cukup satu dua kali gambar
+  const tanam = (n, [x, y, z, putar, s = 1, tinggi = s], jarak, bayang) => { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, tinggi, s)); const masuk = (m, jenis, g, M, j) => { const k = `${m.uuid}${jenis}`; if (!antre.has(k)) antre.set(k, { m, jenis, isi: [] }); antre.get(k).isi.push({ g, M, jarak: j }); };
+    for (const b of isi[n]) masuk(b.material, bayang && !b.material.transparent && !bisaDigabung(b.material) ? 'sendiri' : '', b.geometry, T.clone().multiply(b.matrix), jarak);
+    if (bayang) for (const b of (pembayang[n] ??= pembuatBayangan(isi[n].filter((q) => bisaDigabung(q.material))))) masuk(b.material, 'bayangan', b.geometry, T.clone(), [jarak[0], Math.min(jarak[1], 45)]); };
   const bola = new THREE.Sphere(), gabung = () => {
-    for (const { m, bayang, isi: l } of antre.values()) {
+    for (const { m, jenis, isi: l } of antre.values()) {
       const bentuk = [...new Set(l.map((o) => o.g))], b = new THREE.BatchedMesh(l.length, bentuk.reduce((a, g) => a + g.attributes.position.count, 0), bentuk.reduce((a, g) => a + (g.index?.count ?? 0), 0), m), nomor = new Map(bentuk.map((g) => [g, b.addGeometry(g)]));
-      b.sortObjects = false; b.matrixAutoUpdate = false; b.castShadow = bayang && !m.transparent; b.receiveShadow = true;
+      b.sortObjects = b.perObjectFrustumCulled = false; b.matrixAutoUpdate = false; b.castShadow = jenis !== ''; b.receiveShadow = true;      // disaring per benda berarti daftarnya dikirim ulang ke kartu grafis tiap gambar, dan itu lebih mahal daripada segitiganya
+      if (jenis === 'bayangan') { b.name = 'bayangan'; b.layers.set(LAPIS_BAYANGAN); }
       for (const o of l) { const i = b.addInstance(nomor.get(o.g)); b.setMatrixAt(i, o.M); if (!o.g.boundingSphere) o.g.computeBoundingSphere(); hemat.titip(b, i, bola.copy(o.g.boundingSphere).applyMatrix4(o.M), o.jarak); } akar.add(b);
     } antre = new Map();
   };
@@ -62,9 +66,10 @@ export async function muatTanaman(scene, letak, hemat) {
   for (const p of letak.mangga) dua('pohon-mangga', p); for (const p of letak.ketapang) dua('ketapang-kencana', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
   // pot digabung menurut bahannya tiap petak 40 meter: puluhan pot cukup digambar belasan kali. Gang Sempit utuh di satu petak
   const petakPot = new Map(), potnya = []; for (const p of letak.rimbun ?? []) { const k = `${Math.floor((p[1] + 20) / 40)},${Math.floor((p[3] + 38) / 40)}`; if (!petakPot.has(k)) petakPot.set(k, []); petakPot.get(k).push(p); }
-  for (const isinya of petakPot.values()) { const per = new Map(), putih = new THREE.Color('#ffffff');
+  const daftarPetak = []; for (const isinya of petakPot.values()) { const per = new Map(), putih = new THREE.Color('#ffffff');
     for (const [n, x, y, z, putar, s] of isinya) { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, s, s)); for (const b of isi[n]) { if (n === 'sirih-gading' && tiangGantung(b)) continue; if (!per.has(b.material)) per.set(b.material, []); per.get(b.material).push(letakkan({ geometry: b.geometry, matrixWorld: b.matrix }, T, putih)); } }
-    const l = [...per].map(([m, g]) => { const o = new THREE.Mesh(mergeGeometries(g), m); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) { const bayang = HP ? [] : pembuatBayangan(l); for (const m of bayang) m.userData.jarak = [0, 40]; akar.add(...l, ...bayang); potnya.push(...l, ...bayang); } }
+    daftarPetak.push([...per].map(([material, g]) => ({ geometry: mergeGeometries(g), material }))); }
+  for (const bagian of await padatkanPetak(renderer, daftarPetak)) { const l = bagian.map(({ geometry, material }) => { const o = new THREE.Mesh(geometry, material); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) { const bayang = HP ? [] : pembuatBayangan(l); for (const m of bayang) m.userData.jarak = [0, 40]; akar.add(...l, ...bayang); potnya.push(...l, ...bayang); } }
   const terdaftar = new Set(), pajang = (lama) => { gabung(); akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); hemat.tambah(o); } }); for (const o of lama) o.visible = false; };
   scene.add(akar); akar.updateMatrixWorld(true); pajang(letak.lama);
   return {

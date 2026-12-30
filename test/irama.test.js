@@ -18,3 +18,8 @@ test('irama: 60 dicoba lagi paling banyak dua kali, dan laptop tidak dikunci', (
   for (let k = 0; k < 6; k++) { jalan(i, 3, .03, .01); jalan(i, 30, 1 / 30, .01); if (i.hz === 60) naik++; } assert.ok(naik <= 2);
   const l = buatIrama({ kunci: false, ringankan() {} }); jalan(l, 5, .05, .01); assert.equal(l.hz, 60); assert.ok(l.giliran(5));
 });
+test('irama: laptop mengikuti layarnya, lalu dikunci di 30 kalau tidak kuat', () => {
+  const pindah = [], sebab = [], i = buatIrama({ kunci: true, bebas: true, ringankan: (s) => sebab.push(s), pindah: (hz) => pindah.push(hz) });
+  assert.ok(i.giliran(7)); jalan(i, 5, .03, .02); assert.equal(i.hz, 30); assert.deepEqual(pindah, [30]); assert.deepEqual(sebab, []); assert.ok(!i.giliran(16.7)); assert.ok(i.giliran(33.3));
+  assert.equal(buatIrama({ kunci: true, bebas: true, awal: 30, ringankan() {} }).hz, 30);
+});
