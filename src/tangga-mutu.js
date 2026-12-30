@@ -1,4 +1,4 @@
-// Grafik otomatis di HP: mulai dari Low supaya langsung lancar, lalu naik satu tingkat demi satu tingkat, sampai Ultra kalau HP-nya kuat.
+// Grafik otomatis: mulai dari Low supaya langsung lancar, lalu naik satu tingkat demi satu tingkat kalau perangkatnya kuat (HP sampai Ultra, laptop sampai High).
 // Tiap tingkat baru dicoba dulu. Kalau tersendat, kembali ke tingkat sebelumnya dan tidak dicoba lagi selama beberapa hari.
 
 const LANCAR = 20, COBA = 30, LONGGAR = .08, KODE = .6, TAHAN = 3, LUPA = 3 * 864e5;

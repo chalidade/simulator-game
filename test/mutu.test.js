@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { bagianTubuh } from '../src/orang-nyata.js';
-import { ARTI, OTOMATIS, TINGKAT, bacaMutu, isiMutu } from '../src/mutu.js';
+import { ARTI, OTOMATIS, TINGKAT, bacaMutu, isiMutu, isiOtomatis, ATAS_OTOMATIS } from '../src/mutu.js';
 
 test('empat tingkat grafik, makin ke atas tidak ada yang lebih rendah', () => {
   const l = Object.values(TINGKAT); assert.deepEqual(Object.keys(TINGKAT), ['low', 'medium', 'high', 'ultra']);
-  for (let i = 1; i < l.length; i++) for (const k of ['tajam', 'lensa', 'permukaan', 'jarak', 'orang', 'jangkau', 'bayangan']) assert.ok(l[i][k] >= l[i - 1][k], `${k} di tingkat ${i}`);
-  assert.ok(!OTOMATIS.penuh);
+  for (let i = 1; i < l.length; i++) for (const k of ['tajam', 'lensa', 'permukaan', 'jarak', 'orang', 'ramai', 'jangkau', 'bayangan']) assert.ok(l[i][k] >= l[i - 1][k], `${k} di tingkat ${i}`);
+  for (let i = 0; i <= ATAS_OTOMATIS; i++) { const o = isiOtomatis(i); assert.ok(!o.penuh); assert.equal(o.ramai, l[i].ramai); assert.ok(o.tajam <= 1.5 && o.tajam >= 1); }
+  assert.equal(OTOMATIS, isiOtomatis(0)); assert.equal(OTOMATIS.lensa, 0);      // laptop yang lemah pun langsung lancar
 });
 test('pilihan lama tetap terbaca, dan yang tidak dikenal menjadi otomatis', () => {
   assert.equal(bacaMutu('ringan'), 'low'); assert.equal(bacaMutu('bagus'), 'high'); assert.equal(bacaMutu('ultra'), 'ultra'); assert.equal(bacaMutu('toString'), 'auto'); assert.equal(isiMutu('auto'), OTOMATIS);

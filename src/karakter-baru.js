@@ -4,6 +4,8 @@ import { Character } from '../vendor/character-3d/character.js';
 import { gantungBawaan, PUNYA_BAWAAN } from './bawaan.js';
 import { ambilGlb } from './loader.js';
 import { rinci } from './mutu.js';
+import { milikBersama } from './people.js';
+import { sela } from './sela.js';
 import { rincikanOrang } from './orang-nyata.js';
 
 // Karakter ringan dari repo character-3d (assets/ringan). Diunduh satu per satu sesudah gamenya bisa dimainkan;
@@ -45,14 +47,14 @@ const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong', 'suster-ngesot-klasik', '
  * @param folder 'karakter' untuk salinan ringan, 'karakter-halus' untuk Ultra, 'pemeran' untuk yang dilihat dari dekat di video
  */
 export async function muatKarakter(nama, pemain, folder = 'karakter') {
-  const gltf = await ambilGlb(`${folder}/${nama}.glb`);
+  const gltf = await ambilGlb(`${folder}/${nama}.glb`); await sela();
   const anak = gltf.animations.some((c) => c.userData?.peaceful);
   if (!PUNYA_TULANG_SENDIRI.includes(nama)) gltf.animations.push(...pemain.lend(gltf.scene).filter((c) => !gltf.animations.some((q) => q.name === c.name) && !(anak && KASAR.test(c.name))));
   if (LENGAN_RENGGANG[nama]) gltf.animations = gltf.animations.map((c) => renggang(c, gltf.scene, LENGAN_RENGGANG[nama]));
   gltf.animations = gltf.animations.map((c) => (c.name === 'RidePillion' ? putarTulang(c, gltf.scene, BONCENG) : c));
   if (!HEWAN.includes(nama) && nama !== 'kucing-oren') rincikanOrang(gltf.scene);
   if (PUNYA_BAWAAN.includes(nama)) gantungBawaan(gltf, gltf.animations.find((c) => /^Idle/.test(c.name)));
-  const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
+  await sela(); const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
 }
 
 /** Ibu, yang hampir selalu dilihat dari dekat: di laptop badan rincinya, di HP salinan yang lebih kecil. */
@@ -79,8 +81,8 @@ export function gantiTubuh(p, baru) {
   const lama = p.object, o = baru.object;
   for (const c of [...lama.children]) if (c.isMesh) o.add(c);      // bayangan bulat di kakinya
   o.position.copy(lama.position); o.rotation.y = lama.rotation.y; o.visible = lama.visible; lama.parent.add(o); lama.removeFromParent();
-  // bentuk dan bahan makePerson milik warga ini sendiri; gambarnya dibagi dengan pemain, jadi tidak dibuang
-  lama.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); for (const q of [m.material].flat()) q.dispose(); } });
+  // yang dibuang hanya bentuk dan bahan milik warga ini sendiri. Mata dan sepatunya dipakai bersama pemain: kalau ikut dibuang, kartu grafis harus menyiapkannya lagi dan permainan berhenti sebentar
+  lama.traverse((m) => { if (m.isMesh) for (const q of [m.geometry, m.material].flat()) if (!milikBersama.has(q)) q.dispose(); });
   Object.assign(p, baru, { bayang: undefined, halusnya: undefined });
 }
 

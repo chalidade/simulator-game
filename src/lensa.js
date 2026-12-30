@@ -132,12 +132,12 @@ export function buatLensa(renderer) {
 
   function atur(w, h) {
     if (kini.x === w && kini.y === h && penuhnya === alat.penuh) return; kini.set(w, h); penuhnya = alat.penuh; utama.samples = HP || w * h > 2.6e6 ? 2 : 4; utama.setSize(w, h); utama.depthTexture.image.width = w; utama.depthTexture.image.height = h;
-    const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin, sinar1, sinar2]) t.setSize(...s(alat.penuh && t !== sinar1 && t !== sinar2 ? 1 : 2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
+    const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin, sinar1, sinar2]) t.setSize(...s(alat.penuh && (t === ao1 || t === ao2) ? 1 : 2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
   }
   function ke(target, material, bersih = true) { layar.material = material; renderer.setRenderTarget(target); renderer.autoClear = bersih; renderer.render(panggung, kamera); renderer.autoClear = true; }
 
   const alat = {
-    tingkat: 2, penuh: false, target: utama,      // penuh: teduh celah dan pantulan setajam gambarnya, tidak setengahnya
+    tingkat: 2, penuh: false, target: utama,      // penuh: teduh celah setajam gambarnya, tidak setengahnya. Pantulan selalu setengahnya: hasilnya toh dihaluskan, dan sehabis hujan seluruh jalan memantul
     lompat() { adaLalu = false; },
     siap() { renderer.getDrawingBufferSize(ukuran); atur(ukuran.x, ukuran.y); },
     /** Benda untuk menyiapkan program efek tingkat ini sebelum dipakai: [yang digambar ke sasaran, yang digambar ke layar]. */
