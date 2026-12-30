@@ -27,7 +27,7 @@ function mutlak(p, b, q) { P.identity(); for (let o = b.parent; o && o !== p.obj
 function arah(p, tulang, anak, d) { const T = p.bones; A.copy(T[anak].position).normalize(); mutlak(p, T[tulang], Q.setFromUnitVectors(A, B.set(...d).normalize())); }
 /** Letakkan p di [x, lantai, z] dengan sikap di antara a dan b. Panggil sesudah p.update(). menoleh: putaran kepala ke kiri. */
 export function bersikap(p, a, b, k, [x, y, z], hadap, menoleh = 0) {
-  if (!p.bones) { p.bones = {}; p.object.traverse((o) => { if (o.isBone) p.bones[o.name] = o; }); } const T = p.bones, s = {}; for (const n in a) s[n] = campur(a[n], b[n], k);
+  if (!p.bones) { p.bones = {}; p.object.traverse((o) => { if (o.isBone) p.bones[o.name] ??= o; }); } const T = p.bones, s = {}; for (const n in a) s[n] = campur(a[n], b[n], k);
   p.object.position.set(x, y, z); p.object.rotation.set(0, hadap, 0); p.heading = hadap; p.object.updateMatrixWorld(true);
   RUAS.forEach((n, i) => { mutlak(p, T[n], n === 'Head' && menoleh ? new THREE.Quaternion().setFromAxisAngle(X, s.punggung[i]).multiply(new THREE.Quaternion().setFromAxisAngle(Y, menoleh)) : Q.setFromAxisAngle(X, s.punggung[i])); });
   for (const [n, e] of [['Left', 1], ['Right', -1]]) { arah(p, `${n}UpLeg`, `${n}Leg`, [s.paha[0] * e, s.paha[1], s.paha[2]]); arah(p, `${n}Leg`, `${n}Foot`, [s.betis[0] * e, s.betis[1], s.betis[2]]); const jongkok = max(0, min(1, -s.betis[2])); mutlak(p, T[`${n}Foot`], Q.setFromAxisAngle(X, jongkok * 1.35)); }
