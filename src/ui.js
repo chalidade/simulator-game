@@ -68,9 +68,9 @@ export function kabar(teks, nada) {
   setTimeout(() => p.remove(), 2600 + teks.length * 45); play.kabar();
 }
 
-/** Ucapan orang yang dibonceng, tanpa menghentikan permainan. */
+/** Ucapan orang di sekitar pemain, tanpa menghentikan permainan. suara: rekaman siapa yang dipakai, untuk orang tanpa nama. */
 let hilang;
-export function celetuk(id, teks) { const p = $('#celetuk'), b = el('b', '', ORANG[id].nama); b.style.color = ORANG[id].warna; p.replaceChildren(b, el('span', '', teks)); p.hidden = false; clearTimeout(hilang); hilang = setTimeout(() => { p.hidden = true; }, 2200 + teks.length * 55); if (!ucapkan(id, teks)) play.kata(); }
+export function celetuk(id, teks, suara = id) { const p = $('#celetuk'), b = el('b', '', ORANG[id].nama); b.style.color = ORANG[id].warna; p.replaceChildren(b, el('span', '', teks)); p.hidden = false; clearTimeout(hilang); hilang = setTimeout(() => { p.hidden = true; }, 2200 + teks.length * 55); if (!ucapkan(suara, teks)) play.kata(); }
 /** Kartu pesanan ojol yang menunggu jawaban. */
 export function tawaran(g) {
   const k = $('#pesanan'); k.hidden = !g; if (!g) return;

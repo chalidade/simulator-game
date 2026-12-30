@@ -15,7 +15,7 @@ import { HP, jangkau } from './perangkat.js';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { buatCahayaLangit, loadSky, softSpot } from './sky.js';
 import { Character } from '../vendor/character-3d/character.js';
-import { ATUR, DIALOG, rp, MOTOR_YANTO, ORANG, DI_BIS, pernahAntar, daftarPesanan, parkiran } from './data.js';
+import { ATUR, DIALOG, rp, MOTOR_YANTO, ORANG, pernahAntar, daftarPesanan, parkiran } from './data.js';
 import { Hari, VERSI } from './state.js';
 import { KURSI, Panjat, cariPijakan, menghalangi, teguran } from './panjat.js';
 import { BIS_TERMINAL, DATAR, LUBANG, TEGAK, TEMPAT, TEPI, lokasi, rute, tinggi } from './peta.js';
@@ -83,7 +83,7 @@ import { buatSiaga } from './siaga.js';
 import { FONT, aturPermukaan, board, jalan, pasangFoto } from './bahan.js';
 import { cuacaPada } from './cuaca.js';
 import { buatPartikel } from './partikel.js';
-import { aturVolume, diamkan, dodiDiLuar, ngomong, volumeSuara } from './suara.js';
+import { aturVolume, diamkan, dodiDiLuar, kerasSuara, lamaKalimat, ngomong, volumeSuara } from './suara.js';
 import { sesudahSiap, siapkanPasang } from './pasang.js';
 import { ketuk, kotak, kunciMendatar, layar, titik } from './layar.js';
 import { buatIrama } from './irama.js';
@@ -113,6 +113,8 @@ import { rantaiTerbuka } from './rantai.js';
 import { buatCegat } from './cegat.js';
 import { buatPentas } from './pentas.js';
 import { buatTumpangan } from './tumpangan.js';
+import { DI_BIS } from './omelan-data.js';
+import { buatOmelan, buatSeisi } from './omelan.js';
 import { buatLompat } from './adegan-lompat.js';
 import { PINDAH } from './hari-main.js';
 import { akanMelompat, hariTuju, mulaiLompat } from './lompat.js';
@@ -835,7 +837,7 @@ async function start(panas) {
     const teks = nasib(g); await tampilkanKartu(gambarKartu({ foto, takarir: teks, label: s.ending ? [`Ending: ${ENDING[s.ending].judul}`, '#a81d30'] : [`Hari ke-${s.hari}`, '#a81d30'], angka: [['Uang', rp(s.uang)], ['Utang', rp(g.totalUtang())], ['Nama baik', `${s.nama}`]] }), `disuruh-sabar-hari-${s.hari}`, teks);
   };
   // radio: di kendaraan bermesin, di bis, dan di dekat warung Bu Tini
-  const radio = buatRadio({ hari: () => g, ada: () => main && (naik ? !['becak', 'sepeda'].includes(motor.model.jenis) : !!bis && bis.jenis !== 'becak' || jarakKe(2.6, -3.3) < 4.5 && warga.tini.object.visible), pelan: () => bicara.aktif || jeda || !!kejar || misi.tegang }); const gantiRadio = () => { petunjuk.sudah('radio'); radio.ganti(); }; $('#radio').onclick = () => { gantiRadio(); $('#radio').blur(); };
+  const radio = buatRadio({ hari: () => g, ada: () => main && (naik ? !['becak', 'sepeda'].includes(motor.model.jenis) : !!bis && bis.jenis !== 'becak' || jarakKe(2.6, -3.3) < 4.5 && warga.tini.object.visible), pelan: () => bicara.aktif || jeda || !!kejar || misi.tegang, sela: () => kerasSuara() !== null }); const gantiRadio = () => { petunjuk.sudah('radio'); radio.ganti(); }; $('#radio').onclick = () => { gantiRadio(); $('#radio').blur(); };
   $('#unduh-koper').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(isiKoper(g), null, 1)], { type: 'application/json' })), a = Object.assign(document.createElement('a'), { href: url, download: 'koper-season-1.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); $('#a-nanti').textContent = 'Kopermu diunduh: koper-season-1.json. Simpan baik-baik, ini yang dibuka di Season 2.'; };
   $('#terima').onclick = () => jawab(true); $('#lewati').onclick = () => jawab(false);
   for (const b of document.querySelectorAll('[data-tutup]')) b.onclick = tutup;
@@ -970,14 +972,14 @@ async function start(panas) {
   /** Turun dari bis, angkot, atau becak saat itu juga, karena harinya habis atau pemain ditangkap. */
   function lepasBis() { tumpangan.lepas(); if (bis) bis.c.isi = false; bis = null; }
   const bisDekat = () => { if (naik || kejar || g.penuh() || korban || hero.state !== 'free' || g.jam() < ATUR.bis.buka || g.jam() >= ATUR.bis.tutup) return null; return ramai.kendaraan.find((c) => { if (!c.di || c.v > .3 || c.henti < 1) return false; const dx = hero.position.x - c.x, dz = hero.position.z - c.z, s = Math.sin(c.h), k = Math.cos(c.h); return Math.abs(dx * s + dz * k) < 7.5 && Math.abs(dx * k - dz * s) < 4.6; }); };
-  function naikBis(c, gelapan) { bis = { c, gelap: gelapan, dari: c.di, t: 6, n: Math.floor(Math.random() * DI_BIS.length) }; c.isi = true; c.henti = Math.min(c.henti, 1.5); hero.move(0, 0); keys.clear(); cam.yaw = c.h + Math.PI - .3; cam.now = 8; if (gelapan && g.bisGelap()) bis.ketahuan = true; }
+  function naikBis(c, gelapan) { bis = { c, gelap: gelapan, dari: c.di, seisi: buatSeisi(DI_BIS, { ucap: celetuk, lama: lamaKalimat, umum: () => ['kernet', `Depan ${lokasi(c.berikut.id).nama}! Yang turun siap-siap!`] }) }; c.isi = true; c.henti = Math.min(c.henti, 1.5); hero.move(0, 0); keys.clear(); cam.yaw = c.h + Math.PI - .3; cam.now = 8; if (gelapan && g.bisGelap()) bis.ketahuan = true; }
   function turunBis() { const c = bis.c, [x, z] = c.rute.halte.find(([id]) => id === c.di.id)[1]; bis = null; c.isi = false; hero.position.set(x, 0, z); tembok(hero.position, .3); hero.position.y = tinggi(hero.position.x, hero.position.z); hero.heading = c.h; cam.yaw = c.h + Math.PI; simpan(); }
   const pilihanBis = () => (bis.c.di && bis.c.di !== bis.dari && bis.c.henti > .3 ? { aksi: `Turun di ${lokasi(bis.c.di.id).nama}`, langsung: turunBis } : null);
   function jalanBis(dt, waktu) {
     if (bis.tumpangan) { hero.speed = 0; if (jari) cam.bebas = 2.2; return; } const c = bis.c; hero.position.set(c.x, 0, c.z); hero.heading = c.h; hero.speed = 0; if (!waktu) return; if (!c.di) bis.dari = null; if (jari) cam.bebas = 2.2;
     if (bis.ketahuan && c.di && !bis.dari) { ajak(DIALOG.ketahuanBis(g), 'kernet').then(turunBis); return; }
     if (g.jam() >= ATUR.bis.tutup + .3 && c.di && !bis.dari) { celetuk('kernet', 'Habis! Terakhir! Bisnya juga mau tidur!'); return turunBis(); }
-    if ((bis.t -= dt) < 0) { bis.t = 13; if (bis.ganti = !bis.ganti) celetuk(...DI_BIS[bis.n++ % DI_BIS.length]); else celetuk('kernet', `Depan ${lokasi(c.berikut.id).nama}! Yang turun siap-siap!`); }
+    bis.seisi.update(dt, { v: c.v, halte: !!c.di });
   }
   // ---- menabrak orang -----------------------------------------------------------------------------------
   let korban = null;       // korban: { f, saksi, jarak } selama masih terbaring di jalan
@@ -1144,24 +1146,25 @@ async function start(panas) {
     hero.heading = motor.h; hero.speed = 0; g.jalanMotor(Math.abs(motor.v) * dt); const roda = motor.model.jenis; mesin(!g.dikayuh() && g.tangki().bensin > 0 ? Math.abs(motor.v) : null);
     const o = g.s.ojek, p = g.pesananOjek();
     if (b > ATUR.jatuh.keras && bisaJatuh()) { tersenggol = null; return jatuhMotor(); }
-    if (b > 3.2 && jedaBentur <= 0) { jedaBentur = 2; play.bentur(); kejut = .5; g.lelah(2); if (motor === motorSewa && roda === 'mobil') g.penyok(); if (g.goyang() && p.siapa) celetuk(p.siapa, 'Mas! Itu tembok, bukan jalan!'); else if (tersenggol) kabar('Senggolan. Untung cuma spion yang kaget.', 'buruk'); }
-    if (Math.abs(motor.v) > 1.5 && jedaBentur <= 0) for (const [lx, lz, r] of LUBANG) if (Math.hypot(motor.x - lx, motor.z - lz) < r + .35) { if (Math.abs(motor.v) <= 5) { jedaBentur = .8; kejut = Math.max(kejut, .3); motor.sentak(.5); break; } jedaBentur = 1.6; play.bentur(); kejut = .9; motor.sentak(1.6); motor.v *= tingkatMahir(g.s, 'setir') > 3 ? .85 : .6; if (g.goyang() && p.siapa) celetuk(p.siapa, o.goyang > 1 ? 'Lubangnya dikoleksi, Mas?' : 'Aduh! Pinggang saya!'); else kabar('Kena lubang. Pelan-pelan di jalan jelek.', 'buruk'); break; }
+    if (b > 3.2 && jedaBentur <= 0) { jedaBentur = 2; play.bentur(); kejut = .5; g.lelah(2); if (motor === motorSewa && roda === 'mobil') g.penyok(); if (g.goyang() && p.siapa) omelan.guncang(p.siapa, 'tembok'); else if (tersenggol) kabar('Senggolan. Untung cuma spion yang kaget.', 'buruk'); }
+    if (Math.abs(motor.v) > 1.5 && jedaBentur <= 0) for (const [lx, lz, r] of LUBANG) if (Math.hypot(motor.x - lx, motor.z - lz) < r + .35) { if (Math.abs(motor.v) <= 5) { jedaBentur = .8; kejut = Math.max(kejut, .3); motor.sentak(.5); break; } jedaBentur = 1.6; play.bentur(); kejut = .9; motor.sentak(1.6); motor.v *= tingkatMahir(g.s, 'setir') > 3 ? .85 : .6; if (g.goyang() && p.siapa) omelan.guncang(p.siapa, 'lubang'); else kabar('Kena lubang. Pelan-pelan di jalan jelek.', 'buruk'); break; }
     tersenggol = null; jedaBentur -= dt;
     if (roda === 'becak' && waktu) { // becak dilarang lewat Jalan Raya; menyeberang boleh
       raya = Math.abs(motor.z - DATAR[2].p) < 5.2 && !TEGAK.some((t) => Math.abs(motor.x - t.p) < 5) ? raya + dt : Math.max(0, raya - dt); if (raya > 1.5 && !diingatkan) { diingatkan = true; kabar('Becak dilarang di Jalan Raya. Masuk jalan samping!', 'buruk'); } if (raya <= 0) diingatkan = false;
       if (raya > ATUR.becak.waktuRaya && !g.s.tanda.razia) { raya = 0; motor.v = 0; play.peluit(); g.razia(); kabar(`Kena razia. Denda Rp${ATUR.becak.razia} ribu.`, 'buruk'); }
     }
-    if (o?.tahap === 'antar' && p.cerita && waktu && Math.abs(motor.v) > 1) { cerita.t -= dt; if (cerita.t < 0 && cerita.n < p.cerita.length) { celetuk(p.siapa, p.cerita[cerita.n++]); warga[p.siapa].talk(3); cerita.t = 9; } }
+    if (o?.tahap === 'antar' && p.cerita && waktu && Math.abs(motor.v) > 1) { cerita.t -= dt; if (cerita.t < 0 && omelan.sepi && cerita.n < p.cerita.length) { const k = p.cerita[cerita.n++]; celetuk(p.siapa, k); omelan.cerita(p.siapa, k); warga[p.siapa].talk(3); cerita.t = 9; } }
     // mendekati tujuan: penumpangnya menunjuk tempat turun, dan yang masih ngebut diingatkan
     { const a = waktu && alamatOjek(), kunci = a && `${a.o.i ?? ''}${a.o.tahap}`; if (a && kunci !== mendekat.kunci) mendekat = { kunci, kata: false, rem: false }; if (a) { const j = jarakKe(...a.t.di);
-      if (a.o.tahap === 'antar' && p.siapa && j < 24 && !mendekat.kata) { mendekat.kata = true; celetuk(p.siapa, KIRI[g.s.menit % KIRI.length | 0]); warga[p.siapa].talk(2); } if (j < 14 && Math.abs(motor.v) > 6 && !mendekat.rem) { mendekat.rem = true; kabar('Pelan-pelan, berhenti di lingkaran'); } } }
+      if (a.o.tahap === 'antar' && p.siapa && j < 24 && !mendekat.kata) { mendekat.kata = true; omelan.omel(p.siapa, 'kiri', { paksa: true, jeda: 0 }); } if (j < 14 && Math.abs(motor.v) > 6 && !mendekat.rem) { mendekat.rem = true; kabar('Pelan-pelan, berhenti di lingkaran'); } } }
     // Jalan Raya dua arah: lajur kiri ke timur ada di sisi utara
     const salah = Math.abs(motor.z - DATAR[2].p) < 4.6 && Math.abs(Math.sin(motor.h)) > .8 && Math.abs(motor.v) > 3 && (Math.sin(motor.h) > 0) === (motor.z > DATAR[2].p + .8) && Math.abs(motor.z - DATAR[2].p) > .8;
     lawan = salah ? lawan + dt : Math.max(0, lawan - dt * .6);
+    if (waktu && o?.tahap === 'antar' && p.siapa) { const T = motor.model, M = T.roda2 ? ATUR[roda] : ATUR.setir[T.setir ?? roda], v = Math.abs(motor.v); omelan.update(dt, { kunci: `${g.s.hari}${o.jenis}${o.i}`, id: p.siapa, v, cepat: roda === 'becak' ? 0 : v / (M.maks * (T.cepat ?? 1)), telat: g.sisaOjek() < 0, lawan: salah, tujuan: mendekat.kata }); }
     if (salah && lawan > 1.6 && !peringatan) { peringatan = true; kabar('Lawan arus! Pindah ke lajur kiri.', 'buruk'); } if (!salah && lawan <= 0) peringatan = false;
     if (lawan > 6 && !g.s.tanda.tilang && g.jam() < 19) { lawan = 0; motor.v = 0; play.peluit(); g.tilang(); kabar(`Priiit! Lawan arus. Ditilang Rp${ATUR.tilang} ribu.`, 'buruk'); }
   }
-  const KIRI = ['Depan situ ya, Mas. Kiri.', 'Kiri, Mas. Yang ada lingkarannya.', 'Situ saja, Mas. Saya jalan sedikit tidak apa-apa. Sedikit.']; let mendekat = {};
+  const omelan = buatOmelan({ ucap: (id, k) => { celetuk(id, k); warga[id].talk(3); }, lama: lamaKalimat }); let mendekat = {};
   let malamKini = 0, basahLokal = 0, mendungLokal = 0, jedaBentur = 0, kejut = 0, peringatan = false, raya = 0, diingatkan = false;
 
   function kamera(dt) {
