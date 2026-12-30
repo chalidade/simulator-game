@@ -29,9 +29,11 @@ test('buronan tingkat empat, atau lima kalau fotonya tersebar karena mobil', () 
   const g = mulai(); g.s.buronPada = g.s.menit; g.lewat(1); assert.equal(g.tingkat(), 4); const h = mulai(); h.s.tanda.jualSewaan = true; h.s.buronPada = h.s.menit; h.lewat(1); assert.equal(h.tingkat(), 5);
 });
 
+// kejadian di jendela rumah butuh rumah yang sisinya menghadap Jalan Kenanga
+const RUMAH = [{ nama: 'rumah-kampung-tradisional', x: 51, z: 0, putar: 0, skala: [1, 1, 1] }];
 test('semua kejadian acak punya tempat, dan setiap pilihan bisa dijalani sampai habis', () => {
   for (const k of KEJADIAN_ACAK) {
-    assert.ok(titikKejadian(k, [0, 8], () => true, () => .3), k.id); assert.ok(ORANG[k.siapa ?? 'warga']);
+    assert.ok(titikKejadian(k, [0, 8], () => true, () => .3, RUMAH), k.id); assert.ok(ORANG[k.siapa ?? 'warga']);
     for (let i = 0; i < k.pilih.length; i++) { const g = mulai(); let usai = 0; const n = dialogKejadian(g, k, () => usai++), s = n.pilihan[i].aksi(); assert.ok(s.baris.every(([o, t]) => ORANG[o] && t)); s.selesai(); assert.equal(usai, 1); assert.equal(g.s.acak.hasil[k.id], i); }
   }
 });

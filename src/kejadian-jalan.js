@@ -1,4 +1,5 @@
-import { jendelaDapur, jendelaKosong, kunciGantung, trukPetugas } from './benda-kejadian.js';
+import { jendelaTerbakar } from './api-dapur.js';
+import { jendelaKosong, kunciGantung, trukPetugas } from './benda-kejadian.js';
 
 // Kejadian acak yang menguji pilihan: jalan warga atau jalan gelap. Bentuknya sama dengan KEJADIAN_ACAK di kejadian.js.
 // jalur: baik | gelap, dihitung di jalan.js. risiko: [peluang, { uang, nama, level }, kalimat], akibat buruk yang belum tentu datang.
@@ -21,7 +22,7 @@ export const KEJADIAN_JALAN = [
     { t: 'Kejar ibunya', jalur: 'baik', akibat: { menit: 10, lelah: 4, baik: 2 }, jawab: 'Ya ampun! Saya baca saldonya sampai lupa uangnya. (memegang tanganmu) Ini buat berobat, Mas.', sebut: 'Kamu mengembalikan uang ibu yang tertinggal di ATM. Dia menceritakannya ke semua orang.' },
     { t: 'Ambil, Rp200 ribu', jalur: 'gelap', akibat: { uang: 200, jejak: 2, risiko: [.4, { nama: -2, level: 3 }, 'Ternyata ada kamera di atas mesin ATM. Wajahmu terekam.'] }, siapa: 'layar', jawab: 'Uangnya kamu ambil. Ibu itu belum sadar uangnya tertinggal.', sebut: 'Ibu di ATM kehilangan uangnya, karena kamu yang mengambil.' }],
     lewat: 'Uangnya masuk lagi ke mesin ATM. Ibu itu harus mengurusnya ke bank.' },
-  { id: 'kompor', nama: 'Asap dari dapur', tempat: 'Jalan Kenanga', jam: [6, 21], orang: [[1, -.9, .3], [0, .9, 0]], bangun: jendelaDapur, buka: 'Asap keluar dari jendela dapur. Tiga orang sudah merekam. Belum ada yang membawa ember.', pilih: [
+  { id: 'kompor', nama: 'Asap dari dapur', tempat: 'Jalan Kenanga', jam: [6, 21], orang: [[1, -.9, .3], [0, .9, 0]], jendela: true, bangun: (a, p) => jendelaTerbakar(a.grup, p.jendela), padam: 0, buka: 'Asap keluar dari jendela dapur. Tiga orang sudah merekam. Belum ada yang membawa ember.', pilih: [
     { t: 'Masuk, tutup dengan karung basah', jalur: 'baik', akibat: { menit: 15, lelah: 15, baik: 2, uang: 30 }, jawab: 'Kompornya selamat! Ikan asinnya tidak. (membungkus sesuatu) Ini uang ikannya, ambil.', sebut: 'Kamu memadamkan api di dapur orang di Jalan Kenanga.' },
     { t: 'Ikut merekam, jual videonya', jalur: 'gelap', akibat: { menit: 10, uang: 40, nama: -1, jejak: 1 }, jawab: 'Itu dapur saya yang kebakar, Mas. (batuk) Kok malah direkam?', sebut: 'Kamu merekam kebakaran dapur orang dan menjual videonya. Yang punya dapur tahu.' }] },
   { id: 'kunci_motor', nama: 'Kunci tertinggal', tempat: 'Jalan Melati', jam: [7, 20], orang: [], benda: 'motor', bangun: kunciGantung, siapa: 'layar', buka: 'Motor di pinggir jalan, kuncinya masih tergantung. Gantungannya bertuliskan “jangan lupa”.', pilih: [
