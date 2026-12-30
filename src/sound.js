@@ -43,6 +43,11 @@ export const play = {
   klakson: () => { tone(440, 0, .22, .12, 'square'); tone(554, 0, .22, .1, 'square'); },
   bentur: () => { hit(180, 1.6, .16); hit(900, .5, .08); },
   gergaji: () => { for (let i = 0; i < 3; i++) setTimeout(() => hit(i % 2 ? 2900 : 2300, 1.6, .035), i * 150); },
+  tiang: () => { tone(1180, 0, .5, .2, 'triangle', 1120); tone(2710, 0, .28, .1, 'sine', 2640); hit(3200, .7, .03); },
+  ledak: () => { hit(90, 3.2, .9); hit(420, 1.8, .5); tone(70, 0, .8, .5, 'sine', 30); },
+  sirene: () => { for (let i = 0; i < 4; i++) { tone(620, i * .9, .45, .05, 'triangle', 1050); tone(1050, i * .9 + .45, .45, .05, 'triangle', 620); } },
+  retak: () => hit(1600 + Math.random() * 2600, .5 + Math.random() * .5, .018 + Math.random() * .03),
+  siram: () => hit(2400, .8, .4),
   pukul: () => { hit(150, 1.4, .09); hit(700, .6, .04); },
   peluit: () => { tone(2300, 0, .3, .1, 'square', 2500); tone(2300, .36, .5, .1, 'square', 2500); },
   degup: () => { tone(62, 0, .1, .3, 'sine'); tone(54, .14, .12, .24, 'sine'); },
@@ -80,6 +85,12 @@ export function alunan(n, keras = 1) {
 }
 export const jangkrik = () => { for (let i = 0; i < 4; i++) tone(4200, i * .055, .035, .012, 'sine'); };
 export const tepukTangan = () => hit(1300 + Math.random() * 1500, .35, .05);
+let bara;
+/** Gemuruh api, 0 sampai 1. Bunyi retaknya `play.retak`. */
+export function gemuruh(n) {
+  if (!ctx) return; if (!bara) { if (!n) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; s.connect(f).connect(g).connect(out); s.start(); bara = g; }
+  bara.gain.setTargetAtTime(n * 1.5, ctx.currentTime, .3);
+}
 let keran;
 /** Suara air keran, atau hujan: 0 sampai 1. */
 export function air(n) {

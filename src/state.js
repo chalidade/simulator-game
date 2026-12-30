@@ -1,5 +1,6 @@
 import { MAHIR, PENGARUH, awalMahir, tingkatMahir } from './mahir.js';
 import { awalMisi } from './misi-data.js';
+import { siapMenolong } from './kebakaran-data.js';
 import { kreditMalam, lapakMalam } from './usaha-besar.js';
 import { armadaMalam, bagiModal, catatOrder, kaliJeda, kaliTarif, karierAwal, langgananBerikut, pesananLangganan, pindahKarier } from './jenjang.js';
 import { tokoMalam } from './toko-sendiri.js';
@@ -571,6 +572,7 @@ export class Hari extends EventTarget {
     if (s.lirik.n >= 3) return `Hansip mencarimu. Minta maaf lewat Pak RT, ${rp(ATUR.dicari.maaf)}, supaya warga berhenti curiga`;
     if (s.tabrak.tunda) return 'Ada orang tertabrak. Berhenti dan tolong dia, atau pergi';
     if (s.jualan && !s.motor.ada && !s.sewaan) return `Jualan: sisa ${s.jualan.sisa}. Dekati orang lewat dan tawarkan, atau kembalikan sisanya ke pasar`;
+    if (siapMenolong(this)) return 'Ada kebakaran di gang! Cepat ke sana, warga butuh bantuan';
     if (s.motor.ada || s.sewaan || kerjaMilik(s)) {
       const k = this.kerja(), becak = k === 'becak', isi = this.wadahKerja().bensin, p = this.pesananOjek(), o = s.ojek;
       if (o && o.tahap !== 'tawar') {

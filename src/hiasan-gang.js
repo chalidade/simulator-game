@@ -69,5 +69,5 @@ export function hiasGang(scene, dari, { doors, pot }) {
 
   b.material('gelas').roughness = .25; b.material('kemasan').side = THREE.DoubleSide; b.finish(grup, null);
   for (const o of [...grup.children[0].children]) if (o.name === 'bayangan' || o.castShadow) { if (o.name === 'bayangan') o.removeFromParent(); else o.castShadow = false; } else o.userData.jarak = TAMPAK;
-  scene.add(grup); return { rimbun, pohon: POHON };
+  grup.name = 'hiasan-gang'; scene.add(grup); return { rimbun, pohon: POHON };
 }

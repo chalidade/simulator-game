@@ -61,13 +61,15 @@ export async function muatTanaman(scene, letak, hemat) {
   const dua = (n, di) => { const g = GANTI[n]; tanam(n, di, [0, g], true); tanam(`${n}_jauh`, di, [g, 1e9], false); };
   for (const p of letak.mangga) dua('pohon-mangga', p); for (const p of letak.ketapang) dua('ketapang-kencana', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
   // pot digabung menurut bahannya tiap petak 40 meter: puluhan pot cukup digambar belasan kali. Gang Sempit utuh di satu petak
-  const petakPot = new Map(); for (const p of letak.rimbun ?? []) { const k = `${Math.floor((p[1] + 20) / 40)},${Math.floor((p[3] + 38) / 40)}`; if (!petakPot.has(k)) petakPot.set(k, []); petakPot.get(k).push(p); }
+  const petakPot = new Map(), potnya = []; for (const p of letak.rimbun ?? []) { const k = `${Math.floor((p[1] + 20) / 40)},${Math.floor((p[3] + 38) / 40)}`; if (!petakPot.has(k)) petakPot.set(k, []); petakPot.get(k).push(p); }
   for (const isinya of petakPot.values()) { const per = new Map(), putih = new THREE.Color('#ffffff');
     for (const [n, x, y, z, putar, s] of isinya) { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, s, s)); for (const b of isi[n]) { if (n === 'sirih-gading' && tiangGantung(b)) continue; if (!per.has(b.material)) per.set(b.material, []); per.get(b.material).push(letakkan({ geometry: b.geometry, matrixWorld: b.matrix }, T, putih)); } }
-    const l = [...per].map(([m, g]) => { const o = new THREE.Mesh(mergeGeometries(g), m); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) { const bayang = HP ? [] : pembuatBayangan(l); for (const m of bayang) m.userData.jarak = [0, 40]; akar.add(...l, ...bayang); } }
+    const l = [...per].map(([m, g]) => { const o = new THREE.Mesh(mergeGeometries(g), m); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) { const bayang = HP ? [] : pembuatBayangan(l); for (const m of bayang) m.userData.jarak = [0, 40]; akar.add(...l, ...bayang); potnya.push(...l, ...bayang); } }
   const terdaftar = new Set(), pajang = (lama) => { gabung(); akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); hemat.tambah(o); } }); for (const o of lama) o.visible = false; };
   scene.add(akar); akar.updateMatrixWorld(true); pajang(letak.lama);
   return {
+    /** Pot yang sudah digabung, untuk rumah yang terbakar (api.js). */
+    pot: potnya,
     /** Pohon pisang dan perabot kecil. Diunduh sesudah game bisa dimainkan. */
     async susul() {
       const n = ['pohon-pisang', 'pohon-pisang_jauh', ...new Set([...letak.benda.map(([q]) => q), ...Object.values(GANTI_PERABOT).flatMap((g) => g[0])])]; for (const q of n) isi[q] = await ambil(q);

@@ -2,6 +2,7 @@ import { ATUR, DIALOG, rp } from './data.js';
 import { ceritaHari } from './babak.js';
 import { tujuanCerita } from './cerita.js';
 import { harusMasuk } from './kantor.js';
+import { API, kebakaranNanti, terbangun } from './kebakaran-data.js';
 
 /** Yang hilang kalau sisa hari ini dilewati, dari yang paling penting. */
 export function yangHilang(g) {
@@ -26,4 +27,4 @@ export const tidurAwal = (g) => ({ t: 'Tidur sekarang, lewati hari ini', kunci: 
       { t: 'Tetap tidur', aksi: () => lewati(g) }],
   };
 } });
-function lewati(g) { const s = g.s; s.tanda.bolos = true; g.lewat(ATUR.jamMalam * 60 - s.menit); return DIALOG.telepon(g); }
+function lewati(g) { const s = g.s; if (kebakaranNanti(g)) { g.lewat(API.jam[0] * 60 + 1 - s.menit); return terbangun(g, () => DIALOG.telepon(g)); } s.tanda.bolos = true; g.lewat(ATUR.jamMalam * 60 - s.menit); return DIALOG.telepon(g); }

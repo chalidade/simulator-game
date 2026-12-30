@@ -4,6 +4,7 @@ import { malamGantung, pagiGantung } from './gantung.js';
 import { pagiJejak, tanyaTeori, titikJejak } from './bapak.js';
 import { titikKenalan } from './giring.js';
 import { titikBos } from './jalan.js';
+import { kebakaranTerbuka, terbangun } from './kebakaran-data.js';
 import { ingatNasib } from './nasib-warga.js';
 import { hariMainBerikut } from './hari-main.js';
 import { ATUR, ORANG, rp } from './data.js';
@@ -145,6 +146,7 @@ const MALAM_LAIN = ['Kamu menghitung sisa uangmu, lalu tidur.', 'Di kamar sebela
 const penutupMalam = (g) => { const l = malamGantung(g); return { baris: l.length ? l : [['layar', MALAM_LAIN[g.s.hari % MALAM_LAIN.length]]], selesai: () => g.tamat() }; };
 /** Percakapan sebelum tidur, hari ke-2 dan seterusnya. */
 export function malam(g) {
+  if (kebakaranTerbuka(g)) return terbangun(g, () => malam(g));
   const s = g.s, c = s.cerita, selesai = () => g.tamat(); const babak = malamBabak(g) ?? (s.hari < HARI_TERAKHIR && giliranIbu(g) ? malamIbu(g) : null); if (babak) return s.hari === HARI_TERAKHIR ? babak : sambung(g, babak, () => penutupMalam(g));
   if (s.hari !== 7) return penutupMalam(g);
   const jujur = s.ibu === 'jujur', tutup = [['ibu', '(batuk lama sekali) Enggak apa-apa, Nak. Cuma kena debu.'], ['layar', 'Telepon ditutup. Kamu khawatir. Batuk Ibu lebih lama dari minggu lalu.'], ['layar', 'Di seberang gang ada spanduk baru dari Senyum Rakyat. Tulisannya: “Segera dibangun di sini: apartemen impian Anda.”'], ['layar', 'Kalau apartemen itu jadi dibangun, gang ini bisa digusur.'], ...malamGantung(g)];

@@ -28,7 +28,7 @@ export const titikKenalan = (g) => { const s = g.s, j = g.jam(); return s.hari =
 
 const AJAK = {
   bukan: 'Ada keributan di depan pasar. Datangi tanda ★', copet: 'Pencopetnya memakai jaket hijau bertudung. Dekati dia pelan-pelan, di tanda ★',
-  dodi: 'Dodi dibawa penagih utang. Tanya Bu Tini ke mana mereka membawanya', markas: 'Rani menunggu di depan ruko. Dia tahu jalan masuk ke kantor penagih utang di lantai 3', balap: 'Mas Yanto butuh bantuanmu di pangkalan ojol. Temui dia',
+  dodi: 'Dodi dibawa penagih utang. Tanya Bu Tini ke mana mereka membawanya', markas: 'Rani menunggu di depan ruko. Dia tahu jalan masuk ke kantor penagih utang di lantai 3', kebakaran: 'Ada kebakaran di gang! Cepat ke sana, warga butuh bantuan', balap: 'Mas Yanto butuh bantuanmu di pangkalan ojol. Temui dia',
 };
 /** Misi yang bisa dikerjakan sekarang, dan tidak sedang kalah penting dari sewa malam ini: { nama, di, teks } atau null. */
 export function ajakMisi(g) {
