@@ -10,7 +10,7 @@ export const LAGU = {
 };
 export const STASIUN = [null, { id: 'senggol', nama: 'Senggol FM' }, { id: 'kabar', nama: 'Kabar Kapuk' }, { id: 'senyum', nama: 'Radio Senyum' }, { id: 'kenangan', nama: 'Radio Kenangan' }];      // nomornya ikut tersimpan, jadi yang baru ditaruh di belakang
 /** Nama yang tampil waktu dua orang berbicara di radio. Selain mereka disebut menurut `tamu` di siarannya. */
-export const PENYIAR = { jali: 'Bang Jali', ratna: 'Ratna', senyum: 'Radio Senyum', wiryo: 'Mbah Wiryo' };
+export const PENYIAR = { jali: 'Bang Jali', ratna: 'Ratna', senyum: 'Penyiar', wiryo: 'Mbah Wiryo' };
 export const SIARAN = [
   { id: 'sg-buka-1', stasiun: 'senggol', jenis: 'pembuka', penyiar: 'jali', teks: 'Senggol FM! Radio yang kalau dipencet, goyang. Sama Bang Jali di sini, menemani yang lagi macet, yang lagi nunggu, dan yang lagi pura-pura kerja.' },
   { id: 'sg-buka-2', stasiun: 'senggol', jenis: 'pembuka', penyiar: 'jali', kapan: 'pagi', teks: 'Selamat pagi, warga Kapuk! Matahari sudah naik. Harga juga. Mari kita goyang dua-duanya.' },
@@ -108,7 +108,7 @@ export const SIARAN = [
   { id: 'ik-sabun', stasiun: 'semua', jenis: 'iklan', penyiar: 'senyum', teks: 'Sabun Kinclong Tipis. Noda hilang, baju ikut tipis. Cocok untuk cuaca panas.' },
   { id: 'ik-kursus', stasiun: 'semua', jenis: 'iklan', penyiar: 'senyum', teks: 'Kursus Pasti Bisa. Bahasa Inggris, komputer, dan percaya diri. Kalau tidak bisa, ikut lagi. Pasti bisa ikut lagi.' },
   { id: 'ik-toko', stasiun: 'semua', jenis: 'iklan', penyiar: 'jali', teks: 'Toko Serba Hampir! Hampir lengkap, hampir murah. Datang sekarang, hampir ada diskon!' },
-  { id: 'ik-bis', stasiun: 'semua', jenis: 'iklan', baris: [['naik-l1', 'Pak, busnya berangkat jam berapa?'], ['jali', 'Berangkat, Pak!'], ['naik-l1', 'Iya, jam berapa?'], ['jali', 'P O Sampai Juga. Jamnya tidak kami janjikan.']] },
+  { id: 'ik-bis', stasiun: 'semua', jenis: 'iklan', baris: [['naik-l1', 'Pak, busnya berangkat jam berapa?'], ['jali', 'Berangkat, Pak!'], ['naik-l1', 'Iya, jam berapa?'], ['jali', 'PO Sampai Juga. Jamnya tidak kami janjikan.']] },
 ];
 
 /** Baris yang diucapkan di satu siaran: [suara, kalimat][] */
