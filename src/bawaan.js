@@ -13,7 +13,7 @@ export class TulangTas extends Bone {
     const t = this.tas, tangan = this.parent; if (!t || !tangan) return super.updateMatrixWorld(paksa); let akar = tangan; while (akar.isBone && akar.parent) akar = akar.parent;
     akar.matrixWorld.decompose(P, Q, S); const bawah = t.bawah * S.y;
     if (this.taruh) G.set(t.sisi * .36, 0, .1).multiply(S).applyQuaternion(Q).add(P).y += bawah; else { G.copy(t.pegang).applyMatrix4(tangan.matrixWorld); G.y = Math.max(G.y, P.y + bawah); }
-    if (this.taruh && t.kecil) S.multiplyScalar(.001);      // kantong plastiknya masuk ke tas yang besar
+    if (this.taruh === 'simpan' || this.taruh && t.kecil) S.multiplyScalar(.001);      // kantong plastiknya masuk ke tas yang besar
     M.compose(G, A.copy(Q).multiply(t.putar), S); this.matrix.copy(tangan.matrixWorld).invert().multiply(M); this.matrix.decompose(this.position, this.quaternion, this.scale); super.updateMatrixWorld(true);
   }
 }
@@ -37,5 +37,5 @@ export function gantungBawaan(gltf, diam) {
   const dua = sk.bones.filter((b) => b.tas); if (dua.length > 1) dua[0].tas.kecil = true;
   sk.boneMatrices = null; sk.init(); akar.updateMatrixWorld(true);
 }
-/** Kedua tangan orang ini sedang dipakai, jadi bawaannya diletakkan di lantai. */
+/** Kedua tangan orang ini sedang dipakai, jadi bawaannya diletakkan di lantai. ya: 'simpan' untuk menyembunyikannya, misalnya di rumahnya sendiri. */
 export function taruhBawaan(p, ya) { p.tasnya ??= (() => { const l = []; p.object.traverse((o) => { if (o.isBone && o.tas) l.push(o); }); return l; })(); for (const t of p.tasnya) t.taruh = ya; }

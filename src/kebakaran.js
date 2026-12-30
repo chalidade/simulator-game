@@ -3,11 +3,11 @@ import { ADEGAN, API, TERIAK, TOLONG, bekasKebakaran, catatKebakaran, daftarTolo
 import { BARANG, buatApi, buatBekas } from './api.js';
 import { FONT, board } from './bahan.js';
 import { ambilGlb } from './loader.js';
+import { bahanDinas } from './dinas.js';
 import { condongkan, genggam, pose, raih } from './people.js';
 import { mulaiBatuk, rasakan, tatap } from './peran.js';
 import { HP } from './perangkat.js';
 import { diGang } from './peta.js';
-import { bahanBersama } from './props.js';
 import { gemuruh } from './sound.js';
 
 const { hypot, atan2, sin, cos, min, max, floor, PI } = Math, jepit = (x, a, b) => min(b, max(a, x)), { lerp } = THREE.MathUtils, halus = (x) => x * x * (3 - 2 * x);
@@ -83,8 +83,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
   /** Mobil pemadam, melintang di mulut gang dengan depan ke +x. Pintu gulung lemari alatnya terbuka, dan selang keluar dari panel pompanya. */
   function muatTruk() {
     return trukJadi ??= ambilGlb('mobil/mobil-damkar.glb').then(({ scene: g }) => {
-      bahanBersama(g); g.tanda = [];
-      g.traverse((o) => { if (/^Rolling/.test(o.name)) o.scale.y = .06; if (!o.isMesh) return; const m = o.material; if (/^Strobe/.test(m.name)) { o.material = new THREE.MeshBasicMaterial({ color: m.name === 'StrobeBiru' ? '#3f86ff' : '#ff3626' }); o.castShadow = false; g.tanda.push(o.material); } else if (/^stiker-/.test(m.name)) Object.assign(m, { roughness: .5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
+      g.tanda = bahanDinas(g); g.traverse((o) => { if (/^Rolling/.test(o.name)) o.scale.y = .06; });
       g.terang = g.tanda.map((m) => m.color.clone()); const S = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
       const jalur = new THREE.CatmullRomCurve3([[.12, 1.0, 4.74], [.1, .8, 4.42], [-.25, .05, 4.05], [-.7, .04, 3.1], [.2, .04, .6], [-.5, .04, -2.6], [.25, .04, -5.2], [-.15, .3, -7.0], [.02, 1.02, -7.55]].map((v) => new THREE.Vector3(...v))); g.selang = new THREE.Mesh(new THREE.TubeGeometry(jalur, 90, .038, 10), new THREE.MeshStandardMaterial({ color: '#d9c48a', roughness: .85 })); g.selang.castShadow = true; g.selang.visible = false; scene.add(g.selang);
       g.panjang = S.z; g.position.set(.1, -.12, 5.75); g.rotation.y = PI / 2; g.visible = false; scene.add(g); hangatkan([g, g.selang]).catch(() => {}); return truk = g;

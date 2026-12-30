@@ -12,6 +12,7 @@ export const MODEL = {
   'motor-matic': { ...RODA2, klip: 'RideScooter' }, 'motor-trail': { ...RODA2, klip: 'RideTrail' },
   // menyusul sesudah game bisa dimainkan; sebelum itu digambar sebagai motor-matic. kursi: pakai kursi motornya sendiri
   'motor-matic-ramping': { ...RODA2, klip: 'RideScooter', kursi: true }, ...Object.fromEntries(['bebek-standar', 'bebek-pedagang', 'bebek-harian', 'anti-banjir', 'ojek-paket'].map((n) => [`motor-${n}`, { ...RODA2, klip: 'RideTrail', kursi: true }])),
+  'motor-patroli': { ...RODA2, klip: 'RideTrail', kursi: true },      // hanya dipakai polisi yang mengejar
   // yang bisa dibeli, dimuat dari folder dijual/ (lihat milik.js). cepat: pengali laju tertinggi
   'motor-sport': { ...RODA2, klip: 'RideTrail', kursi: true, cepat: 1.2 },
   ...Object.fromEntries([['jengki', 1], ['lipat', .92], ['gunung', 1.08], ['balap', 1.3]].map(([n, cepat]) => [`sepeda-${n}`, { ...RODA2, jenis: 'sepeda', klip: 'Pedal', kursi: true, titik: [.5, -.45], r: .28, panjang: 1.7, cepat, condong: n === 'gunung' ? .16 : 0 }])),      // condong: tambahan membungkuk supaya tangannya sampai ke setang
