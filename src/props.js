@@ -159,9 +159,37 @@ export function placeDua(parent, dekat, jauh, at, warna = null) {
 }
 
 const WARNA = new THREE.Color();
+// Kendaraan di jalan digambar beramai-ramai per bahan. Empat bahan tanpa gambar disatukan lagi jadi satu, jadi satu model cukup sekali gambar, bukan empat kali.
+// Tiap titik membawa kelogaman, kekasaran, dan jenisnya: 0 biasa, 1 licin (bisa menyala), 2 cat. Kuat lampunya dititipkan di instanceColor.r, lihat titipLampu.
+const JENIS_POLOS = { logam: 0, kasar: 0, licin: 1, cat: 2 }, KUAT = [0, 1, 1.4, REM];
+const SATU = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 1 }), { name: 'badan' });
+sisip(SATU, 'badan-kendaraan', (s) => {
+  s.uniforms.lampuJalan = lampuJalan;
+  s.vertexShader = 'attribute vec3 sifat;varying vec3 vSifat;varying float vNyala;varying float vRem;varying vec3 vBadan;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBadan = position; vSifat = sifat;').replace('#include <color_vertex>', `vNyala = 0.; vRem = 0.; vColor = vec4(color.rgb, 1.);
+    #ifdef USE_INSTANCING_COLOR
+      { float kode = floor(instanceColor.r * .5 + 1e-3), kuat = kode < .5 ? ${KUAT[0].toFixed(1)} : kode < 1.5 ? ${KUAT[1].toFixed(1)} : kode < 2.5 ? ${KUAT[2].toFixed(1)} : ${KUAT[3].toFixed(1)};
+        if (sifat.z > 1.5) vColor.rgb *= vec3(instanceColor.r - kode * 2., instanceColor.gb);
+        else if (sifat.z > .5) { vNyala = 1. - color.a; float merah = step(max(color.g, color.b) * 5., color.r); vRem = vNyala * merah * step(3., kuat); vNyala *= min(kuat, 1.4) * mix(1., .4, merah); } }
+    #endif`);
+  s.fragmentShader = 'varying vec3 vSifat;varying float vNyala;varying float vRem;varying vec3 vBadan;uniform float lampuJalan;\n' + s.fragmentShader
+    .replace('#include <color_fragment>', '#include <color_fragment>\nfloat debu = vSifat.z > 1.5 ? smoothstep(.75, .2, vBadan.y + sin(vBadan.z * 7.) * sin(vBadan.z * 17. + 1.) * .05) * .5 : 0.; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .18, .15), debu);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(vSifat.y, .75, debu);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vSifat.x;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vNyala * lampuJalan + vec3(3.6, .16, .07) * vRem * (.7 + .3 * lampuJalan);');
+});
+/** Warna cat dan kuat lampu dalam satu warna. */
+export const titipLampu = (c, cat, rem) => { c.copy(cat); c.r = Math.min(1, c.r) + 2 * (rem > 3 ? 3 : rem > 1.2 ? 2 : rem > 0 ? 1 : 0); return c; };
+/** Bagian-bagian kendaraan dengan yang polos sudah jadi satu. Bagian aslinya tidak diubah. */
+export function satukanPolos(bagian) {
+  const nama = ({ material: m }) => Object.keys(JENIS_POLOS).find((k) => POLOS[k] === m), l = bagian.filter(nama); if (l.length < 2) return bagian;
+  const g = mergeGeometries(l.map((b) => {
+    const { geometry: a } = b, n = a.attributes.position.count, q = new THREE.BufferGeometry(), P = POLOS[nama(b)], sifat = new Float32Array(n * 3), warna = new Float32Array(n * 4).fill(1), c = a.attributes.color;
+    for (let i = 0; i < n; i++) { sifat[i * 3] = P.metalness; sifat[i * 3 + 1] = P.roughness; sifat[i * 3 + 2] = JENIS_POLOS[nama(b)]; if (c) { warna[i * 4] = c.getX(i); warna[i * 4 + 1] = c.getY(i); warna[i * 4 + 2] = c.getZ(i); if (c.itemSize > 3) warna[i * 4 + 3] = c.getW(i); } }
+    q.setAttribute('position', a.attributes.position); q.setAttribute('normal', a.attributes.normal); q.setAttribute('color', new THREE.BufferAttribute(warna, 4)); q.setAttribute('sifat', new THREE.BufferAttribute(sifat, 3)); q.setIndex(a.index ?? [...Array(n).keys()]); return q;
+  })); g.name = l[0].geometry.name; return [{ geometry: g, material: SATU }, ...bagian.filter((b) => !l.includes(b))];
+}
 export const bisaDicat = (material) => material === POLOS.cat;
-/** Bahan yang isinya berbeda tiap kendaraan: 'cat', 'lampu', 'pelat', atau undefined. */
-export const isian = (material) => ({ cat: 'cat', licin: 'lampu', pelat: 'pelat' })[Object.keys(POLOS).find((k) => POLOS[k] === material)];
+/** Bahan yang isinya berbeda tiap kendaraan: 'badan' (cat dan lampu sekaligus), 'cat', 'lampu', 'pelat', atau undefined. */
+export const isian = (material) => (material === SATU ? 'badan' : ({ cat: 'cat', licin: 'lampu', pelat: 'pelat' })[Object.keys(POLOS).find((k) => POLOS[k] === material)]);
 /** Kendaraan yang rodanya berputar dan setangnya berbelok. */
 export function rakit(props, name, warna) {
   const g = props.rakitan[name].clone(true), cat = POLOS.cat.clone(), licin = POLOS.licin.clone(), nyala = { value: 0 }; cat.color.set(warna); lampui(licin, nyala); g.traverse((o) => { if (o.isMesh && bisaDicat(o.material)) o.material = cat; else if (o.isMesh && o.material === POLOS.licin) o.material = licin; }); return { g, cat, licin, nyala };

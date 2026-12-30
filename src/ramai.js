@@ -5,7 +5,7 @@ import { HP, jangkau } from './perangkat.js';
 import { kulit as kulitnya } from './kulit.js';
 import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { CAT_JALAN, CAT_MOTOR as CAT_MOTOR_JALAN, MOBIL_PARKIR, PARKIRAN } from './data.js';
-import { PELAT, bisaDicat, isian } from './props.js';
+import { PELAT, bisaDicat, isian, satukanPolos, titipLampu } from './props.js';
 import { MODEL } from './motor.js';
 import { REM } from './props.js';
 import { teras } from './gedung-data.js';
@@ -86,15 +86,15 @@ export function bekukan(orang) {
 
 /** Banyak salinan satu benda, diisi ulang tiap gambar dengan yang kelihatan saja. */
 class Kawanan {
-  constructor(scene, bagian, maks) { this.m = bagian.map(({ geometry, material }) => { const m = new THREE.InstancedMesh(geometry, material, maks); m.frustumCulled = false; m.castShadow = !material.transparent; m.receiveShadow = true; m.visible = false; scene.add(m); m.isian = material.userData.atasan || geometry.attributes.bagian ? 'cat' : isian(material); if (m.isian) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(maks * 3).fill(1), 3); m.onBeforeShadow = () => { m.count = this.bayang; }; m.onAfterShadow = () => { m.count = this.banyak; }; return m; }); this.gabungkan(scene, bagian, maks); this.n = this.d = 0; this.maks = maks; }
+  constructor(scene, asli, maks) { const bagian = satukanPolos(asli); this.m = bagian.map(({ geometry, material }) => { const m = new THREE.InstancedMesh(geometry, material, maks); m.frustumCulled = false; m.castShadow = !material.transparent; m.receiveShadow = true; m.visible = false; scene.add(m); m.isian = material.userData.atasan || geometry.attributes.bagian ? 'cat' : isian(material); if (m.isian) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(maks * 3).fill(1), 3); m.onBeforeShadow = () => { m.count = this.bayang; }; m.onAfterShadow = () => { m.count = this.banyak; }; return m; }); this.gabungkan(scene, asli, maks); this.n = this.d = 0; this.maks = maks; }
   /** Benda dari banyak bahan membuat bayangan lewat satu bentuk gabungan, yang letaknya sama dengan bagian pertamanya. */
   gabungkan(scene, bagian, maks) {
-    const l = bagian.map((b, i) => [b, this.m[i]]).filter(([b]) => bisaDigabung(b.material)); this.b = []; if (l.length < 2) return; for (const [, m] of l) m.castShadow = false;
-    this.b = pembuatBayangan(l.map(([b]) => b), maks); for (const m of this.b) { m.instanceMatrix = this.m[0].instanceMatrix; m.frustumCulled = false; m.visible = false; scene.add(m); }
+    const l = bagian.filter((b) => bisaDigabung(b.material)); this.b = []; if (l.length < 2) return; for (const m of this.m) if (bisaDigabung(m.material)) m.castShadow = false;
+    this.b = pembuatBayangan(l, maks); for (const m of this.b) { m.instanceMatrix = this.m[0].instanceMatrix; m.frustumCulled = false; m.visible = false; scene.add(m); }
   }
   /** Yang dekat ditaruh di depan antrean, karena hanya itu yang membuat bayangan. */
   /** warna: catnya; rem: nyala lampunya; pelat: nomor pelatnya. */
-  isi(matriks, dekat, warna, rem = 1, pelat = 0) { if (this.n >= this.maks) return; for (const m of this.m) { const cat = m.isian === 'cat' ? warna ?? WARNA_BAJU[0] : m.isian === 'lampu' ? NYALA.setRGB(rem, 0, 0) : m.isian === 'pelat' ? NYALA.setRGB(pelat / PELAT, 0, 0) : null; if (dekat && this.d < this.n) { m.getMatrixAt(this.d, TUKAR); m.setMatrixAt(this.n, TUKAR); if (cat) { m.getColorAt(this.d, CAT); m.setColorAt(this.n, CAT); } } m.setMatrixAt(dekat ? this.d : this.n, matriks); if (cat) m.setColorAt(dekat ? this.d : this.n, cat); } this.n++; if (dekat) this.d++; }
+  isi(matriks, dekat, warna, rem = 1, pelat = 0) { if (this.n >= this.maks) return; for (const m of this.m) { const cat = m.isian === 'badan' ? titipLampu(NYALA, warna ?? WARNA_BAJU[0], rem) : m.isian === 'cat' ? warna ?? WARNA_BAJU[0] : m.isian === 'lampu' ? NYALA.setRGB(rem, 0, 0) : m.isian === 'pelat' ? NYALA.setRGB(pelat / PELAT, 0, 0) : null; if (dekat && this.d < this.n) { m.getMatrixAt(this.d, TUKAR); m.setMatrixAt(this.n, TUKAR); if (cat) { m.getColorAt(this.d, CAT); m.setColorAt(this.n, CAT); } } m.setMatrixAt(dekat ? this.d : this.n, matriks); if (cat) m.setColorAt(dekat ? this.d : this.n, cat); } this.n++; if (dekat) this.d++; }
   tutup() { this.banyak = this.n; this.bayang = this.d; for (const m of this.b) { m.count = this.d; m.visible = this.d > 0; } for (const m of this.m) { m.count = this.n; m.visible = this.n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } this.n = this.d = 0; }
 }
 

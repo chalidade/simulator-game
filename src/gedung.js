@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GEDUNG, perluDetail } from './gedung-data.js';
 import { ambilGlb } from './loader.js';
 import { bisaDigabung, pembuatBayangan } from './bayangan.js';
+import { lepasPadat, padatkan } from './padat.js';
 
 // Bangunan dari aset character-3d. Bentuk jauhnya kecil dan selalu ada; yang detail diunduh saat pemain mendekat
 // dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
@@ -21,18 +22,20 @@ export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), luas = bagian.map(({ geometry: { index, attributes: { position: p } } }) => { let n = 0; for (let k = 0; k < (index?.count ?? p.count); k += 3) { const [x, y, z] = [0, 1, 2].map((q) => (index ? index.getX(k + q) : k + q)); a.fromBufferAttribute(p, x); b.fromBufferAttribute(p, y).sub(a); c.fromBufferAttribute(p, z).sub(a); n += b.cross(c).length(); } return n; });
     [...bagian.keys()].sort((x, y) => luas[y] - luas[x]).forEach((i, urutan) => { if (urutan) Object.assign(bagian[i].material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -8 * urutan }); });
   }
-  function pasang(nama, bagian, bayang) {
+  /** @param bayangan bagian yang membuat bayangannya, kalau yang digambar sudah disatukan */
+  function pasang(nama, bagian, bayang, bayangan = bagian) {
     const l = []; for (const g of semua) if (g.nama === nama) for (const b of bagian) { const m = new THREE.Mesh(b.geometry, b.material); m.matrixAutoUpdate = false; m.matrix.copy(b.matrix); m.castShadow = bayang && !b.material.transparent && !bisaDigabung(b.material); m.receiveShadow = true; g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
-    if (bayang) for (const b of pembuatBayangan(bagian.filter((q) => bisaDigabung(q.material)))) for (const g of semua) if (g.nama === nama) { const m = b.clone(); g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
+    if (bayang) for (const b of pembuatBayangan(bayangan.filter((q) => bisaDigabung(q.material)))) for (const g of semua) if (g.nama === nama) { const m = b.clone(); g.tempat.add(m); m.updateMatrixWorld(true); l.push(m); }
     return l;
   }
+  const buang = (b) => { if (b.padat) return lepasPadat(b); b.geometry.dispose(); for (const t of [b.material.map, b.material.emissiveMap]) t?.dispose(); b.material.dispose(); };
   function lepas(nama) {
     const p = ada.get(nama); ada.delete(nama); for (const m of p.benda) { m.removeFromParent(); if (m.name === 'bayangan') m.geometry.dispose(); } for (const m of jauh.get(nama) ?? []) m.visible = true;
-    for (const { geometry, material } of p.bagian) { geometry.dispose(); for (const t of [material.map, material.emissiveMap]) t?.dispose(); material.dispose(); }
+    p.bagian.forEach(buang);
   }
   async function muat(nama) {
-    const bagian = await ambil(nama); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }      // gambar masuk satu per satu supaya tidak tersendat
-    urutkan(bagian); const benda = pasang(nama, bagian, true); for (const m of benda) m.visible = false; await hangatkan(benda); for (const m of benda) m.visible = true; ada.set(nama, { bagian, benda }); nyalakan(bagian.map((b) => b.material)); for (const m of jauh.get(nama) ?? []) m.visible = false;
+    const asli = await ambil(nama); urutkan(asli); const bagian = await padatkan(renderer, asli); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }      // gambar masuk satu per satu supaya tidak tersendat
+    const benda = pasang(nama, bagian, true, asli); for (const b of asli) if (!bagian.includes(b)) buang(b); for (const m of benda) m.visible = false; await hangatkan(benda); for (const m of benda) m.visible = true; ada.set(nama, { bagian, benda }); nyalakan(bagian.map((b) => b.material)); for (const m of jauh.get(nama) ?? []) m.visible = false;
   }
   /** Bentuk jauh semua bangunan. Setelah lengkap, rumah kotaknya disembunyikan. */
   async function mulai() {
