@@ -1,3 +1,4 @@
+import { hariMainMulai } from './hari-main.js';
 import { ORANG, rp } from './data.js';
 
 // Nasib tujuh warga, dari rancangan "Kaya, miskin, nasib warga" (nasib_warga.json). Masalahnya datang di hari tertentu,
@@ -37,6 +38,9 @@ export const nasibnya = (g, id) => g.s.cerita.nasib?.[id]?.jadi;
 /** Masalahnya sedang terbuka, dan pemain masih bisa membantu. */
 export const terbuka = (g, id) => { const K = NASIB[id], h = g.s.hari; return !!K?.pilih && !N(g)[id] && h >= K.hari && h < K.hari + TEMPO_BANTU; };
 
+/** Hari main berikutnya sudah lewat dari tenggatnya. */
+const kesempatanTerakhir = (g, K) => { const n = hariMainMulai(g.s.hari + 1); return n === null || n >= K.hari + TEMPO_BANTU; };
+
 /** Dipanggil tiap bangun pagi: masalah baru dikabarkan, dan yang sudah waktunya jadi. */
 export function nasibPagi(g) {
   const s = g.s, n = N(g), kirim = (dari, teks, jam) => s.kantor.surat.push({ dari, hari: s.hari, jam, teks });
@@ -49,8 +53,8 @@ export function nasibPagi(g) {
 }
 /** Tambahkan pilihan membantu ke percakapan orang itu, selama masalahnya masih terbuka. */
 export function denganNasib(g, id, node) {
-  if (!NASIB[id] || !terbuka(g, id) || g.s.buron || g.s.musuh[id] || !node) return node; const K = NASIB[id], sisa = K.hari + TEMPO_BANTU - g.s.hari;
-  const bantu = { t: 'Kelihatannya ada masalah', aksi: () => ({ baris: [K.tanya, layar(sisa > 1 ? `Kamu punya waktu ${sisa} hari untuk membantunya.` : 'Besok sudah terlambat.')], pilihan: [
+  if (!NASIB[id] || !terbuka(g, id) || g.s.buron || g.s.musuh[id] || !node) return node; const K = NASIB[id], terakhir = kesempatanTerakhir(g, K);
+  const bantu = { t: 'Kelihatannya ada masalah', aksi: () => ({ baris: [K.tanya, layar(terakhir ? 'Cuma hari ini kesempatanmu untuk membantunya.' : 'Kamu masih punya waktu untuk membantunya, tapi tidak banyak.')], pilihan: [
     ...K.pilih.map((p, i) => ({ t: p.t, harga: p.harga, kunci: p.menit && (g.s.tenaga < p.lelah + 5 ? 'Kamu terlalu capek' : g.jam() + p.menit / 60 > 22 && 'Sudah terlalu malam'), aksi: () => {
       N(g)[id] = { cara: i, hari: g.s.hari }; if (p.harga) g.bayar(p.harga, `Bantu ${ORANG[id].nama}`); if (p.menit) { g.lewat(p.menit); g.lelah(p.lelah); } g.namaBaik(1); g.dekat(id, 2); return { baris: p.jawab };
     } })), { t: 'Dengarkan saja', aksi: () => ({ baris: [layar('Kamu mendengarkan ceritanya. Dia sedikit lega, tapi masalahnya belum selesai.')] }) }] }) };
@@ -61,7 +65,7 @@ export const bukaNasib = (g, id) => denganNasib(g, id, {}).pilihan[0].aksi();
 /** Catatan di akhir hari dan di layar tamat. */
 export function ingatNasib(g) {
   const s = g.s, n = N(g), nama = (id) => ORANG[id].nama; return Object.entries(NASIB).flatMap(([id, K]) => [
-    s.ending && n[id]?.jadi && K.akhir[n[id].jadi === 'baik' ? 0 : 1], !s.ending && n[id]?.hari === s.hari && `${nama(id)} terbantu karena kamu hari ini.`, !s.ending && terbuka(g, id) && s.hari === K.hari + TEMPO_BANTU - 1 && `${nama(id)} butuh bantuan, dan besok sudah terlambat.`]).filter(Boolean);
+    s.ending && n[id]?.jadi && K.akhir[n[id].jadi === 'baik' ? 0 : 1], !s.ending && n[id]?.hari === s.hari && `${nama(id)} terbantu karena kamu hari ini.`, !s.ending && terbuka(g, id) && kesempatanTerakhir(g, K) && `${nama(id)} butuh bantuan, dan kamu tidak sempat membantunya.`]).filter(Boolean);
 }
 // ---- akibatnya untuk hidupmu ----
 export const hargaCuci = (g, asal) => (nasibnya(g, 'sum') === 'baik' ? asal / 2 : nasibnya(g, 'sum') === 'biar' ? asal * 1.5 : asal);

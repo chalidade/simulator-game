@@ -5,6 +5,8 @@ import { malam, pagi, titikCerita } from '../src/cerita.js';
 import { DIALOG, ORANG } from '../src/data.js';
 import { GANTUNG, PETUNJUK, tanyaBesok } from '../src/gantung.js';
 import { GIRING, ajakMisi } from '../src/giring.js';
+import { dimainkan, hariMainBerikut } from '../src/hari-main.js';
+import { tanyaRencana } from '../src/lompat.js';
 import { besok } from '../src/quest.js';
 import { Hari } from '../src/state.js';
 
@@ -14,7 +16,7 @@ const opsi = (n, t) => n.pilihan.find((p) => p && p.t.includes(t));
 test('tiap hari 1 sampai 30 punya penutup menggantung, dan yang terakhir selalu berlaku', () => {
   const sumber = readFileSync('src/babak.js', 'utf8') + readFileSync('src/jalan.js', 'utf8') + readFileSync('src/giring.js', 'utf8'), kode = readFileSync('src/gantung.js', 'utf8');
   for (let h = 1; h <= 30; h++) {
-    assert.ok(PETUNJUK[h + 1] !== undefined); assert.equal(GANTUNG[h].at(-1)[0], null, `hari ${h}`);
+    assert.ok(PETUNJUK[h + 1] !== undefined); assert.equal(GANTUNG[h].filter(([s]) => !s).length, 1, `hari ${h}`);
     for (const [, m, tanya, p] of GANTUNG[h]) { assert.ok(tanya.endsWith('?') && tanya.length < 75, tanya); assert.ok(m.length && p.length); for (const [siapa, teks] of [...m, ...p]) { assert.ok(ORANG[siapa] || siapa === 'layar', siapa); assert.ok(teks.length > 3); } }
   }
   for (const [, id, isi] of kode.matchAll(/jawab\('(\w+)', '(\w+)'\)/g)) assert.ok(id === 'kenalan' ? sumber.includes(`jawab(g, '${isi}')`) : sumber.includes(`pilih(g, '${id}', '${isi}')`), `${id} ${isi}`);
@@ -22,8 +24,8 @@ test('tiap hari 1 sampai 30 punya penutup menggantung, dan yang terakhir selalu 
 test('yang ditanyakan malam ini tampil di layar akhir hari, lalu dijawab paginya', () => {
   for (let h = 1; h <= 30; h++) {
     const g = hari(h, 22); if (h > 1 && h !== 7) { let n = malam(g); while (n?.pilihan) n = n.pilihan.filter(Boolean).at(-1).aksi(); } g.tamat();
-    const t = tanyaBesok(g); assert.ok(t, `hari ${h}`); const b = besok(g); assert.equal(b.tanya, t.tanya); assert.equal(b.petunjuk, PETUNJUK[h + 1]);
-    const [, i] = g.s.cerita.gantung, jawaban = GANTUNG[h][i][3]; assert.ok(g.besok()); const baris = JSON.stringify(pagi(g).baris); for (const l of jawaban) assert.ok(baris.includes(JSON.stringify(l)), `pagi ${h + 1}`);
+    const t = tanyaBesok(g); assert.ok(t, `hari ${h}`); const b = besok(g); assert.equal(b.tanya, t.tanya); assert.equal(b.petunjuk, PETUNJUK[hariMainBerikut(h)]); assert.ok(PETUNJUK[hariMainBerikut(h)] || hariMainBerikut(h) === 31, 'petunjuk hari main'); if (!dimainkan(h)) continue;
+    const [, i] = g.s.cerita.gantung, jawaban = GANTUNG[h][i][3]; assert.ok(g.besok()); const lewat = hariMainBerikut(h) > h + 1; if (lewat) g.melompat = { dari: h, ke: hariMainBerikut(h) }; const baris = JSON.stringify((lewat ? tanyaRencana(g, () => {}) : pagi(g)).baris); for (const l of jawaban) assert.ok(baris.includes(JSON.stringify(l)), `pagi ${h + 1}`);
   }
 });
 test('sore pertama: dua tawaran, dan malamnya mengikuti pilihan', () => {

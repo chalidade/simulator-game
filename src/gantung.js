@@ -1,18 +1,21 @@
 // Penutup menggantung: tiap malam meninggalkan satu pertanyaan, dan paginya dijawab. Pertanyaannya mengikuti pilihan pemain hari itu.
 // Pengikatnya kertas petunjuk dari penghuni lama kamar nomor tiga: satu kalimat untuk tiap hari. Yang dipilih disimpan di s.cerita.gantung: [hari, nomor].
+import { hariMainBerikut } from './hari-main.js';
+
 const layar = (t) => ['layar', t];
 
 /** Satu kalimat petunjuk untuk tiap hari, ditulis penghuni lama kamar nomor tiga. Hari ke-31 kosong. */
 export const PETUNJUK = {
   2: 'Urus surat domisili di kantor Layanan warga', 3: 'Cari kerja di warung, tapi jangan jaga parkir', 4: 'Simpan barang peninggalan orang. Nanti berguna', 5: 'Ikut kerja bakti, supaya dikenal warga', 6: 'Hitung upahmu sebelum pulang',
-  7: 'Siapkan uang sewa sebelum jam delapan malam', 8: 'Dua orang akan menawarimu kerja. Pilih satu', 9: 'Gas akan langka. Datang ke pasar pagi-pagi', 10: 'Malam ini ada yang mengetuk dan minta uang', 11: 'Hitung kardus bantuannya. Jumlahnya kurang',
-  12: 'Jangan percaya agen kerja di halte', 13: 'Naikkan barangmu ke atas lemari. Akan banjir', 14: 'Bantu warga mengisi formulir ganti rugi', 15: 'Bagi upah dengan jujur', 16: 'Jangan ikut main judi di ponsel', 17: 'Jangan percaya motor murah tanpa surat',
-  18: 'Timbang lagi beras yang kamu beli', 19: 'Angkat telepon Ibu', 20: 'Penagih itu datang lagi malam ini', 21: 'Cari orang yang hilang', 22: 'Katakan apa yang kamu lihat', 23: 'Akan ada cerita bohong tentangmu', 24: 'Siapkan uang. Atapmu akan bocor',
-  25: 'Ada iuran baru, dan semua wajib bayar', 26: 'Hati-hati kalau dititipi tas', 27: 'Semua utangmu mulai ditagih', 28: 'Ikuti orang yang membawa uang tagihan', 29: 'Warung Bu Tini akan dimintai uang', 30: 'Datang ke rapat warga malam ini', 31: '',
+  7: 'Hitung upahmu sebelum pulang, dan bayar sewa sebelum jam delapan malam', 8: 'Dua orang akan menawarimu kerja. Pilih satu', 9: 'Gas akan langka. Datang ke pasar pagi-pagi', 10: 'Dua orang akan menawarimu kerja. Malamnya ada yang mengetuk dan minta uang', 11: 'Hitung kardus bantuannya. Jumlahnya kurang',
+  12: 'Jangan percaya agen kerja di halte', 13: 'Naikkan barangmu ke atas lemari. Akan banjir', 14: 'Bantu warga mengisi formulir ganti rugi', 15: 'Bagi upah dengan jujur', 16: 'Bagi upah dengan jujur, dan jangan ikut main judi di ponsel', 17: 'Jangan percaya motor murah tanpa surat',
+  18: 'Timbang lagi beras yang kamu beli', 19: 'Timbang lagi beras yang kamu beli. Malamnya, angkat telepon Ibu', 20: 'Penagih itu datang lagi malam ini', 21: 'Cari orang yang hilang', 22: 'Katakan apa yang kamu lihat', 23: 'Akan ada cerita bohong tentangmu', 24: 'Akan ada cerita bohong tentangmu, dan atapmu akan bocor',
+  25: 'Ada iuran baru, dan semua wajib bayar. Hati-hati kalau dititipi tas', 26: 'Hati-hati kalau dititipi tas', 27: 'Semua utangmu mulai ditagih', 28: 'Katakan apa yang kamu lihat. Malamnya, ikuti orang yang membawa uang tagihan', 29: 'Warung Bu Tini akan dimintai uang', 30: 'Datang ke rapat warga malam ini', 31: '',
 };
 
 const jawab = (id, ...isi) => (g) => isi.includes(g.s.cerita.q?.[id]);
-/** hari: [syarat | null, malam, pertanyaan untuk besok, jawaban paginya][]. Dipakai yang pertama cocok; yang terakhir tanpa syarat. */
+/** hari: [syarat | null, malam, pertanyaan untuk besok, jawaban paginya][]. Dipakai yang pertama syaratnya cocok; yang null kalau tidak ada yang cocok.
+ *  Nomornya tersimpan, jadi yang baru ditulis di akhir daftar. */
 export const GANTUNG = {
   1: [
     [jawab('kenalan', 'amplop'), [layar('Kamu menyimpan amplop titipan Bang Rompal di bawah bantal. Sebelum tidur, kamu melihat ada tulisan kecil di sudutnya.'), layar('Itu namamu, lengkap. Padahal kamu belum pernah memberi tahu Bang Rompal namamu.')], 'Kenapa namamu sudah tertulis di amplop Bang Rompal?', [['rompal', '(mengambil amplopnya) Enggak kamu buka. Bagus. Isinya daftar warga baru yang nanti Abang tagih.'], ['kamu', 'Ada nama siapa saja di situ, Bang?'], ['rompal', 'Baru satu. Nama kamu. Abang tanya ke Bu Ida.']]],
@@ -41,7 +44,7 @@ export const GANTUNG = {
     [null, [['ida', '(lewat di depan pintu) Jangan lupa, besok malam jam delapan bayar sewa.'], ['ida', 'Tadi ada orang yang mau menyewa kamarmu. Dia berani bayar dua kali lipat.']], 'Siapa yang mau menyewa kamarmu dua kali lipat?', [['ida', 'Yang mau menyewa kamarmu itu Bang Rompal. Buat menyimpan barang, katanya. Saya tolak, selama kamu masih bayar sewa.']]],
   ],
   7: [
-    [null, [layar('Dari jendela kamu melihat Bu Tini dan Bang Rompal berdiri berdua di ujung gang. Biasanya mereka tidak pernah mau bicara.'), layar('Mereka menyebut namamu, lalu sama-sama melihat ke arahmu.')], 'Apa yang dibicarakan Bu Tini dan Bang Rompal soal kamu?', [['tini', 'Semalam Rompal bilang mau mengajak kamu kerja. Saya bilang, saya juga mau. Datang saja ke warung hari ini, dan pilih sendiri.']]],
+    [null, [layar('Dari jendela kamu melihat Bu Tini dan Bang Rompal berdiri berdua di ujung gang. Biasanya mereka tidak pernah mau bicara.'), layar('Mereka menyebut namamu, lalu sama-sama melihat ke arahmu.')], 'Apa yang dibicarakan Bu Tini dan Bang Rompal soal kamu?', [['tini', 'Semalam Rompal bilang mau mengajak kamu kerja. Saya bilang, saya juga mau. Datang saja ke warung tanggal 10, dan pilih sendiri.']]],
   ],
   8: [
     [jawab('tawaran', 'amplop'), [layar('Kamu memeriksa amplop-amplop Bang Rompal yang harus kamu antar. Satu amplop terbuka sedikit. Isinya bukan uang.'), layar('Isinya foto dapur rumah orang.')], 'Untuk apa Bang Rompal mengirim foto dapur orang?', [['rompal', 'Foto itu buat orang yang belum bayar utang. Biar dia tahu Abang pernah masuk ke rumahnya. Biasanya besoknya langsung bayar.']]],
@@ -56,6 +59,8 @@ export const GANTUNG = {
     [jawab('aman', 'tolak'), [layar('Sebelum pergi, Bang Rompal menulis sesuatu di sebelah namamu. Kamu sempat membacanya: “Kamar 3. Menolak lagi.”'), layar('Padahal baru kali ini kamu menolak dia.')], 'Siapa penghuni kamar 3 yang dulu juga menolak bayar?', [['tini', 'Yang dulu menolak bayar itu penghuni lama kamarmu. Dia satu-satunya orang yang berani, sebelum kamu.']]],
     [jawab('aman', 'perantara'), [layar('Kamu menghitung uang yang kamu kumpulkan untuk Bang Rompal. Di uang lima ribu dari Mbak Sum ada tulisan kecil: “Tolong kami.”')], 'Siapa yang menulis “Tolong kami” di uang itu?', [['sum', 'Saya yang menulis. Saya kira uangnya sampai ke polisi, atau ke siapa saja yang mau menolong. Ternyata sampainya ke kamu.']]],
     [null, [layar('Kamu teringat buku kecil Bang Rompal. Kamar nomor tiga punya dua tanda lunas. Padahal kamu baru bayar sekali.')], 'Siapa yang dulu membayar uang aman untuk kamar 3?', [['tini', 'Tanda lunas yang satunya punya penghuni lama kamarmu. Dia bayar terus. Lalu suatu hari dia berhenti bayar, dan mulai mencatat semua perbuatan Rompal.']]],
+    [jawab('tawaran', 'amplop'), [layar('Kamu memeriksa amplop-amplop Bang Rompal yang harus kamu antar. Satu amplop terbuka sedikit. Isinya bukan uang.'), layar('Isinya foto dapur rumah orang.')], 'Untuk apa Bang Rompal mengirim foto dapur orang?', [['rompal', 'Foto itu buat orang yang belum bayar utang. Biar dia tahu Abang pernah masuk ke rumahnya. Biasanya besoknya langsung bayar.']]],
+    [jawab('tawaran', 'katering'), [layar('Pesanan nasi kotak cuma dua puluh. Tapi Bu Tini menyiapkan satu kotak lagi, dan menulis “kamar 3” di tutupnya.'), layar('Kamu sudah makan. Kotak itu bukan untukmu.')], 'Untuk siapa nasi kotak “kamar 3” itu?', [['tini', 'Oh, kotak itu. Dulu penghuni lama kamarmu selalu lupa makan, jadi saya sisihkan satu. Sudah bertahun-tahun, tangan saya masih kebiasaan.']]],
   ],
   11: [
     [jawab('bansos', 'jual'), [layar('Kamu menemukan kertas nama dari kardus bantuan yang kamu jual. Tulisannya: “Untuk Kakek Darmo.”'), layar('Di luar, Kakek Darmo masih duduk menunggu truk bantuan yang berikutnya.')], 'Sampai kapan Kakek Darmo menunggu bantuannya?', [['kakek', 'Semalam saya tunggu sampai jam sebelas. Truknya enggak datang lagi. Enggak apa-apa. Mungkin jatah saya terselip.']]],
@@ -68,6 +73,7 @@ export const GANTUNG = {
   13: [
     [jawab('banjir', 'bantu'), [['kakek', 'Dulu waktu banjir, penghuni lama kamarmu juga menggendong saya. Kopernya sama dengan kopermu.'], layar('Kamu melihat kopermu. Itu koper Bapak.')], 'Kenapa koper Bapak sama dengan koper penghuni lama?', [['kakek', 'Koper seperti itu saya cuma pernah lihat dua kali. Punya dia, dan punya kamu. Bekas stiker di tutupnya juga sama.']]],
     [null, [layar('Air sudah surut. Cat dinding kamarmu mengelupas, dan di baliknya ada tulisan tangan.'), layar('Tulisannya sama dengan tulisan di kertas petunjuk. Tapi masih tertutup cat.')], 'Apa yang ditulis penghuni lama di dinding kamarmu?', [layar('Kamu mengerok catnya pakai sendok. Tulisannya: “Bang Rompal menagih utang yang sama dua kali. Hitung sendiri utangmu.”')]],
+    [jawab('bansos', 'jual'), [layar('Kamu menemukan kertas nama dari kardus bantuan yang kamu jual. Tulisannya: “Untuk Kakek Darmo.”'), layar('Di luar, Kakek Darmo masih duduk menunggu truk bantuan yang berikutnya.')], 'Sampai kapan Kakek Darmo menunggu bantuannya?', [['kakek', 'Semalam saya tunggu sampai jam sebelas. Truknya enggak datang lagi. Enggak apa-apa. Mungkin jatah saya terselip.']]],
   ],
   14: [
     [jawab('dana', 'pungut'), [['yanto', 'Besok gue mau ke Layanan warga. Gue mau tanya, benar enggak formulir banjir itu harus bayar.'], layar('Kamu yang memungut biaya itu. Sebenarnya formulirnya gratis.')], 'Apakah Mas Yanto akan tahu kamu memungut biaya?', [['yanto', 'Kantornya tutup hari ini. Untung lu. (menatapmu) Gue sudah tahu formulirnya gratis.']]],
@@ -80,6 +86,7 @@ export const GANTUNG = {
   16: [
     [jawab('slot', 'main'), [layar('Aplikasi slot yang kamu mainkan tadi mengirim pesan: “Ada bonus untukmu. Berlaku malam ini saja.”'), layar('Kamu mematikan ponsel. Lima menit kemudian kamu menyalakannya lagi.')], 'Apakah kamu akan main slot lagi?', [layar('Kamu ketiduran sambil memegang ponsel. Aplikasi slotnya terbuka. Untungnya, uangmu belum kamu pasang.')]],
     [null, [layar('Dua orang mendorong motor lewat gang, tengah malam. Mesinnya mati dan pelat nomornya tidak ada.')], 'Motor siapa yang didorong lewat gang tadi malam?', [layar('Pagi ini seorang anak berangkat sekolah jalan kaki sambil membawa helm. Motor bapaknya hilang semalam.')]],
+    [jawab('borongan', 'sunat'), [layar('Ada kertas di bawah pintumu. Isinya lima cap jempol, dari lima kuli yang upahnya kamu potong.')], 'Apa maksud lima cap jempol itu?', [['dodi', 'Cap jempol itu tanda terima upah. Yang kami terima segitu, bukan yang lu janjikan. Kami mau lu ingat.']]],
   ],
   17: [
     [jawab('motor', 'jual'), [layar('Kamu mendengar anak tetangga bertanya kapan motor mereka kembali. Bapaknya menjawab: “Sebentar lagi.”'), layar('Kamu tahu motor itu sudah kamu bantu jual.')], 'Apakah mereka akan tahu siapa yang menjual motornya?', [layar('Pagi ini ada selebaran di tiang listrik: “Dicari, penjual motor curian.” Ciri-cirinya baru sedikit yang cocok denganmu.')]],
@@ -92,6 +99,7 @@ export const GANTUNG = {
   19: [
     [jawab('kampung', 'belum'), [layar('Adikmu, Sari, mengirim pesan: “Kak, Ibu melarang aku cerita. Tapi sebenarnya Ibu sakit.”')], 'Seberapa parah sakitnya Ibu?', [layar('Pesan dari Sari sudah dihapus. Kamu bertanya lagi, dan dia cuma membalas: “Kata Ibu, Kakak jangan khawatir.”')]],
     [null, [layar('Di kalender warung Bu Tini, tanggal besok dilingkari dengan spidol merah. Bu Tini bilang bukan dia yang melingkari.')], 'Siapa yang melingkari tanggal 20 di kalender Bu Tini?', [['tini', 'Rompal yang melingkari kalender saya. Tanggal 20 dia menagih uang aman lagi. Dia mau saya ingat tiap kali melihat kalender.']]],
+    [jawab('timbangan', 'bareng'), [layar('Buku belanja warga digantung di warung Bu Tini. Malam ini satu halamannya disobek orang.')], 'Siapa yang menyobek buku belanja warga?', [['tini', 'Yang disobek halaman nama toko grosirnya. Pasti orang yang rugi kalau kita belanja murah. Kalau bukan Udin, ya Rompal.']]],
   ],
   20: [
     [null, [layar('Dodi berdiri di depan pintumu sambil membawa tas. Dia mau mengetuk, tapi tidak jadi.'), layar('Dodi lalu berjalan ke arah jalan raya, bukan ke kamarnya.')], 'Mau ke mana Dodi malam-malam membawa tas?', [layar('Pagi ini kamar Dodi sepi. Dodi tidak pulang semalaman.')]],
@@ -111,9 +119,12 @@ export const GANTUNG = {
   24: [
     [jawab('atap', 'pinjol'), [layar('Sesudah kamu meminjam uang, SenyumCash mengirim pesan ke semua kontak di ponselmu. Ke Ibu, ke Sari, dan ke kontak bernama “Kamar 3”.'), layar('Kamu tidak pernah menyimpan kontak “Kamar 3”.')], 'Siapa pemilik nomor “Kamar 3” di ponselmu?', [layar('Kamu menelepon nomor “Kamar 3”. Seseorang mengangkatnya, tapi tidak mau menyebut nama. Dia cuma bilang: “Hari kedua puluh lima.” Lalu teleponnya ditutup.')]],
     [null, [layar('Seorang petugas menempel pengumuman di mulut gang malam-malam. Kamu cuma sempat membaca satu kata: “WAJIB”.')], 'Apa yang diwajibkan pengumuman itu?', [layar('Pagi ini kamu membaca pengumumannya sampai selesai. Semua warga harus membayar Iuran Sehat. Yang terlambat kena denda.')]],
+    [jawab('adu', 'fitnah'), [layar('Mas Yanto membaca pesan di grup warga. Isinya tuduhan yang kamu sebarkan tentang dia. Dia mematikan lampu pangkalan dan pulang.')], 'Apakah Mas Yanto tahu kamu yang memfitnahnya?', [['yanto', '(tidak mau melihatmu) Katanya yang menuduh gue itu orang yang sering pinjam motor gue. Yang pinjam motor gue cuma sedikit.']]],
   ],
   25: [
-    [null, [layar('Bang Rompal berjalan di gang sambil memberi tanda kapur di pintu-pintu. Di pintumu dia menggambar sebuah tas.')], 'Apa arti gambar tas di pintumu?', [layar('Di bawah gambar tas itu Bang Rompal menulis: “Nanti sore, tunggu Abang.” Sepertinya dia mau menitipkan sesuatu.')]],
+    [null, [layar('Seseorang berhenti di depan pintumu. Kamu mengenali suaranya.'), ['rompal', 'Tanggal 31 Abang datang lagi, ya. Semua utang di gang ini harus lunas.']], 'Apa yang akan dilakukan Bang Rompal tanggal 31?', [layar('Pagi ini di tiap pintu ada angka dari kapur: jumlah barang yang akan diambil Bang Rompal tanggal 31 kalau utangnya belum lunas. Di pintumu belum ada angkanya.')]],
+    [jawab('tas', 'foto'), [layar('Kamu melihat lagi foto isi tas Bang Rompal. Isinya kuitansi kosong yang sudah ditandatangani warga.'), layar('Salah satu tulisannya sama dengan tulisan di kertas petunjuk. Itu tulisan penghuni lama kamarmu.')], 'Kenapa penghuni lama ikut menandatangani kuitansi itu?', [layar('Kamu memperbesar fotonya. Di pojok kuitansi itu penghuni lama menulis kecil: “Saya ikut tanda tangan supaya dipercaya Rompal. Salinannya saya simpan.”')]],
+    [jawab('tas', 'simpan'), [layar('Kamu tidak membuka tas titipan Bang Rompal. Tapi ada kertas yang keluar dari ritsletingnya: kuitansi bertanda tangan Bu Tini. Jumlah uangnya masih kosong.')], 'Untuk apa Bang Rompal menyimpan kuitansi kosong?', [layar('Sekarang kamu paham. Bang Rompal bisa mengisi sendiri jumlah uang di kuitansi itu, lalu menagih Bu Tini sebanyak yang dia mau.')]],
   ],
   26: [
     [jawab('tas', 'foto'), [layar('Kamu melihat lagi foto isi tas Bang Rompal. Isinya kuitansi kosong yang sudah ditandatangani warga.'), layar('Salah satu tulisannya sama dengan tulisan di kertas petunjuk. Itu tulisan penghuni lama kamarmu.')], 'Kenapa penghuni lama ikut menandatangani kuitansi itu?', [layar('Kamu memperbesar fotonya. Di pojok kuitansi itu penghuni lama menulis kecil: “Saya ikut tanda tangan supaya dipercaya Rompal. Salinannya saya simpan.”')]],
@@ -136,13 +147,13 @@ export const GANTUNG = {
     [null, [layar('Kamu membaca lagi kertas petunjuk dari penghuni lama. Petunjuk untuk hari ke-31 kosong. Tapi di baliknya ada tulisan tipis.'), layar('“Kalau stiker di kopermu sudah dikerok, berarti kamu anakku.”'), layar('Kamu membuka koper Bapak. Stikernya memang sudah dikerok, dan di sebelahnya ada tulisan tangan yang sama.'), layar('Penghuni lama kamarmu, orang yang menulis semua petunjuk itu, adalah Bapakmu.')], 'Apa yang dilakukan Bapak pada malam tanggal 31?', [['kakek', 'Malam tanggal 31 itu Bapakmu berdiri sendirian di mulut gang. Semua orang mengunci pintu. Sesudah malam itu dia tidak pernah terlihat lagi di sini.']]],
   ],
 };
-const cocok = (g) => { const l = GANTUNG[g.s.hari]; if (!l) return null; const i = l.findIndex(([syarat]) => !syarat || syarat(g)); return i < 0 ? null : i; };
-const kertas = (h) => (h === 1 ? [layar('Di celah dinding kamarmu terselip selembar kertas tua. Isinya petunjuk untuk tiap hari, dari hari ke-1 sampai hari ke-31, ditulis tangan oleh penghuni lama.'), layar('Petunjuk hari ke-1 sudah dicoret. Bukan kamu yang mencoretnya.'), layar(`Petunjuk untuk besok: “${PETUNJUK[2]}.”`)] : h < 30 ? [layar(`Kamu membaca kertas dari penghuni lama. Petunjuk untuk besok: “${PETUNJUK[h + 1]}.”`)] : []);
+const cocok = (g) => { const l = GANTUNG[g.s.hari]; if (!l) return null; const i = l.findIndex(([syarat]) => syarat?.(g)), umum = l.findIndex(([syarat]) => !syarat); return i >= 0 ? i : umum < 0 ? null : umum; };
+const kertas = (h) => { const n = hariMainBerikut(h), kapan = n === h + 1 ? 'besok' : `hari ke-${n}`; return h === 1 ? [layar('Di celah dinding kamarmu terselip selembar kertas tua. Isinya petunjuk untuk tiap hari, dari hari ke-1 sampai hari ke-31, ditulis tangan oleh penghuni lama.'), layar('Petunjuk hari ke-1 sudah dicoret. Bukan kamu yang mencoretnya.'), layar(`Petunjuk untuk besok: “${PETUNJUK[2]}.”`)] : h < 30 ? [layar(`Kamu membaca kertas dari penghuni lama. Petunjuk untuk ${kapan}: “${PETUNJUK[n]}.”`)] : []; };
 /** Adegan terakhir sebelum tidur, sekaligus mencatat pertanyaan mana yang harus dijawab besok. */
 export function malamGantung(g) { const i = cocok(g); if (i === null) return []; const h = g.s.hari; g.s.cerita.gantung = [h, i]; return [...GANTUNG[h][i][1], ...kertas(h)]; }
-/** Hari berakhir tanpa adegan tidur, misalnya di kantor polisi: pertanyaannya tetap ada. */
-export function siapkanGantung(g) { if (g.s.cerita.gantung?.[0] !== g.s.hari) { const i = cocok(g); g.s.cerita.gantung = i === null ? null : [g.s.hari, i]; } }
-/** Untuk layar akhir hari: { hari, petunjuk, tanya } atau null. */
-export function tanyaBesok(g) { const [h, i] = g.s.cerita.gantung ?? []; return h === g.s.hari && GANTUNG[h]?.[i] ? { hari: h + 1, petunjuk: PETUNJUK[h + 1], tanya: GANTUNG[h][i][2] } : null; }
+/** Hari berakhir tanpa adegan tidur, misalnya di kantor polisi: pertanyaannya tetap ada. Hari yang dilewati tidak bertanya apa-apa. */
+export function siapkanGantung(g) { if (!g.melompat && g.s.cerita.gantung?.[0] !== g.s.hari) { const i = cocok(g); g.s.cerita.gantung = i === null ? null : [g.s.hari, i]; } }
+/** Untuk layar akhir hari: { hari, petunjuk, tanya } atau null. hari: hari main berikutnya, yang petunjuknya dibaca. Pertanyaannya sendiri dijawab besok paginya. */
+export function tanyaBesok(g) { const [h, i] = g.s.cerita.gantung ?? [], n = hariMainBerikut(g.s.hari); return h === g.s.hari && GANTUNG[h]?.[i] ? { hari: n, petunjuk: PETUNJUK[n], tanya: GANTUNG[h][i][2] } : null; }
 /** Paginya: jawaban dari pertanyaan semalam. */
 export function pagiGantung(g) { const [h, i] = g.s.cerita.gantung ?? []; return h === g.s.hari - 1 && GANTUNG[h]?.[i] ? GANTUNG[h][i][3] : []; }

@@ -46,7 +46,7 @@ export function buatBalap({ adegan, sekitar, kini, mulai, bubar, usai, taruh, aj
     await gelap('', 500, () => {
       if (naik()) turun(); saya.taruh(p.x - 3, p.z - .9, p.h); m.lawan.forEach((l, i) => { l.o.taruh(BALAP.di[0] + 3.4 + i * 1.9, 4.6 + i * .5, PI * 1.15); pasang(l, 0); }); H.set(BALAP.di[0] + .5, 0, BALAP.di[1] + .35); hero.heading = PI * .75; arahKamera(-PI * .3);
     });
-    if (kini() === m) ajakMisi(menang ? menangBalap(g, (isi) => { m.isi = isi; }) : kalahBalap(g, berhenti), 'yanto', () => { if (kini() !== m) return; if (menang) usai(`Misi selesai: ${BALAP.nama}`, m.isi, penutup(hari().s.misi.balap)); else { bubar(); spanduk('Kalah balapan', 'Mas Yanto masih di pangkalan. Coba lagi besok malam', false); } });
+    if (kini() === m) ajakMisi(menang ? menangBalap(g, (isi) => { m.isi = isi; }) : kalahBalap(g, berhenti), 'yanto', () => { if (kini() !== m) return; if (menang) usai(`Misi selesai: ${BALAP.nama}`, m.isi, penutup(hari().s.misi.balap)); else { bubar(); spanduk('Kalah balapan', 'Mas Yanto masih di pangkalan. Coba lagi lain malam', false); } });
   }
 
   // ---- adegan ----------------------------------------------------------------------------------------------

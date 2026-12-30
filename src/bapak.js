@@ -36,7 +36,7 @@ const temukan = (g, id) => { if (J(g)[id]) return; J(g)[id] = g.s.hari; g.kabar(
 // ---- persimpangan ------------------------------------------------------------------------------------------
 /** hari: [mulai, sampai], jam, a dan b: [pilihan, jejak, baris]. */
 export const SIMPANG = [
-  { id: 'kardus', hari: [4, 6], jam: [11, 17], di: [-.6, -27.4], siapa: 'ida', nama: 'Kardus penghuni lama', tujuan: 'Bu Ida mau membuang kardus penghuni lama kamarmu. Dia ada di gang, sampai jam 17.00',
+  { id: 'kardus', hari: [4, 7], jam: [11, 17], di: [-.6, -27.4], siapa: 'ida', nama: 'Kardus penghuni lama', tujuan: 'Bu Ida mau membuang kardus penghuni lama kamarmu. Dia ada di gang, sampai jam 17.00',
     baris: [['ida', 'Ini barang penghuni lama kamarmu. Kamu boleh ambil satu. Sisanya saya jual ke tukang loak.'], layar('Di dalam kardus ada sepasang sandal, dan kain oranye yang dilipat rapi.')],
     a: ['Ambil sandalnya', 'sandal', [layar('Di dalam sandal itu terselip kuitansi. Penghuni lama sudah membayar sewa untuk bulan berikutnya.'), ['ida', 'Lho, dia sudah bayar bulan depannya? Berarti dia enggak berniat pergi. Saya baru sadar sekarang.']]],
     b: ['Ambil kain oranyenya', 'rompi', [layar('Itu rompi parkir, seperti yang dipakai anak buah Bang Rompal. Di punggungnya ada angka 1.'), ['ida', 'Nomor satu? Berarti dia anak buah pertamanya Rompal. Atau dia cuma menyimpan rompinya. Saya juga enggak tahu.']]] },
