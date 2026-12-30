@@ -825,7 +825,7 @@ async function start(panas) {
   }
   // ---- layar akhir hari, dan poster di akhir season ----
   let posterAkhir = Promise.resolve(null), koperPoster = null;
-  function layarAkhir() { akhir(g); if (g.s.ending) { $('#a-poster').hidden = true; posterAkhir = cetakPoster(g).catch((e) => { console.warn('poster', e); return null; }); } }
+  function layarAkhir() { akhir(g); if (g.s.ending) posterAkhir = cetakPoster(g).catch((e) => { console.warn('poster', e); return null; }); }
   /** Bangunan di sekitar tempat pemotretan dimuat dulu, paling lama beberapa detik. */
   async function tungguGedung(batal) { let n = -1, tenang = 0; for (let i = 0; i < 24 && tenang < 5 && !batal(); i++) { await new Promise((r) => setTimeout(r, 200)); const k = gedung.termuat.length; tenang = k === n ? tenang + 1 : 0; n = k; } }
   async function cetakPoster(h) {

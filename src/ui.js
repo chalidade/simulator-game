@@ -188,7 +188,7 @@ function lipat(ul, isi, awal) {
   const b = el('button', '', `Lihat ${sisa} lagi`), l = el('li', 'lagi'); b.onclick = () => { l.remove(); for (const q of isi) q.hidden = false; }; l.append(b); ul.append(l);
 }
 export function akhir(g) {
-  const s = g.s, [judul, teks] = penutup(g), tanda = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${rp(Math.abs(n))}`; $('#a-judul').textContent = judul; $('#a-teks').textContent = teks;
+  const s = g.s, [judul, teks] = penutup(g), tanda = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${rp(Math.abs(n))}`; $('#a-poster').hidden = true; $('#a-judul').textContent = judul; $('#a-teks').textContent = teks;
   const kotak = (nama, nilai, ket, nada = '', meter = null) => { const d = el('div', nada); d.append(el('span', '', nama), el('b', '', nilai)); if (meter !== null) { const m = el('i', 'a-meter'); m.setAttribute('aria-hidden', 'true'); m.append(...Array.from({ length: 10 }, (_, i) => el('u', i < meter ? 'ada' : ''))); d.append(m); } d.append(el('small', '', ket)); return d; }, selisih = s.uang - s.uangPagi, utang = g.totalUtang();
   $('#a-hari').textContent = s.ending ? 'Season 1 tamat' : `Tanggal ${s.hari} selesai · ${dimainkan(s.hari) ? `bagian ${urutanMain(s.hari)} dari ${HARI_MAIN.length}` : `hari main berikutnya tanggal ${hariMainBerikut(s.hari)}`}`; $('#a-jejak').replaceChildren(...HARI_MAIN.map((n) => el('i', n < s.hari ? 'lewat' : n === s.hari ? 'kini' : ''))); $('#unduh-koper').hidden = !s.ending; $('#a-kartu').textContent = s.ending ? 'Bagikan poster' : 'Bagikan kartu hari ini';
   $('#akhir').classList.toggle('tamat', !!s.ending); $('#a-uang-judul').textContent = s.ending ? 'Uang hari terakhir' : 'Uang hari ini'; $('#a-ingat-judul').textContent = s.ending ? 'Akhir cerita mereka' : 'Akibat dari pilihanmu';
