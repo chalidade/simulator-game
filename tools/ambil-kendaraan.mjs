@@ -11,11 +11,16 @@ import { buka, ringkas } from './glb-ringan.mjs';
 // salah: penyimpangan bentuk yang boleh, dalam meter. gerak: bagian yang tetap terpisah supaya bisa diputar.
 const RODA2 = ['Body', 'Steer', 'WheelFront', 'WheelRear', 'Stand'];
 const RODA4 = ['SteerL', 'SteerR', 'WheelFrontL', 'WheelFrontR', 'WheelRearL', 'WheelRearR', 'SteeringWheel'], RODA3 = ['Steer', 'WheelFrontL', 'WheelFrontR', 'WheelRear', 'Crank'];
+const SEPEDA = ['Crank', 'PedalL', 'PedalR', 'Steer', 'WheelFront', 'WheelRear', 'Stand'];
 const DAFTAR = {
   'motor-matic': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint'] },
   'motor-trail': { dekat: .003, jauh: .018, gerak: RODA2, cat: ['Paint', 'Seat'] },
   // motor yang menyusul: folder motor/, diunduh sesudah gamenya bisa dimainkan
   ...Object.fromEntries(['bebek-standar', 'bebek-pedagang', 'bebek-harian', 'matic-ramping', 'anti-banjir', 'ojek-paket'].map((n) => [`motor-${n}`, { dekat: .004, jauh: .02, gerak: RODA2, cat: ['Paint'], ke: 'motor' }])),
+  // yang dijual di toko dan dealer: folder dijual/, diunduh saat dilihat atau dimiliki. Tidak lewat di jalan, jadi tanpa versi jauh
+  ...Object.fromEntries([['jengki', ['CatMerahS']], ['lipat', ['CatPerakS']], ['gunung', ['CatAbuS']], ['balap', ['CatPutihS']]].map(([n, cat]) => [`sepeda-${n}`, { dekat: .002, gerak: SEPEDA, cat, ke: 'dijual' }])),
+  'motor-sport': { dekat: .004, gerak: RODA2, cat: ['Paint'], ke: 'dijual' },
+  ...Object.fromEntries(['listrik-mini', 'lcgc', 'kabin-ganda'].map((n) => [`mobil-${n}`, { dekat: .005, gerak: RODA4, cat: ['Paint'], ke: 'dijual' }])),
   becak: { dekat: .004, jauh: .02, gerak: RODA3, cat: [], putar: { Crank: -4.169 } },
   'mobil-hatchback': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
   'mobil-keluarga': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
@@ -29,7 +34,7 @@ const RATA = { Plate: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03,
 const KACA_JAUH = [.035, .04, .05], DALAM = /^(Seat|Gauges|Radio|Light)$/;
 
 const [, , asal, hanya] = process.argv, tujuan = new URL('../vendor/kendaraan/', import.meta.url);
-await mkdir(tujuan, { recursive: true }); for (const f of ['bis', 'motor']) await mkdir(new URL(`../../${f}/`, tujuan), { recursive: true });
+await mkdir(tujuan, { recursive: true }); for (const f of ['bis', 'motor', 'dijual']) await mkdir(new URL(`../../${f}/`, tujuan), { recursive: true });
 
 function kelompok(m, aturan, jauh) {
   if (jauh && aturan.ke === 'motor' && !aturan.cat.includes(m.name)) return 'licin';      // dua kali gambar saja per model
@@ -69,8 +74,8 @@ function tulis(simpul, extras, gambar) {
 
 for (const [nama, aturan] of Object.entries(DAFTAR)) {
   if (hanya && (DAFTAR[hanya] ? nama !== hanya : !nama.startsWith(hanya))) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${nama}.glb`));
-  const rata = {}; if (aturan.ke === 'motor' || nama.startsWith('pikap')) for (const b of j.materials) { const t = b.pbrMetallicRoughness?.baseColorTexture; if (t && !RATA[b.name]) rata[b.name] = (await sharp(gambar(j.textures[t.index].source)).stats()).channels.slice(0, 3).map((c, i) => (c.mean / 255) ** 2.2 * (b.pbrMetallicRoughness.baseColorFactor?.[i] ?? 1)); }      // gambar diganti warna rata-ratanya
-  for (const jauh of [false, true]) {
+  const rata = {}; if (/^(motor|dijual)$/.test(aturan.ke) || nama.startsWith('pikap')) for (const b of j.materials) { const t = b.pbrMetallicRoughness?.baseColorTexture; if (t && !RATA[b.name]) rata[b.name] = (await sharp(gambar(j.textures[t.index].source)).stats()).channels.slice(0, 3).map((c, i) => (c.mean / 255) ** 2.2 * (b.pbrMetallicRoughness.baseColorFactor?.[i] ?? 1)); }      // gambar diganti warna rata-ratanya
+  for (const jauh of aturan.jauh ? [false, true] : [false]) {
     const gerak = jauh ? [] : aturan.gerak ?? [], salah = jauh ? aturan.jauh : aturan.dekat, pics = {};
     const memuat = (i) => gerak.includes(j.nodes[i].name) || (j.nodes[i].children ?? []).some(memuat);     // bagian lain, seperti pintu, menyatu dengan badannya
     const telusur = (i, induk, M) => {

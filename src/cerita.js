@@ -10,6 +10,7 @@ import { ingatRumah, rumahku } from './rumah.js';
 import { titikKantor, ingatKantor } from './kantor.js';
 import { TEMPAT } from './peta.js';
 import { MEJA } from './isi-gedung.js';
+import { masihCicil, motorCicilan } from './milik.js';
 
 // Cerita hari ke-2 sampai ke-7, dari Naskah Season 1 Babak 1. Hari ke-8 dan seterusnya ada di babak.js. Uang dalam ribuan rupiah.
 // Keadaannya di s.cerita: { surat: antre | calo, kerja: ojol | pasar | parkir, giliran: hari terakhir masuk, kali, upah: terima | protes | malam, cicilan }
@@ -48,8 +49,8 @@ function kerjaPertama(g) {
     baris: [['tini', 'Teh yang kemarin belum kamu bayar, ya. Makanya, cepat cari kerja.'], ['dodi', 'Jadi ojol saja. Motornya bisa dicicil, dan uangnya dapat tiap hari.'], ['tini', 'Di pasar juga ada kerja mengangkut barang. Capek, tapi bayarannya pasti.'], ['layar', 'Bang Rompal, lelaki berkemeja bunga, datang mendekatimu. Orang-orang di warung langsung diam.'], ['rompal', 'Kerja sama Abang saja, jaga parkir di depan ruko. Tidak ada izinnya, tapi uangnya paling besar.']],
     pilihan: [
       { t: `Ojol, motornya cicil ${rp(C.cicilan)} seminggu`, harga: tambah || undefined, aksi: () => {
-        if (tambah) g.bayar(tambah, 'Biaya tanpa surat domisili'); masuk('ojol');
-        return { baris: [...(tambah ? [['layar', `Karena kamu tidak punya surat domisili, kamu harus bayar biaya tambahan ${rp(tambah)}.`]] : c.surat === 'calo' ? [['layar', 'Petugas cicilan membaca tanggal lahir yang salah di suratmu, lalu melihat wajahmu. “Bapak awet muda, ya.”']] : []), ['layar', 'Petugas cicilan menyerahkan kunci motor. Gantungannya berlogo bibir tersenyum, logo perusahaan pinjaman Senyum Rakyat.'], ['layar', '“Tanda tangan di sini, Pak. Bagian dendanya tidak usah dibaca, nanti Bapak sedih.”'], ['yanto', 'Parkir di pangkalan saja, sama motor kami. Motor gue juga masih dicicil. Kita saling jaga.']] };
+        if (tambah) g.bayar(tambah, 'Biaya tanpa surat domisili'); masuk('ojol'); if (!motorCicilan(g)) return { baris: [['layar', 'Kamu mendaftar pakai motormu sendiri, jadi tidak perlu mencicil.'], ['yanto', 'Wah, sudah punya motor sendiri. Kalau mau narik, nyalakan aplikasinya dari ponselmu.']] };
+        return { baris: [...(tambah ? [['layar', `Karena kamu tidak punya surat domisili, kamu harus bayar biaya tambahan ${rp(tambah)}.`]] : c.surat === 'calo' ? [['layar', 'Petugas cicilan membaca tanggal lahir yang salah di suratmu, lalu melihat wajahmu. “Bapak awet muda, ya.”']] : []), ['layar', 'Petugas cicilan menyerahkan kunci motor. Gantungannya berlogo bibir tersenyum, logo perusahaan pinjaman Senyum Rakyat.'], ['layar', '“Tanda tangan di sini, Pak. Bagian dendanya tidak usah dibaca, nanti Bapak sedih.”'], ['yanto', 'Motormu parkir di pangkalan saja, sama motor kami. Motor gue juga masih dicicil. Kita saling jaga.'], ['layar', 'Motor ini milikmu. Kalau mau narik, buka Kendaraan di ponsel.']] };
       } },
       { t: 'Angkut barang di pasar', aksi: () => { masuk('pasar'); g.namaBaik(1); return { baris: [['tini', 'Besok pagi, temui Mandor Gino di pasar. Jangan pakai baju bagus, nanti kotor.']] }; } },
       { t: 'Jaga parkir liar', aksi: () => { masuk('parkir'); g.namaBaik(-1); s.jejakKotor++; return { baris: [['layar', 'Bang Rompal memberimu rompi oranye untuk jaga parkir. Di punggungnya ada logo Senyum Rakyat yang dicoret spidol.'], ['rompal', 'Tugas kamu gampang. Waktu orang mau pulang, datangi, lalu minta dua ribu.'], ['kamu', 'Kalau mereka enggak mau bayar?'], ['rompal', '(tersenyum) Kalau lihat Abang, mereka pasti mau.']] }; } },
@@ -106,7 +107,7 @@ export function tujuanCerita(g) {
   const nanti = menungguBabak(g); if (nanti) return nanti;
   if (s.hari === 2 && !c.surat && !c.nanti && j < C.loket.buka) return 'Pak RT menyuruhmu mengurus surat domisili. Layanan warga buka jam 08.00';
   if (s.hari >= 3 && s.hari < 8 && !c.kerja && !s.kantor.kerja && j < C.tawaran) return `Sore nanti ada yang mencari pekerja di warung Bu Tini. Sebelum itu, waktumu bebas`;
-  if (s.hari >= 4 && c.kerja === 'ojol' && !s.motorKe && j < ATUR.jamPinjam) return 'Cari penumpang ojek pakai motormu sendiri. Ambil kuncinya di Mas Yanto';
+  if (s.hari >= 4 && c.kerja === 'ojol' && s.milik.motor && !s.narik && !s.narikSendiri && j < ATUR.jamPinjam) return 'Cari penumpang ojek pakai motormu sendiri. Buka Kendaraan di ponsel';
   if (s.hari === 6 && c.kerja && !c.upah && j < 14) return 'Hari ini bayaran, dibagikan jam dua siang. Sebelum itu, waktumu bebas';
   if (s.hari % 7 === 6 && g.hargaSewa() && s.sewa.status !== 'jalan' && j < 19) return `Besok malam ${g.kataSewa()} minggu berikutnya, ${rp(g.hargaSewa())}. Siapkan dari sekarang`;
   return null;
@@ -127,7 +128,7 @@ export function pagi(g) {
   }[s.hari] ?? (s.hari % 7 === 0 && g.hargaSewa() ? [['layar', `Hari ke-${s.hari}. Hari ini waktunya bayar ${g.kataSewa()} lagi.`], [rumahku(g).siapa, `Malam ini jam delapan bayar ${g.kataSewa()}, ya. ${rp(g.hargaSewa())}. Harganya belum saya naikkan.`]] : [['layar', `Hari ke-${s.hari}. ${PAGI_LAIN[s.hari % PAGI_LAIN.length]}`]]);
   return { ...usir, baris: [...awal, ...isi, ...cicilan(g)] };
 }
-const cicilan = (g) => (g.s.hari % 7 === 0 && g.s.cerita.kerja === 'ojol' ? [['layar', `Cicilan motor minggu ini masuk ke daftar utangmu: ${rp(C.cicilan)}.`]] : []);
+const cicilan = (g) => (g.s.hari % 7 === 0 && masihCicil(g.s) ? [['layar', `Cicilan motor minggu ini masuk ke daftar utangmu: ${rp(C.cicilan)}.`]] : []);
 const tagihanPagi = (g) => [...(g.s.hari % 7 === 0 && g.hargaSewa() ? [[rumahku(g).siapa, `Jangan lupa, malam ini jam delapan bayar ${g.kataSewa()}. ${rp(g.hargaSewa())}.`]] : []), ...cicilan(g)];
 const PAGI_LAIN = ['Air keran cuma keluar sedikit. Kamu mandi cepat-cepat.', 'Tukang sayur lewat. Harga cabai naik lagi.', 'Dodi menyanyi keras-keras di kamar mandi. Satu gang mendengarnya.', 'Ada iklan pinjaman uang di bawah pintumu. Kamu membuangnya.', 'Kipas anginmu rusak lagi. Kamu memukulnya, lalu menyala lagi.', 'Seekor kucing tidur di atas motor tetangga. Tidak ada yang tega membangunkannya.'];
 const MALAM_LAIN = ['Kamu menghitung sisa uangmu, lalu tidur.', 'Di kamar sebelah, Dodi masih main slot di ponselnya.', 'Hujan turun sebentar. Kamu menaruh ember di bawah atap yang bocor.', 'Dari jauh terdengar suara bis terakhir. Sesudah itu gang jadi sepi.', 'Bu Tini menutup warung. Dia masih menghitung siapa saja yang belum bayar.'];
@@ -157,7 +158,7 @@ export function ingatCerita(g) {
     h >= 4 && C.giliran[c.kerja] && c.giliran !== h && `Hari ini kamu tidak masuk kerja di ${c.kerja === 'pasar' ? 'pasar' : 'parkiran'}.`,
     s.tanda.tempoLewat && 'Batas tiga hari dari Bu Ida sudah habis, dan sewamu belum lunas.', h === 5 && s.tanda.nebeng && 'Bu Tini tahu kamu memakai wifinya tanpa izin. Sandinya dia ganti.',
     h === 6 && { terima: 'Kamu tidak protes, jadi potongan upahmu bisa naik lagi.', protes: 'Protes kalian berhasil. Setengah potongan upah dikembalikan.', malam: 'Kamu kerja sampai subuh, dan sehatmu turun.' }[c.upah], s.tanda.rompalDicatat && 'Bang Rompal mencatat nama enam orang yang protes, termasuk namamu.',
-    h % 7 === 0 && s.tanda.bunga && `Utangmu kena bunga 10 persen, jadi ${rp(g.totalUtang())}.`, h === 7 && c.kerja === 'ojol' && 'Cicilan motormu masih panjang.',
+    h % 7 === 0 && s.tanda.bunga && `Utangmu kena bunga 10 persen, jadi ${rp(g.totalUtang())}.`, h === 7 && masihCicil(s) && 'Cicilan motormu masih panjang.',
   ].filter(Boolean);
 }
 export function judulHari(g) {

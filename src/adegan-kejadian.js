@@ -66,7 +66,7 @@ export const GERAK = {
   bicara(b, t, f) { const k = .5 + .5 * ayun(t, .7); tangan(b, R, .2 + .05 * ayun(t, 2.3), 1.08 + .07 * ayun(t, 3.1), .3 + .05 * ayun(t, 1.9), f); tadah(b, R); if (k > .3) tangan(b, L, .2 + .04 * ayun(t, 2), .98 + .05 * ayun(t, 2.7, 1), .26, f); },
   lipat(b, t, f) { tangan(b, R, -.13, 1.13, .2, f, [-1, -.7, .1]); tangan(b, L, -.13, 1.09, .23, f, [1, -.7, .1]); },
   pinggang(b, t, f) { tangan(b, R, .2, .98, .04, f, [-1, -.1, -.5]); if (ayun(t, .35) > -.3) tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
-  tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); genggam(b, R, [-.1, .05, 1], [0, -1, 0], [.1, .1, .1, .5]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
+  tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); genggam(b, R, [-.1, .05, 1], [0, -1, 0], [.1, .1, .1, .15]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
   /** Menggaris di tembok, di atas kepala orang yang bersandar di depannya. Temboknya di sebelah kanan. */
   garis(b, t, f, pegang) { const g = .07 * ayun(t, 1.5); raih(b, R, [-.2 - .02 * f, b.garisY ?? 1.38, .36 * min(1, f + .1) + g * .6], [-.6, -1, -.1]); genggam(b, R, [-.45, .35, 1], [0, 0, 1], [.35, .5, .4, 0], 0, .2); const k = pegang('kapur'); genggaman(b, R, k); k.rotation.set(0, 0, 1.2); tangan(b, L, .17, .92, .22, f); },
   stop(b, t, f) { tangan(b, R, .28, 1.42 + .03 * ayun(t, 2), .4, f); genggam(b, R, [0, 1, .1], [0, -.1, 1], [.04, .04, .04, .1]); tangan(b, L, .42, 1.12, .3 + .05 * ayun(t, 2.4), f); },
