@@ -258,6 +258,11 @@ export function kusamkan(m) { const k = { Cat: 'gangCat', Aduk: 'gangCat', Zinc:
 export function kusamkanKota(m, jauh = false) { const k = jauh ? !HP && 'jauh' : { Cat: 'gangCat', 'Cat bawah': 'gangCat', ...(!HP && { Semen: 'gangCat', Zinc: 'gangSeng', Atap: 'gangSeng', Tiles: 'gangSeng', Wood: 'gangKayu' }) }[m.name]; if (k) cuaca(m, k, true); return m; }
 /** Bahan ini ikut berganti saat tingkat grafiknya diganti. */
 export function ikutPermukaan(m) { bercuaca.add(m); m.defines = { ...m.defines, PERMUKAAN: permukaan, ...(permukaan && { CUACA: 1 }) }; }
+/** Jalankan kerja seolah-olah permukaannya sudah n, hanya untuk bahan-bahan ini. Dipakai siaga.js untuk menyiapkan tingkat berikutnya. */
+export function andaiPermukaan(n, bahan, kerja) {
+  const l = n === permukaan ? [] : bahan.filter((m) => bercuaca.has(m)), pasang = (m, v) => { m.defines.PERMUKAAN = v; if (v) m.defines.CUACA = 1; else delete m.defines.CUACA; };
+  for (const m of l) pasang(m, n); try { kerja(); } finally { for (const m of l) { pasang(m, permukaan); m.needsUpdate = true; } }
+}
 /** Seberapa rinci permukaan jalan dan tembok, lihat mutu.js: 0 mematikan hitungannya di setiap titik gambar. Mengembalikan apakah ada yang berubah. */
 export function aturPermukaan(n) { if (n === permukaan) return false; permukaan = n; for (const m of bercuaca) { m.defines.PERMUKAAN = n; if (n) m.defines.CUACA = 1; else delete m.defines.CUACA; m.needsUpdate = true; } return true; }
 
