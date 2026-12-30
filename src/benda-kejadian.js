@@ -6,18 +6,13 @@ const LINTANG = [Math.PI / 2, 0, 0], TIDUR = [0, 0, Math.PI / 2];
 /** Pagar besi pendek di sebelah kanan kakek, setinggi pinggang. */
 export const pagarPendek = (a) => { for (const y of [.42, .9]) a.tabung('#4d6b5c', -.4, y, -.15, .022, 1.7, LINTANG); for (const z of [-1, -.58, -.15, .28, .7]) a.tabung('#4d6b5c', -.4, .46, z, z === -1 || z === .7 ? .03 : .014, .92); };
 /** Sepotong dinding rumah dengan jendela di tengahnya. */
-const dinding = (a, w, z, daun) => {
+const dinding = (a, w, z) => {
   a.kotak(w, -.95, 1.2, z, .9, 2.4, .12); a.kotak(w, .95, 1.2, z, .9, 2.4, .12); a.kotak(w, 0, .5, z, 1, 1, .12); a.kotak(w, 0, 2.15, z, 1, .5, .12); a.kotak('#a5532f', 0, 2.45, z + .12, 2.9, .06, .6, [.18, 0, 0]);
-  for (const x of [-.5, .5]) a.kotak('#6b4a30', x, 1.45, z + .04, .05, .95, .1); for (const y of [.98, 1.92]) a.kotak('#6b4a30', 0, y, z + .04, 1.06, .05, .1); if (daun) for (const e of [-1, 1]) a.kotak('#8a6240', e * .74, 1.45, z + .2, .46, .9, .03, [0, -e * .7, 0]);
-};
-/** Dinding dapur dengan jendela terbuka. Asapnya keluar dari jendela itu. */
-export const jendelaDapur = (a) => {
-  const z = -1.05; dinding(a, '#d9cbb0', z, true); a.kotak('#17130f', 0, 1.45, z - .05, 1, .9, .02); a.kotak(a.cat('#ff8a2a', { emissive: '#ff6a12', emissiveIntensity: 1.6 }), .1, 1.08, z - .03, .5, .14, .01);
-  for (let i = 0; i < 16; i++) a.asap(-.1 + Math.sin(i * 2.3) * .3, 1.1 + i * .13, z + .2 + Math.cos(i * 1.7) * .12, .7 + i * .06);
+  for (const x of [-.5, .5]) a.kotak('#6b4a30', x, 1.45, z + .04, .05, .95, .1); for (const y of [.98, 1.92]) a.kotak('#6b4a30', 0, y, z + .04, 1.06, .05, .1);
 };
 /** Jendela rumah kosong yang tertutup, dengan lingkaran cahaya senter di kacanya. */
 export const jendelaKosong = (a) => {
-  const z = -1.05; dinding(a, '#c9c2ae', z, false); a.kotak(a.cat('#1b2734', { roughness: .12, metalness: .2 }), 0, 1.45, z, 1, .9, .02); a.kotak('#6b4a30', 0, 1.45, z + .02, .04, .9, .03); a.kotak('#6b4a30', 0, 1.45, z + .02, 1, .04, .03);
+  const z = -1.05; dinding(a, '#c9c2ae', z); a.kotak(a.cat('#1b2734', { roughness: .12, metalness: .2 }), 0, 1.45, z, 1, .9, .02); a.kotak('#6b4a30', 0, 1.45, z + .02, .04, .9, .03); a.kotak('#6b4a30', 0, 1.45, z + .02, 1, .04, .03);
   a.tabung(a.cat('#ffedb8', { emissive: '#ffe6a0', emissiveIntensity: 1.1, transparent: true, opacity: .3 }), -.2, 1.5, z + .035, .27, .004, LINTANG);
 };
 /** Kunci motor yang tergantung, dengan gantungan bertulisan. Motornya di BENDA.motor, menghadap +x. */

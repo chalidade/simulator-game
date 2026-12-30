@@ -34,7 +34,7 @@ export const PERAN = {
   nyasar: { orang: [['raka', 'ponsel', 'senang', { bawa: 'ponsel' }]], barang: 0 },
   // ---- kejadian-jalan.js
   atm: { orang: [['ibu-belanja', 'baca', 'cemas', { bawa: 'kertas' }]], benda: [.35, 1.45, 1.15, -.42, 1.05, 0, 34] },
-  kompor: { orang: [['ibu-belanja', 'panik', 'cemas'], ['rani', 'rekam', 'kaget'], ['raka', 'rekam', 'biasa', { di: [1.75, -2.6, .35] }], ['gino', 'rekam', 'biasa', { di: [-1.7, 2.6, .35] }]], dekat: 1 },
+  kompor: { orang: [['ibu-belanja', 'panik', 'cemas', { di: [-.75, -.5, .1] }], ['rani', 'rekam', 'kaget', { di: [.85, 2.75, .5] }], ['raka', 'rekam', 'biasa', { di: [1.75, -2.6, .35] }], ['gino', 'rekam', 'biasa', { di: [-1.7, 2.6, .35] }]], benda: [-2.5, 1.62, 2.05, .75, 1.5, -.55, 40], awal: [1.5, 1.45, 4.6, .1, 1.95, -1.6, 46] },
   kunci_motor: { orang: [['cepat', 'tunjuk', 'senang', { di: [-.9, .4, .3], muncul: [0, 1] }]], benda: [.9, 1.15, 2.1, .52, .86, 1, 22] },
   nenek_bis: { orang: [['wati', 'baca', 'cemas', { bawa: 'kertas' }]], barang: 0 },
   kupon: { orang: [['bandar-togel', 'tawar', 'jail', { bawa: 'kertas' }], ['raka', 'pikir', 'cemas', { di: [.9, -1.2, .1] }], ['gino', 'lipat', 'biasa']] },
