@@ -10,7 +10,7 @@ test('tulisan pilihan cocok dengan kegiatan yang diperlihatkan', () => {
   assert.equal(jenisKegiatan('Jujur', { siapa: 'hrd' }), 'kantor'); assert.equal(jenisKegiatan('Apa saja', { ada: 'sapu' }), 'sapu');
 });
 test('tiap jenis kegiatan punya adegannya', () => {
-  const isi = readFileSync(new URL('../src/kegiatan.js', import.meta.url), 'utf8').split('const NASKAH = {')[1].split('};')[0] + readFileSync(new URL('../src/adegan-makan.js', import.meta.url), 'utf8').split('return {').pop() + readFileSync(new URL('../src/adegan-kerja.js', import.meta.url), 'utf8').split('return {').pop(); for (const j of JENIS_KEGIATAN) assert.match(isi, new RegExp(`\\b${j}\\b`), j);
+  const isi = readFileSync(new URL('../src/kegiatan.js', import.meta.url), 'utf8').split('const NASKAH = {')[1].split('};')[0] + readFileSync(new URL('../src/adegan-makan.js', import.meta.url), 'utf8').split('return {').pop() + readFileSync(new URL('../src/adegan-kerja.js', import.meta.url), 'utf8').split('return {').pop() + readFileSync(new URL('../src/dapur.js', import.meta.url), 'utf8').split('export const buatDapur').pop(); for (const j of JENIS_KEGIATAN) assert.match(isi, new RegExp(`\\b${j}\\b`), j);
 });
 test('kegiatan singkat punya adegan, percakapan singkat tidak', () => {
   for (const [t, k] of [['Mandi di toilet terminal', 'mandi'], ['Masuk, tutup dengan karung basah', 'padam'], ['Kejar ibunya', 'lari'], ['Bantu angkat, kumpulkan jeruknya', 'angkat'], ['Bakso campur', 'makan'], ['Teh botol dingin', 'kopi'], ['Tulis di buku tamu', 'tulis'], ['Tempel label baru', 'tempel'], ['Bantu menempel kertasnya, tapi diam', 'tempel'], ['Perbaiki lecet motor', 'perbaiki']]) assert.equal(kegiatanPendek(t), k, t);
