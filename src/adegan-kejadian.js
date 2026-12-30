@@ -66,12 +66,18 @@ const MIRING = V(1, 0, 0);
 const genggaman = (b, sisi, m) => { b.object.updateMatrixWorld(true); const a = V(); b.object.worldToLocal(b.bones[`${sisi}HandMiddle1`].getWorldPosition(a)); m.position.copy(a); return m; };
 /** Tangan kanan menyodorkan barangnya. Yang pipih menempel di telapak. */
 function sodor(b, t, f, pegang, nama, x = .16, y = 1.1, z = .44) { tangan(b, R, x, y + .02 * ayun(t, 1.8), z + .04 * ayun(t, 1.1), f); if (!nama) return tadah(b, R); const m = pegang(nama); if (PIPIH[nama]) pegangPipih(b, R, m, .015, .11, .2); else { tadah(b, R); diTelapak(b, R, m, nama === 'bungkus' ? .1 : nama === 'jam' ? .066 : .085, .08); } }
+/** Satu tangan di pinggang: telapaknya menempel dari luar, jarinya ke depan, jadi tidak masuk ke badan atau baju. */
+const berkacak = (b, s, f) => { const e = s === R ? 1 : -1; tangan(b, s, .25, 1.0, .03, f, [-e, -.1, -.6]); genggam(b, s, [e * .35, -.35, 1], [e, .1, -.3], [.2, .3, .25, .1]); };
 export const GERAK = {
   diam() {},
-  bicara(b, t, f) { const k = .5 + .5 * ayun(t, .7); tangan(b, R, .2 + .05 * ayun(t, 2.3), 1.08 + .07 * ayun(t, 3.1), .3 + .05 * ayun(t, 1.9), f); tadah(b, R); if (k > .3) tangan(b, L, .2 + .04 * ayun(t, 2), .98 + .05 * ayun(t, 2.7, 1), .26, f); },
+/** Bicara sambil menjelaskan: tangan kanan bergerak, yang kiri menemani di depan perut. Jari dua-duanya selalu diatur, tidak dibiarkan menggantung. */
+  bicara(b, t, f) {
+    tangan(b, R, .2 + .05 * ayun(t, 1.7), 1.1 + .06 * ayun(t, 2.3), .33 + .04 * ayun(t, 1.3), f); genggam(b, R, [.3, .3 + .2 * ayun(t, 2.3), 1], [.55, .8, .1], [.16, .24, .2, .1]);
+    tangan(b, L, .13 + .03 * ayun(t, 1.4), 1.03 + .025 * ayun(t, 1.9, 1), .27, f); genggam(b, L, [-.75, .15, .7], [-.3, .75, -.5], [.28, .38, .3, .15]);
+  },
   lipat(b, t, f) { tangan(b, R, -.13, 1.13, .2, f, [-1, -.7, .1]); tangan(b, L, -.13, 1.09, .23, f, [1, -.7, .1]); },
-  pinggang(b, t, f) { tangan(b, R, .2, .98, .04, f, [-1, -.1, -.5]); if (ayun(t, .35) > -.3) tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
-  tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); telunjuk(b, R, [-.1, .1, 1], [.35, -1, 0]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
+  pinggang(b, t, f) { for (const s of [R, L]) berkacak(b, s, f); },
+  tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); telunjuk(b, R, [-.1, .1, 1], [.35, -1, 0]); berkacak(b, L, f); },
   /** Menggaris di tembok, di atas kepala orang yang bersandar di depannya. Temboknya di sebelah kanan. */
   garis(b, t, f, pegang) { const g = .07 * ayun(t, 1.5); raih(b, R, [-.2 - .02 * f, b.garisY ?? 1.38, .36 * min(1, f + .1) + g * .6], [-.6, -1, -.1]); genggam(b, R, [-.45, .35, 1], [0, 0, 1], [.35, .5, .4, 0], 0, .2); const k = pegang('kapur'); genggaman(b, R, k); k.rotation.set(0, 0, 1.2); tangan(b, L, .17, .92, .22, f); },
   stop(b, t, f) { tangan(b, R, .28, 1.42 + .03 * ayun(t, 2), .4, f); genggam(b, R, [0, 1, .1], [0, -.1, 1], [.04, .04, .04, .1]); tangan(b, L, .42, 1.12, .3 + .05 * ayun(t, 2.4), f); },
@@ -109,7 +115,7 @@ export const GERAK = {
   cari(b, t, f) { tangan(b, R, .08, 1.43, .24, f, [-1, 0, .2]); genggam(b, R, [1, .1, .1], [0, -1, .3], [.05, .05, .05, .1]); if (kadang(t, 4, 1.6) > .3) tangan(b, L, .1, 1.38, .22, f); },
   angkat(b, t, f, pegang, nama) { for (const s of [R, L]) { tangan(b, s, .21, .95, .36, f); genggam(b, s, [0, 0, 1], [s === R ? 1 : -1, .4, 0], [.2, .2, .2, .2]); } if (nama) pegang(nama).position.set(0, 1.02 * f, .4); },
   junjung(b, t, f, pegang, nama) { for (const s of [R, L]) { tangan(b, s, .13, 1.72, .05, f, [s === R ? -1 : 1, 0, .3]); genggam(b, s, [0, 1, 0], [s === R ? 1 : -1, 0, 0], [.2, .2, .2, .2]); } if (nama) pegang(nama).position.set(0, 1.79 * f, .02); },
-  tutup(b, t, f) { tangan(b, R, .02, 1.45, .17, f); genggam(b, R, [.8, .5, 0], [0, 0, -1], [.15, .15, .15, .2]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
+  tutup(b, t, f) { tangan(b, R, .02, 1.45, .17, f); genggam(b, R, [.8, .5, 0], [0, 0, -1], [.15, .15, .15, .2]); berkacak(b, L, f); },
   batuk(b, t, f) { const k = kadang(t, 3.6, 1.4); tangan(b, R, .03, 1.05 + .38 * halus(k * 2), .3 - .12 * k, f); kepal(b, R, [.7, .6, 0], [0, 0, -1]); },
   raket(b, t, f, pegang) { const k = ayun(t, 2.2); tangan(b, R, .3 - .22 * k, 1.12 + .18 * k, .34 + .1 * k, f); kepal(b, R, [.4 * k, .5, .8], [.8, 0, .2]); const m = genggaman(b, R, pegang('raket')); m.rotation.set(.75, 0, .7 * k); },
   tanya(b, t, f) { tangan(b, R, .1, 1.08, .46 + .02 * ayun(t, 2), f); tangan(b, L, .06, 1.12, .44, f); tadah(b, R); genggam(b, L, [-.2, 0, 1], [0, -1, 0], [.3, .4, .3, .2]); },
