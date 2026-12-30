@@ -140,6 +140,8 @@ export function buatLensa(renderer) {
     tingkat: 2, penuh: false, target: utama,      // penuh: teduh celah dan pantulan setajam gambarnya, tidak setengahnya
     lompat() { adaLalu = false; },
     siap() { renderer.getDrawingBufferSize(ukuran); atur(ukuran.x, ukuran.y); },
+    /** Benda untuk menyiapkan program efek tingkat ini sebelum dipakai: [yang digambar ke sasaran, yang digambar ke layar]. */
+    olahan: (tingkat) => [!tingkat ? [] : [terang, turun, naik, ...(tingkat > 1 ? [teduh, halus, pantul, tembus] : [])], tingkat ? [akhir] : []].map((l) => l.map((m) => { const o = new THREE.Mesh(SEGITIGA, m); o.frustumCulled = false; return o; })), panggung, kamera,
     /** ket: { malam 0..1, basah 0..1, hujan 0..1, laju 0..1, pusat: Vector3, jari, dt, fokus: jarak yang tajam dalam meter, buka: kuatnya kabur, udara: { kabut, sinar, warna, hangat, matahari } } */
     gambar(scene, camera, { malam = 0, basah = 0, hujan = 0, laju = 0, pusat = null, jari = 2, dt = .016, fokus = 0, buka = 0, udara = null } = {}) {
       if (!alat.tingkat) { renderer.render(scene, camera); return; }

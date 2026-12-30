@@ -11,15 +11,16 @@ export const TINGKAT = {
   high: { tajam: 2, lensa: 2, permukaan: 2, jarak: HP ? 1.2 : 1.25, orang: HP ? 4 : 10, jangkau: HP ? .8 : 1.15, bayangan: 2048 },
   ultra: { tajam: 2, lensa: 2, permukaan: 3, jarak: HP ? 1.5 : 1.9, orang: HP ? 6 : 18, jangkau: HP ? 1 : 1.5, bayangan: HP ? 2048 : 4096, penuh: true, nyata: true },
 };
-/** Yang dipakai Otomatis: medium di HP, high di laptop dengan ketajaman yang lebih hemat. */
-export const OTOMATIS = HP ? TINGKAT.medium : { ...TINGKAT.high, tajam: 1.5, jarak: 1, orang: 8, jangkau: 1 };
+export const NAMA = Object.keys(TINGKAT);
+/** Yang dipakai Otomatis di awal: low di HP lalu naik sendiri (tangga-mutu.js), high di laptop dengan ketajaman yang lebih hemat. */
+export const OTOMATIS = HP ? TINGKAT.low : { ...TINGKAT.high, tajam: 1.5, jarak: 1, orang: 8, jangkau: 1 };
 /** Nama pilihan dari simpanan, termasuk nama lamanya. */
 export const bacaMutu = (v) => { const m = { ringan: 'low', bagus: 'high' }[v] ?? v; return Object.hasOwn(TINGKAT, m) ? m : 'auto'; };
 export const isiMutu = (m) => TINGKAT[m] ?? OTOMATIS;
 /** Penjelasan satu kalimat di bawah pilihannya. */
 export const ARTI = {
-  auto: `Mulai dari ${HP ? 'Medium' : 'High'}, lalu turun sendiri kalau gambarnya tersendat.`, low: 'Paling ringan. Untuk HP atau laptop lama.', medium: 'Jalan dan tembok bernoda dan retak. Cocok untuk kebanyakan HP.',
-  high: 'Ditambah pantulan di jalan basah, sinar matahari, dan retakan yang timbul. Untuk laptop.', ultra: 'Paling nyata dan paling berat: wajah orang lewat lebih halus, gedung dan menara lebih rinci. Untuk komputer dengan kartu grafis yang kuat.',
+  auto: HP ? 'Mulai dari Low supaya langsung lancar, lalu naik sendiri sampai Ultra kalau HP-nya kuat.' : 'Mulai dari High, lalu turun sendiri kalau gambarnya tersendat.', low: 'Paling ringan. Untuk HP atau laptop lama.', medium: 'Jalan dan tembok bernoda dan retak. Cocok untuk kebanyakan HP.',
+  high: 'Ditambah pantulan di jalan basah, sinar matahari, dan retakan yang timbul. Untuk laptop dan HP yang kuat.', ultra: 'Paling nyata dan paling berat: wajah orang lewat lebih halus, gedung dan menara lebih rinci. Untuk komputer dengan kartu grafis yang kuat, atau HP kelas atas.',
 };
 /** Keadaan sekarang, dibaca modul lain tiap gambar. */
 export const rinci = { jarak: 1, orang: OTOMATIS.orang, nyata: false };
