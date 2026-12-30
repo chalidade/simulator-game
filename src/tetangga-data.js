@@ -2,6 +2,7 @@
 // Aturan bapak.js berlaku: cerita tentang penghuni lama kamar 3 benar semua, artinya terbuka, dan tidak pernah dijawab apakah dia masih hidup.
 import { dirawat } from './beban.js';
 import { rp } from './data.js';
+import { bersuara } from './gelap-data.js';
 import { ibuDiam } from './gelap.js';
 const layar = (t) => ['layar', t], dadu = (a, b = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 /** s.tetangga: nomor pintu ke { kenal, hari, jasa }: berapa kali diketuk di hari berbeda, hari terakhir, dan jumlah jasa pemain. */
@@ -26,8 +27,9 @@ export const huni = (i) => PENGHUNI[Math.floor(dadu(i, 3) * PENGHUNI.length) % P
 export const kosong = (g, i) => g.jam() >= 8 && g.jam() < 16.5 && dadu(i, g.s.hari) < .3;
 export const tidurnya = (g) => g.jam() >= 21.5 || g.jam() < 5;
 
-/** masuk: pilihan untuk yang berniat buruk, dari maling.js, atau null. */
-export function ketukRumah(g, i, masuk = null) {
+/** masuk: pilihan untuk yang berniat buruk, dari maling.js, atau null. Tiap penghuni punya suara sendiri. */
+export const ketukRumah = (g, i, masuk = null) => bersuara(isiKetuk(g, i, masuk), 'pintu', `rumah-${PENGHUNI.indexOf(huni(i))}`);
+function isiKetuk(g, i, masuk) {
   const P = huni(i), q = ingatan(g, i), pertama = q.hari !== g.s.hari, gelap = masuk && { jalur: 'gelap', ...masuk };
   if (kosong(g, i)) return { kosong: true, baris: [layar('Tidak ada jawaban. Sandalnya tidak ada, dan pagarnya digembok dari luar.')], pilihan: [gelap, { t: 'Pergi saja' }] };
   if (tidurnya(g)) { if (!sekali(g, `malam${i}`)) { g.s.tanda[`malam${i}`] = true; } return { kosong: true, baris: [layar('Sudah malam, dan pintunya terkunci. Dari dalam cuma terdengar orang mendengkur.')], pilihan: [{ t: 'Ketuk lebih keras', aksi: () => { if (g.s.tanda.gaduh) g.namaBaik(-1); g.s.tanda.gaduh = true; return { baris: [['pintu', '(dari dalam) Tahu jam tidak?! Besok saja!']] }; } }, gelap, { t: 'Pergi saja' }] }; }
@@ -61,12 +63,16 @@ export const JENIS_TOKO = [
   { kata: 'Kilaunya asli. Emasnya, ya, sesuai nama tokonya.', cerita: ['Dulu ada pegawai Senyum Rakyat memesan sebelas jam emas di sini. Saya bilang ini imitasi. Dia jawab: “Yang menerima tidak akan memeriksa.”'] },
   { kata: 'Bawa barang, pulang bawa uang. Menebusnya nanti kita pikirkan.', gadai: true }, { kata: 'Sejam lima ribu. Yang di pojok itu sudah di sini sejak kemarin.', jasa: (g) => ({ t: 'Main internet satu jam', harga: 5, aksi: () => { g.bayar(5, 'Warnet'); g.lewat(60); g.istirahat(5); g.s.warnet = (g.s.warnet ?? 0) + 1; return { baris: [layar(RUMOR[(g.s.warnet - 1) % RUMOR.length])] }; } }) }, warung('Boleh utang, asal kenal. Kita belum kenal, ya.'),
 ];
+/** Toko yang dijaga perempuan, menurut urutannya di JENIS_TOKO. Menentukan orang yang keluar dan suaranya. */
+const TOKO_PEREMPUAN = [0, 1, 2, 5, 9, 10, 11, 12, 14, 17, 18, 23];
+export const rupaToko = (n) => (TOKO_PEREMPUAN.includes(n) ? 'p' : 'l');
 /** Barang yang bisa digadaikan: [uang yang diterima, uang untuk menebus]. Lewat lima hari, barangnya dijual. */
 export const GADAI = { kipas: [40, 55], ricecooker: [35, 48], jamemas: [180, 240] }, LAMA_GADAI = 5;
 const NAMA_GADAI = { kipas: 'kipas angin', ricecooker: 'rice cooker', jamemas: 'jam tangan emas' };
 export const bukaToko = (g, n) => { const T = JENIS_TOKO[n], j = g.jam(); return T.selalu || (T.sore ? j >= 15.5 && j < 23.5 : j >= 7.5 && j < 21); };
 /** nama: tulisan di papannya. milik: pilihan tambahan untuk yang ingin membeli tokonya, atau null. masuk: pilihan untuk yang berniat buruk. */
-export function masukToko(g, i, n, nama, { milik = null, masuk = null } = {}) {
+export const masukToko = (g, i, n, nama, pilihan) => bersuara(isiToko(g, i, n, nama, pilihan), 'penjagatoko', `toko-${rupaToko(n)}`);
+function isiToko(g, i, n, nama, { milik = null, masuk = null } = {}) {
   const T = JENIS_TOKO[n], q = ingatan(g, i), kerja = T.kerja; if (!bukaToko(g, n)) return { kosong: true, baris: [layar(`${nama} sedang tutup. ${T.sore ? 'Bukanya jam setengah empat sore.' : 'Bukanya jam setengah delapan pagi.'}`)], pilihan: masuk ? [{ jalur: 'gelap', ...masuk }, { t: 'Pergi saja' }] : undefined };
   if (q.marah) return { baris: [['penjagatoko', 'Kamu lagi? Barang saya hilang sejak kamu ke sini. Keluar.']] };
   if (q.hari !== g.s.hari) { q.kenal++; q.hari = g.s.hari; } const gadai = g.s.gadai;

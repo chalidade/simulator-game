@@ -1,8 +1,10 @@
+import { bersuara } from './gelap-data.js';
 import { kaliPenadah } from './gelap.js';
 // Masuk ke rumah orang diam-diam: barang yang bisa diambil, denahnya, dan akibatnya sesudah itu. Tidak tahu apa-apa soal tampilan.
 // Korbannya selalu orang yang bisa ditemui lagi di pintu yang sama, dan yang hilang selalu ada artinya bagi mereka. Tidak ada anak-anak di dalam rumah.
 import { rp } from './data.js';
 import { catatRantai } from './rantai.js';
+import { huni } from './tetangga-data.js';
 const layar = (t) => ['layar', t], daftar = (l) => (l.length < 3 ? l.join(' dan ') : `${l.slice(0, -1).join(', ')}, dan ${l.at(-1)}`);
 /** harga: ribu rupiah waktu dijual ke penadah. uang: langsung jadi uang, [paling sedikit, paling banyak]. sulit: laju jarumnya. hilang: yang dikatakan pemiliknya kemudian. */
 export const LOOT = {
@@ -52,7 +54,8 @@ export function akibatMaling(g, i, ambil, uang, dilihat) {
   if (barang.length) baris.push(layar('Barangnya bisa dijual di bengkel tanpa papan di Tepi kali, atau di Gadai Kilat. Pemiliknya mungkin akan mencarinya.')); if (dilihat) baris.push(layar('Pemiliknya melihat wajahmu. Sebentar lagi dia melapor ke polisi.')); return { baris };
 }
 /** Pemilik rumah menangkap pemain di dalam. keluar(dilihat, bawa): menutup adegannya. */
-export function tertangkapDiRumah(g, i, ambil, keluar) {
+export const tertangkapDiRumah = (g, i, ambil, keluar) => bersuara(isiTertangkap(g, i, ambil, keluar), 'pintu', suaraPemilik(i));
+function isiTertangkap(g, i, ambil, keluar) {
   const s = g.s, kedua = s.ditangkap > 0, ingat = () => { s.maling.dikenali = true; (s.tetangga ??= {})[i] = { kenal: 1, hari: s.hari, jasa: 0, marah: true }; catatanMaling(g).ketahuan++; catatanMaling(g).rumah[i] ??= { hari: s.hari, ambil: [], dilihat: true }; };
   return { baris: [['pintu', 'Maling! Ada maling di rumah saya!'], layar('Tangannya memegang bajumu kuat-kuat. Dari luar terdengar orang berlari.')], pilihan: [
     { t: 'Kembalikan semuanya, dan minta maaf', jalur: 'baik', aksi: () => { ingat(); if (!kedua && s.nama >= 6) { g.namaBaik(-2); return { baris: [['pintu', 'Kamu? Yang suka membantu orang di jalan ini?'], ['pintu', '(melepaskan bajumu) Pergi. Sebelum saya berubah pikiran.'], layar('Dia tidak melapor. Tapi dia tidak akan membukakan pintu lagi untukmu.')], selesai: () => keluar(false, false) }; }
@@ -70,9 +73,13 @@ export function jualBarang(g, tempat) {
       return { baris: [[siapa, 'Senang berbisnis denganmu.'], layar('Uangnya masuk ke sakumu. Barangnya masuk ke rak, bersama barang orang lain.')] }; } }, { t: 'Tidak jadi' }] };
 }
 /** Mengetuk pintu rumah yang pernah dicuri, dan pemiliknya tidak tahu pelakunya. */
-export function rumahKorban(g, i) {
+export const rumahKorban = (g, i) => bersuara(isiKorban(g, i), 'pintu', suaraPemilik(i));
+/** Pemilik rumah waktu dan sesudah kemalingan: satu suara perempuan, satu laki-laki. */
+export const suaraPemilik = (i) => `rumah-${huni(i).rupa}`;
+const kataHilang = (i, id) => (huni(i).rupa === 'l' ? LOOT[id].hilang.replace('Suami saya mencicilnya dua tahun, lalu dia', 'Saya mencicilnya dua tahun, lalu istri saya') : LOOT[id].hilang);
+function isiKorban(g, i) {
   const c = catatanMaling(g), R = c.rumah[i]; if (!R || R.dilihat || R.damai || !R.ambil.length) return null; const punya = c.barang.filter((b) => b.i === i), habis = () => { c.barang = c.barang.filter((b) => b.i !== i); R.damai = true; };
-  return { baris: [['pintu', g.s.hari === R.hari ? 'Maaf, lagi kacau. Rumah saya baru kemalingan.' : 'Maaf kalau saya kaget dengar ketukan. Rumah saya kemalingan.'], ['pintu', LOOT[R.ambil[0]].hilang]], pilihan: [
+  return { baris: [['pintu', g.s.hari === R.hari ? 'Maaf, lagi kacau. Rumah saya baru kemalingan.' : 'Maaf kalau saya kaget dengar ketukan. Rumah saya kemalingan.'], ['pintu', kataHilang(i, R.ambil[0])]], pilihan: [
     punya.length > 0 && { t: 'Mengaku, dan kembalikan barangnya', jalur: 'baik', aksi: () => { habis(); g.namaBaik(1); g.s.jejakKotor = Math.max(0, g.s.jejakKotor - 2); return { baris: [layar('Kamu mengeluarkan barangnya dari tas. Dia melihatnya, lalu melihatmu.'), ['pintu', 'Kenapa dikembalikan? (lama diam) Tidak usah dijawab. Terima kasih. Dan jangan ke sini lagi, ya.']] }; } },
     punya.length > 0 && { t: 'Pamit, lalu taruh barangnya di depan pintu', jalur: 'baik', aksi: () => { habis(); g.s.jejakKotor = Math.max(0, g.s.jejakKotor - 1); return { baris: [layar('Kamu menunggu sampai pintunya tertutup, lalu menaruh barangnya di keset.'), layar('Dari ujung jalan, kamu mendengar dia menangis. Lalu tertawa.')] }; } },
     { t: 'Beri Rp100 ribu untuk membantunya', harga: 100, aksi: () => { g.bayar(100, 'Membantu tetangga'); R.damai = true; g.namaBaik(1); return { baris: [['pintu', 'Ya ampun, jangan. Kamu saja hidupnya susah. (memegang tanganmu) Masih ada orang baik, ternyata.'], layar('Kamu tidak sanggup melihat wajahnya lama-lama.')] }; } },

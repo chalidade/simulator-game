@@ -3,14 +3,17 @@
 import { rp } from './data.js';
 import { catatRantai } from './rantai.js';
 import { kocok, rangkai, tidakBisa } from './shift.js';
-import { ingatan } from './tetangga-data.js';
+import { ingatan, rupaToko } from './tetangga-data.js';
 import { TUMBUH } from './usaha-tumbuh.js';
 
 const layar = (t) => ['layar', t], bulat = (n) => Math.round(n / 5) * 5;
 /** Harga beli tiap toko, ribu rupiah, urutannya sama dengan TOKO di kota.js. 0: tidak dijual. */
 export const HARGA_TOKO = [1900, 2600, 1600, 2900, 2200, 2100, 1800, 1700, 0, 3200, 1500, 0, 3400, 2000, 1500, 2300, 3900, 2700, 2400, 2100, 3600, 0, 2500, 2200];
 export const ATUR_TOKO = { paling: 2, muka: .5, bunga: 1.1, tempo: 14, potong: .6, stok: 5, hargaStok: .1, hasil: [.07, .15], sendiri: .1, jam: 4, lelah: 18, jual: .6, sial: { lama: .04, murah: .16 }, upah: { lama: 80, murah: 50 }, balas: .3 };
-const A = ATUR_TOKO, ALASAN = ['Saya mau pulang kampung. Di sini saya kaya utang, di sana saya kaya saudara.', 'Anak saya minta saya berhenti. Katanya, Bapak sudah tua. Padahal yang tua itu etalasenya.', 'Saya kena pinjaman SenyumCash. Kalau toko ini tidak saya jual, mereka yang mengambil.', 'Punggung saya sudah tidak kuat. Tokonya masih kuat, asal ada yang menjaga.', 'Istri saya sakit, dan rumah sakitnya minta uang di depan.'], PEGAWAI = ['Bu Nur', 'Mas Tejo', 'Mbak Rina', 'Pak Darto'];
+export const ALASAN = ['Saya mau pulang kampung. Di sini saya kaya utang, di sana saya kaya saudara.', 'Anak saya minta saya berhenti. Katanya, Bapak sudah tua. Padahal yang tua itu etalasenya.', 'Saya kena pinjaman SenyumCash. Kalau toko ini tidak saya jual, mereka yang mengambil.', 'Punggung saya sudah tidak kuat. Tokonya masih kuat, asal ada yang menjaga.', 'Istri saya sakit, dan rumah sakitnya minta uang di depan.'];
+/** Penjaga toko perempuan menyebut dirinya Ibu, dan yang sakit suaminya. */
+export const alasan = (i, n) => { const t = ALASAN[i % ALASAN.length]; return rupaToko(n) === 'p' ? t.replace('Bapak', 'Ibu').replace('Istri', 'Suami') : t; };
+const A = ATUR_TOKO, PEGAWAI = ['Bu Nur', 'Mas Tejo', 'Mbak Rina', 'Pak Darto'];
 export const HARGA_JUAL = { murah: { nama: 'Murah', kali: .85 }, pas: { nama: 'Biasa', kali: 1 }, mahal: { nama: 'Mahal', kali: 1.25 } };
 export const tokomu = (g) => (g.s.tokoku ??= {});
 export const punyaToko = (g, i) => g.s.tokoku?.[i] ?? null;
@@ -26,7 +29,7 @@ export function tawarToko(g, i, n, nama) {
     if (q.kenal < 2 && !q.jasa) return { baris: [['penjagatoko', 'Dijual? Mungkin. Tapi saya tidak menjual ke orang yang baru saya lihat hari ini.'], layar('Datang lagi besok, atau bantu dia bekerja dulu. Dia ingin mengenalmu.')] };
     const harga = hargaBeli(g, i, n), muka = bulat(harga * A.muka), sisa = bulat((harga - muka) * A.bunga), buron = g.s.buron && 'Wajahmu ada di grup warga', beli = (bayar, utang) => () => { g.bayar(bayar, `Beli ${nama}`); tokomu(g)[i] = { n, nama, harga, sisa: utang, hari: g.s.hari, stok: 2, jual: 'pas', jaga: null, pegawai: PEGAWAI[i % PEGAWAI.length], jagaHari: 0, kabar: null, hasil: 0 }; if (!('toko_beli' in (g.s.rantai ?? {}))) catatRantai(g, 'toko_beli', 0); g.dispatchEvent(new Event('tokoku'));
       return { baris: [['penjagatoko', 'Ini kuncinya. Gemboknya agak macet, harus diangkat sedikit. Saya sudah hafal, sekarang giliran kamu.'], layar(`${nama} sekarang milikmu. Stoknya masih cukup untuk dua hari.`), ...(utang ? [layar(`Sisa cicilannya ${rp(utang)}, dipotong dari hasil toko. Kalau belum lunas dalam ${A.tempo} hari, tokonya kembali ke pemilik lama.`)] : [])], pilihan: pegawainya(g, i) }; };
-    return { baris: [['penjagatoko', ALASAN[i % ALASAN.length]], ['penjagatoko', `${rp(harga)}, sudah termasuk isinya.${q.jasa >= 2 ? ' Itu harga khusus, karena kamu pernah membantu saya.' : ''}`]], pilihan: [
+    return { baris: [['penjagatoko', alasan(i, n)], ['penjagatoko', `${rp(harga)}, sudah termasuk isinya.${q.jasa >= 2 ? ' Itu harga khusus, karena kamu pernah membantu saya.' : ''}`]], pilihan: [
       { t: 'Beli lunas', harga, kunci: buron, aksi: beli(harga, 0) }, { t: `Bayar separuh dulu, sisanya ${rp(sisa)} dicicil`, harga: muka, kunci: buron, aksi: beli(muka, sisa) }, { t: 'Belum sekarang' }] };
   } };
 }

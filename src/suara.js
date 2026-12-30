@@ -9,7 +9,9 @@ try { volume = Number(localStorage.getItem(SIMPAN) ?? 1); } catch { /* private w
 if (DARI) fetch(`${DARI}daftar.json${globalThis.ASET ? `?v=${ASET.suara}` : ''}`).then((r) => (r.ok ? r.json() : {})).then((d) => { daftar = d; }).catch(() => { /* dibuka dari berkas: tanpa suara tokoh */ });
 
 const ambil = (berkas, ctx) => { if (!isi.has(berkas)) isi.set(berkas, fetch(DARI + berkas).then((r) => { if (!r.ok) throw new Error(berkas); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { isi.delete(berkas); return null; })); return isi.get(berkas); };
-const cari = (siapa, teks) => daftar[`${siapa}|${teks}`];
+/** Kalimat yang jumlahnya berubah-ubah direkam sekali tanpa jumlahnya: "Kurang Rp35 ribu." memakai rekaman "Kurang Rp#." */
+export const tanpaAngka = (teks) => teks.replace(/−?Rp[\d.,]*\d( ribu| juta)?/g, 'Rp#').replace(/\d+([.,]\d+)?/g, '#');
+const cari = (siapa, teks) => daftar[`${siapa}|${teks}`] ?? (/\d/.test(teks) ? daftar[`${siapa}|${tanpaAngka(teks)}`] : undefined);
 
 /** Siapkan rekaman yang mungkin segera dipakai. baris: [siapa, teks][] */
 export function siapkan(baris) { const k = konteks(); if (k && volume) for (const [s, t] of baris) { const d = cari(s, t); if (d) ambil(d.berkas, k.ctx); } }
