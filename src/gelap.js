@@ -1,4 +1,4 @@
-import { ANAK, CIRI, DI, GELAP as G, JENJANG_GELAP, KATA_GELAP as K, KELUARGA, PENGUTANG, PESAN_GELAP, PESAN_KELUARGA, TINGKAT_GELAP, WILAYAH, upahTagih } from './gelap-data.js';
+import { ANAK, CIRI, DI, GELAP as G, JENJANG_GELAP, KATA_GELAP as K, KELUARGA, PENGUTANG, PESAN_GELAP, PESAN_KELUARGA, TINGKAT_GELAP, WILAYAH, bersuara, upahTagih } from './gelap-data.js';
 import { dapatBukti } from './babak.js';
 import { rp } from './data.js';
 import { hariMainBerikut } from './hari-main.js';
@@ -74,7 +74,7 @@ function lepasSemua(g, diburu) {
 function berhenti(g) {
   const s = g.s, k = s.gelap, B = G.berhenti, biaya = k.tahap === 2 ? B.bayar[2] : Math.max(B.bayar[3], Math.round(s.uang * B.bagian / 10) * 10), keluar = (diburu) => lepasSemua(g, diburu);
   const jasa = k.tahap === 1 && s.beban?.tawar === 'terima' && !s.beban.balas ? s.beban.total : 0;      // Bang Rompal yang melunasi rumah sakit Ibu: keluar berarti mengembalikannya
-  if (jasa) return { baris: [['rompal', `Boleh. Tapi tagihan rumah sakit ibu kamu Abang yang bayar. ${rp(jasa)}. Itu belum lunas.`]], pilihan: [
+  if (jasa) return { baris: [['rompal', 'Boleh. Tapi tagihan rumah sakit ibu kamu Abang yang bayar. Itu belum lunas.'], layar(`Dulu Bang Rompal melunasi ${rp(jasa)} ke rumah sakit.`)], pilihan: [
     { jalur: 'baik', t: `Kembalikan ${rp(jasa)}, lalu berhenti`, harga: jasa, aksi: () => { g.bayar(jasa, 'Ganti uang rumah sakit'); s.beban.balas = 'bayar'; keluar(false); return { sesudah: 'kisah-gelap-pulang', sesudahBaris: 1, baris: [['rompal', '(menghitung uangnya) Pas. Mulai besok kita tidak saling kenal.'], layar('Uangmu berkurang banyak. Tapi kamu tidak berutang apa-apa lagi padanya.')] }; } },
     { jalur: 'baik', t: 'Berhenti sekarang, uangnya jadi utang', aksi: () => { g.utang(jasa, 'Bang Rompal, rumah sakit'); s.beban.balas = 'utang'; keluar(true); return { sesudah: 'kisah-gelap-pulang', sesudahBaris: 1, baris: [['rompal', 'Abang catat. Yang berutang ke Abang biasanya balik lagi.'], layar(`${rp(jasa)} masuk ke daftar utangmu, dan anak buah Rompal mencarimu selama ${B.buru} hari main.`)] }; } },
     { t: 'Tidak jadi' }] };
@@ -96,19 +96,19 @@ function menagih(g) {
   const s = g.s, k = s.gelap, t = k.tagih, i = t.kini, P = PENGUTANG[i], upah = upahTagih(P.utang, k.tahap > 1), dicoba = (c) => t.coba.includes(c);
   const lunas = (cara, baris, sesudah) => { t.n++; t.lunas.push(i); t.log.push([i, cara]); t.kini = null; t.hasil += upah; g.dapat(upah, 'Bagian tagihan'); s.jejakKotor++; capai(g, 'tagih'); const m = t.n === G.lunas.balok && !k.capai.balok ? [layar('Dua orang sudah bayar. Bang Rompal punya sesuatu untukmu.')] : t.n === G.lunas.setoran && k.tahap === 1 ? [layar('Lima orang sudah bayar. Bang Rompal mulai percaya padamu. Tanya kerjaan yang lebih besar.')] : []; return { ...(sesudah ? { sesudah, sesudahBaris: baris.length } : {}), baris: [...baris, layar(P.akibat), ...m] }; };
   const pakai = (id) => ({ jalur: 'gelap', t: `Perlihatkan ${G.senjata[id].nama}`, aksi: () => { const bonus = id === 'celurit' ? Math.round(upah * .25 / 5) * 5 : 0; if (bonus) g.dapat(bonus, 'Uang tambahan, karena takut'); g.namaBaik(-1); const polisi = pamer(g, id); return lunas('senjata', [layar(`Kamu tidak bicara. Kamu cuma memperlihatkan ${G.senjata[id].nama}.`), ['utang', 'Jangan, Mas. Ini. Ini semua yang saya punya.'], ...(polisi ? [layar('Ada yang melihat dari jauh dan menelepon polisi.')] : [])], 'kisah-gelap-ancam'); } });
-  return { adegan: t.log.length || t.coba.length ? undefined : 'kisah-gelap-tagih', baris: [['utang', t.coba.length ? 'Kamu masih di sini?' : P.kata]], pilihan: [
+  return bersuara({ adegan: t.log.length || t.coba.length ? undefined : 'kisah-gelap-tagih', baris: [['utang', t.coba.length ? 'Kamu masih di sini?' : P.kata]], pilihan: [
     !dicoba('baik') && { t: 'Minta baik-baik', aksi: () => { if (kena(g, G.baik)) return lunas('baik', [['kamu', 'Saya juga cuma kerja, Pak, Bu. Bayar yang ada dulu.'], ['utang', '(menghitung uang receh) Ini. Tolong bilang ke mereka, saya sudah bayar.']]); t.coba.push('baik'); return { baris: [['utang', P.mohon], layar('Dia tidak punya uangnya. Kamu bisa menekan dia, atau memberinya waktu.')] }; } },
     !dicoba('ancam') && { jalur: 'gelap', t: 'Ancam akan datang ke rumahnya', aksi: () => { g.namaBaik(-1); if (kena(g, .15)) g.naikDicari(1); if (kena(g, G.ancam)) return lunas('ancam', [['kamu', 'Saya tahu rumahmu. Saya tahu jam anakmu pulang sekolah.'], ['utang', '(diam lama) Ini. Jangan ke rumah saya.']], 'kisah-gelap-ancam'); t.coba.push('ancam'); return { baris: [['utang', 'Datang saja! Di rumah saya sudah tidak ada apa-apa!'], layar('Orang-orang mulai menoleh.')] }; } },
     ...k.senjata.filter((id) => k.bawa === id).map(pakai),
     { jalur: 'baik', t: 'Beri dia waktu', aksi: () => { t.log.push([i, 'waktu']); t.kini = null; t.beri++; g.namaBaik(1); const marah = t.beri % G.sabar === 0; if (marah) g.bayar(100, 'Potongan Bang Rompal', 'wajib'); return { baris: [['kamu', 'Saya bilang ke bos saya, kamu tidak ada di tempat.'], ['utang', 'Makasih. Saya ingat wajahmu, Mas. Sebagai orang baik.'], layar(marah ? `Bang Rompal tahu kamu berbohong. Dia memotong uangmu ${rp(100)}.` : 'Kamu tidak dapat apa-apa hari ini, kecuali itu.')] }; } },
-    { t: 'Pergi dulu' }].filter(Boolean) };
+    { t: 'Pergi dulu' }].filter(Boolean) }, 'utang', P.suara);
 }
 
 // ---- misi: hasilnya dipanggil dari gelap-misi.js ------------------------------------------------------------
 export function setoranSampai(g) { const k = g.s.gelap; k.setoran = true; beriSenjata(g, 'celurit'); k.bawa = 'celurit'; g.dapat(G.setoran.upah, 'Membawa setoran'); g.s.jejakKotor += 2; naik(g, 2, 'percaya', -2); return { adegan: 'kisah-gelap-setoran', baris: [...K.setoranMenang, ...K.takut] }; }
 export function setoranHilang(g) { const n = Math.min(G.setoran.ganti, Math.max(0, g.s.uang)); if (n) g.bayar(n, 'Ganti setoran yang hilang'); if (n < G.setoran.ganti) g.utang(G.setoran.ganti - n, 'Bang Rompal, setoran hilang'); return { baris: [layar('Mereka mengambil tasnya. Kamu bangun di pinggir jalan.'), ['rompal', `Uangnya kamu ganti ${rp(G.setoran.ganti)}. Besok-besok, jangan jalan sambil melamun.`], layar('Kamu masih boleh mencoba lagi. Temui Bang Rompal.')], selesai: () => g.pingsan() }; }
 export function wilayahMenang(g, id) { const k = g.s.gelap, pertama = !k.capai.wilayah; k.wilayah[id] = g.s.hari; k.rebut = null; g.dapat(G.rebut.upah, `Setoran pertama, ${WILAYAH[id].nama.toLowerCase()}`); g.s.jejakKotor += 2; naik(g, 3, 'wilayah', pertama ? -2 : -1); return { adegan: 'kisah-gelap-wilayah', baris: pertama ? K.wilayahMenang : [layar(`${WILAYAH[id].nama} sekarang wilayahmu. Setorannya masuk tiap malam.`)] }; }
-export function wilayahKalah(g) { const n = Math.min(150, Math.round(g.s.uang * .2 / 5) * 5); if (n) g.bayar(n, 'Diambil kelompok lain'); for (const a of g.s.gelap.anak) a.kesal += .3; return { baris: [layar('Kamu jatuh. Mereka tertawa, lalu mengambil uang dari sakumu.'), ['anakbuah', 'Bangun, Bang. Kita coba lagi lain kali. Bawa senjata yang benar.']], selesai: () => g.pingsan() }; }
+export function wilayahKalah(g) { const n = Math.min(150, Math.round(g.s.uang * .2 / 5) * 5); if (n) g.bayar(n, 'Diambil kelompok lain'); for (const a of g.s.gelap.anak) a.kesal += .3; return { baris: [layar('Kamu jatuh. Mereka tertawa, lalu mengambil uang dari sakumu.'), ['anakbuah', 'Bangun, Bang. Kita coba lagi lain kali. Bawa senjata yang benar.', dataAnak(g.s.gelap.anak[0]?.nama)?.suara]], selesai: () => g.pingsan() }; }
 const tantangan = (g) => { const k = g.s.gelap, W = WILAYAH[k.rebut]; return { baris: [['preman', W.kata], layar(k.bawa ? `Kamu membawa ${G.senjata[k.bawa].nama}. ${k.anak[0].nama} berdiri di sebelahmu.` : `Kamu tidak membawa senjata. ${k.anak[0].nama} menunggu aba-abamu.`)], pilihan: [
   { jalur: 'gelap', t: 'Mulai sekarang ini tempat saya', kunci: g.s.sehat < 3 && 'Kamu sedang sakit', aksi: () => ({ baris: [['preman', 'Lucu. Coba usir kami.']], selesai: mulaiMisi(g, `rebut:${k.rebut}`) }) },
   { t: `Beli tempatnya, ${rp(800)}`, harga: 800, aksi: () => { g.bayar(800, `Beli ${W.nama.toLowerCase()}`); return { ...wilayahMenang(g, k.rebut) }; } }, { t: 'Mundur dulu' }] }; };
@@ -119,14 +119,14 @@ export const dataAnak = (nama) => ANAK.find((a) => a.nama === nama);
 export const KATA_BAGIAN = ['kecil', 'biasa', 'besar'], KATA_TUGAS = { tagih: 'menagih', jaga: 'menjaga wilayah' };
 function ajakAnak(g) {
   const k = g.s.gelap, a = calon(g), M = G.anak, ambil = (b) => () => { g.bayar(M.muka, `Uang muka ${a.nama}`); k.anak.push({ nama: a.nama, tugas: 'tagih', bagian: b, kesal: 0 }); return { sesudah: k.anak.length === 1 ? 'kisah-gelap-anak' : undefined, baris: [['anakbuah', b === 2 ? 'Wah. Saya ikut Abang terus, deh.' : b ? 'Pas. Saya mulai besok.' : 'Segitu? Ya sudah. Untuk sekarang.'], layar(`${a.nama} menagih untukmu tiap malam, dan ikut waktu kamu merebut wilayah. Atur tugas dan bagiannya dari ponsel, di Jalan gelap.`)] }; };
-  return { baris: [['anakbuah', `Nama saya ${a.nama}. ${a.kata}`], layar(`Uang mukanya ${rp(M.muka)}. Bagian yang kecil bikin kamu cepat kaya. Tapi orang yang merasa ditipu akan mencari jalan keluar.`)], pilihan: [...M.bagian.map((n, b) => ({ jalur: 'gelap', t: `Ajak, bagiannya ${KATA_BAGIAN[b]}, ${rp(n)} tiap malam`, harga: M.muka, aksi: ambil(b) })).reverse(), { t: 'Tidak jadi' }] };
+  return bersuara({ baris: [['anakbuah', `Nama saya ${a.nama}. ${a.kata}`], layar(`Uang mukanya ${rp(M.muka)}. Bagian yang kecil bikin kamu cepat kaya. Tapi orang yang merasa ditipu akan mencari jalan keluar.`)], pilihan: [...M.bagian.map((n, b) => ({ jalur: 'gelap', t: `Ajak, bagiannya ${KATA_BAGIAN[b]}, ${rp(n)} tiap malam`, harga: M.muka, aksi: ambil(b) })).reverse(), { t: 'Tidak jadi' }] }, 'anakbuah', a.suara);
 }
 export function aturAnak(g, nama, ubah) { const a = g.s.gelap.anak.find((b) => b.nama === nama); if (!a) return; if (ubah.bagian > a.bagian) a.kesal = Math.max(0, a.kesal - 1); Object.assign(a, ubah); }
 /** Uang hilang, dan salah satu wilayah lepas. */
 function anakPergi(g, a, curi) { const s = g.s, k = s.gelap; k.anak = k.anak.filter((b) => b !== a); k.mantan.push(a.nama); if (!curi) return 0; const n = Math.min(G.anak.curi[1], Math.round(Math.max(0, s.uang) * G.anak.curi[0] / 5) * 5); if (n) g.bayar(n, `Dibawa lari ${a.nama}`); return n; }
 function kumpulkan(g) {
   const k = g.s.gelap, q = k.khianat; return { adegan: 'kisah-gelap-khianat', baris: [layar('Kamu mengumpulkan anak buahmu. Tidak ada yang mau bicara duluan.'), ...k.anak.map((a, i) => layar(`${a.nama}: ${a.nama === q.nama ? CIRI.khianat : CIRI.biasa[i % CIRI.biasa.length]} ${a.bagian ? '' : 'Bagiannya kecil.'}`.trim())), layar('Salah satu dari mereka menjual kabarmu ke polisi. Kalau kamu salah tuduh, orang yang setia akan pergi.')], pilihan: [
-    ...k.anak.map((a) => ({ jalur: 'gelap', t: `Tuduh ${a.nama}`, aksi: () => { const benar = a.nama === q.nama; if (benar) { anakPergi(g, a, false); k.khianat = { selesai: 'benar', hari: g.s.hari }; for (const b of k.anak) b.kesal = 0; g.dapat(250, 'Uang yang disembunyikan pengkhianat'); return { baris: [['anakbuah', 'Bang, saya bisa jelaskan. Mereka bayar saya duluan.'], layar(`${a.nama} meletakkan uangnya di meja, lalu pergi tanpa menoleh. Yang lain sekarang lebih setia, atau lebih takut.`)] }; } anakPergi(g, a, false); return { baris: [['anakbuah', 'Saya? Saya yang tiap malam jaga tempat Abang?'], layar(`${a.nama} pergi. Dia orang yang setia. Pengkhianatnya masih berdiri di depanmu, dan dia ikut mengangguk.`)] }; } })),
+    ...k.anak.map((a) => ({ jalur: 'gelap', t: `Tuduh ${a.nama}`, aksi: () => { const benar = a.nama === q.nama; if (benar) { anakPergi(g, a, false); k.khianat = { selesai: 'benar', hari: g.s.hari }; for (const b of k.anak) b.kesal = 0; g.dapat(250, 'Uang yang disembunyikan pengkhianat'); return { baris: [['anakbuah', 'Bang, saya bisa jelaskan. Mereka bayar saya duluan.', dataAnak(a.nama).suara], layar(`${a.nama} meletakkan uangnya di meja, lalu pergi tanpa menoleh. Yang lain sekarang lebih setia, atau lebih takut.`)] }; } anakPergi(g, a, false); return { baris: [['anakbuah', 'Saya? Saya yang tiap malam jaga tempat Abang?', dataAnak(a.nama).suara], layar(`${a.nama} pergi. Dia orang yang setia. Pengkhianatnya masih berdiri di depanmu, dan dia ikut mengangguk.`)] }; } })),
     { t: 'Naikkan bagian semua orang, jangan menuduh', aksi: () => { for (const a of k.anak) { a.bagian = 2; a.kesal = 0; } if (kena(g, .5)) { k.khianat = { selesai: 'diam', hari: g.s.hari }; return { baris: [layar('Tidak ada yang mengaku. Tapi malam itu kabarmu berhenti bocor.')] }; } return { baris: [layar('Tidak ada yang mengaku. Kamu tidak tahu apakah ini cukup.')] }; } }, { t: 'Belum yakin. Bubar dulu' }] };
 }
 
@@ -170,7 +170,8 @@ function lantaiAtas(g) {
 }
 
 // ---- orang yang pernah kamu tagih, kembali ------------------------------------------------------------------
-function korbanKembali(g) {
+const korbanKembali = (g) => bersuara(isiKorban(g), 'utang', PENGUTANG[g.s.gelap.korban.i].suara);
+function isiKorban(g) {
   const k = g.s.gelap, q = k.korban, P = PENGUTANG[q.i], keras = q.keras, U = P.utang, beres = (h) => { q.selesai = h; };
   if (!keras) return { adegan: 'kisah-gelap-korban', baris: [['utang', 'Kamu ingat saya? Saya yang kamu beri waktu.'], ['utang', 'Nomor tidak dikenal itu saya. Saya cuma mau tahu, kamu masih orang yang sama atau bukan.'], ['utang', 'Dulu saya kerja di lantai atas ruko itu, jadi tukang bersih-bersih. Ini fotokopi daftar mereka.']], pilihan: [
     { jalur: 'baik', t: 'Terima daftarnya', aksi: () => { beres('bantu'); dapatBukti(g, 'atas'); g.namaBaik(1); return { baris: [layar('Isinya nama semua warga Gang Sempit, dan tanggal rumahnya akan dikosongkan.')] }; } }, { jalur: 'gelap', t: `Jual daftarnya ke Bang Rompal, ${rp(400)}`, aksi: () => { beres('jual'); g.dapat(400, 'Dari Bang Rompal'); g.s.jejakKotor += 2; g.namaBaik(-1); return { baris: [layar('Kamu dapat uangnya malam itu. Besoknya orang itu tidak ada lagi di tempatnya.')] }; } }] };
@@ -287,7 +288,7 @@ export function targetGelap(g) {
 }
 
 // ---- warga yang menjauh ---------------------------------------------------------------------------------------
-const DINGIN = [
+export const DINGIN = [
   null, ['Kamu sekarang kerja sama Rompal, ya? Saya cuma tanya.', 'Kemarin ada yang nangis habis kamu datangi.'],
   ['Maaf, saya buru-buru.', 'Saya sudah bayar, Mas. Saya sudah bayar.', 'Anak saya jangan diajak bicara, ya.'], ['Iya, Bang. Baik, Bang.', '(menunduk dan mempercepat langkah)', 'Saya tidak lihat apa-apa, Bang.'],
 ];

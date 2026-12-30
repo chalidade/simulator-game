@@ -33,24 +33,26 @@ export const JENJANG_GELAP = [
   { id: 'wilayah', nama: 'Penguasa wilayah', cara: 'Cari satu anak buah, lalu rebut pasar dari kelompok lain.', hasil: 'Pedagang menyetor tiap malam. Kamu boleh punya tiga anak buah dan orang dalam.' },
   { id: 'atas', nama: 'Naik ke lantai atas', cara: 'Jaga wilayahmu. Ada yang sedang memperhatikan kamu.', hasil: 'Sekarang kamu tahu siapa yang menyuruh Bang Rompal dan Om Gun.' },
 ];
-/** Yang ditagih: dari yang gampang sampai yang paling berat di hati. utang: jumlah utangnya. rupa: l laki-laki, p perempuan. akibat: diingat di akhir hari kalau dia membayar. */
+/** Orangnya ganti-ganti, jadi suaranya juga: baris `siapa` di percakapan n, dan di semua lanjutannya, memakai rekaman `suara`. */
+export const bersuara = (n, siapa, suara) => n && { ...n, baris: n.baris.map((b) => (b[0] === siapa ? [b[0], b[1], suara] : b)), ...(n.pilihan ? { pilihan: n.pilihan.map((o) => (o?.aksi ? { ...o, aksi: (g) => bersuara(o.aksi(g), siapa, suara) } : o)) } : {}) };
+/** Yang ditagih: dari yang gampang sampai yang paling berat di hati. suara: rekaman siapa yang dipakai. utang: jumlah utangnya. rupa: l laki-laki, p perempuan. akibat: diingat di akhir hari kalau dia membayar. */
 export const PENGUTANG = [
-  { nama: 'Penjual koran', di: [39.6, 4.2], rupa: 'l1', utang: 300, tempat: 'halte', kata: 'Utang saya tiga ratus, kenapa sekarang jadi enam ratus?', mohon: 'Koran sekarang tidak ada yang beli. Minggu depan, ya?', akibat: 'Penjual koran di halte membayar utangnya pakai uang belanja.' },
-  { nama: 'Penjual pulsa', di: [-30.4, 12.2], rupa: 'p1', utang: 350, tempat: 'dekat stand es teh', kata: 'Saya cuma telat dua hari. Kemarin yang datang orang lain.', mohon: 'Anak saya baru masuk sekolah. Tolong, sebentar lagi.', akibat: 'Penjual pulsa menjual ponselnya sendiri untuk membayar utang.' },
-  { nama: 'Pelayan warteg', di: [-18.6, 82.8], rupa: 'p2', utang: 400, tempat: 'warteg', kata: 'Jangan keras-keras. Nanti saya dipecat.', mohon: 'Gaji saya baru turun tanggal lima.', akibat: 'Pelayan warteg minta gajinya dibayar lebih dulu, dan sekarang dia tidak boleh libur.' },
-  { nama: 'Tukang tambal ban', di: [-80.4, 3.6], rupa: 'l2', utang: 500, tempat: 'SPBU', kata: 'Saya pinjam buat beli kompresor. Kompresornya sudah diambil kalian.', mohon: 'Tanpa kompresor, saya tidak bisa kerja.', akibat: 'Tukang tambal ban di dekat SPBU menutup lapaknya.' },
-  { nama: 'Guru honorer', di: [-102.4, -55.2], rupa: 'l3', utang: 600, tempat: 'depan sekolah', kata: 'Tolong jangan di depan sekolah. Ada murid saya.', mohon: 'Gaji saya tiga ratus sebulan. Saya mengajar sejak pagi sampai sore.', akibat: 'Guru honorer itu berhenti mengajar, karena malu ditagih di depan sekolah.' },
-  { nama: 'Sopir angkot', di: [107.4, 83], rupa: 'l4', utang: 700, tempat: 'terminal', kata: 'Ambil saja kuncinya. Angkotnya juga masih kredit.', mohon: 'Kalau angkotnya diambil, saya bayar pakai apa?', akibat: 'Sopir angkot itu kehilangan angkotnya.' },
-  { nama: 'Ibu penjual kue', di: [59.2, -32], rupa: 'p3', utang: 800, tempat: 'puskesmas', kata: 'Uangnya buat obat suami saya. Dia di dalam, sedang diperiksa.', mohon: 'Tunggu sampai dia pulang dari sini. Saya mohon.', akibat: 'Suami penjual kue pulang dari puskesmas tanpa obat.' },
-  { nama: 'Penjaga masjid', di: [-10.4, -57], rupa: 'l5', utang: 900, tempat: 'masjid', kata: 'Yang pinjam anak saya, Mas. Dia sudah pergi. Saya yang ditinggali surat utangnya.', mohon: 'Saya cicil pakai apa saja yang ada di rumah. Ambil radionya.', akibat: 'Penjaga masjid menyerahkan radio satu-satunya di rumahnya.' },
+  { nama: 'Penjual koran', suara: 'naik-l1', di: [39.6, 4.2], rupa: 'l1', utang: 300, tempat: 'halte', kata: 'Utang saya tiga ratus, kenapa sekarang jadi enam ratus?', mohon: 'Koran sekarang tidak ada yang beli. Minggu depan, ya?', akibat: 'Penjual koran di halte membayar utangnya pakai uang belanja.' },
+  { nama: 'Penjual pulsa', suara: 'naik-p1', di: [-30.4, 12.2], rupa: 'p1', utang: 350, tempat: 'dekat stand es teh', kata: 'Saya cuma telat dua hari. Kemarin yang datang orang lain.', mohon: 'Anak saya baru masuk sekolah. Tolong, sebentar lagi.', akibat: 'Penjual pulsa menjual ponselnya sendiri untuk membayar utang.' },
+  { nama: 'Pelayan warteg', suara: 'naik-p2', di: [-18.6, 82.8], rupa: 'p2', utang: 400, tempat: 'warteg', kata: 'Jangan keras-keras. Nanti saya dipecat.', mohon: 'Gaji saya baru turun tanggal lima.', akibat: 'Pelayan warteg minta gajinya dibayar lebih dulu, dan sekarang dia tidak boleh libur.' },
+  { nama: 'Tukang tambal ban', suara: 'naik-l2', di: [-80.4, 3.6], rupa: 'l2', utang: 500, tempat: 'SPBU', kata: 'Saya pinjam buat beli kompresor. Kompresornya sudah diambil kalian.', mohon: 'Tanpa kompresor, saya tidak bisa kerja.', akibat: 'Tukang tambal ban di dekat SPBU menutup lapaknya.' },
+  { nama: 'Guru honorer', suara: 'naik-l3', di: [-102.4, -55.2], rupa: 'l3', utang: 600, tempat: 'depan sekolah', kata: 'Tolong jangan di depan sekolah. Ada murid saya.', mohon: 'Gaji saya tiga ratus sebulan. Saya mengajar sejak pagi sampai sore.', akibat: 'Guru honorer itu berhenti mengajar, karena malu ditagih di depan sekolah.' },
+  { nama: 'Sopir angkot', suara: 'sopirangkot', di: [107.4, 83], rupa: 'l4', utang: 700, tempat: 'terminal', kata: 'Ambil saja kuncinya. Angkotnya juga masih kredit.', mohon: 'Kalau angkotnya diambil, saya bayar pakai apa?', akibat: 'Sopir angkot itu kehilangan angkotnya.' },
+  { nama: 'Ibu penjual kue', suara: 'naik-p3', di: [59.2, -32], rupa: 'p3', utang: 800, tempat: 'puskesmas', kata: 'Uangnya buat obat suami saya. Dia di dalam, sedang diperiksa.', mohon: 'Tunggu sampai dia pulang dari sini. Saya mohon.', akibat: 'Suami penjual kue pulang dari puskesmas tanpa obat.' },
+  { nama: 'Penjaga masjid', suara: 'marbot', di: [-10.4, -57], rupa: 'l5', utang: 900, tempat: 'masjid', kata: 'Yang pinjam anak saya, Mas. Dia sudah pergi. Saya yang ditinggali surat utangnya.', mohon: 'Saya cicil pakai apa saja yang ada di rumah. Ambil radionya.', akibat: 'Penjaga masjid menyerahkan radio satu-satunya di rumahnya.' },
 ];
 /** Anak buah yang bisa diajak. badan: berkas karakternya waktu ikut ke misi. */
 export const ANAK = [
-  { nama: 'Jabrik', badan: 'preman-jalanan', kata: 'Saya berani, Bang. Yang penting bagiannya jelas.' },
-  { nama: 'Ompong', badan: 'maling-malam', kata: 'Saya tahu semua jalan tikus di kota ini. Dan semua tikusnya.' },
-  { nama: 'Gepeng', badan: 'perampok-bandana', kata: 'Dulu saya ikut kelompok lain. Bagiannya kecil, jadi saya pergi.' },
-  { nama: 'Kancil', badan: 'maling-panjat', kata: 'Saya kecil, tapi saya cepat. Dan saya jarang bertanya.' },
-  { nama: 'Codot', badan: 'perampok-topeng', kata: 'Saya tidak bisa tidur malam. Jadi lebih baik malamnya saya pakai kerja.' },
+  { nama: 'Jabrik', suara: 'jabrik', badan: 'preman-jalanan', kata: 'Saya berani, Bang. Yang penting bagiannya jelas.' },
+  { nama: 'Ompong', suara: 'ompong', badan: 'maling-malam', kata: 'Saya tahu semua jalan tikus di kota ini. Dan semua tikusnya.' },
+  { nama: 'Gepeng', suara: 'gepeng', badan: 'perampok-bandana', kata: 'Dulu saya ikut kelompok lain. Bagiannya kecil, jadi saya pergi.' },
+  { nama: 'Kancil', suara: 'kancil', badan: 'maling-panjat', kata: 'Saya kecil, tapi saya cepat. Dan saya jarang bertanya.' },
+  { nama: 'Codot', suara: 'codot', badan: 'perampok-topeng', kata: 'Saya tidak bisa tidur malam. Jadi lebih baik malamnya saya pakai kerja.' },
 ];
 export const CIRI = { biasa: ['Dia datang tepat waktu.', 'Dia masih pakai sandal yang sama.', 'Dia menghitung bagiannya di depanmu.'], khianat: 'Sepatunya baru dan mahal.' };
 export const WILAYAH = {
@@ -62,7 +64,7 @@ export const WILAYAH = {
 export const DI = { rompal: [81.2, 4.2], anak: [-26.4, 83], pasar: [-91.4, -112.6], dalam: [-84.4, 12.2], atas: [77.6, 4.2], terminal: [115.6, 83], korban: [33.8, 4.2] };
 
 export const KATA_GELAP = {
-  ajak: [['rompal', 'Kamu lagi butuh uang, kan? Abang butuh orang buat menagih utang.'], ['rompal', `Kamu datangi orangnya, bawa pulang uangnya. Seperlimanya buat kamu.`], layar('Bayarannya besar dan cepat. Tapi yang kamu tagih orang-orang yang juga sedang susah, dan tetanggamu akan dengar.')],
+  ajak: [['rompal', 'Kamu lagi butuh uang, kan? Abang butuh orang buat menagih utang.'], ['rompal', 'Kamu datangi orangnya, bawa pulang uangnya. Seperlimanya buat kamu.'], layar('Bayarannya besar dan cepat. Tapi yang kamu tagih orang-orang yang juga sedang susah, dan tetanggamu akan dengar.')],
   balok: [['rompal', 'Dua orang sudah bayar. Kerjamu bagus.'], ['rompal', 'Ini, bawa. Tidak usah dipukulkan. Dipegang saja sudah cukup.'], layar('Kamu dapat balok kayu. Orang akan lebih cepat menyerah, tapi warga ikut takut dan polisi lebih cepat datang.')],
   setoran: [['rompal', 'Sekarang yang lebih penting. Tas ini isinya setoran semua orang selama seminggu.'], ['rompal', 'Bawa ke anak buah Om Gun di terminal. Ada kelompok lain yang mengincar tas ini, jadi jangan melamun.']],
   setoranMenang: [['preman', 'Tasnya utuh. Rompal bilang kamu bisa dipercaya. Ternyata betul.'], layar('Dia membuka bungkusan koran di atas meja. Isinya celurit.'), ['preman', 'Dari Om Gun, buat kamu. Mulai malam ini, orang di Tepi kali juga mau bicara dengan kamu.']],

@@ -7,7 +7,7 @@ const { hypot, atan2, sin, cos, min, PI } = Math;
 const GENG = ['perampok-bandana', 'perampok-topeng', 'preman-penagih', 'preman-jalanan'];      // badan kelompok lawan; yang sama dengan anak buahmu tidak dipakai
 const LAWAN = ['codet', 'gondrong'], KETUA = 'copet', TEMAN = 'raka';
 const CEGAT = [42, 15], JAUH = 24;      // sisa jarak ke terminal waktu dihadang, dan sejauh apa pemain boleh menjauh dari wilayah yang direbut
-const KATA = {
+export const KATA = {
   setoran: ['Hei! Tasnya taruh di situ, terus kamu boleh pulang.', 'Yang tadi cuma teman saya. Sekarang giliran saya.'],
   rebut: ['Ayo, kasih pelajaran!', 'Siapa yang bikin ribut di tempat saya?'], teman: ['Saya di sebelahmu, Bang!', 'Itu ketuanya, Bang. Hati-hati.'],
 };
@@ -28,8 +28,8 @@ export function buatGelapMisi({ kini, mulai, bubar, taruh, sembunyikan, ajakMisi
     if (kini() || hari() !== g || g.s.tamat) return void lepas?.(); if (naik() && rebut) turun();
     mulai({ id: 'gelap', jenis: rebut ? 'rebut' : 'setoran', wilayah: rebut || null, tahap: rebut ? 'lawan' : 'antar', t: 0, gelombang: 0, orang: [...LAWAN, KETUA, ...teman ? [TEMAN] : []], jejak: [], lawan: [], roboh: new Set(), lepas, teman }); g.s.tenaga = Math.max(g.s.tenaga, 55);
     if (!rebut) { spanduk('Bawa setoran', 'Antar tasnya ke terminal', true); kabar('Ada kelompok lain yang mengincar tas ini. Jangan melamun di jalan.', 'buruk'); return; }
-    spanduk('Rebut wilayah', WILAYAH[rebut].nama, true); if (teman) { const s = hero.heading - PI / 2; taruh(TEMAN, H.x + sin(s) * 1.1, H.z + cos(s) * 1.1, hero.heading); laga.bantu(TEMAN, .7); celetuk('anakbuah', KATA.teman[0]); }
-    kini().gelombang = 1; datang(LAWAN, 4.5); celetuk('preman', KATA.rebut[0]);
+    spanduk('Rebut wilayah', WILAYAH[rebut].nama, true); if (teman) { const s = hero.heading - PI / 2; taruh(TEMAN, H.x + sin(s) * 1.1, H.z + cos(s) * 1.1, hero.heading); laga.bantu(TEMAN, .7); celetuk('anakbuah', KATA.teman[0], teman.suara); }
+    kini().gelombang = 1; datang(LAWAN, 4.5); const m = kini(); setTimeout(() => kini() === m && m.gelombang === 1 && celetuk('preman', KATA.rebut[0]), teman ? 1900 : 0);      // sesudah temanmu selesai bicara
   }
   const hadang = (m, ids) => { if (naik()) { turun(); kabar('Jalannya ditutup. Kamu harus turun', 'buruk'); } m.gelombang++; const [x, z] = DI.terminal; datang(ids, 7, atan2(x - H.x, z - H.z)); celetuk('preman', KATA.setoran[m.gelombang - 1]); };
   const tutup = (m, judul, isi) => () => { if (kini() !== m) return; bubar(); spanduk(judul, isi, true); play.masuk?.(); };
@@ -48,7 +48,7 @@ export function buatGelapMisi({ kini, mulai, bubar, taruh, sembunyikan, ajakMisi
       if (rebut) {
         if (jarak(WILAYAH[m.wilayah].di) > JAUH) return gagal('Kamu pergi terlalu jauh. Mereka kembali ke tempatnya');
         if (m.tahap !== 'jeda' || m.t < 1.8 || hero.state === 'down') return;
-        if (m.gelombang === 1) { m.gelombang = 2; datang([KETUA], 7); celetuk('preman', KATA.rebut[1]); if (m.teman) setTimeout(() => kini() === m && celetuk('anakbuah', KATA.teman[1]), 1600); return; }
+        if (m.gelombang === 1) { m.gelombang = 2; datang([KETUA], 7); celetuk('preman', KATA.rebut[1]); if (m.teman) setTimeout(() => kini() === m && celetuk('anakbuah', KATA.teman[1], m.teman.suara), 2600); return; }
         m.tahap = 'usai'; return void ajakMisi(wilayahMenang(g, m.wilayah), null, tutup(m, 'Wilayah baru', `${WILAYAH[m.wilayah].nama}, ${rp(WILAYAH[m.wilayah].hasil)} tiap malam`));
       }
       if (m.tahap === 'usai') return; const sisa = jarak(DI.terminal); m.awal ??= sisa; m.sisa = sisa; if (m.tahap === 'jeda' && m.t > 1.5) m.tahap = 'antar'; if (m.tahap !== 'antar' || bis()) return;
