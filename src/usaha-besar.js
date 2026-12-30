@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ATUR, rp } from './data.js';
 import { alatBentuk, lukisBaris } from './momen.js';
 import { kocok, rangkai, tidakBisa } from './shift.js';
+import { TUMBUH, nilaiJual } from './usaha-tumbuh.js';
 
 // Usaha sesudah gerobak: lapak tetap di pasar, dan motor kredit yang disewakan ke pengemudi lain. Angkanya di ATUR.lapak dan ATUR.kredit.
 
@@ -13,7 +14,7 @@ export const JUALAN_LAPAK = {
 /** Letak lapak kosong di Pasar Kapuk, menghadap pintu pasar. */
 export const LAPAK_PASAR = [-23.5, 20];
 const L = () => ATUR.lapak, K = () => ATUR.kredit, layar = (t) => ['layar', t];
-export const nilaiUsaha = (g) => (g.s.usaha.jenis ? ATUR.usaha.modal / 2 : 0) + (g.s.lapak.jenis ? L().modal / 2 : 0);
+export const nilaiUsaha = (g) => nilaiJual(g.s.usaha) + (g.s.lapak.jenis ? L().modal / 2 : 0);
 
 // ---- sehari di pasar ----
 const HARGA = (g, k, lanjut) => {
@@ -66,7 +67,11 @@ export function lapakPasar(g) {
 }
 /** Malam: titipan disetor. Dipanggil dari Hari.tamat. */
 export function lapakMalam(g) {
-  const s = g.s, p = s.lapak, A = L(); if (p.buka !== 'titip') return;
+  const s = g.s, p = s.lapak, A = L();
+  if (p.jenis && p.buka) p.abai = 0;
+  else if (p.jenis && !g.melompat && p.sejak !== s.hari && ++p.abai >= TUMBUH.abai) { Object.assign(p, { jenis: null, kabar: null, abai: 0 }); s.kantor.surat.push({ dari: 'agen', hari: s.hari + 1, jam: 7, teks: 'Lapakmu di pasar tiga hari kosong, jadi mejanya sudah saya kasih ke orang lain. Dagangan yang busuk saya buang.' }); g.namaBaik(-1); g.dispatchEvent(new Event('gerobak')); }
+  else if (p.jenis && p.abai) p.kabar = p.abai === 1 ? 'Kemarin lapakmu kosong. Pembeli bertanya ke meja sebelah.' : 'Sudah dua hari lapakmu kosong. Kalau hari ini kosong lagi, mejanya diberikan ke orang lain.';
+  if (p.buka !== 'titip') return;
   const upah = A.upah[p.upah], kotor = Math.round((A.titip[0] + g.acak() * (A.titip[1] - A.titip[0])) * A.titip[2]);
   if (g.acak() < A.sial[p.upah]) { g.bayar(A.rugi, 'Rugi lapak pasar', 'wajib'); g.hasilUsaha(-A.rugi); p.kabar = p.upah ? `Kemarin lorongnya banjir selutut. Dagangan bawah hanyut. Rugi ${rp(A.rugi)}. Mbok Yem sempat menyelamatkan timbangannya.` : `Mbok Yem pingsan jam sepuluh, belum makan. Lapaknya ditinggal terbuka. Rugi ${rp(A.rugi)}, dan yang malu kamu.`; if (!p.upah) g.namaBaik(-1); }
   else { g.hasilUsaha(kotor - upah, 'Setoran lapak pasar'); p.kabar = `Mbok Yem setor ${rp(kotor)}, upahnya ${rp(upah)}. Uangnya diikat karet, dipisah menurut kesedihan pembelinya.`; }

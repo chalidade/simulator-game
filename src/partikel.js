@@ -16,6 +16,8 @@ const SUMBER = [
 const JENIS = {
   uap: [2.1, .12, .55, .7, .42, [1.5, 1.5, 1.5]], asap: [3, .14, .9, .5, .5, [1, 1, 1.02]], knalpot: [1.1, .08, .45, .45, .16, [.55, .55, .58]],
   air: [.42, .035, .05, .75, 0, [.8, .88, .95]], debu: [6, .007, .007, .3, .02, [1, .93, .78]], laron: [5, .014, .014, .9, 0, [1, .9, .6]],
+  // kebakaran: warnanya di atas 1 karena malam hari semuanya digelapkan; semprot: air dari ember dan selang
+  kepul: [3.4, .5, 2.7, .42, 1.5, [.34, .27, .25]], sisa: [3.6, .2, 1.3, .22, .5, [.8, .8, .82]], bara: [1.9, .035, .02, 1, 1.3, [16, 6, 1.6]], semprot: [.8, .05, .16, .6, 0, [2.2, 2.5, 2.8]],
 };
 
 export function buatPartikel(scene, { terkurung }) {
@@ -58,11 +60,11 @@ export function buatPartikel(scene, { terkurung }) {
       if (kaki && basah > .4 && kaki.laju > .8) for (let k = giliran('kaki', kaki.laju * 7 * basah, dt); k > 0; k--) tambah('air', kaki.x + R(.14), tinggi(kaki.x, kaki.z) + .03, kaki.z + R(.14), R(.7), .7 + Math.random() * .7, R(.7));
       if (luar && hujan > .05) for (let k = giliran('jatuh', 190 * hujan, dt) + giliran('jatuh2', 130 * hujan, dt); k > 0; k--) { const a = Math.random() * 6.283, r = 1 + Math.sqrt(Math.random()) * 9, x = camera.position.x + Math.cos(a) * r, z = camera.position.z + Math.sin(a) * r; tambah('air', x, tinggi(x, z) + .02, z, R(.5), .5 + Math.random() * .6, R(.5)); }
       if (luar && malam < .3 && hujan < .05 && jam > 6) for (let k = giliran('debu', 5 + 9 * sinar, dt); k > 0; k--) tambah('debu', camera.position.x + R(4), .3 + Math.random() * 2.6, camera.position.z + R(4), R(.06), 0, R(.06));
-      if (malam > .5 && hujan < .05) for (const [i, q] of lampu.entries()) if (dekat(q[0], q[2], 22)) for (let k = giliran(`l${i}`, 1.6, dt); k > 0; k--) tambah('laron', q[0], q[1], q[2]);
+      if (malam > .5 && hujan < .05) for (const [i, q] of lampu.entries()) if (!q.api && dekat(q[0], q[2], 22)) for (let k = giliran(`l${i}`, 1.6, dt); k > 0; k--) tambah('laron', q[0], q[1], q[2]);
       n = 0;
       for (let i = l.length - 1; i >= 0; i--) {
-        const o = l[i]; o.t += dt; if (o.t >= o.u || (o.jenis === 'air' && o.y < .01)) { l[i] = l[l.length - 1]; l.pop(); continue; }
-        if (o.jenis === 'air') o.vy -= 9.8 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; const t = o.t / o.u, [, s0, s1, pekat, , w] = o.J; let x = o.x, y = o.y, z = o.z, c = 1;
+        const o = l[i]; o.t += dt; if (o.t >= o.u || ((o.jenis === 'air' || o.jenis === 'semprot') && o.y < .01)) { l[i] = l[l.length - 1]; l.pop(); continue; }
+        if (o.jenis === 'air' || o.jenis === 'semprot') o.vy -= 9.8 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; const t = o.t / o.u, [, s0, s1, pekat, , w] = o.J; let x = o.x, y = o.y, z = o.z, c = 1;
         if (o.jenis === 'laron') { const a = o.f + o.t * 5.2, r = .16 + .14 * Math.sin(o.t * 2.3 + o.f); x += Math.cos(a) * r; z += Math.sin(a * 1.13) * r; y += Math.sin(a * .8) * .16 - .1; c = 2.2; } else if (o.J[2] > .3) { x += Math.sin(o.t * 1.7 + o.f) * .05 * o.t + o.t * .05; }
         pos.set([x, y, z], n * 3); sifat.set([s0 + (s1 - s0) * Math.sqrt(t), pekat * Math.min(1, t * 6) * (1 - t)], n * 2); warna.set([w[0] * c, w[1] * c, w[2] * c], n * 3); n++;
       }

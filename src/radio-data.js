@@ -124,7 +124,7 @@ export function bolehSiar(siaran, g) {
     case 'sore': return j >= 15.5 && j < 19;
     case 'tengah malam': return j >= 23;
     case 'hujan': return cuacaPada(s.hari, j).hujan > .15;
-    case 'banjir': return s.hari === 12 && j >= 15;      // airnya masuk gang jam dua pagi tanggal 13, lihat babak.js
+    case 'banjir': return s.hari === 24 && j >= 15;      // malam itu diperkirakan hujan deras, lihat babak.js
     case 'sesudah banjir': return s.hari >= 13 && s.hari < 17;
     case 'tanggal tua': return s.hari >= 22;
     case 'macet': return (j > 7 && j < 9) || (j > 17 && j < 19);

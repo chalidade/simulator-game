@@ -6,6 +6,7 @@ import { malamGantung } from './gantung.js';
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { motorKredit } from './usaha-besar.js';
 import { narikMotorSendiri, tokoKendaraan } from './milik.js';
+import { naikJenjang, urusArmada } from './jenjang.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { tidurAwal } from './tidur.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
@@ -67,7 +68,7 @@ export const ATUR = {
   lapak: { modal: 900, tanpaSurat: 50, jam: 5, dasar: 145, subuh: 30, lelah: 24, bon: 25, upah: [80, 95], titip: [140, 300, .8], sial: [.14, .06], rugi: 100, ketahuan: .4 },
   kredit: { mulai: 8, muka: 500, setoran: 65, cicil: 25, sial: .08, rusak: 120, diam: 3, tarik: 100 },
   // gerobak sendiri, lihat usaha.js. sial: peluang hari buruk waktu dititipkan; kabur: peluang penjaga berupah murah membawa hasilnya; hilang: peluang ada yang hilang kalau bermalam di luar gang
-  usaha: { modal: 350, jam: 5, dasar: 45, pas: 30, lelah: 20, bon: 15, bonBayar: .6, upah: [45, 70, 50], titip: [90, 210, .8], sial: .1, rugi: 60, kabur: .3, hilang: [.15, 40], denda: 80, suap: 40, lolos: .5, calo: 100 },
+  usaha: { modal: 350, jam: 5, dasar: 45, pas: 30, lelah: 20, bon: 15, bonBayar: .6, upah: [45, 70, 50, 65], titip: [90, 210, .8], sial: .1, rugi: 60, kabur: .3, hilang: [.15, 40], denda: 80, suap: 40, lolos: .5, calo: 100 },
   toko: { upah: 110, potong: 20, lelah: 22 }, stand: { jam: 5, pokok: 50, perGelas: 2, lelah: 18 },
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
@@ -485,7 +486,7 @@ export const DIALOG = {
           const p = PESANAN[s.antarKe];
           return { baris: [['yanto', `${p.barang[0].toUpperCase()}${p.barang.slice(1)}. ${p.petunjuk}.`], ...(p.cod ? [['yanto', `Yang ini belum dibayar. Minta ${rp(p.cod)} ke pemesannya, lalu kasih ke saya.`]] : [])], selesai: () => g.mulaiAntar() };
         } },
-        motorKredit(g), { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') },
+        urusArmada(g), motorKredit(g), { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') },
         { t: 'Pamit' },
       ],
     };
@@ -497,8 +498,8 @@ export const DIALOG = {
     return { baris: p.masak ? [['pintu', 'Nasinya baru dimasak, Mas. Duduk dulu.'], ['layar', 'Kamu menunggu sepuluh menit.'], ...baris] : baris, selesai: () => { if (p.masak) g.lewat(10); g.jemput(); } };
   },
   sampai: (g) => {
-    const p = g.pesananOjek(), h = g.selesaiOjek();
-    return { baris: [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, OMELAN[p.siapa].kasar[0]]] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]] };
+    const p = g.pesananOjek(), jenis = g.s.ojek.jenis ?? 'ojek', h = g.selesaiOjek(), naik = naikJenjang(g, jenis), baris = [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, OMELAN[p.siapa].kasar[0]]] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]];
+    return { baris: [...baris, ...naik.baris], ...(naik.sesudah && { sesudah: naik.sesudah, sesudahBaris: baris.length }) };
   },
   spbu: (g) => ({
     baris: [['layar', g.tangki().bensin > 95 ? 'Tangkinya sudah penuh.' : 'Antreannya pendek. Petugasnya bertanya: “Mau isi berapa?”']],

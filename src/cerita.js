@@ -4,13 +4,16 @@ import { malamGantung, pagiGantung } from './gantung.js';
 import { pagiJejak, tanyaTeori, titikJejak } from './bapak.js';
 import { titikKenalan } from './giring.js';
 import { titikBos } from './jalan.js';
+import { kebakaranTerbuka, terbangun } from './kebakaran-data.js';
 import { ingatNasib } from './nasib-warga.js';
+import { hariMainBerikut } from './hari-main.js';
 import { ATUR, ORANG, rp } from './data.js';
 import { ingatRumah, rumahku } from './rumah.js';
 import { titikKantor, ingatKantor } from './kantor.js';
 import { TEMPAT } from './peta.js';
 import { MEJA } from './isi-gedung.js';
-import { masihCicil, motorCicilan } from './milik.js';
+import { denganJenjang, masihCicil, motorCicilan } from './milik.js';
+import { titikKarier } from './jenjang.js';
 
 // Cerita hari ke-2 sampai ke-7, dari Naskah Season 1 Babak 1. Hari ke-8 dan seterusnya ada di babak.js. Uang dalam ribuan rupiah.
 // Keadaannya di s.cerita: { surat: antre | calo, kerja: ojol | pasar | parkir, giliran: hari terakhir masuk, kali, upah: terima | protes | malam, cicilan }
@@ -50,7 +53,7 @@ function kerjaPertama(g) {
     pilihan: [
       { t: `Ojol, motornya cicil ${rp(C.cicilan)} seminggu`, harga: tambah || undefined, aksi: () => {
         if (tambah) g.bayar(tambah, 'Biaya tanpa surat domisili'); masuk('ojol'); if (!motorCicilan(g)) return { baris: [['layar', 'Kamu mendaftar pakai motormu sendiri, jadi tidak perlu mencicil.'], ['yanto', 'Wah, sudah punya motor sendiri. Kalau mau narik, nyalakan aplikasinya dari ponselmu.']] };
-        return { baris: [...(tambah ? [['layar', `Karena kamu tidak punya surat domisili, kamu harus bayar biaya tambahan ${rp(tambah)}.`]] : c.surat === 'calo' ? [['layar', 'Petugas cicilan membaca tanggal lahir yang salah di suratmu, lalu melihat wajahmu. “Bapak awet muda, ya.”']] : []), ['layar', 'Petugas cicilan menyerahkan kunci motor. Gantungannya berlogo bibir tersenyum, logo perusahaan pinjaman Senyum Rakyat.'], ['layar', '“Tanda tangan di sini, Pak. Bagian dendanya tidak usah dibaca, nanti Bapak sedih.”'], ['yanto', 'Motormu parkir di pangkalan saja, sama motor kami. Motor gue juga masih dicicil. Kita saling jaga.'], ['layar', 'Motor ini milikmu. Kalau mau narik, buka Kendaraan di ponsel.']] };
+        return denganJenjang(g, { baris: [...(tambah ? [['layar', `Karena kamu tidak punya surat domisili, kamu harus bayar biaya tambahan ${rp(tambah)}.`]] : c.surat === 'calo' ? [['layar', 'Petugas cicilan membaca tanggal lahir yang salah di suratmu, lalu melihat wajahmu. “Bapak awet muda, ya.”']] : []), ['layar', 'Petugas cicilan menyerahkan kunci motor. Gantungannya berlogo bibir tersenyum, logo perusahaan pinjaman Senyum Rakyat.'], ['layar', '“Tanda tangan di sini, Pak. Bagian dendanya tidak usah dibaca, nanti Bapak sedih.”'], ['yanto', 'Motormu parkir di pangkalan saja, sama motor kami. Motor gue juga masih dicicil. Kita saling jaga.'], ['layar', 'Motor ini milikmu. Kalau mau narik, buka Kendaraan di ponsel.']] });
       } },
       { t: 'Angkut barang di pasar', aksi: () => { masuk('pasar'); g.namaBaik(1); return { baris: [['tini', 'Besok pagi, temui Mandor Gino di pasar. Jangan pakai baju bagus, nanti kotor.']] }; } },
       { t: 'Jaga parkir liar', aksi: () => { masuk('parkir'); g.namaBaik(-1); s.jejakKotor++; return { baris: [['layar', 'Bang Rompal memberimu rompi oranye untuk jaga parkir. Di punggungnya ada logo Senyum Rakyat yang dicoret spidol.'], ['rompal', 'Tugas kamu gampang. Waktu orang mau pulang, datangi, lalu minta dua ribu.'], ['kamu', 'Kalau mereka enggak mau bayar?'], ['rompal', '(tersenyum) Kalau lihat Abang, mereka pasti mau.']] }; } },
@@ -81,7 +84,7 @@ function giliran(g, k) {
 function upah(g) {
   const s = g.s, c = s.cerita, U = C.upah, bos = { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], untuk = 'Upah seminggu', satu = { ojol: 'aplikasi', pasar: 'pasar', parkir: 'parkiran' }[c.kerja];
   return {
-    baris: [['layar', 'Tanggal 6, hari bayaran. Bonus mingguanmu harusnya Rp150 ribu, tapi yang mau diberikan cuma Rp50 ribu.'], { ojol: ['layar', 'Kata aplikasi ojol, uangmu dipotong biaya aplikasi dan biaya layanan.'], pasar: ['gino', 'Dipotong uang kebersihan pasar. Iya, saya tahu, pasarnya memang masih kotor.'], parkir: ['rompal', 'Dipotong uang sewa rompi. Rompinya nanti harus kamu kembalikan. Uangnya enggak kembali.'] }[c.kerja], ['yanto', 'Potongannya naik sedikit tiap minggu. Karena naiknya pelan, enggak ada yang protes.']],
+    baris: [['layar', 'Hari ini hari bayaran. Bonus mingguanmu harusnya Rp150 ribu, tapi yang mau diberikan cuma Rp50 ribu.'], { ojol: ['layar', 'Kata aplikasi ojol, uangmu dipotong biaya aplikasi dan biaya layanan.'], pasar: ['gino', 'Dipotong uang kebersihan pasar. Iya, saya tahu, pasarnya memang masih kotor.'], parkir: ['rompal', 'Dipotong uang sewa rompi. Rompinya nanti harus kamu kembalikan. Uangnya enggak kembali.'] }[c.kerja], ['yanto', 'Potongannya naik sedikit tiap minggu. Karena naiknya pelan, enggak ada yang protes.']],
     pilihan: [
       { t: `Terima saja, ${rp(U.terima)}`, aksi: () => { c.upah = 'terima'; g.dapat(U.terima, untuk); return { baris: [['layar', 'Kamu menerima uangnya tanpa protes. Minggu depan potongannya mungkin naik lagi.']] }; } },
       { t: 'Protes bersama (4 jam)', kunci: c.kerja === 'parkir' && s.nama < 2 ? 'Nama baikmu belum cukup. Tidak ada yang mau ikut' : g.jam() > 19 && 'Orang-orang sudah pulang', aksi: () => { c.upah = 'protes'; g.lewat(240); g.dapat(U.protes, untuk); g.namaBaik(1); if (c.kerja === 'parkir') g.s.tanda.rompalDicatat = true; return { baris: [['layar', 'Kamu dan lima orang lain berhenti kerja setengah hari. Kalian duduk bersama dan menuntut upah penuh.'], ['yanto', 'Kita rugi setengah hari. Tapi sekarang kita saling kenal, dan bisa saling bantu.'], ['layar', 'Protes kalian berhasil. Setengah potongannya dikembalikan. Alasan mereka: “Ada kesalahan sistem.”'], ...(bos === 'rompal' ? [['rompal', 'Kompak, ya. (menulis enam nama di bukunya) Abang ingat nama kalian semua.']] : [])] }; } },
@@ -93,13 +96,17 @@ function upah(g) {
 const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
 /** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. hadir: warga yang menunggu di situ dan letaknya, null kalau di mana saja di dekatnya. */
 export function titikCerita(g) {
-  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g));
+  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g), ...titikKarier(g));
   if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Urus surat domisili', di: MEJA.kelurahan, r: 1.9, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
   if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [1.0, -2.2], r: 2, siapa: 'tini', hadir: { rompal: [-.75, -3.1], dodi: [-.6, -1.2] }, node: kerjaPertama, wajib: !s.kantor.kerja });
-  if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], hadir: c.kerja === 'parkir' ? { rompal: null } : undefined, node: upah, wajib: s.hari === 6 });
+  if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], hadir: c.kerja === 'parkir' ? { rompal: null } : undefined, node: upah, wajib: hariUpah(s) });
   const K = C.giliran[c.kerja]; if (K && s.hari >= 4 && c.giliran !== s.hari && j >= K.jam[0] && j <= K.jam[1]) l.push({ id: 'giliran', nama: c.kerja === 'pasar' ? 'Angkut karung' : 'Jaga parkir', di: bosDi[c.kerja], r: 3.2, siapa: c.kerja === 'pasar' ? 'gino' : 'rompal', hadir: c.kerja === 'pasar' ? undefined : { rompal: null }, node: (h) => giliran(h, c.kerja), wajib: true });
   return l;
 }
+/** Upah minggu pertama dibagikan mulai tanggal 6. Yang memainkan Season 1 dari awal mengambilnya di hari ke-7. */
+const hariUpah = (s) => s.hari === 6 || s.hari === 7;
+/** Tanggal sewa berikutnya, kalau jatuhnya sebelum atau tepat di hari main berikutnya. null: belum perlu dipikirkan. */
+export function tagihanDekat(g) { const h = g.s.hari, n = h + 7 - h % 7; return g.hargaSewa() && g.s.sewa.status !== 'jalan' && n <= 28 && n <= hariMainBerikut(h) ? n : null; }
 /** Kalimat tujuan dari cerita, atau null kalau hari ini bebas. */
 export function tujuanCerita(g) {
   const s = g.s, c = s.cerita, j = g.jam(), t = titikCerita(g).find((q) => q.wajib); if (t?.tujuan) return t.tujuan; if (s.hari < 2) return null;
@@ -108,23 +115,27 @@ export function tujuanCerita(g) {
   if (s.hari === 2 && !c.surat && !c.nanti && j < C.loket.buka) return 'Pak RT menyuruhmu mengurus surat domisili. Layanan warga buka jam 08.00';
   if (s.hari >= 3 && s.hari < 8 && !c.kerja && !s.kantor.kerja && j < C.tawaran) return `Sore nanti ada yang mencari pekerja di warung Bu Tini. Sebelum itu, waktumu bebas`;
   if (s.hari >= 4 && c.kerja === 'ojol' && s.milik.motor && !s.narik && !s.narikSendiri && j < ATUR.jamPinjam) return 'Cari penumpang ojek pakai motormu sendiri. Buka Kendaraan di ponsel';
-  if (s.hari === 6 && c.kerja && !c.upah && j < 14) return 'Hari ini bayaran, dibagikan jam dua siang. Sebelum itu, waktumu bebas';
-  if (s.hari % 7 === 6 && g.hargaSewa() && s.sewa.status !== 'jalan' && j < 19) return `Besok malam ${g.kataSewa()} minggu berikutnya, ${rp(g.hargaSewa())}. Siapkan dari sekarang`;
+  if (hariUpah(s) && c.kerja && !c.upah && j < 14) return 'Hari ini bayaran, dibagikan jam dua siang. Sebelum itu, waktumu bebas';
+  const sewa = tagihanDekat(g); if (sewa && j < 19 && (sewa === s.hari + 1 || j >= 17)) return `${sewa === s.hari + 1 ? 'Besok' : `Tanggal ${sewa}`} malam ${g.kataSewa()} minggu berikutnya, ${rp(g.hargaSewa())}. Siapkan dari sekarang`;
   return null;
 }
 
 // ---- pagi dan malam --------------------------------------------------------------------------
-export function pagi(g) {
+/** Yang terjadi semalam: keluar dari kantor polisi, diusir, kecurian, jawaban dari pertanyaan semalam, dan jejak baru. */
+export function awalPagi(g) {
   const s = g.s, c = s.cerita, k = s.kemarin, awal = k.sel ? [['polisi', 'Kamu boleh pulang. Tanda tangan dulu di sini.'], ['layar', 'Kopermu dikembalikan polisi. Isinya masih lengkap.']] : c.begadang === s.hari - 1 ? [['layar', 'Semalam kamu kerja sampai subuh. Kamu cuma tidur dua jam.']] : s.sehat <= 1 ? [['layar', 'Kamu sakit, dan baru bisa bangun jam sembilan.']] : [];
   if (s.rumah.usir === s.hari && s.rumah.sita) awal.push(['layar', 'Cicilan rumahmu dua kali tidak dibayar. Haji Mamat mengambil rumahnya lagi, dan uang mukamu hangus.'], ['layar', 'Kamu tidur di bangku terminal lagi, sampai kamu dapat tempat baru.']); else if (s.rumah.usir === s.hari) awal.push(['layar', 'Di atas kopermu ada kertas: “Maaf, kamu sudah dua minggu tidak bayar sewa.”'], ['layar', 'Kamu diusir. Malam ini kamu bisa tidur di bangku terminal, sampai kamu dapat tempat baru.']); if (s.rumah.hilang?.[0] === s.hari) awal.push(['layar', `Waktu kamu tidur, seseorang mengambil ${rp(s.rumah.hilang[1])} dari saku kopermu.`]);
-  awal.push(...pagiGantung(g), ...pagiJejak(g)); const babak = pagiBabak(g), teori = tanyaTeori(g), usir = s.rumah.usir === s.hari ? { adegan: 'kisah-usir' } : {}; if (babak) { const n = { ...babak, baris: [...awal, ...babak.baris, ...tagihanPagi(g)], ...usir }; return teori ? sambung(g, n, () => teori) : n; }
+  awal.push(...pagiGantung(g), ...pagiJejak(g)); return awal;
+}
+export function pagi(g) {
+  const s = g.s, c = s.cerita, awal = awalPagi(g), babak = pagiBabak(g), teori = tanyaTeori(g), usir = s.rumah.usir === s.hari ? { adegan: 'kisah-usir' } : {}; if (babak) { const n = { ...babak, baris: [...awal, ...babak.baris, ...tagihanPagi(g)], ...usir }; return teori ? sambung(g, n, () => teori) : n; }
   const isi = {
     2: [['layar', 'Hari kedua. Pak RT, ketua warga di sini, mengetuk pintumu.'], ['rt', 'Kamu warga baru, ya? Tolong urus surat domisili. Itu surat bukti kamu tinggal di sini. Mengurusnya di kantor Layanan warga, jam delapan pagi sampai jam tiga sore.']],
     3: [['layar', 'Hari ketiga. Kamu belum punya pekerjaan tetap, dan uangmu terus berkurang.'], ['dodi', '(dari balik tembok) Bro, nanti sore jam tiga ke warung. Ada yang lagi cari pekerja.']],
     4: { ojol: [['layar', 'Hari keempat. Sekarang kamu punya motor untuk ngojol. Cicilannya masih panjang.']], pasar: [['layar', 'Hari keempat. Hari ini kamu mulai kerja di pasar. Mandor Gino menunggumu.']], parkir: [['layar', 'Hari keempat. Hari ini kamu mulai jaga parkir di depan ruko.']] }[c.kerja] ?? (s.kantor.kerja ? [['layar', 'Hari keempat. Kamu punya kerja kantoran. Jangan sampai terlambat absen.']] : [['layar', 'Hari keempat. Kamu belum punya pekerjaan tetap. Tawaran di warung masih berlaku nanti sore.']]),
     5: [['layar', 'Hari kelima. Di luar, warga sedang kerja bakti membersihkan selokan.']],
     6: [['layar', 'Hari keenam. Hari ini upahmu dibayar. Hitung dulu sebelum pulang.']],
-    7: [['layar', 'Hari ketujuh. Seminggu yang lalu kamu turun dari bus dengan satu koper.'], [rumahku(g).siapa, s.rumah.id ? g.hargaSewa() ? `Pagi. Jangan lupa, malam ini jam delapan bayar ${g.kataSewa()} untuk minggu depan. ${rp(g.hargaSewa())}.` : 'Pagi. Enak, ya, punya rumah sendiri. Tidak ada yang menagih sewa.' : 'Permisi, Mas. Bangkunya mau saya bersihkan. Jangan tidur di sini terus.']],
+    7: [['layar', 'Hari ketujuh. Seminggu yang lalu kamu turun dari bus dengan satu koper.'], ...(c.kerja && !c.upah ? [['layar', 'Hari ini upahmu dibayar, mulai jam dua siang. Hitung dulu sebelum pulang.']] : []), [rumahku(g).siapa, s.rumah.id ? g.hargaSewa() ? `Pagi. Jangan lupa, malam ini jam delapan bayar ${g.kataSewa()} untuk minggu depan. ${rp(g.hargaSewa())}.` : 'Pagi. Enak, ya, punya rumah sendiri. Tidak ada yang menagih sewa.' : 'Permisi, Mas. Bangkunya mau saya bersihkan. Jangan tidur di sini terus.']],
   }[s.hari] ?? (s.hari % 7 === 0 && g.hargaSewa() ? [['layar', `Hari ke-${s.hari}. Hari ini waktunya bayar ${g.kataSewa()} lagi.`], [rumahku(g).siapa, `Malam ini jam delapan bayar ${g.kataSewa()}, ya. ${rp(g.hargaSewa())}. Harganya belum saya naikkan.`]] : [['layar', `Hari ke-${s.hari}. ${PAGI_LAIN[s.hari % PAGI_LAIN.length]}`]]);
   return { ...usir, baris: [...awal, ...isi, ...cicilan(g)] };
 }
@@ -135,6 +146,7 @@ const MALAM_LAIN = ['Kamu menghitung sisa uangmu, lalu tidur.', 'Di kamar sebela
 const penutupMalam = (g) => { const l = malamGantung(g); return { baris: l.length ? l : [['layar', MALAM_LAIN[g.s.hari % MALAM_LAIN.length]]], selesai: () => g.tamat() }; };
 /** Percakapan sebelum tidur, hari ke-2 dan seterusnya. */
 export function malam(g) {
+  if (kebakaranTerbuka(g)) return terbangun(g, () => malam(g));
   const s = g.s, c = s.cerita, selesai = () => g.tamat(); const babak = malamBabak(g) ?? (s.hari < HARI_TERAKHIR && giliranIbu(g) ? malamIbu(g) : null); if (babak) return s.hari === HARI_TERAKHIR ? babak : sambung(g, babak, () => penutupMalam(g));
   if (s.hari !== 7) return penutupMalam(g);
   const jujur = s.ibu === 'jujur', tutup = [['ibu', '(batuk lama sekali) Enggak apa-apa, Nak. Cuma kena debu.'], ['layar', 'Telepon ditutup. Kamu khawatir. Batuk Ibu lebih lama dari minggu lalu.'], ['layar', 'Di seberang gang ada spanduk baru dari Senyum Rakyat. Tulisannya: “Segera dibangun di sini: apartemen impian Anda.”'], ['layar', 'Kalau apartemen itu jadi dibangun, gang ini bisa digusur.'], ...malamGantung(g)];
@@ -156,8 +168,8 @@ export function ingatCerita(g) {
     h === 3 && !c.surat && c.kerja === 'ojol' && 'Kamu bayar biaya tambahan karena tidak punya surat domisili.',
     h === 3 && !c.kerja && 'Tiga tawaran kerja masih menunggu jawabanmu di warung.',
     h >= 4 && C.giliran[c.kerja] && c.giliran !== h && `Hari ini kamu tidak masuk kerja di ${c.kerja === 'pasar' ? 'pasar' : 'parkiran'}.`,
-    s.tanda.tempoLewat && 'Batas tiga hari dari Bu Ida sudah habis, dan sewamu belum lunas.', h === 5 && s.tanda.nebeng && 'Bu Tini tahu kamu memakai wifinya tanpa izin. Sandinya dia ganti.',
-    h === 6 && { terima: 'Kamu tidak protes, jadi potongan upahmu bisa naik lagi.', protes: 'Protes kalian berhasil. Setengah potongan upah dikembalikan.', malam: 'Kamu kerja sampai subuh, dan sehatmu turun.' }[c.upah], s.tanda.rompalDicatat && 'Bang Rompal mencatat nama enam orang yang protes, termasuk namamu.',
+    s.tanda.tempoLewat && 'Batas tiga hari dari Bu Ida sudah habis, dan sewamu belum lunas.', s.tanda.nebeng && 'Bu Tini tahu kamu memakai wifinya tanpa izin. Sandinya dia ganti.',
+    hariUpah(s) && { terima: 'Kamu tidak protes, jadi potongan upahmu bisa naik lagi.', protes: 'Protes kalian berhasil. Setengah potongan upah dikembalikan.', malam: 'Kamu kerja sampai subuh, dan sehatmu turun.' }[c.upah], s.tanda.rompalDicatat && 'Bang Rompal mencatat nama enam orang yang protes, termasuk namamu.',
     h % 7 === 0 && s.tanda.bunga && `Utangmu kena bunga 10 persen, jadi ${rp(g.totalUtang())}.`, h === 7 && masihCicil(s) && 'Cicilan motormu masih panjang.',
   ].filter(Boolean);
 }

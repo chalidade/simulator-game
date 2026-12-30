@@ -4,11 +4,12 @@ import { balapTerbuka, ingatBalap, questBalap } from './balap-data.js';
 import { ingatMarkas, markasTerbuka, questMarkas } from './markas-data.js';
 import { ingatAngker } from './angker-data.js';
 import { ingatMakam } from './makam-data.js';
+import { ingatKebakaran, kebakaranTerbuka, questKebakaran } from './kebakaran-data.js';
 import { TEMPAT } from './peta.js';
 
 // Misi seru: isi, syarat, dan akibatnya. Gerak orang-orangnya di misi.js. Tidak tahu apa-apa soal tampilan.
 // s.misi.bukan: null | copet (sudah lepas dari polisi, copetnya belum) | serah | lepas | bagi
-// s.misi.markas: lihat markas-data.js; s.misi.balap: lihat balap-data.js; s.misi.makam: lihat makam-data.js; s.misi.angker: lihat angker-data.js
+// s.misi.markas: lihat markas-data.js; s.misi.balap: lihat balap-data.js; s.misi.makam: lihat makam-data.js; s.misi.angker: lihat angker-data.js; s.misi.kebakaran: lihat kebakaran-data.js
 // s.misi.kabur: jelas | lolos | tertangkap | damai. s.misi.dodi: null | bebas | tebus | biar
 export const MISI = {
   uang: { imbalan: 40, bagi: 90, damai: 50, tebus: 150 }, periksa: 120, percaya: 4,
@@ -20,11 +21,12 @@ export const MISI = {
   panci: [[-49.6, 27], [-38, 34], [-32.2, 23.5]],
 };
 const M = MISI, layar = (t) => ['layar', t];
-export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, markas: null, markasLagi: 0, balap: null, balapLagi: 0, makam: null, makamLagi: 0, angker: null, angkerLagi: 0, hari: {}, gagal: 0, tonton: {} });
+export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, markas: null, markasLagi: 0, balap: null, balapLagi: 0, makam: null, makamLagi: 0, angker: null, angkerLagi: 0, kebakaran: null, hari: {}, gagal: 0, tonton: {} });
 const dalam = ([a, b], j) => j >= a && j < b;
 
-/** Misi yang bisa dimulai sekarang: bukan | copet | dodi | markas | balap, atau null. */
+/** Misi yang bisa dimulai sekarang: bukan | copet | dodi | markas | balap | kebakaran, atau null. */
 export function misiTerbuka(g) {
+  if (kebakaranTerbuka(g)) return 'kebakaran';
   const s = g.s, q = s.misi, j = g.jam(); if (s.tamat || s.sewa.status === 'belum' || s.buron || s.lirik.n > 1 || s.curian) return null;
   if (q.bukan === 'copet') return 'copet';
   if (!q.bukan) return dalam(M.bukan.jam, j) ? 'bukan' : null;
@@ -34,6 +36,7 @@ export function misiTerbuka(g) {
 /** Untuk daftar quest dan peta. */
 export function questMisi(g) {
   const q = g.s.misi, id = misiTerbuka(g); if (id === 'bukan') return { id, nama: M.bukan.nama, ket: 'Ada keributan di depan pasar. Orang-orang menoleh ke arahmu.', di: M.bukan.di, nanti: false };
+  if (id === 'kebakaran') return { id, ...questKebakaran(g) };
   if (id === 'copet') return { id, nama: 'Kejar copet aslinya', ket: 'Cari orang berjaket hijau bertudung. Dekati pelan-pelan, lalu kejar waktu dia lari.', di: M.copet[q.gagal % 2][0], nanti: false };
   if (id === 'dodi') return { id, nama: M.dodi.nama, ket: 'Kamar Dodi terbuka dan kosong. Bu Tini melihat siapa yang membawanya.', di: M.dodi.di, nanti: false };
   if (q.dodi) return g.s.buron ? null : id === 'balap' ? questBalap(g) : questMarkas(g) ?? questBalap(g);
@@ -115,6 +118,7 @@ export function ingatMisi(g) {
     ingatBalap(g),
     ingatMakam(g),
     ingatAngker(g),
+    ...ingatKebakaran(g),
   ].filter(Boolean);
 }
 export const tempatPasar = TEMPAT.pasar.lahan;

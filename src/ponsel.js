@@ -1,5 +1,6 @@
 import { DAGANGAN, LAPAK } from './usaha.js';
 import { JUALAN_LAPAK } from './usaha-besar.js';
+import { TINGKAT as TINGKAT_USAHA, modalTerbuka } from './usaha-tumbuh.js';
 import { KANTOR } from './kantor-data.js';
 import { ambilIjazah, izin, kapanGajian, lamar, lawanPalsu, lowongan, lowonganHari, takBisaIzin, takBisaLamar, undurDiri } from './kantor.js';
 import { ATUR, ORANG, rp } from './data.js';
@@ -9,6 +10,7 @@ import { belumDiputar, dengarkan } from './pesan-suara.js';
 import { lamaKalimat, putarPesan } from './suara.js';
 import { TITIPAN, takBisaTitip } from './jajanan.js';
 import { play } from './sound.js';
+import { JENJANG, KARIER, driverAda, rataBintang, targetKarier } from './jenjang.js';
 import { PENJUAL_KENDARAAN, barangnya, hentiNarik, mulaiNarik, punyaKendaraan, takBisaNarik } from './milik.js';
 
 // Ponsel bekas Bapak. Waktu berhenti selama dibuka.
@@ -17,7 +19,7 @@ const SIMPAN = 'gang-sempit-album';
 /** Foto momen, disimpan di browser terpisah dari simpanan hari supaya tidak hilang waktu mengulang. */
 export const album = { isi: (() => { try { return JSON.parse(localStorage.getItem(SIMPAN)) ?? {}; } catch { return {}; } })(), tambah(id, foto) { const k = document.createElement('canvas'); k.width = 360; k.height = 640; k.getContext('2d').drawImage(foto, 0, 0, 360, 640); this.isi[id] = k.toDataURL('image/jpeg', .72); try { localStorage.setItem(SIMPAN, JSON.stringify(this.isi)); } catch { /* penuh, atau jendela pribadi */ } }, banyak() { return MOMEN.filter((m) => this.isi[m.id]).length; } };
 
-const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['Peta', '#1762a8', 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'], kamera: ['Kamera', '#a81d30', 'M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1zm4 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'], dompet: ['Dompet', '#6b3fa0', 'M3 6a2 2 0 0 1 2-2h12v3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zm2 0v1h10V6zm11 6v3h5v-3z'], loker: ['Loker', '#0f7c8a', 'M9 3h6a2 2 0 0 1 2 2v2h4v13H3V7h4V5a2 2 0 0 1 2-2zm0 4h6V5H9zm-6 5v2h18v-2z'], titip: ['Titip', '#b5541a', 'M7 8V7a5 5 0 0 1 10 0v1h3l1 13H3L4 8zm2 0h6V7a3 3 0 0 0-6 0z'], kendaraan: ['Kendaraan', '#2f8fd8', 'M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v6h-3v-2H6v2H3v-6a2 2 0 0 1 2-2zm2.2 0h9.6L15.5 7h-7zM7 13a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 7 13zm10 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'], catatan: ['Catatan', '#8a6a1f', 'M5 2h14v20H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z'] };
+const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['Peta', '#1762a8', 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'], kamera: ['Kamera', '#a81d30', 'M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1zm4 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'], dompet: ['Dompet', '#6b3fa0', 'M3 6a2 2 0 0 1 2-2h12v3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zm2 0v1h10V6zm11 6v3h5v-3z'], loker: ['Loker', '#0f7c8a', 'M9 3h6a2 2 0 0 1 2 2v2h4v13H3V7h4V5a2 2 0 0 1 2-2zm0 4h6V5H9zm-6 5v2h18v-2z'], titip: ['Titip', '#b5541a', 'M7 8V7a5 5 0 0 1 10 0v1h3l1 13H3L4 8zm2 0h6V7a3 3 0 0 0-6 0z'], kendaraan: ['Kendaraan', '#2f8fd8', 'M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v6h-3v-2H6v2H3v-6a2 2 0 0 1 2-2zm2.2 0h9.6L15.5 7h-7zM7 13a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 7 13zm10 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'], karier: ['Karier', '#c85f08', 'M3 21v-5h4v5zm7 0V11h4v10zm7 0V6h4v15zM4 11l6-6 3 2 5-5h-4V0h7v7h-2V4l-6 6-3-2-5 5z'], catatan: ['Catatan', '#8a6a1f', 'M5 2h14v20H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z'] };
 
 /** @param alat { hari(), peta(), foto(swafoto), tujuan(): string } */
 export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar, tandai }) {
@@ -69,6 +71,15 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar, t
       }
       return [el('p', 'hp-kecil', 'Paling banyak dua lamaran sehari. Balasannya satu atau dua hari, atau tidak sama sekali.'), ...l];
     },
+    /** Jenjang ojek: yang sudah dicapai, yang dikejar, dan apa yang didapat. */
+    karier() {
+      const g = hari(), k = g.s.karier, target = targetKarier(g), ul = el('ol', 'hp-jenjang'), l = [];
+      for (const J of JENJANG) { const sudah = k.capai[J.id], kini = target && J.nama === target.nama, li = el('li', sudah ? 'sudah' : kini ? 'kini' : ''); li.append(el('b', '', J.nama), el('small', '', sudah ? J.hasil : J.cara)); if (sudah) li.append(el('small', '', `Tercapai hari ke-${sudah}`)); if (kini && target.dari > 1) { const m = el('progress'); m.max = target.dari; m.value = target.maju; li.append(m, el('small', '', J.id === 'motor' ? `Uangmu ${rp(Math.max(0, g.s.uang))} dari ${rp(target.dari)}` : `${target.maju} dari ${target.dari} ${J.id === 'andalan' ? 'pesanan' : 'pelanggan tetap'}`)); } ul.append(li); }
+      const data = el('ul'); data.append(baris('Rata-rata bintang', k.bintang.length ? rataBintang(g.s).toFixed(1).replace('.', ',') : 'belum ada'), baris('Pesanan selesai', String(k.order))); if (k.capai.andalan) data.append(baris('Tanda Driver Andalan', k.aktif ? 'aktif, ongkos naik 20 persen' : 'dicabut, naikkan bintang ke 4,5')); l.push(data);
+      const a = k.armada, m = k.modal; if (a) { const n = driverAda(g.s), d = el('ul'); d.append(baris('Driver', n.length ? n.map((q) => q.nama).join(', ') : 'sudah berhenti semua'), baris('Setoran per motor', rp(KARIER.armada.setoran[a.setoran])), baris('Sisa cicilan motor', a.sisa ? rp(a.sisa) : 'lunas'), baris('Bagianmu sampai sekarang', rp(a.hasil))); l.push(el('h3', '', 'Motor yang kamu sewakan'), d); }
+      if (m) { const d = el('ul'); d.append(baris('Sudah dikembalikan', m.utang ? 'jadi utang di Dompet' : `${rp(m.dibayar)} dari ${rp(KARIER.modal.kembali)}`)); l.push(el('h3', '', 'Modal dari Mbak Sinta'), d); }
+      return [ul, ...l];
+    },
     /** Kendaraan milik sendiri: di mana parkirnya, bensinnya, dan dipakai narik atau tidak. */
     kendaraan() {
       const g = hari(), s = g.s, l = [], tombol = (t, aksi, kunci, ket) => { const b = el('button', '', t); if (kunci || ket) b.append(el('small', '', kunci || ket)); b.disabled = !!kunci; b.onclick = () => { aksi(); play.kata(); simpan(); }; return b; };
@@ -92,7 +103,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar, t
   function usaha(g, besar) {
     const u = g.s.usaha, ul = el('ul'), hari = Object.entries(u.buku).slice(-7).reverse(), total = hari.reduce((a, [, n]) => a + n, 0), bon = u.bon.reduce((a, [, n]) => a + n, 0);
     const D = JUALAN_LAPAK[g.s.lapak.jenis], m = g.s.kredit; if (D) ul.append(baris(`Lapak ${D.nama.toLowerCase()}`, 'Pasar Kapuk')); for (const t of Object.values(g.s.tokoku ?? {})) ul.append(baris(t.nama, `${t.jaga ? `stok ${t.stok} hari` : 'dijaga sendiri'}${t.sisa ? `, sisa cicilan ${rp(t.sisa)}` : ''}`)); if (m.ada) ul.append(baris('Motor kredit', m.rusak ? 'rusak, temui Mas Yanto' : m.diam ? 'belum jalan' : 'disewa Jaka'));
-    if (!u.jenis) { if (!hari.length && !D && !m.ada) return [el('p', '', `Belum punya usaha. Bang Udin di pasar menjual gerobak bekas, ${rp(ATUR.usaha.modal)}. Kalau modalnya sudah ${rp(ATUR.lapak.modal)}, ada lapak kosong di deretan depan.`)]; } else for (const [k, v] of [[DAGANGAN[u.jenis].nama, LAPAK[u.tempat].nama], ['Izin usaha', u.izin === 'ada' ? 'ada' : u.izin ? 'sedang antre' : 'belum ada'], ['Bon pelanggan', bon ? rp(bon) : 'kosong']]) ul.append(baris(k, v));
+    if (!u.jenis) { if (!hari.length && !D && !m.ada) return [el('p', '', `Belum punya usaha. ${modalTerbuka(g) ? 'Bu Tini punya gerobak lama yang menganggur, temui dia di warung. ' : ''}Bang Udin di pasar menjual gerobak bekas, ${rp(ATUR.usaha.modal)}. Kalau modalnya sudah ${rp(ATUR.lapak.modal)}, ada lapak kosong di deretan depan.`)]; } else for (const [k, v] of [...TINGKAT_USAHA.slice(1).map((T, i) => [T.nama, i + 1 < u.tingkat ? 'sudah lewat' : i + 1 === u.tingkat ? u.merek ?? 'punyamu sekarang' : `${T.muka ? `muka ${rp(T.muka)}` : rp(T.harga)}, ${T.langganan} langganan`]), ['Langganan', `${u.langganan} orang`], ...(u.tingkat > 1 ? [['Bahan', `untuk ${u.bahan} hari`]] : []), ...(u.cicil ? [['Sisa cicilan', rp(u.cicil)]] : []), [DAGANGAN[u.jenis].nama, u.tingkat > 1 ? 'depan Konter Pulsa' : LAPAK[u.tempat].nama], ['Izin usaha', u.izin === 'ada' ? 'ada' : u.izin ? 'sedang antre' : 'belum ada'], ['Bon pelanggan', bon ? rp(bon) : 'kosong']]) ul.append(baris(k, v));
     const buku = el('ul'); for (const [h, n] of hari) buku.append(baris(`Hari ke-${h}`, `${n < 0 ? '−' : '+'}${rp(Math.abs(n))}`)); if (!hari.length) buku.append(baris('Belum pernah buka.', ''));
     return [besar(Math.abs(total), total < 0 && 'merah'), el('p', 'hp-kecil', `${total < 0 ? 'Rugi' : 'Hasil'} tujuh hari buka terakhir, sesudah bahan dan upah`), ul, el('h3', '', 'Buku hasil'), buku];
   }

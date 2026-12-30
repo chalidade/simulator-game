@@ -1,9 +1,11 @@
 import { questAtap } from './atap.js';
 import { questAngker } from './angker-data.js';
+import { kebakaranTerbuka, questKebakaran } from './kebakaran-data.js';
 import { questMakam } from './makam-data.js';
 import { ATUR, ORANG, pernahAntar, rp } from './data.js';
-import { ceritaBerikut } from './babak.js';
-import { CERITA, titikCerita, tujuanCerita } from './cerita.js';
+import { ceritaBerikut, ceritaHari } from './babak.js';
+import { CERITA, tagihanDekat, titikCerita, tujuanCerita } from './cerita.js';
+import { HARI_PENAGIHAN, hariMainBerikut } from './hari-main.js';
 import { tanyaBesok } from './gantung.js';
 import { BANTU } from './jadwal-data.js';
 import { tujuanKantor } from './kantor.js';
@@ -12,6 +14,8 @@ import { questMisi } from './misi-data.js';
 import { KASIR } from './keseharian.js';
 import { TEMPAT } from './peta.js';
 import { rumahku } from './rumah.js';
+import { gangguanKini, modalTerbuka } from './usaha-tumbuh.js';
+import { LAPAK } from './usaha.js';
 
 // Semua yang bisa dikerjakan sekarang, untuk peta dan daftar quest. Tidak mengubah apa pun; hanya membaca keadaan hari ini.
 const BANTUAN = 4, jarak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -20,10 +24,10 @@ export const JENIS = { utama: { nama: 'Quest utama', tanda: '!', warna: '#d7263d
 
 const KET = { loket: 'Surat domisili, di Layanan warga. Tutup jam 15.00.', kerja: 'Ada yang mencari pekerja di warung Bu Tini.', upah: 'Bayaranmu menunggu di tempat kerja, sampai jam 21.00.' };
 
-/** Apa yang ditunggu besok: { cerita, tagihan }, untuk layar tutup hari dan hari yang kosong. */
+/** Apa yang ditunggu sesudah hari ini: { hari, petunjuk, tanya, cerita, tagihan, mundur }, untuk layar tutup hari dan hari yang kosong. hari: hari main berikutnya. mundur: berapa hari lagi sampai Bang Rompal menagih semua utang. */
 export function besok(g) {
-  const s = g.s, n = s.hari + 1, k = ceritaBerikut(s.hari); if (s.tamat && !g.bisaLanjut()) return null; const t = tanyaBesok(g);
-  return { petunjuk: t?.petunjuk, tanya: t?.tanya, cerita: t ? null : n < 8 ? 'Ada cerita baru besok pagi.' : k ? k.hari === n ? 'Ada cerita besok.' : `Cerita berikutnya hari ke-${k.hari}. Sebelum itu, kamu bebas mau apa saja.` : null, tagihan: n % 7 === 0 && g.hargaSewa() ? `Besok malam kamu harus bayar ${g.kataSewa()}, ${rp(g.hargaSewa())}.` : null };
+  const s = g.s, n = hariMainBerikut(s.hari), k = ceritaBerikut(s.hari), sewa = tagihanDekat(g); if (s.tamat && !g.bisaLanjut()) return null; const t = tanyaBesok(g);
+  return { hari: n, mundur: s.hari >= 10 && s.hari < HARI_PENAGIHAN ? HARI_PENAGIHAN - s.hari : null, petunjuk: t?.petunjuk, tanya: t?.tanya, cerita: t ? null : n < 8 || k ? `Ada cerita baru di hari ke-${n}.` : null, tagihan: sewa ? sewa < n ? `Tanggal ${sewa} ${g.kataSewa()} ${rp(g.hargaSewa())} dibayar sendiri, kalau uangmu cukup.` : `${sewa === s.hari + 1 ? 'Besok' : `Tanggal ${sewa}`} malam kamu harus bayar ${g.kataSewa()}, ${rp(g.hargaSewa())}.` : null };
 }
 
 /**
@@ -41,14 +45,17 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
     const cerita = titikCerita(g); for (const t of cerita) tambah(t.wajib ? 'utama' : 'sampingan', t.nama, t.tujuan ?? (t.wajib && (tujuanCerita(g) || tujuanKantor(g)) || KET[t.id] || 'Sedang terbuka sekarang.'), t.di);
     const c = s.cerita; if (s.hari === 2 && !c.surat && !c.nanti && j < CERITA.loket.buka) tambah('utama', 'Urus surat domisili', 'Di kantor Layanan warga. Buka jam 08.00.', TEMPAT.layanan.di, true);
     if (s.hari >= 3 && s.hari < 8 && !c.kerja && !s.kantor.kerja && j < CERITA.tawaran) tambah('utama', 'Tawaran kerja', 'Ada yang mencari pekerja di warung Bu Tini, mulai jam 15.00.', WARUNG, true);
-    const k = ceritaBerikut(s.hari - 1); if (k?.hari === s.hari && !s.cerita.q[k.id]) { if (k.titik && j < k.titik.jam[0]) tambah('utama', k.titik.nama, /jam/.test(k.tujuan) ? k.tujuan : `${k.tujuan}. Mulai jam ${jamTeks(k.titik.jam[0])}.`, k.titik.di, true); else if (!k.titik && k.malam) tambah('utama', 'Malam ini di kamarmu', 'Akan ada kejadian waktu kamu mau tidur.', rumah, j < 19); }
+    for (const k of ceritaHari(g)) { if (k.titik && j < k.titik.jam[0]) tambah('utama', k.titik.nama, /jam/.test(k.tujuan) ? k.tujuan : `${k.tujuan}. Mulai jam ${jamTeks(k.titik.jam[0])}.`, k.titik.di, true); else if (!k.titik && k.malam) tambah('utama', 'Malam ini di kamarmu', 'Akan ada kejadian waktu kamu mau tidur.', rumah, j < 19); }
     if (s.sewa.status === 'jalan') tambah('utama', `Bayar ${g.kataSewa()} ${rp(g.sisaSewa())}`, s.uang >= g.sisaSewa() ? 'Uangnya cukup.' : `Kurang ${rp(g.sisaSewa() - s.uang)}, sebelum jam ${ATUR.jamTagih}.00.`, s.rumah.id === 1 ? letak('ida') ?? rumah : rumah);
     if (!l.some((q) => q.jenis === 'utama')) { const kalimat = s.hari > 1 && tujuanCerita(g), b = besok(g); tambah('utama', 'Lanjut ke hari berikutnya', kalimat || `${b?.cerita ?? ''} Tidur di ${s.rumah.id ? 'kamarmu' : 'terminal'} kapan saja untuk melewati hari ini.`.trim(), rumah); }
   }
   { const q = questMisi(g); if (q) tambah('misi', q.nama, q.ket, q.di, q.nanti); }
+  { const q = !kebakaranTerbuka(g) && questKebakaran(g); if (q) tambah('sampingan', q.nama, q.ket, q.di); }
   { const q = questMakam(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAngker(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAtap(g, letak('kakek') ?? [12.4, -16.6]); if (q) tambah('sampingan', q.nama, q.ket, q.di); }
+  if (modalTerbuka(g)) tambah('sampingan', 'Modal pertama', 'Bu Tini punya gerobak lama yang menganggur. Temui dia di warung.', WARUNG);
+  { const q = gangguanKini(g); if (q) tambah('sampingan', q.nama, 'Ada yang menunggumu di tempat usahamu.', LAPAK.gang.di); }
   // ---- sampingan
   if (s.curian) { tambah('sampingan', `Jual ${g.kataCurian()} curian`, `Bengkel tanpa papan di Tepi kali. Masuk pelan-pelan, dan jangan sambil dikejar. Bisa ada polisi.`, TEMPAT.kali.di); if (s.curian.asal) tambah('sampingan', `Kembalikan ${g.kataCurian()}nya`, 'Parkir lagi di tempat asalnya sebelum pemiliknya sadar.', s.curian.asal); }
   if (T.galon === 'bawa') tambah('sampingan', 'Antar galon', 'Ke Kakek Darmo, belok di gang samping.', letak('kakek') ?? [12.4, -16.6]);
