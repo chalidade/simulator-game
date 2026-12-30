@@ -28,7 +28,7 @@ try {
   const catatan = join(akar, 'vendor/kendaraan-asal.json'), asal = JSON.parse(readFileSync(catatan));
   for (const nama of Object.keys(asal)) {
     const sidik = execFileSync('git', ['-C', dir, 'hash-object', `assets/${nama}.glb`]).toString().trim(); if (sidik === asal[nama]) continue;
-    const tempat = join(akar, /^(bus|angkot|pikap)-/.test(nama) ? 'bis' : ['motor', 'dijual'].find((f) => existsSync(join(akar, f, `${nama}.glb`))) ?? 'vendor/kendaraan'), dua = [`${nama}.glb`, `${nama}_jauh.glb`].filter((f) => existsSync(join(tempat, f))), lama = dua.map((f) => readFileSync(join(tempat, f))); let salah = null;
+    const tempat = join(akar, /^(bus|angkot|pikap)-/.test(nama) ? 'bis' : ['motor', 'mobil', 'dijual'].find((f) => existsSync(join(akar, f, `${nama}.glb`))) ?? 'vendor/kendaraan'), dua = [`${nama}.glb`, `${nama}_jauh.glb`].filter((f) => existsSync(join(tempat, f))), lama = dua.map((f) => readFileSync(join(tempat, f))); let salah = null;
     try { execFileSync(process.execPath, [join(akar, 'tools/ambil-kendaraan.mjs'), join(dir, 'assets'), nama], { stdio: 'pipe' }); dua.forEach((f, i) => { salah ??= kurang(lama[i], readFileSync(join(tempat, f)), 4e6); }); } catch (e) { salah = e.message.split('\n')[0]; }
     if (salah) { dua.forEach((f, i) => writeFileSync(join(tempat, f), lama[i])); ditolak.push(`${nama}: ${salah}`); } else { asal[nama] = sidik; berubah.push(nama); }
   }

@@ -3,6 +3,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { gantungBawaan, PUNYA_BAWAAN } from './bawaan.js';
 import { ambilGlb } from './loader.js';
+import { rincikanOrang } from './orang-nyata.js';
 
 // Karakter ringan dari repo character-3d (assets/ringan). Diunduh satu per satu sesudah gamenya bisa dimainkan;
 // sebelum sampai, atau kalau unduhannya gagal, warga tetap memakai rupa buatan people.js.
@@ -46,6 +47,7 @@ export async function muatKarakter(nama, pemain, folder = 'karakter') {
   if (!PUNYA_TULANG_SENDIRI.includes(nama)) gltf.animations.push(...pemain.lend(gltf.scene).filter((c) => !gltf.animations.some((q) => q.name === c.name) && !(anak && KASAR.test(c.name))));
   if (LENGAN_RENGGANG[nama]) gltf.animations = gltf.animations.map((c) => renggang(c, gltf.scene, LENGAN_RENGGANG[nama]));
   gltf.animations = gltf.animations.map((c) => (c.name === 'RidePillion' ? putarTulang(c, gltf.scene, BONCENG) : c));
+  if (!HEWAN.includes(nama) && nama !== 'kucing-oren') rincikanOrang(gltf.scene);
   if (PUNYA_BAWAAN.includes(nama)) gantungBawaan(gltf, gltf.animations.find((c) => /^Idle/.test(c.name)));
   const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
 }

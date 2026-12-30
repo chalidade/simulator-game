@@ -16,7 +16,7 @@ const malam = (g) => { g.s.makan = 3; g.tutupHari?.(); g.s.tamat = true; assert.
 test('semua yang dijual punya model, harga naik, dan berkasnya ada', () => {
   for (const [jenis, l] of Object.entries(KENDARAAN)) {
     assert.ok(ORANG[PENJUAL_KENDARAAN[jenis].siapa]); l.reduce((a, k) => { assert.ok(k.harga > a); return k.harga; }, 0);
-    for (const k of l) { assert.equal(MODEL[k.model]?.jenis, jenis, k.model); assert.ok(MOTOR_BARU.includes(k.model) || ['motor-trail', 'mobil-keluarga'].includes(k.model) || existsSync(new URL(`../dijual/${k.model}.glb`, import.meta.url)), k.model); }
+    for (const k of l) { assert.equal(MODEL[k.model]?.jenis, jenis, k.model); assert.ok(MOTOR_BARU.includes(k.model) || ['motor-trail', 'mobil-keluarga'].includes(k.model) || ['dijual', 'mobil'].some((f) => existsSync(new URL(`../${f}/${k.model}.glb`, import.meta.url))), k.model); }
   }
 });
 test('tokonya di tepi jalan, dan penjualnya dekat pintunya', () => {

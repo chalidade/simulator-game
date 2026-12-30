@@ -7,9 +7,11 @@ import jpeg from 'jpeg-js';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { buka, ringkas, tulis } from './glb-ringan.mjs';
 
+// warna: warna daun bentuk jauhnya, kalau gambar daunnya PNG.
 // daun: bahan yang terdiri dari banyak helai lepas. Dari tiap `satu` helai disimpan satu, dibesarkan `kali`, supaya rimbunnya tetap.
 export const DAFTAR = {
   'pohon-mangga': { salah: .012, daun: /^Leaf|Grass/, dekat: [4, 1.5], jauhSalah: .08, jauh: [34, 4.2], buang: /Soil/ },
+  'ketapang-kencana': { salah: .02, daun: /^Leaves/, dekat: [3, 1.6], jauhSalah: .07, jauh: [24, 3.6], warna: [.075, .15, .035], buang: /Kerb|Joint|Turf|Grass/ },
   'lidah-mertua': { salah: .003 },
   'paku-hias': { salah: .004 },
   bougenville: { salah: .004, daun: /^(Leaf|Petal|Bloom)/, dekat: [2, 1.3] },
@@ -59,7 +61,7 @@ for (const [nama, a] of Object.entries(DAFTAR)) {
         if (bawa) { const data = gambar(sumber); pic = { data, mime: mime(sumber), sidik: createHash('md5').update(data).digest('hex') }; } else if (sumber !== undefined && mime(sumber) === 'image/jpeg') { const r = rata(gambar(sumber)); f = f.map((v, q) => (q < 3 ? v * r[q] : v)); }
         const sama = a.rata?.source === '.' && !tembus, kasar = sama ? .6 : Math.round((pbr.roughnessFactor ?? 1) * 5) / 5, logam = !sama && (pbr.metallicFactor ?? 1) > .5 ? .8 : 0, k = jauh ? (daun ? 'daun' : 'jauh') : `${pic?.sidik ?? ''}|${kasar}|${logam}|${sama || b.doubleSided || ''}`;
         const P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = p.attributes.COLOR_0 === undefined ? null : baca(p.attributes.COLOR_0), v = new Vector3(); let t = { pos: [], nor: [], war: [], uv: pic && baca(p.attributes.TEXCOORD_0).d, idx: p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d] };
-        for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); t.pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); t.nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) t.war.push((C ? C.d[q * C.u + w] : 1) * f[w]); }
+        for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); t.pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); t.nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) t.war.push((C ? C.d[q * C.u + w] : 1) * (jauh && daun && a.warna ? a.warna[w] : f[w])); }
         if (daun) t = jarangkan(t, ...(jauh ? a.jauh : a.dekat)); const r = ringkas(t, salah); if (!r.idx.length) continue;
         const lama = isi.get(k); if (lama) { const g = lama.b.pos.length / 3; for (const x of ['pos', 'nor', 'war', 'uv']) for (const y of r[x] ?? []) lama.b[x].push(y); for (const x of r.idx) lama.b.idx.push(x + g); continue; }
         const mat = { name: daun ? 'Daun' : 'Benda', pbrMetallicRoughness: { roughnessFactor: jauh ? .85 : kasar, metallicFactor: jauh ? 0 : logam } }; if (b.doubleSided || jauh || sama) mat.doubleSided = true; if (tembus) mat.alphaMode = 'BLEND';

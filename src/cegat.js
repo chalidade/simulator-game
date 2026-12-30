@@ -91,7 +91,7 @@ export function buatCegat({ ramai, pentas, hero, props, g, putar, saksiDi, bebas
     /** Motor atau mobil yang bisa dihadang dari tempat pemain, atau null. Yang masih jalan hanya bisa dihadang dari badan jalan. */
     dekat() {
       const { x, y, z } = hero.position; if (y > .4) return null; const diJalan = tinggi(x, z) < -.05;
-      return ramai.kendaraan.find((q) => (motor(q) ? !!q.rupa.model : nomor(q) >= 0) && !q.gaib && !q.sembunyi && abs(q.x - x) < 10 && abs(q.z - z) < 10 && (diJalan || q.v < .5) && bisaDihadang(q, x, z)) ?? null;
+      return ramai.kendaraan.find((q) => (motor(q) ? !!q.rupa.model : !q.tampil && nomor(q) >= 0) && !q.gaib && !q.sembunyi && abs(q.x - x) < 10 && abs(q.z - z) < 10 && (diJalan || q.v < .5) && bisaDihadang(q, x, z)) ?? null;
     },
     pilihan(q) { return { aksi: `Rampas ${kata(q)} ini`, siapa: motor(q) ? 'pengendara' : 'sopir', node: () => { c = q; c.cegat = true; play.klakson(); hero.heading = atan2(c.x - hero.position.x, c.z - hero.position.z); return kejar() ? { adegan: tarik, baris: [], selesai: rampas } : awal(saksiDi(c.x, c.z)); }, beres: pergi }; },
     /** Orang yang kendaraannya dirampas bangun, mengejar sebentar, lalu kehabisan napas. */

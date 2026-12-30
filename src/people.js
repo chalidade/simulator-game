@@ -392,6 +392,13 @@ export function raih(person, sisi, titik, siku = [sisi === 'Right' ? -.5 : .5, -
   point(person, `${sisi}Arm`, `${sisi}ForeArm`, arah); point(person, `${sisi}ForeArm`, `${sisi}Hand`, ujung);
 }
 
+const SIKU = new THREE.Quaternion(), INDUK = new THREE.Quaternion(), H1 = new THREE.Vector3();
+/** Pengendara motor: sikunya turun ke samping badan, bukan terbuka ke luar. Letak dan arah tangannya di setang tidak berubah. */
+export function sikuTurun(person) {
+  siapkan(person);
+  for (const [sisi, a] of [['Left', 1], ['Right', -1]]) { const h = person.bones[`${sisi}Hand`]; person.object.updateMatrixWorld(true); h.getWorldQuaternion(SIKU); person.object.worldToLocal(h.getWorldPosition(H1)); raih(person, sisi, H1.toArray(), [a * .16, -1, -.3]); h.quaternion.copy(h.parent.getWorldQuaternion(INDUK).invert().multiply(SIKU)); h.updateMatrixWorld(true); }
+}
+
 const GA = new THREE.Matrix4(), GB = new THREE.Matrix4(), U0 = new THREE.Vector3(), N0 = new THREE.Vector3(), W0 = new THREE.Vector3();
 /** Bagian putaran telapak yang diambil lengan bawah. Kalau semuanya di pergelangan, kulitnya terpilin dan tangannya tampak patah. */
 const PILIN = .6, putaran = (q, v) => { const t = 2 * Math.atan2(q.x * v.x + q.y * v.y + q.z * v.z, q.w); return t > Math.PI ? t - 2 * Math.PI : t < -Math.PI ? t + 2 * Math.PI : t; };

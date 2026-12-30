@@ -27,10 +27,10 @@ try {
   const hasil = await p.evaluate(() => {
     const G = window.game, H = G.hero, gerak = {}; G.bicara.aktif = false; H.position.set(4, 0, 3);
     for (const n of ['punch', 'kick', 'wave', 'jump']) { H.state = 'free'; gerak[n] = H[n]() !== false; for (let i = 0; i < 20; i++) G.step(.05); }
-    for (let i = 0; i < 200; i++) G.step(.05); G.renderer.render(G.scene, G.camera);
+    for (let i = 0; i < 200; i++) G.step(.05); G.renderer.render(G.scene, G.camera); const segitiga = G.renderer.info.render.triangles;      // dibaca sekarang: G.step sesudah ini bisa menggambar cahaya langit, yang hanya dua segitiga
     // pengemudi harus ikut tergambar di atas motornya
     H.state = 'free'; const adaMotor = G.motorYanto.object.visible; G.naikMotor(G.motorYanto); G.step(.05); let naikMotor = G.naik; for (let o = H.object; o; o = o.parent) naikMotor &&= o.visible; G.turun(); G.motorYanto.object.visible = adaMotor;
-    const segitiga = G.renderer.info.render.triangles, cahaya = G.scene.environment, menit = G.g.s.menit; for (const m of [1020, 1080, 1230]) { G.g.s.menit = m; for (let i = 0; i < 3; i++) G.step(1 / 60); } const cahayaTetap = G.scene.environment === cahaya; G.g.s.menit = menit;      // lihat sky.js: mengganti teksturnya membuat gambar tersendat
+    const cahaya = G.scene.environment, menit = G.g.s.menit; for (const m of [1020, 1080, 1230]) { G.g.s.menit = m; for (let i = 0; i < 3; i++) G.step(1 / 60); } const cahayaTetap = G.scene.environment === cahaya; G.g.s.menit = menit;      // lihat sky.js: mengganti teksturnya membuat gambar tersendat
     const p = H.position; return { cahayaTetap, naikMotor, gerak, baik: [p.x, p.y, p.z].every(Number.isFinite), segitiga };
   });
   // bangunan di dekat mulut gang harus sudah termuat

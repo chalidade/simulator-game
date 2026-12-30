@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { rinci } from './mutu.js';
 import { HP } from './perangkat.js';
 
 // Yang tidak terlihat tidak perlu digambar: di luar bidang kamera, atau di balik deretan rumah.
@@ -59,7 +60,7 @@ export class Hemat {
       this.daftar.push({ o: { userData: { jarak }, layers: { enable: () => atur(true), disable: () => atur(false) } }, p: bola.center.clone(), r: bola.radius, batas: jarak.map((j) => j * DEKAT) }); this.acuan?.set(1e6, 0, 0); };
   }
   periksa({ o, p, r, batas }) {
-    const m = this.mata, d = Math.hypot(p.x - m.x, p.z - m.z), tepi = d - r; let ya = o.userData.jarak ? d >= batas[0] && d < batas[1] : tepi < batas[1];
+    const m = this.mata, d = Math.hypot(p.x - m.x, p.z - m.z), tepi = d - r, k = rinci.jarak; let ya = o.userData.jarak ? d >= batas[0] * k && d < batas[1] * k : tepi < batas[1] * k;
     if (ya && tepi > 14 && r < 7) { const y = Math.max(m.y, p.y + r), sx = -(p.z - m.z) / d * r, sz = (p.x - m.x) / d * r; ya = ![0, 1, -1].every((s) => tertutup(this.dekat, m.x, m.z, p.x + sx * s, p.z + sz * s, y)); }
     if (ya) o.layers.enable(0); else o.layers.disable(0);
   }

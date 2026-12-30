@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ambilGlb } from './loader.js';
 import { NAMA_DERET } from './deret-data.js';
+import { rinci as mutu } from './mutu.js';
 import { HP } from './perangkat.js';
 import { pembuatBayangan } from './bayangan.js';
 import { kusamkanKota } from './bahan.js';
@@ -8,7 +9,7 @@ import { kusamkanKota } from './bahan.js';
 // Deretan rumah dan ruko di pinggir jalan. Bentuk jauh semuanya digambar sekali jalan; yang dekat pemain
 // diganti bentuk rincinya, yang baru diunduh saat didekati.
 
-const DEKAT = HP ? 22 : 34, SISA = 4, MUAT = HP ? 7 : 18;      // jarak bentuk rinci, kelonggaran supaya tidak bolak-balik, dan terbanyak sekaligus
+const DEKAT = HP ? 22 : 34, SISA = 4, MUAT = HP ? 14 : 40;      // jarak bentuk rinci, kelonggaran supaya tidak bolak-balik, dan terbanyak sekaligus
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Geometri lepas dari letak simpulnya. Angkanya dibuat seragam supaya bisa digabung. */
@@ -53,7 +54,7 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = asy
   }
   const T = new THREE.Matrix4(), C = new THREE.Color();
   function susun(x, z) {
-    const pilih = semua.filter((s) => rinci.has(s.nama)).map((s) => [Math.hypot(s.x - x, s.z - z) - (s.rinci ? SISA : 0), s]).filter(([d]) => d < DEKAT).sort((a, b) => a[0] - b[0]).slice(0, MUAT).map((q) => q[1]);
+    const pilih = semua.filter((s) => rinci.has(s.nama)).map((s) => [Math.hypot(s.x - x, s.z - z) - (s.rinci ? SISA : 0), s]).filter(([d]) => d < DEKAT * mutu.jarak).sort((a, b) => a[0] - b[0]).slice(0, Math.min(MUAT, Math.round((HP ? 7 : 18) * mutu.jarak ** 1.3))).map((q) => q[1]);
     for (const [nama, r] of rinci) {
       const isi = pilih.filter((s) => s.nama === nama);
       if (isi.length === r.isi.length && isi.every((s) => s.rinci)) continue;
@@ -66,7 +67,7 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = asy
     malam(n) { if (Math.abs(n - malam) < .004) return; malam = n; for (const m of kaca) m.emissiveIntensity = n; if (kacaJauh) kacaJauh.material.emissiveIntensity = n * .55; },
     update(dt, x, z) {
       if (!jauh || (tunggu -= dt) > 0) return; tunggu = .4; susun(x, z); if (sibuk) return;
-      let nama = null, d = DEKAT + 12; for (const s of semua) if (!rinci.has(s.nama)) { const j = Math.hypot(s.x - x, s.z - z); if (j < d) { d = j; nama = s.nama; } }
+      let nama = null, d = DEKAT * mutu.jarak + 12; for (const s of semua) if (!rinci.has(s.nama)) { const j = Math.hypot(s.x - x, s.z - z); if (j < d) { d = j; nama = s.nama; } }
       if (nama) { sibuk = true; muatRinci(nama).catch((e) => { console.warn(nama, e); tunggu = 20; }).finally(() => { sibuk = false; }); }
     },
     get siap() { return !!jauh; }, get lama() { return lama; }, get rinci() { return [...rinci.keys()]; }, semua,

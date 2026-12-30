@@ -99,7 +99,7 @@ const SCALE = { genteng: 2.4, aspal: 5, rumput: 3, plaster: 2.6, brick: 1.7, gro
 
 // ---- cuaca: bekas hujan, debu, dan cat terkelupas, dihitung dari letak di dunia supaya tidak ada dinding yang kembar ----
 let bintik;
-function gambarBintik() {
+export function gambarBintik() {
   if (bintik) return bintik; const n = 256, v = new Float32Array(n * n);
   for (const [k, a] of [[4, .5], [8, .3], [16, .2], [32, .12], [64, .08]]) {
     const kisi = Float32Array.from({ length: k * k }, () => acak()), h = (t) => t * t * (3 - 2 * t);
@@ -109,7 +109,74 @@ function gambarBintik() {
   const d = new Uint8Array(n * n * 4); v.forEach((x, i) => d.fill(255 * (x - lo) / (hi - lo), i * 4, i * 4 + 4));
   bintik = new THREE.DataTexture(d, n, n); bintik.wrapS = bintik.wrapT = THREE.RepeatWrapping; bintik.magFilter = THREE.LinearFilter; bintik.minFilter = THREE.LinearMipmapLinearFilter; bintik.generateMipmaps = true; bintik.needsUpdate = true; return bintik;
 }
+let retakan;
+/** Pola retak, dihitung sekali. R: jarak ke retak rapat seperti kulit buaya; G: jarak ke retak panjang; B: butir kerikil. Nol tepat di retaknya. */
+export function gambarRetak() {
+  if (retakan) return retakan; const n = HP ? 256 : 512, d = new Uint8Array(n * n * 4).fill(255);
+  const sel = (k, bidang, isi) => {
+    const px = new Float32Array(k * k), py = new Float32Array(k * k); for (let i = 0; i < k * k; i++) { px[i] = acak(.1, .9); py[i] = acak(.1, .9); }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const u = x / n * k, v = y / n * k, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, ax = 0, ay = 0, bx = 0, by = 0;
+      for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = ((j + q + k) % k) * k + (i + p + k) % k, dx = i + p + px[c] - u, dy = j + q + py[c] - v, r = dx * dx + dy * dy; if (r < a) { b = a; bx = ax; by = ay; a = r; ax = dx; ay = dy; } else if (r < b) { b = r; bx = dx; by = dy; } }
+      const l = Math.hypot(bx - ax, by - ay) || 1; d[(y * n + x) * 4 + bidang] = 255 * Math.min(1, isi(Math.sqrt(a), (b - a) / (2 * l)));      // (b - a) / 2l: jarak sebenarnya ke garis batas dua sel
+    }
+  };
+  sel(12, 0, (a, t) => t * 4); sel(3, 1, (a, t) => t * 4); sel(HP ? 24 : 44, 2, (a) => 1 - a * 1.3);
+  retakan = new THREE.DataTexture(d, n, n); retakan.wrapS = retakan.wrapT = THREE.RepeatWrapping; retakan.magFilter = THREE.LinearFilter; retakan.minFilter = THREE.LinearMipmapLinearFilter; retakan.generateMipmaps = true; retakan.anisotropy = 8; retakan.needsUpdate = true; return retakan;
+}
+// Aspal lapuk: retak panjang, bercak retak rapat, dan di tengah bercak yang parah lapisan atasnya lepas. Reliefnya di TINGGI.aspal, polanya harus sama
+const ASPAL_RETAK = `{ vec2 w = vP.xz + (vec2(texture2D(bintik, vP.xz * .23).r, texture2D(bintik, vP.zx * .19).r) - .5) * .7; vec3 r = texture2D(retakan, w * .4).rgb; float p = texture2D(retakan, w * .17 + .3).g, b = texture2D(bintik, vP.xz * .043 + .71).r + (texture2D(bintik, vP.zx * .31).r - .5) * .16;
+  float rapat = smoothstep(.54, .66, b), lepas = smoothstep(.745, .76, b + (r.r - .5) * .03), garis = max(smoothstep(.17, .03, r.r) * rapat, smoothstep(.05, .008, p) * smoothstep(.38, .56, texture2D(bintik, vP.zx * .027 + .2).r)) * (1. - lepas);
+  diffuseColor.rgb *= (1. - .68 * garis) * mix(1., .86, rapat); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.115, .108, .098) * (.55 + .75 * texture2D(retakan, vP.xz * 1.1).b), lepas * .85); diffuseColor.rgb *= 1. - .5 * lepas * (1. - smoothstep(.76, .8, b));
+  #if PERMUKAAN > 2
+    float batu = texture2D(retakan, vP.xz * 2.3).b, halus = texture2D(retakan, vP.zx * 5.1).b; diffuseColor.rgb *= .8 + .3 * batu + .14 * halus;
+  #endif
+}`;
+const LANTAI_RETAK = `if (vQ.y > .5) { vec2 w = vP.xz + (texture2D(bintik, vP.xz * .29).rg - .5) * .4; float garis = smoothstep(.045, .008, texture2D(retakan, w * .21 + .6).g) * smoothstep(.5, .66, texture2D(bintik, vP.zx * .057 + .4).r); diffuseColor.rgb *= 1. - .55 * garis; }`;
+/** Tembok: retak rambut, kucuran air dari atas, plester yang tidak rata, dan di tingkat tertinggi plesternya lepas sampai batanya kelihatan. Memakai h, m, s, k dari DINDING. */
+const TEMBOK_RETAK = `{ float garis = smoothstep(.05, .008, texture2D(retakan, vec2(h + (k - .5) * .5, vP.y + (m - .5) * .6) * .19 + vP.x * .003).g) * smoothstep(.46, .62, m), kucur = smoothstep(.5, .85, texture2D(bintik, vec2(h * 1.3, vP.y * .021 + h * .01)).r) * smoothstep(.35, .7, texture2D(bintik, vec2(h * .09 + .4, vP.y * .12)).r);
+  diffuseColor.rgb *= (1. - .5 * garis) * mix(vec3(1.), vec3(.68, .65, .6), kucur * .7);
+}`;
+const BATA = `
+  #if PERMUKAAN > 2
+  if (vP.x < 250. && !(vP.x < -1.78 && vP.x > -5. && vP.z < -23. && vP.z > -31.5)) { float a = texture2D(bintik, vec2(h * .11 + vP.x * .02, vP.y * .13 + .55)).r + (k - .5) * .22, buka = smoothstep(.72, .728, a) * smoothstep(4.2, 2.2, vP.y);
+    vec2 b = vec2(h / .23, vP.y / .078); b.x += .5 * mod(floor(b.y), 2.); vec2 f = abs(fract(b) - .5); float nat = max(smoothstep(.44, .475, f.x), smoothstep(.37, .45, f.y)), acakan = fract(sin(dot(floor(b), vec2(12.99, 78.23))) * 4375.85);
+    vec3 bata = mix(vec3(.3, .115, .065) * (.6 + .75 * acakan) * (.75 + .5 * k), vec3(.3, .275, .24), nat); diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .35 * smoothstep(.69, .72, a) * smoothstep(4.2, 2.2, vP.y)), bata, buka);  }
+  #endif`;
+// Tinggi permukaan dalam meter di titik p (lantai: x, z; tembok: datar, tegak) dengan pola yang sama dengan warnanya. l: tingkat mip untuk skala 1
+const TINGGI = {
+  aspal: `float tinggiDi(vec2 p, float l) { vec2 q = p.yx, w = p + (vec2(textureLod(bintik, p * .23, l - 2.1).r, textureLod(bintik, q * .19, l - 2.4).r) - .5) * .7; vec2 r = vec2(textureLod(retakan, w * .4, l - 1.3).r, textureLod(retakan, w * .17 + .3, l - 2.5).g);
+    float b = textureLod(bintik, p * .043 + .71, 0.).r + (textureLod(bintik, q * .31, l - 1.7).r - .5) * .16, lepas = smoothstep(.73, .775, b + (r.x - .5) * .03), garis = max(smoothstep(.22, .0, r.x) * smoothstep(.54, .66, b), smoothstep(.07, .0, r.y) * smoothstep(.38, .56, textureLod(bintik, q * .027 + .2, 0.).r)) * (1. - lepas), t = -garis * .0032 - lepas * .008;
+    #if PERMUKAAN > 2
+      t += textureLod(retakan, p * 2.3, l + 1.2).b * .0022;
+    #endif
+    return t; }`,
+  lantai: `float tinggiDi(vec2 p, float l) { vec2 w = p + (vec2(textureLod(bintik, p * .29, l - 1.8).r) - .5) * .4; return -.005 * smoothstep(.06, .0, textureLod(retakan, w * .21 + .6, l - 2.2).g) * smoothstep(.5, .66, textureLod(bintik, p.yx * .057 + .4, 0.).r); }`,
+  tembok: `float tinggiDi(vec2 p, float l) { return textureLod(bintik, p * .9, l).r * .014 + textureLod(bintik, p.yx * 5.3, l + 2.4).r * .0025; }`,
+};
+/** Relief: kemiringan TINGGI dihitung dari tiga titik, bukan dari selisih antar titik gambar yang hasilnya kotak-kotak. Hanya yang dekat. */
+const TIMBUL = `
+  #if defined(CUACA) && PERMUKAAN > 1
+  { bool datar = vQ.y > .5; vec2 p = datar ? vP.xz : vec2(vQ.x > .5 ? vP.z : vP.x, vP.y), f = fwidth(p); float lebar = max(f.x, f.y), jauh = smoothstep(34., 14., length(vViewPosition)), e = max(.006, lebar), l = log2(max(lebar * ${HP ? 256 : 512}., 1e-4));
+    if (jauh > 0. && TEMPAT) { float a = tinggiDi(p, l); vec2 g = clamp((vec2(tinggiDi(p + vec2(e, 0.), l), tinggiDi(p + vec2(0., e), l)) - a) / e, -.42, .42) * jauh;
+      normal = normalize(normal - mat3(viewMatrix) * (datar ? vec3(g.x, 0., g.y) : vec3(vQ.x > .5 ? 0. : g.x, g.y, vQ.x > .5 ? g.x : 0.))); } }
+  #endif`;
 const TANAH = `float m = texture2D(bintik, vP.xz * .037).r, n = texture2D(bintik, vP.zx * .23).r; diffuseColor.rgb *= mix(.74, 1.16, m) * mix(.86, 1.08, n);`;
+// Jalan Raya: aspal abu-abu kusam, dua jalur licin bekas ban di tiap lajur, tetesan oli di tengahnya, dan tambalan galian
+const RAYA = `float rz = vP.z - 8.1, diRaya = step(abs(rz), 4.91) * step(.5, vQ.y) * step(vP.y, -.05), sudut = min(abs(abs(vP.x) - 60.), abs(abs(vP.x) - 140.)); if (diRaya > .5) {
+  float alur = texture2D(bintik, vP.xz * vec2(.013, .83)).r, halus = texture2D(bintik, vP.xz * .41 + .3).r, lajur = abs(rz) - 2.75, ban = abs(abs(lajur) - .74), jauhSimpang = smoothstep(4., 9., sudut);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), .75) * vec3(.84, .85, .87);
+  diffuseColor.rgb *= 1. - jauhSimpang * (.3 * exp(-ban * ban * 11.) * (.35 + alur) + .26 * exp(-lajur * lajur * 20.) * smoothstep(.35, .75, halus * .5 + alur * .5));
+  float petak = floor(vP.x / 13.), h = fract(sin(petak * 91.7 + sign(rz) * 13.1) * 4375.85), h2 = fract(h * 57.3); vec2 q = vec2((fract(vP.x / 13.) - .5) * 13. - (h2 - .5) * 6., abs(rz) - 1.2 - h2 * 2.4), s = vec2(.7 + h2 * 1.9, .45 + h * .5); float tepi = max(abs(q.x) - s.x, abs(q.y) - s.y) + (halus - .5) * .08;
+  if (h > .5) { diffuseColor.rgb *= mix(1., .74 + .12 * m, smoothstep(.03, -.03, tepi)); diffuseColor.rgb *= 1. - .45 * exp(-tepi * tepi * 700.); }
+  float celah = abs(rz + (texture2D(bintik, vec2(vP.x * .11, .3)).r - .5) * .5 + .32); diffuseColor.rgb *= 1. - .4 * smoothstep(.022, .0, celah) * smoothstep(.45, .6, alur);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19, .175, .15), smoothstep(4.25, 4.95, abs(rz) + (halus - .5) * .9) * .5);
+}`;
+/** Marka Jalan Raya digambar langsung di aspalnya, jadi ikut aus, ikut basah, dan tidak menambah gambar. */
+const MARKA = `{ float mz = vP.z - 8.1; vec2 lebar = max(vec2(fwidth(vP.x), fwidth(vP.z)), vec2(1e-4)); if (abs(mz) < 4.91 && vQ.y > .5 && vP.y < -.05) {
+  float simpang = min(abs(abs(vP.x) - 60.), abs(abs(vP.x) - 140.)), k = mod(vP.x, 6.), putus = clamp((1.5 - abs(k - 3.)) / lebar.x + .5, 0., 1.), tengah = clamp((.065 - abs(mz)) / lebar.y + .5, 0., 1.) * min(1., .13 / lebar.y) * max(putus, step(simpang, 17.)), pinggir = clamp((.055 - abs(abs(mz) - 4.42)) / lebar.y + .5, 0., 1.) * min(1., .11 / lebar.y);
+  float aus = smoothstep(.2, .52, texture2D(bintik, vP.xz * vec2(.57, 1.7)).r * .55 + texture2D(bintik, vP.zx * .073).r * .45);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6, .59, .55), max(tengah, pinggir) * step(6.4, simpang) * (.25 + .67 * aus)); } }`;
 // lantai Gang Sempit: tepinya berlumut dan bertanah, tengahnya bernoda tumpahan
 const LANTAI_GANG = `if (vQ.y > .5 && vP.y < .1 && vP.z < 0. && vP.z > -36.) {
   float utama = step(abs(vP.x), 1.71), tepi = utama > .5 ? 1.7 - abs(vP.x) : (vP.x > 1.7 && vP.x < 14. && vP.z < -16. && vP.z > -18.4 ? min(vP.z + 18.4, -16. - vP.z) : 9.);
@@ -125,22 +192,23 @@ const LUMUT = `if (vP.x < 250. && !(vP.x < -1.78 && vP.x > -5. && vP.z < -23. &&
 export const jalan = { basah: { value: .12 }, hujan: { value: 0 }, waktu: { value: 0 } };
 // genangan mengumpul di cekungan yang tetap tempatnya; aspal lembap di sekelilingnya
 const BASAH = `if (vQ.y > .5 && vP.y < .6) { float c = texture2D(bintik, vP.xz * .061 + .37).r * .7 + texture2D(bintik, vP.zx * .27).r * .3, a = mix(.86, .5, basah);
-  c += (texture2D(bintik, vP.xz * .83).r - .5) * .06; genang = smoothstep(a - .01, a + .06, c); lembap = max(genang, clamp(basah * 1.3 - .25, 0., 1.) * mix(.55, 1., smoothstep(a - .3, a, c))); lembap = max(lembap, smoothstep(a - .07, a, c) * .8);
+  c += (texture2D(bintik, vP.xz * .83).r - .5) * .06; if (abs(vP.z - 8.1) < 4.91) c -= .16 * (1. - smoothstep(.12, .3, basah)); genang = smoothstep(a - .01, a + .06, c); lembap = max(genang, clamp(basah * 1.3 - .25, 0., 1.) * mix(.55, 1., smoothstep(a - .3, a, c))); lembap = max(lembap, smoothstep(a - .07, a, c) * .8);
   diffuseColor.rgb *= mix(1., .5, lembap); }`;
 const DINDING = `if (vQ.y < .5) {
   float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h * .06 + vP.x * .013, vP.y * .07)).r, s = texture2D(bintik, vec2(h * .34 + vP.y * .02, vP.y * .035 + .3)).r, k = texture2D(bintik, vec2(h * .42, vP.y * .42 + h * .05)).r;
   diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, .8) * mix(.8, 1.1, m);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.56, .52, .45), smoothstep(.56, .95, s) * smoothstep(.3, .75, m) * .5);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.5, .45, .38), smoothstep(1.2, -.1, vP.y + (k - .5) * 1.5) * .62);
+  TEMBOK_RETAK
   LUMUT
   KELUPAS
-}`.replace('LUMUT', LUMUT);
+}`.replace('TEMBOK_RETAK', TEMBOK_RETAK).replace('LUMUT', LUMUT);
 const KAYU = `{ float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h * .13, vP.y * .11 + vP.x * .05)).r, k = texture2D(bintik, vec2(h * .9, vP.y * .16)).r;
   diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, mix(.5, 1., m)) * mix(.62, 1.12, k) * mix(1., .55, smoothstep(.7, .0, vP.y + (k - .5) * .6)); }`;
 const SENG = `{ float m = texture2D(bintik, vP.xz * .23 + vP.y * .1).r, k = texture2D(bintik, vec2(vP.z * .9 + vP.x * .1, vP.x * .5)).r;
   diffuseColor.rgb *= mix(.7, 1.1, k); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, .45, .24), smoothstep(.45, .75, m * .7 + k * .35) * .85); }`;
-const CUACA = { gangKayu: KAYU, gangSeng: SENG, ground: TANAH + LANTAI_GANG, paving: TANAH, aspal: TANAH, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
-  plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);') };
+const CUACA = { gangKayu: KAYU, gangSeng: SENG, ground: TANAH + LANTAI_GANG + LANTAI_RETAK, paving: TANAH + LANTAI_RETAK, aspal: TANAH + RAYA + ASPAL_RETAK, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
+  plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);' + BATA) };
 CUACA.gangCat = CUACA.plaster; CUACA.jauh = CUACA.brick;
 // trotoar dan tanah kota: bercak tumpahan dan lumut tipis di beberapa tempat
 if (!HP) { const bercak = `if (vQ.y > .5) { float g = texture2D(bintik, vP.xz * .19 + .2).r, t = smoothstep(.6, .75, texture2D(bintik, vP.zx * .071 + .6).r); diffuseColor.rgb *= mix(vec3(1.), vec3(.66, .62, .54), t * .6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .13, .045) * (.6 + n), smoothstep(.6, .8, g * .7 + n * .4) * smoothstep(.45, .65, m) * .6); }`; CUACA.paving += bercak; }
@@ -154,12 +222,12 @@ export function tembusCahaya(m, kuat = .55) {
     #endif`); };
   m.customProgramCacheKey = () => `tembus-${kuat}`; return m;
 }
-const bercuaca = new Set(); let cuacaNyala = true;
+const bercuaca = new Set(); let permukaan = 1;
 /** dunia: titiknya masih dalam koordinat bendanya sendiri (rumah yang digambar beramai-ramai), jadi letaknya di dunia dihitung dulu. */
 function cuaca(m, key, dunia = false) {
-  bercuaca.add(m); if (cuacaNyala) m.defines = { ...m.defines, CUACA: 1 };
+  ikutPermukaan(m);
   m.onBeforeCompile = (s) => {
-    const tanah = CUACA[key].startsWith(TANAH); Object.assign(s.uniforms, { bintik: { value: gambarBintik() }, ...(tanah && { basah: jalan.basah, hujan: jalan.hujan, waktu: jalan.waktu, titip: titipBasah }) }); const v = 'varying vec3 vP;varying vec3 vQ;\n';
+    const tanah = CUACA[key].startsWith(TANAH); Object.assign(s.uniforms, { bintik: { value: gambarBintik() }, retakan: { value: gambarRetak() }, ...(tanah && { basah: jalan.basah, hujan: jalan.hujan, waktu: jalan.waktu, titip: titipBasah }) }); const v = 'varying vec3 vP;varying vec3 vQ;\n';
     s.vertexShader = v + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vQ = abs(normal);');
     if (dunia) s.vertexShader = s.vertexShader.replace('vP = position; vQ = abs(normal);', '').replace('#include <project_vertex>', `#include <project_vertex>
       { mat4 kota = modelMatrix;
@@ -170,10 +238,11 @@ function cuaca(m, key, dunia = false) {
         kota = kota * instanceMatrix;
       #endif
       vP = (kota * vec4(transformed, 1.)).xyz; vQ = abs(normalize(mat3(kota) * objectNormal)); }`);
-    s.fragmentShader = 'uniform sampler2D bintik;' + v + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${tanah ? `\nfloat genang = 0., lembap = 0.;\n${BASAH}` : ''}`);
+    const rupa = key === 'aspal' ? 'aspal' : tanah ? 'lantai' : CUACA[key].includes(TEMBOK_RETAK) ? 'tembok' : null, timbul = rupa ? TIMBUL.replace('TEMPAT', rupa === 'tembok' ? '!datar' : 'datar') : '';
+    s.fragmentShader = `uniform sampler2D bintik;uniform sampler2D retakan;${v}${rupa ? `\n#if PERMUKAAN > 1\n${TINGGI[rupa]}\n#endif\n` : ''}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${key === 'aspal' ? `\n${MARKA}` : ''}${tanah ? `\nfloat genang = 0., lembap = 0.;\n${BASAH}` : ''}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${timbul}`);
     if (tanah) s.fragmentShader = 'uniform float basah;uniform float hujan;uniform float waktu;uniform float titip;' + s.fragmentShader
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(.36, .07, genang), lembap);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      .replace(timbul, () => `${timbul}
         { vec2 r = (texture2D(bintik, vP.xz * 1.3 + waktu * vec2(.31, .17)).rg + texture2D(bintik, vP.zx * 1.9 - waktu * vec2(.23, .37)).rg - 1.) * hujan * .22; normal = normalize(mix(normal, normalize(nonPerturbedNormal + (viewMatrix * vec4(r.x, 0., r.y, 0.)).xyz), genang)); }`)
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = 1. - titip * max(genang, lembap * .4);');
   };
@@ -183,8 +252,10 @@ function cuaca(m, key, dunia = false) {
 export function kusamkan(m) { const k = { Cat: 'gangCat', Aduk: 'gangCat', Zinc: 'gangSeng', ...(!HP && { Wood: 'gangKayu', 'Papan kayu': 'gangKayu', Polos: 'gangKayu', Tiles: 'gangSeng' }) }[m.name]; if (k) cuaca(m, k); return m; }
 /** Sama, untuk deretan rumah dan ruko di kota. Bentuk jauhnya satu bahan untuk semua bagian, jadi atapnya tidak ikut (hanya bidang tegak). Di HP hanya tembok bentuk rincinya. */
 export function kusamkanKota(m, jauh = false) { const k = jauh ? !HP && 'jauh' : { Cat: 'gangCat', 'Cat bawah': 'gangCat', ...(!HP && { Semen: 'gangCat', Zinc: 'gangSeng', Atap: 'gangSeng', Tiles: 'gangSeng', Wood: 'gangKayu' }) }[m.name]; if (k) cuaca(m, k, true); return m; }
-/** Kualitas ringan mematikan hitungan cuaca di setiap titik gambar. Mengembalikan apakah ada yang berubah. */
-export function aturCuaca(ya) { if (ya === cuacaNyala) return false; cuacaNyala = ya; for (const m of bercuaca) { if (ya) m.defines.CUACA = 1; else delete m.defines.CUACA; m.needsUpdate = true; } return true; }
+/** Bahan ini ikut berganti saat tingkat grafiknya diganti. */
+export function ikutPermukaan(m) { bercuaca.add(m); m.defines = { ...m.defines, PERMUKAAN: permukaan, ...(permukaan && { CUACA: 1 }) }; }
+/** Seberapa rinci permukaan jalan dan tembok, lihat mutu.js: 0 mematikan hitungannya di setiap titik gambar. Mengembalikan apakah ada yang berubah. */
+export function aturPermukaan(n) { if (n === permukaan) return false; permukaan = n; for (const m of bercuaca) { m.defines.PERMUKAAN = n; if (n) m.defines.CUACA = 1; else delete m.defines.CUACA; m.needsUpdate = true; } return true; }
 
 /** Bayangan lembut di tanah sepanjang kaki dinding: satu lembar untuk semua kotak [x0, x1, z0, z1, lebar, gelap, isi]. `isi` untuk benda berkaki yang bawahnya kelihatan. */
 export function kakiDinding(kotak, y = .006) {
