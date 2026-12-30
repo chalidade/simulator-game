@@ -242,7 +242,7 @@ async function start(panas) {
       naikMotor(motorCuri); if (h.s.curian.dicari) mulaiKejar(); } });
     h.addEventListener('buron', () => play.peluit()); h.addEventListener('dikejar', () => { jejak.length = 0; mulaiKejar(); });
     h.addEventListener('ojek', () => { const o = h.s.ojek; tawaran(o?.tahap === 'tawar' ? h : null); if (o?.tahap === 'tawar') play.bunyi(); cerita = { n: 0, t: 5 }; });
-    h.addEventListener('tamat', () => { if (h.melompat) return; simpan(); penghitung.selesai(h.s.hari, h.s.ending && idPoster(h.s)); if (h.s.ending) arsip.temukan(idPoster(h.s)); const tutup = adeganAkhir(h.s); (tutup ? kegiatan.putar(`akhir-${tutup}`, { dari: 0, ke: 0 }) : Promise.resolve()).then(() => gelap('', 500, () => { main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); })); });
+    h.addEventListener('tamat', () => { if (h.melompat) return; simpan(); penghitung.selesai(h.s.hari, h.s.ending && idPoster(h.s)); if (h.s.ending) arsip.temukan(idPoster(h.s)); const tutup = adeganAkhir(h.s); (tutup ? kegiatan.putar(`akhir-${tutup}`, { dari: 0, ke: 0 }) : Promise.resolve()).then(() => gelap('', 500, () => { if (!h.s.tamat) return; main = false; if (h.s.ending) try { localStorage.setItem('koper-season-1', JSON.stringify(isiKoper(h))); } catch { /* private window */ } radio.henti(); $('#hud').hidden = true; layarAkhir(); })); });
   };
   let kejar = null, dekatOrangLain = 0; const jejak = [];   // jejak: titik yang dilewati motor curian, dipakai para pengejar
   let larut = false, cerita = { n: 0, t: 5 }, lawan = 0;
@@ -289,7 +289,7 @@ async function start(panas) {
   const tempatTidur = () => (g.s.rumah.id === 1 ? [bangun.x, bangun.z] : RUANG[g.s.rumah.id] ? titikRuang(g.s.rumah.id, RUANG[g.s.rumah.id].kasur) : rumahku(g).di);
   /** Bangun di hari berikutnya: di kamar, atau di depan kantor polisi kalau semalam ditahan. Hari di antara dua hari main dilewati sebagai adegan pendek, lihat adegan-lompat.js. */
   async function hariBerikut() {
-    const c = akanMelompat(g) ? mulaiLompat(g) : null; if (!c && !g.besok()) return; $('#akhir').hidden = true; if (RUANG[g.s.rumah.id]) await siapkanRumah();
+    const c = akanMelompat(g) ? mulaiLompat(g) : null; if (!c && !g.besok()) return; larut = false; $('#akhir').hidden = true; if (RUANG[g.s.rumah.id]) await siapkanRumah();
     if (!g.s.kemarin.sel && !g.s.tamat) { const n = (g.s.tonton ??= {}).malam ?? 0; g.s.tonton.malam = n + 1; await kegiatan.putar(RUANG[g.s.rumah.id] ? `tidur-${g.s.rumah.id}` : g.s.rumah.id ? 'tidur' : 'emper', { dari: 22.5 * 60, ke: 24 * 60 + g.s.menit, kali: n }); }
     const bangunkan = (ganti) => { const [x, z] = g.s.kemarin.sel ? TEMPAT.layanan.di : tempatTidur(), m = g.melompat; mulai({ s: g.s, x, z, h: g.s.kemarin.sel ? 0 : Math.PI / 2 }, null, ganti); g.melompat = m; };
     if (c) { await gelap(`Hari ke-${g.s.hari}`, 900, () => { bangunkan(true); sibuk = true; }); await lewat.main(); if (!c.selesai) return void g.dispatchEvent(new Event('tamat')); }
@@ -723,7 +723,11 @@ async function start(panas) {
     bicara.siapa = bicara.sorot = siapa; $('#ajak').hidden = true;
     await dialog(g, node, { tempat: aturRuangan, ucap: (id, lama, teks) => { if (ruangan) return ruangan.bicara(id, lama); menelepon.baris(id, lama, teks); if (panggung.bicara(id, lama)) { hero.talk(0); for (const p of Object.values(warga)) p.talk(0); return; } if (id !== 'kamu' && id !== 'layar' && !bis) { const t = hadir.bicara(id, teks); if (t) { bicara.sorot = t; id = t; } } hero.talk(0); for (const p of Object.values(warga)) p.talk(0); if (id === 'kamu') hero.talk(lama); else if (warga[id]?.object.visible) { warga[id].talk(lama); warga[id].express(id === 'ida' ? 'neutral' : id === 'rompal' || id === 'yanto' || id === 'tini' || id === 'kakek' ? 'happy' : 'neutral', lama + 1); } }, adegan: (nama) => (nama.startsWith('kisah-') ? kisah(nama) : nama === 'atap-tangkap' ? adeganTangkap() : /^(gun|misi)-/.test(nama) ? misi.adeganGun(nama) : teleponRumah.putar(nama)), lompat: (o, dari, ke, pendek) => lompatWaktu(o.t, dari, ke, { ada: o.kegiatan, siapa, pendek }) });
     bicara.siapa = bicara.sorot = null; hadir.selesai(); panggung.selesai(); menelepon.selesai(); simpan();
-    if (larut && !g.s.tamat && !maling.jalan) { larut = false; if (naik) turun(); lepasBis(); await gelap('24.00', 700, () => { hero.position.copy(bangun); }); await ajak(DIALOG.telepon(g)); }
+    if (larut && !maling.jalan) await tengahMalam();
+  }
+  /** Jam 24.00: hari ditutup di tempat tidur, sekali saja walaupun jamnya lewat lagi selagi layarnya gelap. */
+  async function tengahMalam() {
+    larut = false; if (sibuk || g.s.tamat) return; const h = g; sibuk = true; if (naik) turun(); lepasBis(); await gelap('24.00', 700, () => { hero.position.copy(bangun); }); sibuk = false; larut = false; if (g === h && !g.s.tamat) await ajak(DIALOG.telepon(g));
   }
 
   // ---- carried load ------------------------------------------------------------------------------------
@@ -1112,7 +1116,7 @@ async function start(panas) {
       gambarTitik(jeda ? 0 : dt);
       if (waktu && tiba && kejarKoper.update(dt)) koperKembali();
       if (waktu && !tiba) { g.milikDekat = naik ? null : jenisMilik(milikDekat()?.[0]); g.motorDekat = Math.hypot(motorYanto.x + 5, motorYanto.z - 3) < 9; g.sewaDekat = g.s.sewaan?.jenis === 'becak' ? Math.hypot(motorSewa.x + 56, motorSewa.z - 26) < 9 : Math.hypot(motorSewa.x - 50, motorSewa.z + 1) < 10; g.jalan(misi.tegang ? dt * .3 : dt, !naik && lari && hero.speed > 2); if (!naik && !bis && lari && hero.speed > 2) g.latih('napas', hero.speed * dt); aturWarga(); ingatkanHabis(); gerakKejar(dt); misi.update(dt); simpanLagi -= dt; if (simpanLagi < 0) { simpanLagi = 4; simpan(); } }
-      if (larut && waktu && !maling.jalan) { larut = false; sibuk = true; if (naik) turun(); lepasBis(); gelap('24.00', 700, () => { hero.position.copy(bangun); }).then(() => { sibuk = false; ajak(DIALOG.telepon(g)); }); }
+      if (larut && waktu && !maling.jalan) tengahMalam();
       keseharian.update(jeda ? 0 : dt, waktu && !tiba && (!naik || Math.abs(motor.v) < 4) && !bis && !kejar && !misi.tegang && !laga.panas); const fase = Math.floor(hero.phase * 2); if (hero.speed > .5 && fase !== kaki) play.langkah(hero.speed > 2.4); kaki = fase; ramai.kamera = adegan.di && !adegan.latar ? camera.position : null; ramai.update(jeda ? 0 : dt, g.jam(), hero.position, camera, { kosong: bis?.tumpangan && !adegan.di ? { x: camera.position.x, z: camera.position.z, r: 2.1, ke: hero.position } : null, rintangan: rintangan(), tokoh: tokohTampak(), sepi: !adegan.di && panggung.sudut() ? { x: hero.position.x, z: hero.position.z, r: 9, dari: camera.position, ke: cam.look, rupa: [] } : adegan.di ? { x: kegiatan.motor?.x ?? adegan.pusat?.[0] ?? hero.position.x, z: kegiatan.motor?.z ?? adegan.pusat?.[2] ?? hero.position.z, r: kegiatan.motor ? 9 : 17, dari: camera.position, ke: adegan.lihat, rupa: URUT.flatMap((id, i) => (warga[id].misi && warga[id].object.visible ? i : [])) } : null }); tumpangan.tempel(jeda ? 0 : dt); if ((tikMini = (tikMini + 1) % 4) === 0) petaKecil($('#mini'), keadaanPeta());
       pilihan = waktu && !tiba && terjatuh <= 0 ? terdekat() : null; const b = $('#ajak'); b.hidden = !pilihan; if (pilihan) { const t = typeof pilihan.aksi === 'function' ? pilihan.aksi() : pilihan.aksi ?? `Bicara dengan ${pilihan.kata}`; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; }
       mulaiSendiri(jeda ? 0 : dt, waktu);

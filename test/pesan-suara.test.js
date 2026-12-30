@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { malam } from '../src/cerita.js';
-import { PESAN_SUARA, akhirSuara, belumDiputar, dengarkan, giliranIbu, ingatSuara } from '../src/pesan-suara.js';
+import { PESAN_SUARA, akhirSuara, belumDiputar, dengarkan, giliranIbu, ingatSuara, malamIbu } from '../src/pesan-suara.js';
 import { Hari } from '../src/state.js';
 
 const SUARA = JSON.parse(readFileSync('suara/daftar.json')), ada = (siapa, teks) => { const s = SUARA[`${siapa}|${teks}`]; return s && existsSync(`suara/${s.berkas}`); };
@@ -33,4 +33,8 @@ test('yang sudah mendengar semuanya dapat malam yang lain, dan penutup musim men
   const g = hari(25); for (const m of belumDiputar(g.s)) dengarkan(g, m.id); const n = malam(g); assert.equal(n.pilihan.length, 2); assert.match(n.baris[0][1], /7 pesan suara dari Ibu sudah/);
   pilih(n, 'Telepon'); assert.match(akhirSuara(g, 'pas')[0][1], /langsung kamu putar/); assert.equal(akhirSuara(g, 'tangan').length, 0);
   const h = hari(25); pilih(malam(h), 'Biarkan'); assert.match(akhirSuara(h, 'pas')[0][1], /belum kamu putar/);
+});
+test('malam pesan Ibu tidak memutar adegan rumah selama Ibu di rumah sakit', () => {
+  const g = new Hari(); g.s.hari = 25; g.s.pesan.push({ id: 'suara_19', hari: 19, jam: 7, putar: true, baca: true }); assert.equal(malamIbu(g).adegan, 'rumah-25');
+  g.s.beban = { tahap: 'rawat', sisa: 500, total: 900 }; const n = malamIbu(g); assert.equal(n.adegan, undefined); assert.equal(n.pilihan.at(-1).aksi().sesudah, undefined);
 });
