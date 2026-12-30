@@ -4,6 +4,7 @@
 import { malamGantung } from './gantung.js';
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { motorKredit } from './usaha-besar.js';
+import { narikMotorSendiri, tokoKendaraan } from './milik.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { tidurAwal } from './tidur.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
@@ -73,10 +74,11 @@ export const ATUR = {
   dicari: { lupa: 30, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 3, jeda: 45 }, jamMalam: 19.5,
   dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
   jatuh: { keras: 5.6, lama: 1.5, tenaga: 12, servis: 15, maksServis: 60 },      // keras: m/s yang hilang saat menabrak; motor pinjaman yang jatuh harus diservis
-  motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 },
+  motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 }, sepeda: { maks: 6, gas: 3, rem: 7, mundur: .8, dorong: 1.7, lelah: .006 },      // lelah: tenaga per meter
 };
 
 export const ORANG = {
+  penjualsepeda: { nama: 'Penjual sepeda', warna: '#2f7d5b' }, penjualmotor: { nama: 'Penjual motor', warna: '#b3568a' },
   tini: { nama: 'Bu Tini', warna: '#b3264a' },
   ida: { nama: 'Bu Ida', warna: '#6b5aa8' },
   yanto: { nama: 'Mas Yanto', warna: '#c85f08' },
@@ -480,7 +482,7 @@ export const DIALOG = {
         : [['yanto', jatah <= 0 ? 'Pesanan hari ini sudah habis. Besok ke sini lagi.' : tunggu > 0 ? 'Belum ada pesanan masuk. Tunggu sebentar.' : 'Pas sekali. Ada pesanan masuk.']],
       selesai: () => { s.tanda.kenalYanto = true; },
       pilihan: [
-        !s.motorKe && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: g.setoran() && motorYantoDitarik(g) ? 'Motornya sudah ditarik' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : !g.mampu(ATUR.bensin, 'pokok') && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
+        narikMotorSendiri(g), !s.motorKe && !s.narikSendiri && { t: g.setoran() ? 'Pinjam motor buat narik' : 'Ambil motor cicilanmu', kunci: g.setoran() && motorYantoDitarik(g) ? 'Motornya sudah ditarik' : s.maling.tertangkap || s.jahat.kantor || s.buron ? 'Mas Yanto sudah dengar soal kamu' : g.jam() >= ATUR.jamPinjam ? 'Sudah sore' : jatah <= 0 ? 'Pesanan hari ini habis' : g.penuh() ? 'Tanganmu penuh' : !g.mampu(ATUR.bensin, 'pokok') && `Bensinnya ${rp(ATUR.bensin)}`, aksi: () => ({
           baris: g.setoran() === 0 ? [['yanto', 'Motormu sudah saya bersihkan. Masih kredit, jadi jangan sampai rusak.'], ['yanto', 'Jam sembilan malam parkir lagi di sini.']] : [['yanto', 'Ini kuncinya. Bensinnya tinggal sedikit, isi dulu di SPBU, belok kanan dari gang. Kalau habis di jalan, beli bensin botolan.'], ['yanto', 'Jalan di lajur kiri, dan hindari lubang. Kalau bawa penumpang, jangan ngebut.'], ['yanto', `Paling malam jam sembilan, kembalikan motornya ke sini. Sewanya ${rp(g.setoran())}, dibayar waktu itu.`]], selesai: () => g.pinjamMotor() }) },
         bisa && { t: tunggu > 0 ? `Tunggu pesanan jalan kaki (${tunggu} menit)` : 'Ambil pesanan jalan kaki', kunci: g.penuh() && 'Tanganmu penuh', aksi: () => {
           if (tunggu > 0) g.lewat(tunggu);
@@ -592,7 +594,7 @@ export const DIALOG = {
     const tidak = s.buron ? 'Fotomu ada di grup rental' : s.nama < 1 ? 'Nama baikmu terlalu rendah' : s.motor.ada ? 'Kembalikan dulu motor Mas Yanto' : k ? 'Kembalikan dulu becaknya' : s.antar ? 'Masih ada antaran jalan kaki' : g.jam() >= M.tutup - 2 && 'Sudah mau tutup';
     const sewa = (narik) => () => ({ baris: [['rental', `KTP-mu saya simpan. Sewanya ${rp(M.sewa)}, dibayar waktu mobilnya kembali, paling malam jam ${M.tutup}. Tiap penyok tambah ${rp(M.penyok)}.`], ...(narik ? [['layar', 'Kamu menyalakan aplikasi taksi online. Aplikasinya langsung minta izin mengetahui lokasimu, kontakmu, dan perasaanmu.']] : [])], selesai: () => g.sewa('mobil', narik) });
     return { baris: [['rental', 'Selamat datang di Rental Sampai Rumah. Mau sewa mobil?']], pilihan: [
-      { t: 'Sewa buat narik taksi online', kunci: tidak, aksi: sewa(true) }, { t: 'Sewa buat jalan-jalan', kunci: tidak, aksi: sewa(false) }, { t: 'Lihat-lihat dulu' }] };
+      { t: 'Sewa buat narik taksi online', kunci: tidak, aksi: sewa(true) }, { t: 'Sewa buat jalan-jalan', kunci: tidak, aksi: sewa(false) }, { t: g.s.milik.mobil ? 'Jual atau tukar mobilku' : 'Beli mobil bekas', aksi: () => tokoKendaraan(g, 'mobil') }, { t: 'Lihat-lihat dulu' }] };
   },
   juragan: (g) => {
     const s = g.s, k = s.sewaan;

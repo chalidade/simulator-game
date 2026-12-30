@@ -59,7 +59,8 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
     if (j >= 16.5 && j < 19 && !T.masjid && (!s.tonton?.masjid || s.uang < 30)) tambah('sampingan', 'Nasi kotak gratis', 'Di teras masjid, sampai jam 19.00.', TEMPAT.masjid.di);
     const bantu = Object.keys(BANTU).filter((id) => s.dibantu[id] === undefined).map((id) => [id, letak(id)]).filter(([, di]) => di).sort((a, b) => jarak(a[1], pemain) - jarak(b[1], pemain)); for (const [id, di] of bantu.slice(0, BANTUAN)) tambah('sampingan', `Bantu ${ORANG[id].nama}`, `Sedang butuh bantuan, di dekat ${dekat(di)}.`, di);
     // ---- cari uang
-    if (!s.motorKe && !s.motor.ada && j >= ATUR.jamMotor && j < ATUR.jamPinjam) tambah('kerja', 'Ngojek', 'Pinjam motor Mas Yanto, atau antar jalan kaki di gang.', PANGKALAN);
+    if (s.milik.motor && !s.narikSendiri && !s.motor.ada && !s.sewaan && g.adaPesanan('ojek') && j < 20) tambah('kerja', 'Ngojek pakai motormu', 'Nyalakan aplikasinya dari Kendaraan di ponsel.', [s.milik.motor.x, s.milik.motor.z]);
+    else if (!s.milik.motor && !s.motorKe && !s.motor.ada && j >= ATUR.jamMotor && j < ATUR.jamPinjam) tambah('kerja', 'Ngojek', 'Pinjam motor Mas Yanto, atau antar jalan kaki di gang.', PANGKALAN);
     if (!s.sewaan && !s.motor.ada && j < ATUR.mobil.tutup) { tambah('kerja', 'Narik taksi online', `Sewa mobil ${rp(ATUR.mobil.sewa)} sehari.`, TEMPAT.rental.di); tambah('kerja', 'Narik becak', `Sewa becak ${rp(ATUR.becak.sewa)}. Jangan lewat Jalan Raya.`, TEMPAT.becak.di); }
     if (!s.shift.toko && j < 17) tambah('kerja', 'Jaga minimarket', `Upahnya ${rp(ATUR.toko.upah)}. Kasirnya di dalam.`, KASIR.toko);
     if (!s.shift.stand && j < 17) tambah('kerja', 'Jaga stand es teh', `${rp(ATUR.stand.pokok)}, tambah komisi tiap gelas.`, TEMPAT.stand.di);
