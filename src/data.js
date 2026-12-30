@@ -10,7 +10,9 @@ import { naikJenjang, urusArmada } from './jenjang.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { tidurAwal } from './tidur.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
-import { ENDING, dodiPergi } from './babak.js';
+import { dibelaWarga, gertak } from './gelap.js';
+import { GELAP } from './gelap-data.js';
+import { ENDING, teksEnding, dodiPergi } from './babak.js';
 import { motorYantoDitarik } from './nasib-warga.js';
 import { judulHari, malam } from './cerita.js';
 import { BANTU, JADWAL, KATA } from './jadwal-data.js';
@@ -50,7 +52,7 @@ export const ATUR = {
   laga: { bebas: false,        // false: hanya melawan preman, untuk membela diri atau orang lain. true: siapa saja bisa dipukul dan dipalak
     pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
   // melawan preman itu baik: namanya naik, tapi mereka ingat
-  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6 }, luka: 7, jatah: 20, imbalan: 30, hadiah: [25, 45], nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
+  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6, copet: 8 }, luka: 7, jatah: 20, imbalan: 30, hadiah: [25, 45], nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
   // menyetir. gas, rem, dan mundur dalam meter per detik kuadrat; dorong: laju kalau bensin (atau tenaga) habis
   setir: { mobil: { maks: 14, gas: 4.4, rem: 12, mundur: 2.6, dorong: 1.1 }, niaga: { maks: 12, gas: 3.5, rem: 10, mundur: 2.4, dorong: 1 }, bis: { maks: 11, gas: 2.4, rem: 8, mundur: 2, dorong: .8 }, becak: { maks: 4.6, gas: 2.2, rem: 6, mundur: .9, dorong: 1.9 } },
   mobil: { sewa: 200, bensin: 50, awal: 40, perMeter: .032, penyok: 25, maksPenyok: 250, tutup: 21, telat: 50, jual: 5000 },
@@ -127,7 +129,7 @@ export const ORANG = {
   sari: { nama: 'Sari', warna: '#b3264a' }, rektor: { nama: 'Rektor', warna: '#7a5a1c' }, tetangga: { nama: 'Tetangga', warna: '#6f6238' }, jek: { nama: 'Bang Jek', warna: '#a81d30' }, teman: { nama: 'Teman kerja', warna: '#5a4a2a' },
   bakso: { nama: 'Tukang bakso', warna: '#8a4a1a' }, es: { nama: 'Tukang es', warna: '#1762a8' }, risol: { nama: 'Penjual risol', warna: '#a8571a' }, warkop: { nama: 'Penjaga warung', warna: '#5b3d28' }, lele: { nama: 'Penjual pecel lele', warna: '#1762a8' }, sate: { nama: 'Tukang sate', warna: '#a8283a' }, eceran: { nama: 'Penjual bensin', warna: '#1d6b45' }, kurir: { nama: 'Kurir', warna: '#1d6b45' },
   kernet: { nama: 'Kernet', warna: '#1762a8' },
-  preman: { nama: 'Preman', warna: '#7a1f1f' },
+  preman: { nama: 'Preman', warna: '#7a1f1f' }, utang: { nama: 'Yang ditagih', warna: '#6f6238' }, anakbuah: { nama: 'Anak buahmu', warna: '#5a4a2a' }, asing: { nama: 'Nomor tidak dikenal', warna: '#3a3f45' }, jas: { nama: 'Orang berjas', warna: '#23324a' }, ketua: { nama: 'Suara dari kursi', warna: '#23262b' }, dalam: { nama: 'Pegawai loket', warna: '#1762a8' },
   polisi: { nama: 'Polisi', warna: '#5a4a2a' }, pengawas: { nama: 'Pengawas', warna: '#a8283a' }, satpam: { nama: 'Satpam', warna: '#23324a' }, staf: { nama: 'Staf telepon', warna: '#5f7287' }, copet: { nama: 'Tudung Hijau', warna: '#4d5a41' }, jumadi: { nama: 'Jumadi', warna: '#7a4a2a' }, sri: { nama: 'Mbak Sri', warna: '#3f6b3a' }, broto: { nama: 'Broto', warna: '#7a4a2a' }, tuyul: { nama: 'Tuyul', warna: '#4d7a55' },
   kucing: { nama: 'Pak Lurah', warna: '#c4702a' },
   kamu: { nama: 'Kamu', warna: '#1b1b2a' },
@@ -435,6 +437,7 @@ export const DIALOG = {
         else if (s.tanda.galon === 'dalam' && !s.tanda.dipuji) { s.tanda.dipuji = true; g.dekat('tini', 1); g.namaBaik(1); }
       },
       pilihan: [
+        s.lirik.n >= 2 && !s.buron && dibelaWarga(g) ? { jalur: 'baik', t: 'Minta disembunyikan', aksi: () => { g.lupakan(); g.lewat(20); return { baris: [['tini', 'Sini, ke belakang. Pura-pura cuci piring.'], ['warga', 'Bu, lihat orang lari ke sini?'], ['tini', 'Dari tadi yang di sini cuma yang mau makan. Kamu mau makan?'], ['layar', 'Mereka pergi. Karena namamu baik di sini, Bu Tini tidak bertanya apa-apa.']] }; } } : null,
         { t: 'Ngobrol', aksi: () => ngobrol(g, 'tini') },
         beli(g, 'makan', 15, 'Makan di sini'),
         beli(g, 'kopi', 5, 'Kopi hitam'),
@@ -549,6 +552,7 @@ export const DIALOG = {
   // ---- preman ----
   preman: (g, a, hasil) => ({ baris: [['preman', a.kata], ['layar', a.jumlah > 1 ? `Mereka berdua. ${ORANG[a.korban].nama} melihat ke arahmu, lalu ke tanah.` : `${ORANG[a.korban].nama} melihat ke arahmu, lalu ke tanah.`]], pilihan: [
     { t: '“Lepaskan. Sekarang.” (lawan)', aksi: () => ({ baris: [['kamu', 'Lepaskan. Sekarang.'], ['preman', 'Wah, ada pahlawan. Mau babak belur juga?']], selesai: () => hasil('lawan') }) },
+    ...g.s.gelap.bawa ? [{ jalur: 'gelap', t: `Perlihatkan ${GELAP.senjata[g.s.gelap.bawa].nama}`, aksi: () => { const r = gertak(g); if (r.kabur) g.s.preman.selesai[a.id] = 'gertak'; return r.kabur ? { baris: [['layar', `Kamu memperlihatkan ${r.nama}. Tidak ada yang bicara selama tiga detik.`], ['preman', '(mundur) Santai, Bang. Santai. Kami pergi.'], [a.korban, '(ikut mundur) Makasih, Mas. Tapi... tolong itu disimpan.'], ...r.polisi ? [['layar', 'Ada yang melihat dan menelepon polisi.']] : []], selesai: () => hasil('gertak') } : { baris: [['layar', `Kamu memperlihatkan ${r.nama}.`], ['preman', 'Cuma dipegang? Sini, saya ajari cara pakainya.']], selesai: () => hasil('lawan') }; } }] : [],
     { t: 'Panggil warga', aksi: () => { const datang = g.panggilWarga(a.id); return datang
       ? { baris: [['kamu', 'Pak! Bu! Tolong ke sini sebentar!'], ['warga', 'Ada apa? Oh, ada yang malak. (menggulung lengan) Pergi, atau kami panggil polisi!'], ['preman', '(mundur) Iya, iya. Saya pergi.']], selesai: () => hasil('warga') }
       : { baris: [['kamu', 'Pak! Bu! Tolong!'], ['layar', 'Dua jendela ditutup pelan-pelan. Namamu belum cukup dikenal untuk ditolong.'], ['preman', 'Sudah? Sekarang giliran saya yang ngomong.']], selesai: () => hasil('lawan') }; } },
@@ -761,7 +765,7 @@ export const KEJADIAN = [
 
 /** Judul dan kalimat penutup hari. */
 export function penutup(g) {
-  const s = g.s; if (s.ending && !s.tanda.kabur) return [ENDING[s.ending].judul, ENDING[s.ending].teks];
+  const s = g.s; if (s.ending && !s.tanda.kabur) return [ENDING[s.ending].judul, teksEnding(s)];
   if (s.tanda.kabur) return ['Kaya, dan tidak bisa pulang', `${rp(s.uang)} kamu bawa kabur. Tapi polisi mencarimu, jadi kamu tidak bisa pulang lagi.`];
   if (s.tanda.serah) return ['Tidur nyenyak', 'Kamu menyerahkan diri ke polisi. Malam ini kamu tidur di sel, tapi hatimu lebih tenang.'];
   if (s.tanda.sel) return ['Tidur di sel', 'Kamu ditangkap polisi, dan malam ini tidur di kantor polisi.'];

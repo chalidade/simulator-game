@@ -1,3 +1,4 @@
+import { rumahSepi } from './gelap.js';
 // Misteri Bapak: apa yang terjadi pada penghuni lama kamar nomor tiga. Jejaknya dibuka satu per satu, dan tidak pernah lengkap:
 // di tiap persimpangan pemain hanya boleh memilih satu dari dua kesaksian, jadi dua pemain bisa memegang bukti yang berlawanan.
 // Semua jejak benar. Yang bisa diperdebatkan artinya. Season 1 tidak pernah menjawab apakah Bapak masih hidup.
@@ -71,7 +72,7 @@ const PAGI = [
   ['kertas', (g) => g.s.hari >= 2, () => []],
   ['tulisan', (g) => g.s.hari >= 31, () => []],
   ['koper', (g) => g.s.hari >= 14, (g) => (g.s.cerita.q?.banjir === 'bantu' ? [] : [['kakek', 'Kopermu itu sama dengan koper penghuni lama kamarmu. Waktu banjir dulu, dia yang menggendong saya.']])],
-  ['ibu', (g) => g.s.hari >= 20, () => [layar('Ada pesan dari Ibu, subuh tadi: “Kamar pertamamu di sana nomor berapa, Nak?” Kamu membalas: tiga.'), layar('Kamu melihat Ibu sedang mengetik balasan, lama sekali. Tapi balasannya tidak pernah datang.')]],
+  ['ibu', (g) => g.s.hari >= 20 && !rumahSepi(g.s), () => [layar('Ada pesan dari Ibu, subuh tadi: “Kamar pertamamu di sana nomor berapa, Nak?” Kamu membalas: tiga.'), layar('Kamu melihat Ibu sedang mengetik balasan, lama sekali. Tapi balasannya tidak pernah datang.')]],
   ['kontak', (g) => g.s.hari >= 25 && g.s.cerita.q?.atap === 'pinjol', () => []],
   ['mobil', (g) => g.s.cerita.q?.setoran === 'telusuri', () => [layar('Kamu memutar lagi rekaman suara bos Bang Rompal semalam. Di akhir rekaman, dia membicarakan kamu.'), ['mobil', 'Anak itu? Biarkan. Kita masih berutang sama bapaknya.']]],
   ['nomor', (g) => !!g.s.misi.markas && g.s.misi.markas !== 'biar', () => [layar('Kamu teringat data nasabah di kantor penagih utang, lantai 3. Nasabah pertamanya beralamat di Gang Sempit, kamar 3. Itu kamarmu.'), layar('Di sebelahnya ada catatan: “jangan pernah ditagih”.')]],

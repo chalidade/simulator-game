@@ -6,6 +6,7 @@ import { buatAngker } from './angker.js';
 import { buatKebakaran } from './kebakaran.js';
 import { buatMakam } from './makam.js';
 import { buatMarkas } from './markas.js';
+import { buatGelapMisi } from './gelap-misi.js';
 import { bungkuk, pose } from './people.js';
 import { rasakan, tatap } from './peran.js';
 import { GUN, TALI } from './adegan-teks.js';
@@ -26,7 +27,7 @@ export function lorong(a, b) { const ax = dekatnya(LX, a[0]), az = dekatnya(LZ, 
  * Misi yang dimainkan di jalan: dikejar polisi, mengejar copet, menyusup dan membawa lari teman.
  * @param alat { adegan(daftar), dodiDiLuar(ya), scene, hero, warga, laga, ramai, hari(), tembok, pandang, ajak, celetuk, kabar, play, spanduk(judul, isi, baik), naik(), turun(), bis(), diMotor(), ruangMarkas, salin(orang), kemeja(ya), gelap(teks, lama, tengah), arahKamera(yaw), pinjam(id, ya), motor(), naikMotor(m), motorBaru(rupa), naikkan(orang, klip), kuntilanak([x, z, arah] | null), pocong() => Object3D, siapkanJumadi(), siapkanPemeran(id) }
  */
-export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, hari, tembok, pandang, ajak, celetuk, kabar, play, spanduk, naik, turun, bis, ruangMarkas, salin, kemeja, gelap, arahKamera, pinjam, motor, naikMotor, motorBaru, naikkan, kuntilanak, pocong, siapkanJumadi, siapkanPemeran, aturTamu, jadwal, hangatkan, partikel, lampu, rumahGang, tanaman, kamera, semulaWarga }) {
+export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, hari, tembok, pandang, ajak, celetuk, kabar, play, spanduk, naik, turun, bis, ruangMarkas, salin, kemeja, gelap, arahKamera, pinjam, motor, naikMotor, motorBaru, naikkan, kuntilanak, pocong, siapkanJumadi, siapkanPemeran, aturTamu, jadwal, hangatkan, partikel, lampu, rumahGang, tanaman, kamera, semulaWarga, dandani, bubarPreman }) {
   let m = null, degup = 0, tik = 0, ditawarkan = null, nanti = null;      // nanti: yang terjadi sesudah percakapan pembuka selesai
   const jarak = (p) => hypot(p.x - hero.position.x, p.z - hero.position.z);
 
@@ -59,7 +60,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   const kursi = new THREE.Mesh(new THREE.BoxGeometry(.44, .44, .44), new THREE.MeshStandardMaterial({ color: '#7a5632', roughness: .9 })); kursi.castShadow = kursi.receiveShadow = true; kursi.visible = false; scene.add(kursi);
 
   // ---- mulai, selesai ------------------------------------------------------------------------------------
-  function bubar() { bereskan(); if (!m) return; if (m.id === 'markas') markas.selesai(); if (m.id === 'balap') balap.selesai(m); if (m.id === 'makam') makam.selesai(m); if (m.id === 'angker') angker.selesai(m); if (m.id === 'kebakaran') kebakaran.selesai(m); const api = m.id === 'kebakaran'; for (const id of m.orang) sembunyikan(id); for (const k of [...kipas, kursi]) k.visible = false; ramai.pemburu.length = 0; m = null; dodiDiLuar(false); hari().ambilTitipan(); if (api) semulaWarga(); }
+  function bubar() { bereskan(); if (!m) return; if (m.id === 'markas') markas.selesai(); if (m.id === 'balap') balap.selesai(m); if (m.id === 'makam') makam.selesai(m); if (m.id === 'angker') angker.selesai(m); if (m.id === 'kebakaran') kebakaran.selesai(m); if (m.id === 'gelap') jalanGelap.selesai(m); const api = m.id === 'kebakaran'; for (const id of m.orang) sembunyikan(id); for (const k of [...kipas, kursi]) k.visible = false; ramai.pemburu.length = 0; m = null; dodiDiLuar(false); hari().ambilTitipan(); if (api) semulaWarga(); }
   async function usai(judul, isi, penutup) { const kini = m; if (penutup.length) await adegan(penutup); if (m !== kini) return; bubar(); spanduk(judul, isi, true); play.masuk(); }
 
   // ---- adegan pembuka dan penutup --------------------------------------------------------------------------
@@ -205,6 +206,8 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
 
   const kebakaran = buatKebakaran({ scene, adegan, sekitar, kini: () => m, mulai: (baru) => (m = baru), bubar, usai, taruh, sembunyikan, gerak, hadap, ikuti, rekam, ajakMisi, hero, warga, ramai, hari, celetuk, kabar, play, spanduk, gelap, arahKamera, naik, turun, pinjam, jadwal, hangatkan, partikel, lampu, rumahGang, tanaman, kamera }); kebakaran.kembali = semulaWarga;
 
+  const jalanGelap = buatGelapMisi({ kini: () => m, mulai: (baru) => (m = baru), bubar, taruh, sembunyikan, ajakMisi, hero, warga, laga, hari, pandang, celetuk, kabar, play, spanduk, naik, turun, bis, dandani, bubarPreman });
+
   // ---- langkah tiap misi ---------------------------------------------------------------------------------
   function kabur(dt) {
     rekam(); wargaBereaksi(dt); const kini = m, J = m.jejak, terlihat = m.tahu > 0 || !m.bingung && m.pengejar.some((q) => lihat(q.p?.position ?? q, bis() ? 16 : 26)); m.buta = terlihat ? 0 : m.buta + dt; m.terlihat = terlihat; m.lolos = jepit(m.lolos + (terlihat ? -dt * .25 : dt / 5), 0, 1); let dekat = false;
@@ -265,18 +268,18 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   return {
     update(dt) {
       const g = hari();
-      if (!m) { markas.napas(dt); balap.napas(); makam.napas(dt); angker.napas(dt); kebakaran.napas(dt); if ((tik -= dt) > 0) return; tik = .5; markas.tunggu(); const id = misiTerbuka(g); if (id === 'copet' && hypot(MISI.copet[g.s.misi.gagal % 2][0][0] - hero.position.x, MISI.copet[g.s.misi.gagal % 2][0][1] - hero.position.z) < 45) mulaiCopet(); if (id && id !== 'copet' && ditawarkan !== id + g.s.hari) { ditawarkan = id + g.s.hari; if (id !== 'bukan' || g.s.hari > 1) kabar({ bukan: 'Ada keributan di pasar. Tandanya ★ di peta', dodi: 'Kamar Dodi terbuka dan kosong. Tanya Bu Tini', markas: 'Rani menunggu di depan ruko. Tandanya ★ di peta', balap: 'Mas Yanto masih di pangkalan. Ada yang tidak beres', kebakaran: 'Ada kebakaran di gang! Tandanya ★ di peta' }[id]); } return; }
-      m.t += dt; if (m.id === 'markas') markas.update(m, dt); else if (m.id === 'balap') balap.update(m, dt); else if (m.id === 'makam') makam.update(m, dt); else if (m.id === 'angker') angker.update(m, dt); else if (m.id === 'kebakaran') kebakaran.update(m, dt); else ({ bukan: kabur, copet, dodi })[m.id](dt);
+      if (!m) { markas.napas(dt); balap.napas(); makam.napas(dt); angker.napas(dt); kebakaran.napas(dt); if (!m) jalanGelap.napas(); if ((tik -= dt) > 0) return; tik = .5; markas.tunggu(); const id = misiTerbuka(g); if (id === 'copet' && hypot(MISI.copet[g.s.misi.gagal % 2][0][0] - hero.position.x, MISI.copet[g.s.misi.gagal % 2][0][1] - hero.position.z) < 45) mulaiCopet(); if (id && id !== 'copet' && ditawarkan !== id + g.s.hari) { ditawarkan = id + g.s.hari; if (id !== 'bukan' || g.s.hari > 1) kabar({ bukan: 'Ada keributan di pasar. Tandanya ★ di peta', dodi: 'Kamar Dodi terbuka dan kosong. Tanya Bu Tini', markas: 'Rani menunggu di depan ruko. Tandanya ★ di peta', balap: 'Mas Yanto masih di pangkalan. Ada yang tidak beres', kebakaran: 'Ada kebakaran di gang! Tandanya ★ di peta' }[id]); } return; }
+      m.t += dt; if (m.id === 'markas') markas.update(m, dt); else if (m.id === 'balap') balap.update(m, dt); else if (m.id === 'makam') makam.update(m, dt); else if (m.id === 'angker') angker.update(m, dt); else if (m.id === 'kebakaran') kebakaran.update(m, dt); else if (m.id === 'gelap') jalanGelap.update(m); else ({ bukan: kabur, copet, dodi })[m.id](dt);
       if (m && (m.terlihat || m.puncak > .15) && (degup -= dt) < 0) { degup = m.terlihat ? .42 : .8 - .4 * m.puncak; play.degup(); }
     },
     bubar, alarm, adeganGun,
     /** Selama percakapan: orang-orang misi tetap bernapas dan bicara, tapi tidak ke mana-mana. */
     diam(dt) { if (adegan.di?.()) return; if (m?.id === 'markas') markas.diam(m, dt); if (m?.id === 'balap') balap.diam(m, dt); if (m?.id === 'makam') makam.diam(m, dt); if (m?.id === 'kebakaran') kebakaran.diam(m, dt); if (m?.id === 'angker' && m.tahap !== 'bicara') return; tahan(); for (const id of new Set([...m?.orang ?? [], ...pemain])) { const p = warga[id]; if (!p.object.visible || p.laga || p.state === 'riding') continue; if (p.state === 'free') p.move(0, 0); p.update(dt); } },
     /** Tingkat musik tegang: 0 diam, 1 menyusup, 2 dikejar. */
-    get musik() { if (!m || m.tahap === 'pulang' || m.tahap === 'intai') return 0; if (m.id === 'markas') return m.tahap === 'dalam' ? 1 : m.bebas ? 0 : 2; if (m.id === 'kebakaran') return m.tahap === 'tolong' ? 2 : 0; if (m.id === 'makam') return m.tahap === 'lari' ? 2 : m.tahap === 'susup' ? 1 : 0; if (m.id === 'angker') return m.tahap === 'dalam' ? m.takut > .5 ? 2 : 1 : 0; return m.id !== 'dodi' || m.alarm ? 2 : m.tahap === 'lari' || jarak(m.dodi.position) < 42 ? 1 : 0; },
+    get musik() { if (!m || m.tahap === 'pulang' || m.tahap === 'intai') return 0; if (m.id === 'markas') return m.tahap === 'dalam' ? 1 : m.bebas ? 0 : 2; if (m.id === 'kebakaran') return m.tahap === 'tolong' ? 2 : 0; if (m.id === 'makam') return m.tahap === 'lari' ? 2 : m.tahap === 'susup' ? 1 : 0; if (m.id === 'angker') return m.tahap === 'dalam' ? m.takut > .5 ? 2 : 1 : 0; if (m.id === 'gelap') return m.tahap === 'lawan' ? 2 : m.tahap === 'usai' ? 0 : 1; return m.id !== 'dodi' || m.alarm ? 2 : m.tahap === 'lari' || jarak(m.dodi.position) < 42 ? 1 : 0; },
     get kini() { return m; },
     /** Sedang tegang: jam berjalan pelan, dan urusan lain menunggu. */
-    get tegang() { return !!m && (m.id === 'bukan' || m.id === 'markas' || m.id === 'balap' || m.id === 'makam' || m.id === 'angker' || m.id === 'kebakaran' || m.tahap === 'lari' || m.id === 'dodi' && (m.alarm || jarak(m.dodi.position) < 42)); },
+    get tegang() { return !!m && (m.id === 'bukan' || m.id === 'markas' || m.id === 'balap' || m.id === 'makam' || m.id === 'angker' || m.id === 'kebakaran' || m.id === 'gelap' && m.tahap !== 'antar' || m.tahap === 'lari' || m.id === 'dodi' && (m.alarm || jarak(m.dodi.position) < 42)); },
     get membonceng() { return !!m?.bonceng; },
     /** Yang boleh dilakukan di dekat pemain selama misi. */
     pilihan() {
@@ -284,7 +287,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
       if (!m) { const id = misiTerbuka(g); if (id === 'bukan' && hypot(x - MISI.bukan.di[0], z - MISI.bukan.di[1]) < 4) return { aksi: 'Lihat keributannya', siapa: 'polisi', adegan: () => adegan(bukaBukan()), node: () => { nanti = null; return dituduh(g, (c) => { nanti = c === 'lari' ? () => mulaiKabur() : keCopet; }); }, beres: () => { bereskan(); nanti?.(); } };
         if (id === 'dodi' && hypot(x - MISI.dodi.di[0], z - MISI.dodi.di[1]) < 2.4) return { aksi: 'Tanya soal Dodi', siapa: 'tini', adegan: g.s.misi.tonton.dodi ? null : () => { g.s.misi.tonton.dodi = true; return adegan(bukaDodi()); }, node: () => { nanti = null; return dodiDibawa(g, (c) => { nanti = { jalan: () => { mulaiDodi(); spanduk('Jemput Dodi', 'Pojok belakang pasar', true); }, tebus: () => spanduk('Dodi pulang', 'Mereka tahu kamu mau membayar', true) }[c]; }); }, beres: () => { bereskan(); nanti?.(); } };
         return kebakaran.tawaran() ?? markas.tawaran() ?? balap.tawaran() ?? makam.tawaran() ?? angker.tawaran(); }
-      if (m.id === 'markas') return markas.pilihan(m); if (m.id === 'makam') return makam.pilihan(m); if (m.id === 'angker') return angker.pilihan(m); if (m.id === 'kebakaran') return kebakaran.pilihan(m);
+      if (m.id === 'markas') return markas.pilihan(m); if (m.id === 'makam') return makam.pilihan(m); if (m.id === 'angker') return angker.pilihan(m); if (m.id === 'kebakaran') return kebakaran.pilihan(m); if (m.id === 'gelap') return null;
       if (m.id === 'bukan' && !naik() && !m.terlihat && !m.ditolak && warga.tini.object.visible && hypot(x - MISI.dodi.di[0], z - MISI.dodi.di[1]) < 3) return { aksi: 'Sembunyi di warung', langsung: sembunyi };
       if (m.id !== 'dodi' || m.tahap !== 'susup' || naik()) return null; const kini = m;
       if (jarak(m.dodi.position) < 2.2 && !m.jaga.some((j) => j.p.laga && !j.jatuh)) return { aksi: 'Lepaskan Dodi', siapa: 'dodi', node: () => lepaskanDodi(g, (buku) => { kini.buku = buku; kini.tahap = 'lari'; kini.t = 0; kini.dodi.stand(); kini.ekor.i = kini.jejak.length - 1; kini.kejutan = kejutan(g); for (const k of kipas) k.visible = false; titipan(g); if (buku) { kini.alarm = false; alarm(); } else kabar('Keluar pelan-pelan, sebelum mereka sadar'); }) };
@@ -296,24 +299,26 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     /** Senter yang sedang dipegang pemain, atau null. */
     senter: () => angker.senter(),
     /** Boleh memukul: penjaganya dekat. */
-    siaga: () => m?.id === 'dodi' && m.jaga.some((j) => !j.jatuh && j.p.object.visible && jarak(j.p.position) < 3.2),
-    pakai: (id) => !!m?.orang.includes(id), menang() { if (m?.id !== 'dodi') return false; hari().lawanPreman(null); kabar(m.tahap === 'susup' ? 'Jalannya terbuka. Lepaskan Dodi!' : 'Ayo, sebelum mereka bangun!', 'baik'); return true; },
-    kalah() { return m?.id === 'dodi' ? dodiKalah(hari()) : null; },
+    siaga: () => m?.id === 'gelap' ? jalanGelap.siaga(m) : m?.id === 'dodi' && m.jaga.some((j) => !j.jatuh && j.p.object.visible && jarak(j.p.position) < 3.2),
+    /** Senjata yang dibawa sedang dipegang. */
+    pegang: () => m?.id === 'gelap' && jalanGelap.panas(m),
+    pakai: (id) => !!m?.orang.includes(id), menang() { if (m?.id === 'gelap') return jalanGelap.menang(); if (m?.id !== 'dodi') return false; hari().lawanPreman(null); kabar(m.tahap === 'susup' ? 'Jalannya terbuka. Lepaskan Dodi!' : 'Ayo, sebelum mereka bangun!', 'baik'); return true; },
+    kalah() { if (m?.id === 'gelap') return jalanGelap.kalah(m); return m?.id === 'dodi' ? dodiKalah(hari()) : null; },
     /** Sesudah kalah: bangun di depan pasar. */
-    ulang() { if (m?.id !== 'dodi') return false; bubar(); hero.position.set(...[-38, 0, 11.6]); hero.heading = 0; spanduk('Misi gagal', 'Bu Tini masih menunggu. Coba lagi', false); return true; },
+    ulang() { if (m?.id === 'gelap') return jalanGelap.ulang(m); if (m?.id !== 'dodi') return false; bubar(); hero.position.set(...[-38, 0, 11.6]); hero.heading = 0; spanduk('Misi gagal', 'Bu Tini masih menunggu. Coba lagi', false); return true; },
     orangnya: () => (m ? m.orang.filter((id) => warga[id].object.visible && warga[id].state !== 'riding').map((id) => warga[id].position) : []),
     sasaran() {
-      if (!m) return null; if (m.id === 'markas') return markas.sasaran(m); if (m.id === 'balap') return balap.sasaran(m); if (m.id === 'makam') return makam.sasaran(m); if (m.id === 'angker') return angker.sasaran(m); if (m.id === 'kebakaran') return kebakaran.sasaran(m); if (m.id === 'bukan') return m.pengejar.map((q) => q.p?.position ?? new THREE.Vector3(q.x, 0, q.z)).sort((a, b) => jarak(a) - jarak(b)).slice(0, 2).map((p) => ['Polisi', p, 2]); if (m.id === 'copet') return [['Tudung Hijau', m.copet.position, 1.95]];
+      if (!m) return null; if (m.id === 'markas') return markas.sasaran(m); if (m.id === 'balap') return balap.sasaran(m); if (m.id === 'makam') return makam.sasaran(m); if (m.id === 'angker') return angker.sasaran(m); if (m.id === 'kebakaran') return kebakaran.sasaran(m); if (m.id === 'gelap') return jalanGelap.sasaran(m); if (m.id === 'bukan') return m.pengejar.map((q) => q.p?.position ?? new THREE.Vector3(q.x, 0, q.z)).sort((a, b) => jarak(a) - jarak(b)).slice(0, 2).map((p) => ['Polisi', p, 2]); if (m.id === 'copet') return [['Tudung Hijau', m.copet.position, 1.95]];
       if (m.tahap !== 'susup') return [['Warung Bu Tini', new THREE.Vector3(MISI.dodi.pulang[0], 0, MISI.dodi.pulang[1]), 2.2]]; const [x0, x1, z0, z1] = tempatPasar, p = hero.position; return p.x > x0 - 3 && p.x < x1 + 3 && p.z > z0 - 1 && p.z < z1 + 2 ? [['Dodi', m.dodi.position, 1.95]] : [['Pasar', new THREE.Vector3(MISI.dodi.masuk[0], 0, MISI.dodi.masuk[1]), 2.4]];
     },
     /** Kendaraan milik misi, supaya lalu lintas mengerem. */
     kendaraan: () => (m?.id === 'balap' ? balap.kendaraan(m) : m?.id === 'kebakaran' ? kebakaran.kendaraan() : []),
     /** Untuk layar: { tugas, bar: [nama, isi 0..1, gawat] }. */
     layar() {
-      if (!m) return null; if (m.id === 'markas') return markas.layar(m); if (m.id === 'balap') return balap.layar(m); if (m.id === 'makam') return makam.layar(m); if (m.id === 'angker') return angker.layar(m); if (m.id === 'kebakaran') return kebakaran.layar(m); if (m.id === 'bukan') return { tugas: m.terlihat ? 'Putuskan pandangan polisi. Belok atau masuk lorong' : 'Mereka kehilangan kamu. Terus menjauh', bar: ['Lolos', m.lolos, m.terlihat] };
+      if (!m) return null; if (m.id === 'markas') return markas.layar(m); if (m.id === 'balap') return balap.layar(m); if (m.id === 'makam') return makam.layar(m); if (m.id === 'angker') return angker.layar(m); if (m.id === 'kebakaran') return kebakaran.layar(m); if (m.id === 'gelap') return jalanGelap.layar(m); if (m.id === 'bukan') return { tugas: m.terlihat ? 'Putuskan pandangan polisi. Belok atau masuk lorong' : 'Mereka kehilangan kamu. Terus menjauh', bar: ['Lolos', m.lolos, m.terlihat] };
       if (m.id === 'copet') return { tugas: m.tahap === 'intai' ? 'Dekati si Tudung Hijau' : 'Kejar si Tudung Hijau', bar: m.tahap === 'intai' ? null : ['Waktu', jepit(1 - m.t / 80, 0, 1), false] };
       return { tugas: m.tahap !== 'susup' ? 'Bawa Dodi ke warung Bu Tini' : m.alarm && !m.bebasJaga ? 'Ketahuan! Lawan, atau sembunyi dulu' : 'Lepaskan Dodi. Jauhi pandangan penjaga', bar: m.tahap === 'susup' && !m.bebasJaga ? ['Curiga', m.alarm ? 1 : m.puncak, m.alarm || m.puncak > .5] : null };
     },
-    coba: { kabur: () => mulaiKabur(), copet: mulaiCopet, dodi: mulaiDodi, markas: markas.mulai, balap: balap.mulai, makam: makam.mulai, adeganMakam: makam.coba, angker: angker.mulai, adeganAngker: angker.coba, kebakaran: kebakaran.mulai, adeganKebakaran: kebakaran.coba, bukaBukan: () => adegan(bukaBukan()), bukaDodi: () => adegan(bukaDodi()), tutupCopet(cara) { mulaiCopet(); return adegan(tutupCopet(cara)); }, tutupDodi() { m = { id: 'dodi', orang: ['dodi'], jaga: [], dodi: taruh('dodi', H.x + 1.2, H.z, 0) }; return adegan(tutupDodi()).then(bubar); }, tutupMarkas: markas.coba, tutupBalap: balap.coba },
+    coba: { gelap: jalanGelap.coba, kabur: () => mulaiKabur(), copet: mulaiCopet, dodi: mulaiDodi, markas: markas.mulai, balap: balap.mulai, makam: makam.mulai, adeganMakam: makam.coba, angker: angker.mulai, adeganAngker: angker.coba, kebakaran: kebakaran.mulai, adeganKebakaran: kebakaran.coba, bukaBukan: () => adegan(bukaBukan()), bukaDodi: () => adegan(bukaDodi()), tutupCopet(cara) { mulaiCopet(); return adegan(tutupCopet(cara)); }, tutupDodi() { m = { id: 'dodi', orang: ['dodi'], jaga: [], dodi: taruh('dodi', H.x + 1.2, H.z, 0) }; return adegan(tutupDodi()).then(bubar); }, tutupMarkas: markas.coba, tutupBalap: balap.coba },
   };
 }

@@ -11,6 +11,8 @@ import { lamaKalimat, putarPesan } from './suara.js';
 import { TITIPAN, takBisaTitip } from './jajanan.js';
 import { play } from './sound.js';
 import { JENJANG, KARIER, driverAda, rataBintang, targetKarier } from './jenjang.js';
+import { GELAP, JENJANG_GELAP, TINGKAT_GELAP, WILAYAH } from './gelap-data.js';
+import { KATA_BAGIAN, aturAnak, bawaSenjata, punyaSenjata, takBisaTelepon, targetGelap, teleponDalam } from './gelap.js';
 import { PENJUAL_KENDARAAN, barangnya, hentiNarik, mulaiNarik, punyaKendaraan, takBisaNarik } from './milik.js';
 
 // Ponsel bekas Bapak. Waktu berhenti selama dibuka.
@@ -19,7 +21,7 @@ const SIMPAN = 'gang-sempit-album';
 /** Foto momen, disimpan di browser terpisah dari simpanan hari supaya tidak hilang waktu mengulang. */
 export const album = { isi: (() => { try { return JSON.parse(localStorage.getItem(SIMPAN)) ?? {}; } catch { return {}; } })(), tambah(id, foto) { const k = document.createElement('canvas'); k.width = 360; k.height = 640; k.getContext('2d').drawImage(foto, 0, 0, 360, 640); this.isi[id] = k.toDataURL('image/jpeg', .72); try { localStorage.setItem(SIMPAN, JSON.stringify(this.isi)); } catch { /* penuh, atau jendela pribadi */ } }, banyak() { return MOMEN.filter((m) => this.isi[m.id]).length; } };
 
-const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['Peta', '#1762a8', 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'], kamera: ['Kamera', '#a81d30', 'M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1zm4 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'], dompet: ['Dompet', '#6b3fa0', 'M3 6a2 2 0 0 1 2-2h12v3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zm2 0v1h10V6zm11 6v3h5v-3z'], loker: ['Loker', '#0f7c8a', 'M9 3h6a2 2 0 0 1 2 2v2h4v13H3V7h4V5a2 2 0 0 1 2-2zm0 4h6V5H9zm-6 5v2h18v-2z'], titip: ['Titip', '#b5541a', 'M7 8V7a5 5 0 0 1 10 0v1h3l1 13H3L4 8zm2 0h6V7a3 3 0 0 0-6 0z'], kendaraan: ['Kendaraan', '#2f8fd8', 'M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v6h-3v-2H6v2H3v-6a2 2 0 0 1 2-2zm2.2 0h9.6L15.5 7h-7zM7 13a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 7 13zm10 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'], karier: ['Karier', '#c85f08', 'M3 21v-5h4v5zm7 0V11h4v10zm7 0V6h4v15zM4 11l6-6 3 2 5-5h-4V0h7v7h-2V4l-6 6-3-2-5 5z'], catatan: ['Catatan', '#8a6a1f', 'M5 2h14v20H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z'] };
+const IKON = { pesan: ['Pesan', '#1d7d4c', 'M4 5h16v11H10l-4 4v-4H4z'], peta: ['Peta', '#1762a8', 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'], kamera: ['Kamera', '#a81d30', 'M8 5l1.5-2h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1zm4 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'], dompet: ['Dompet', '#6b3fa0', 'M3 6a2 2 0 0 1 2-2h12v3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2zm2 0v1h10V6zm11 6v3h5v-3z'], loker: ['Loker', '#0f7c8a', 'M9 3h6a2 2 0 0 1 2 2v2h4v13H3V7h4V5a2 2 0 0 1 2-2zm0 4h6V5H9zm-6 5v2h18v-2z'], titip: ['Titip', '#b5541a', 'M7 8V7a5 5 0 0 1 10 0v1h3l1 13H3L4 8zm2 0h6V7a3 3 0 0 0-6 0z'], kendaraan: ['Kendaraan', '#2f8fd8', 'M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11a2 2 0 0 1 2 2v6h-3v-2H6v2H3v-6a2 2 0 0 1 2-2zm2.2 0h9.6L15.5 7h-7zM7 13a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 7 13zm10 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'], gelap: ['Jalan gelap', '#33262b', 'M12 2l8 3v6c0 5.2-3.4 9.4-8 11-4.6-1.6-8-5.8-8-11V5zm0 4a3.4 3.4 0 0 0-2 6.1V16h4v-3.9A3.4 3.4 0 0 0 12 6z'], karier: ['Karier', '#c85f08', 'M3 21v-5h4v5zm7 0V11h4v10zm7 0V6h4v15zM4 11l6-6 3 2 5-5h-4V0h7v7h-2V4l-6 6-3-2-5 5z'], catatan: ['Catatan', '#8a6a1f', 'M5 2h14v20H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z'] };
 
 /** @param alat { hari(), peta(), foto(swafoto), tujuan(): string } */
 export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar, tandai }) {
@@ -27,7 +29,7 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar, t
   const baris = (a, b) => { const li = el('li'); li.append(el('span', '', a), el('b', '', b)); return li; };
   const LAYAR = {
     depan() {
-      const g = hari(), n = g.belumDibaca(), kotak = el('div', 'ikon'); for (const [id, [nama, warna, bentuk]] of Object.entries(IKON)) { const b = el('button'); b.innerHTML = `<i style="background:${warna}"><svg viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" d="${bentuk}"/></svg></i>`; b.append(el('span', '', nama)); if (id === 'pesan' && n) b.append(el('em', '', String(n))); b.onclick = () => buka(id); kotak.append(b); }
+      const g = hari(), n = g.belumDibaca(), kotak = el('div', 'ikon'); for (const [id, [nama, warna, bentuk]] of Object.entries(IKON)) { if (id === 'gelap' && !Object.keys(g.s.gelap.capai).length) continue; const b = el('button'); b.innerHTML = `<i style="background:${warna}"><svg viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" d="${bentuk}"/></svg></i>`; b.append(el('span', '', nama)); if (id === 'pesan' && n) b.append(el('em', '', String(n))); b.onclick = () => buka(id); kotak.append(b); }
       return [el('p', 'hp-jam', g.jamTeks()), el('p', 'hp-hari', `Hari ke-${g.s.hari}`), kotak];
     },
     pesan() {
@@ -79,6 +81,18 @@ export function buatPonsel({ hari, peta, foto, simpan, titip, lamaTitip, luar, t
       const a = k.armada, m = k.modal; if (a) { const n = driverAda(g.s), d = el('ul'); d.append(baris('Driver', n.length ? n.map((q) => q.nama).join(', ') : 'sudah berhenti semua'), baris('Setoran per motor', rp(KARIER.armada.setoran[a.setoran])), baris('Sisa cicilan motor', a.sisa ? rp(a.sisa) : 'lunas'), baris('Bagianmu sampai sekarang', rp(a.hasil))); l.push(el('h3', '', 'Motor yang kamu sewakan'), d); }
       if (m) { const d = el('ul'); d.append(baris('Sudah dikembalikan', m.utang ? 'jadi utang di Dompet' : `${rp(m.dibayar)} dari ${rp(KARIER.modal.kembali)}`)); l.push(el('h3', '', 'Modal dari Mbak Sinta'), d); }
       return [ul, ...l];
+    },
+    /** Jenjang jalan gelap: tangganya, senjata, anak buah, wilayah, dan orang dalam. Muncul sesudah tagihan pertama. */
+    gelap() {
+      const g = hari(), k = g.s.gelap, target = targetGelap(g), ul = el('ol', 'hp-jenjang'), l = [], kotak = (judul, ket) => { const q = el('div', 'hp-pinjol gelap'); q.append(el('b', '', judul)); if (ket) q.append(el('small', '', ket)); l.push(q); return q; };
+      const tombol = (t, aksi, { on, kunci, ket } = {}) => { const b = el('button', on ? 'on' : '', t); if (kunci || ket) b.append(el('small', '', kunci || ket)); b.disabled = !!kunci; b.setAttribute('aria-pressed', String(!!on)); b.onclick = () => { aksi(); play.kata(); simpan(); gambar(); }; return b; };
+      const kini = JENJANG_GELAP.findIndex((J) => !k.capai[J.id]); JENJANG_GELAP.forEach((J, i) => { const sudah = k.capai[J.id], li = el('li', sudah ? 'sudah' : i === kini ? 'kini' : ''); li.append(el('b', '', J.nama), el('small', '', sudah ? J.hasil : i <= kini + 1 ? J.cara : 'Belum kamu ketahui.')); if (sudah) li.append(el('small', '', `Tercapai hari ke-${sudah}`)); if (i === kini && target?.dari > 1 && !target.awas) { const m = el('progress'); m.max = target.dari; m.value = target.maju; li.append(m, el('small', '', `${target.maju} dari ${target.dari}`)); } ul.append(li); });
+      if (target?.awas) l.push(el('p', 'hp-status', `${target.nama}: ${target.ket}`)); l.push(el('p', 'hp-kecil', k.tahap ? `Sekarang kamu ${TINGKAT_GELAP[k.tahap].toLowerCase()}. Makin tinggi, makin besar uangnya, dan makin jauh tetanggamu.` : 'Kamu sudah keluar dari jalan ini.'), ul);
+      const punya = Object.keys(GELAP.senjata).filter((id) => punyaSenjata(g, id)); if (punya.length) { const q = kotak('Senjata', 'Kalau dibawa, orang lebih cepat menyerah, tapi polisi bisa menemukannya.'), t = el('div', 'tiga'); t.append(tombol('Simpan', () => bawaSenjata(g, null), { on: !k.bawa }), ...punya.map((id) => tombol(`Bawa ${GELAP.senjata[id].nama}`, () => bawaSenjata(g, id), { on: k.bawa === id }))); q.append(t); }
+      for (const a of k.anak) { const q = kotak(a.nama, a.kesal > 1.5 ? 'Dia mulai kesal dengan bagiannya.' : 'Anak buahmu.'), t = el('div', 'tiga'), u = el('div', 'tiga'); GELAP.anak.bagian.forEach((n, i) => t.append(tombol(KATA_BAGIAN[i], () => aturAnak(g, a.nama, { bagian: i }), { on: a.bagian === i, ket: rp(n) }))); for (const [id, nama] of [['tagih', 'Menagih'], ['jaga', 'Jaga wilayah']]) u.append(tombol(nama, () => aturAnak(g, a.nama, { tugas: id }), { on: a.tugas === id })); q.append(el('small', '', 'Bagian tiap malam'), t, el('small', '', 'Tugas'), u); }
+      const w = Object.entries(WILAYAH).filter(([id]) => k.wilayah[id]); if (w.length) { const d = el('ul'); for (const [id, W] of w) d.append(baris(`${W.nama}, sejak hari ke-${k.wilayah[id]}`, `${rp(W.hasil)} tiap malam`)); l.push(el('h3', '', 'Wilayahmu'), d); }
+      if (k.dalam && !k.dalam.putus) kotak('Orang dalam', 'Dia bisa menghilangkan laporan tentang kamu, sekali sehari.').append(tombol('Telepon dia', () => teleponDalam(g), { kunci: takBisaTelepon(g) }));
+      return l;
     },
     /** Kendaraan milik sendiri: di mana parkirnya, bensinnya, dan dipakai narik atau tidak. */
     kendaraan() {

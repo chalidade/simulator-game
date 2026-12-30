@@ -4,6 +4,7 @@ import { RUANG, depanPintu, ruangDi, titikRuang } from './rumah-data.js';
 import { DENAH, LOOT, MUAT, SECARIK, akibatMaling, isiUang, langkahKe, tertangkapDiRumah } from './maling-data.js';
 import { rp } from './data.js';
 import { KLIK } from './gembok.js';
+import { alatKunci } from './gelap.js';
 
 // Masuk ke rumah orang diam-diam: membuka kunci, mengambil barang sambil menjaga suara, lalu keluar sebelum ketahuan.
 // Aturan dan kalimatnya di maling-data.js, ruangannya di ruang-rumah.js, tombolnya di tangkas.js, dan kota dilepas dari memori oleh dalam.js.
@@ -31,7 +32,7 @@ export function buatMaling({ scene, hero, rumah, tangkas: T, gelap, dalam, kabar
   async function bukaKunci(p) {
     const s = [sin(p.hadap), cos(p.hadap)]; hero.position.set(p.x + s[0] * .75, 0, p.z + s[1] * .75); hero.heading = p.hadap + Math.PI; hero.speed = 0; T.buka();
     T.sudut = { dari: [p.x + s[0] * 1.9 + s[1] * 1.25, 1.75, p.z + s[1] * 1.9 - s[0] * 1.25], lihat: [p.x + s[0] * .3, 1.15, p.z + s[1] * .3] }; T.tiap = () => { hero.object.updateMatrixWorld(true); raih(hero, 'Right', [-.1, 1.02, .42], [-1, -.5, -.3]); raih(hero, 'Left', [.08, 1.0, .4], [1, -.5, -.3]); };
-    try { return await T.papan(gembok, { judul: 'Putar gemboknya pelan-pelan sampai bunyi klik, lalu berhenti.', titik: KLIK }); } finally { T.tutup(); }
+    try { return await T.papan(gembok, { judul: alatKunci(hari()) ? 'Alat pembuka kuncimu sudah masuk. Tinggal satu kali klik.' : 'Putar gemboknya pelan-pelan sampai bunyi klik, lalu berhenti.', titik: KLIK, sudah: alatKunci(hari()) ? KLIK - 1 : 0 }); } finally { T.tutup(); }
   }
   async function siapkanOrang(rupa) {
     const asal = sumber(rupa === 'p' ? 'ibu-belanja' : 'bapak-kuli'); if (!asal) return null; const o = salin(asal); o.object.visible = false; scene.add(o.object); o.object.userData.ruangan = true; return o;
