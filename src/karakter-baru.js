@@ -3,6 +3,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { gantungBawaan, PUNYA_BAWAAN } from './bawaan.js';
 import { ambilGlb } from './loader.js';
+import { rinci } from './mutu.js';
 import { rincikanOrang } from './orang-nyata.js';
 
 // Karakter ringan dari repo character-3d (assets/ringan). Diunduh satu per satu sesudah gamenya bisa dimainkan;
@@ -53,6 +54,9 @@ export async function muatKarakter(nama, pemain, folder = 'karakter') {
   if (PUNYA_BAWAAN.includes(nama)) gantungBawaan(gltf, gltf.animations.find((c) => /^Idle/.test(c.name)));
   const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
 }
+
+/** Ibu, yang hampir selalu dilihat dari dekat: di laptop badan rincinya, di HP salinan yang lebih kecil. */
+export const muatIbu = (pemain) => (rinci.dekat ? muatKarakter('ibu', pemain, 'dekat') : Promise.reject()).catch(() => muatKarakter('ibu', pemain, 'pemeran')).catch(() => muatKarakter('mbak-bergo', pemain));
 
 /** Yang bajunya lebar: lengannya direnggangkan sekian radian, supaya tangannya tidak tenggelam di dalam rok. */
 const LENGAN_RENGGANG = { 'ibu-kos': .2, 'mbak-bergo': .18, ibu: .18, 'bu-tini': .18, 'ibu-mukena': .15 };

@@ -23,4 +23,4 @@ export const ARTI = {
   high: 'Ditambah pantulan di jalan basah, sinar matahari, dan retakan yang timbul. Untuk laptop dan HP yang kuat.', ultra: 'Paling nyata dan paling berat: wajah orang lewat lebih halus, gedung dan menara lebih rinci. Untuk komputer dengan kartu grafis yang kuat, atau HP kelas atas.',
 };
 /** Keadaan sekarang, dibaca modul lain tiap gambar. */
-export const rinci = { jarak: 1, orang: OTOMATIS.orang, nyata: false };
+export const rinci = { jarak: 1, orang: OTOMATIS.orang, nyata: false, dekat: false };      // dekat: tokoh di adegan boleh memakai badan rinci dari folder dekat/, tidak pernah di HP
