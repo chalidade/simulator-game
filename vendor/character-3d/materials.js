@@ -113,11 +113,11 @@ const CREASE = /* glsl */`
 `;
 
 /** Read the face as it is now, whoever moved it. */
-function feel(mesh, crease) {
+function feel(mesh, crease, folds = 1) {
   const at = mesh.morphTargetDictionary, w = mesh.morphTargetInfluences, of = (n) => w[at[n]] ?? 0;
   const both = (n) => of(n) + (of(`${n}L`) + of(`${n}R`)) / 2;
   crease.value.set(both('browUp') + of('browInnerUp') * 0.45, both('smile') * 0.2 + of('mouthWide') * 0.2 + both('sneer') * 0.3 + both('squint') * 0.12, both('browDown') + of('browInnerUp') * 0.35)
-    .clampScalar(0, 1.3);
+    .clampScalar(0, 1.3).multiplyScalar(folds);
 }
 
 // The tiny hairs on cloth catch light at its edge.
@@ -179,7 +179,7 @@ function refine(m) {
   const fine = Boolean(m.userData.detail); // of the close-up copy, tools/character/nyata.py
   if (m.name === 'Skin') {
     if (fine) m.userData.crease = { value: new THREE.Vector3() }; // raised brows, smile, frown; set while drawing
-    if (fine) m.onBeforeRender = (renderer, scene, camera, geometry, mesh) => { if (mesh.morphTargetDictionary) feel(mesh, m.userData.crease); }; // on the material, so that copies of him have them too
+    if (fine) m.onBeforeRender = (renderer, scene, camera, geometry, mesh) => { if (mesh.morphTargetDictionary) feel(mesh, m.userData.crease, m.userData.folds); }; // on the material, so that copies of him have them too
     const pores = textures.pores ??= poreTexture();
     m.onBeforeCompile = (s) => {
       // the close-up copy has its pores in its own picture; what is added is the net between them
@@ -198,6 +198,12 @@ function refine(m) {
       addDetail(s, weave, fine ? 130 : 90, fine ? 0.00022 : 0.0003, fine ? 0.35 : 0.5);
       if (fine) s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', FUZZ);
     };
+  } else if (fine && m.userData.weave) { // any other cloth of a close-up copy; how fine depends on how its picture is laid out
+    const weave = textures.weave ??= weaveTexture();
+    m.onBeforeCompile = (s) => {
+      addDetail(s, weave, m.userData.weave, 0.00016, 0.22);
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', FUZZ);
+    };
   } else if (m.name === 'Cuffs' && fine) {
     m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', FUZZ); };
   } else if (m.name === 'Eyes') {
@@ -215,7 +221,7 @@ function refine(m) {
     Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor,
       blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor }); // but keep the canvas itself opaque
   } else return;
-  m.customProgramCacheKey = () => `character-${m.name}${m.userData.glint ? '-glint' : ''}${fine ? '-fine' : ''}`;
+  m.customProgramCacheKey = () => `character-${fine && m.userData.weave ? 'weave' : m.name}${m.userData.glint ? '-glint' : ''}${fine ? '-fine' : ''}`;
   refined.add(m);
   m.needsUpdate = true;
 }

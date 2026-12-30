@@ -10,7 +10,7 @@ import { softSpot } from './sky.js';
 import { air, alunan, dengungBis, jangkrik, petik, play, tepukTangan } from './sound.js';
 import { diamkan, siapkan, ucapkan } from './suara.js';
 import { kepala, lupakan, mainkan, mulaiBatuk, pulihkan, rasakan, sedangBatuk, suarakan, tatap } from './peran.js';
-import { gantiTubuh, muatKarakter, pinjamToga } from './karakter-baru.js';
+import { gantiTubuh, muatIbu, muatKarakter, pinjamToga } from './karakter-baru.js';
 import { ambilGlb } from './loader.js';
 import { muatBis } from './props.js';
 
@@ -52,7 +52,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const muatBenda = async (n) => (await ambilGlb(`perabot/${n}.glb`)).scene;
   async function muatAset() {
     const out = { orang: {} }; if (!location.protocol.startsWith('http')) return out; const coba = (nama, janji, simpan) => janji.then(simpan).catch((e) => console.warn('rupa lama dipakai:', nama, e));
-    await Promise.all([...Object.entries(PEMERAN).map(([id, n]) => coba(n, id === 'ibu' ? muatKarakter(n, hero, 'pemeran').catch(() => muatKarakter('mbak-bergo', hero)) : muatKarakter(n, hero), (p) => { out.orang[id] = p; })), ...BENDA.map((n) => coba(n, muatBenda(n), (o) => { out[n] = o; })), coba('bus-kuning', muatBis('bus-kuning'), (b) => { out.bis = b; })]); await coba('rumah-ibu', ambilGlb('gedung/rumah-ibu.glb'), (o) => { out.rumah = o.scene; }); return out;
+    await Promise.all([...Object.entries(PEMERAN).map(([id, n]) => coba(n, id === 'ibu' ? muatIbu(hero) : muatKarakter(n, hero), (p) => { out.orang[id] = p; })), ...BENDA.map((n) => coba(n, muatBenda(n), (o) => { out[n] = o; })), coba('bus-kuning', muatBis('bus-kuning'), (b) => { out.bis = b; })]); await coba('rumah-ibu', ambilGlb('gedung/rumah-ibu.glb'), (o) => { out.rumah = o.scene; }); return out;
   }
   let janjiAset = muatAset(), aset = { orang: {} };
   let toge = null;      // toga yang disewa: dipasang sekali, lalu disembunyikan

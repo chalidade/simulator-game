@@ -1,4 +1,4 @@
-import { Skeleton, SkinnedMesh } from 'three';
+import { Group, Skeleton, SkinnedMesh } from 'three';
 import { refineMaterials } from '../vendor/character-3d/materials.js';
 import { ambilGlb } from './loader.js';
 
@@ -38,5 +38,23 @@ export function pasangRinci(hero, scene) {
   };
 }
 const BAGIAN = { Body: 1, Eyes: 1, Teeth: 1, Tongue: 1, Lashes: 1, Hair: 1, HairCap: 1, Clothes: 1, Cuff0: 1, Cuff1: 1, Belt: 1, Buckle: 1, Shoes: 1 };
+
+/**
+ * Tokoh yang wajahnya sering dilihat dari dekat, di laptop saja. Badan ringannya satu potong, jadi badan rincinya dipasang di sebelahnya,
+ * di tulang yang sama, dan yang terlihat hanya salah satu. Mengembalikan { pakai(ya), scene }.
+ */
+export const TOKOH_RINCI = { tini: 'bu-tini', rompal: 'bang-rompal' };
+export function pasangTokoh(p, scene) {
+  const tulang = {}, biasa = [], baru = [], punya = new Set(), wadah = new Group(); p.object.traverse((o) => { if (o.isBone) tulang[o.name] = o; else if (o.isSkinnedMesh) { biasa.push(o); punya.add(o.name); } }); scene.traverse((o) => { if (o.isSkinnedMesh) baru.push(o); });
+  const hilang = new Set(baru.flatMap((b) => b.skeleton.bones.map((t) => t.name)).filter((n) => !tulang[n])); if (hilang.size || !biasa.length) throw new Error(`tulang tidak ada: ${[...hilang]}`);
+  for (const b of baru) {
+    if (b.name.startsWith('Prop_')) { b.removeFromParent(); continue; }      // sapu dan uang tetap milik badan ringannya
+    b.bind(new Skeleton(b.skeleton.bones.map((t) => tulang[t.name]), b.skeleton.boneInverses), b.bindMatrix); b.receiveShadow = true; b.castShadow = !/Teeth|Lash|Eye/.test(b.name); b.frustumCulled = false; wadah.add(b);
+    if (b.morphTargetDictionary) { p.faces.push(b); for (const n in b.morphTargetDictionary) p.face[n] ??= 0; }
+  }
+  wadah.name = 'Rinci'; wadah.visible = false; biasa[0].parent.add(wadah); p.halusnya = undefined; p.bayang = undefined; let kini = false;      // dihitung ulang, supaya giginya ikut
+  return { scene: wadah, get kini() { return kini; }, pakai(ya) { if (ya === kini) return; kini = ya; wadah.visible = ya; for (const m of biasa) m.visible = !ya; } };
+}
+export async function muatTokoh(p, id) { const { scene } = await ambilGlb(`dekat/${TOKOH_RINCI[id]}.glb`); refineMaterials(scene); return pasangTokoh(p, scene); }
 
 export async function muatRinci(hero) { const { scene } = await ambilGlb('pemain/pemuda-detail.glb'); refineMaterials(scene); return Object.assign(pasangRinci(hero, scene), { scene }); }

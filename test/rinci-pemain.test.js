@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import * as THREE from 'three';
-import { pasangRinci } from '../src/rinci-pemain.js';
+import { pasangRinci, pasangTokoh, TOKOH_RINCI } from '../src/rinci-pemain.js';
 import { salinOrang } from '../src/pentas.js';
 import { isiGlb } from '../tools/periksa-glb.mjs';
 
@@ -37,4 +37,13 @@ test('berkasnya punya semua bagian dan tulang pemain, dan HP hanya mengambil sal
   const a = isiGlb(baca('vendor/character-3d/character.glb')), b = isiGlb(baca('pemain/pemuda-detail.glb')); for (const t of a.tulang) assert.ok(b.tulang.has(t), t);
   for (const n of ['Body', 'Eyes', 'Teeth', 'Tongue', 'Lashes', 'Hair', 'HairCap', 'Clothes', 'Cuff0', 'Cuff1', 'Belt', 'Buckle', 'Shoes', 'Basah', 'Kancing']) assert.ok(b.bagian.has(n), n);
   assert.ok(statSync(new URL('../pemain/pemuda-detail.glb', import.meta.url)).size < 12e6); assert.match(baca('tools/build.mjs').toString(), /\['pemain', \.5\]/); assert.match(baca('src/main.js').toString(), /bolehRinci = \(\) => \(HP \? rinci\.nyata && bolehHalus\(\)/);
+});
+test('tokoh memakai badan rinci di tulangnya sendiri, dan hanya satu badan yang terlihat', () => {
+  const p = { object: new THREE.Group(), faces: [], face: {} }; p.object.add(badan(['Body'])); const B = cari(p, 'Body'), t = pasangTokoh(p, badan(['Body', 'Eyes', 'Prop_Money0'], { Body: ['smile'] })), R = p.object.getObjectByName('Rinci');
+  assert.deepEqual(R.children.map((m) => m.name), ['Body', 'Eyes']); assert.equal(R.children[0].skeleton.bones[1], cari(p, 'Head')); assert.deepEqual([R.visible, B.visible, 'smile' in p.face], [false, true, true]);
+  t.pakai(true); assert.deepEqual([R.visible, B.visible], [true, false]); const s = salinOrang({ ...p, clips: [] }).object; assert.equal(s.getObjectByName('Rinci').visible, true); t.pakai(false); assert.deepEqual([R.visible, B.visible], [false, true]);
+});
+test('berkas tokohnya setulang dengan badan ringannya, dan HP tidak pernah mengunduhnya', () => {
+  for (const [a, b] of [...Object.values(TOKOH_RINCI).map((n) => [`karakter/${n}`, `dekat/${n}`]), ['pemeran/ibu', 'dekat/ibu']]) { const x = isiGlb(baca(`${a}.glb`)), y = isiGlb(baca(`${b}.glb`)); for (const t of x.tulang) assert.ok(y.tulang.has(t), `${b}: ${t}`); for (const n of ['Body', 'Eyes', 'Teeth', 'Basah']) assert.ok(y.bagian.has(n), `${b}: ${n}`); assert.ok(statSync(new URL(`../${b}.glb`, import.meta.url)).size < 12e6); }
+  assert.match(baca('src/main.js').toString(), /dekat: !HP &&/); assert.match(baca('tools/build.mjs').toString(), /\['dekat', 0\]/);
 });
