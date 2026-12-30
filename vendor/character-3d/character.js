@@ -15,7 +15,7 @@ const SPIN_RATE = 2.6; // rad/s when turning on the spot
 const LIMBS = [['Arm', 'ForeArm', 'Hand'], ['UpLeg', 'Leg', 'Foot']];
 
 /** Move the end of an arm or leg to a point (world space). It keeps bending the way it does, and the hand or foot keeps its direction. */
-function reach(root, mid, end, goal) {
+export function reach(root, mid, end, goal) {
   const at = (o) => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
   const facing = (o) => o.getWorldQuaternion(new THREE.Quaternion());
   const turn = (o, from, to) => { // by the angle between two world directions
@@ -53,6 +53,13 @@ export const EXPRESSIONS = {
   angry: { browDown: 1, squint: 0.4, sneer: 0.5, frown: 0.25 },
   surprised: { browUp: 1, eyesWide: 1, mouthOpen: 0.7 },
   thinking: { browDown: 0.35, browInnerUp: 0.3, pucker: 0.35, squint: 0.3 },
+  laughing: { smile: 1, mouthOpen: 0.32, squint: 0.55, browUp: 0.25 },
+  afraid: { browInnerUp: 1, browUp: 0.5, eyesWide: 1, mouthOpen: 0.22, mouthWide: 0.45 },
+  disgusted: { sneer: 1, browDown: 0.6, squint: 0.45, frown: 0.5 },
+  sleepy: { blinkL: 0.5, blinkR: 0.5, browInnerUp: 0.3, mouthOpen: 0.06 },
+  // these two need the sides of the face apart, which only the close-up copy has
+  smug: { smileL: 0.85, browUpR: 0.8, browDownL: 0.2, squint: 0.25 },
+  wink: { blinkR: 1, smileR: 0.7, smile: 0.25, browDownR: 0.35 },
 };
 const ACTIVITY_FACE = { Wave: 'happy', Dance: 'happy', Punch: 'angry', Kick: 'angry', HitReact: 'surprised', Fall: 'surprised', Lying: 'sad', HandsUp: 'surprised', Scold: 'angry', Cheer: 'happy', Offer: 'happy', Selfie: 'happy', Peace: 'happy' };
 const HANDS = /^(Ride|Drive|Pedal|HandsUp)/; // no hand left for a bag
@@ -104,6 +111,9 @@ export class Character extends THREE.EventDispatcher {
     this.expressionLeft = 0;
     this.talkLeft = 0;
     this.nextBlink = 2;
+    this.gaze = null; // [to his left, up], -1..1: where the eyes point; null: they wander a little by themselves
+    this.glance = [0, 0];
+    this.nextGlance = 0;
     this.clock = 0;
     this.clips = gltf.animations;
     this.hips = gltf.scene.getObjectByName('Hips')?.position.y; // standing at rest, before any clip moves them
@@ -518,7 +528,18 @@ export class Character extends THREE.EventDispatcher {
       goal.pucker = Math.max(0, Math.sin(t * 6.1)) * 0.35;
       goal.smile = (goal.smile ?? 0) * 0.6;
     }
-    for (const n in this.face) this.face[n] = damp(this.face[n], Math.max(goal[n] ?? 0, this.info.Idle?.face?.[n] ?? 0), this.talkLeft > 0 ? 22 : 9, dt);
+    for (const n in this.face) if (!n.startsWith('look')) this.face[n] = damp(this.face[n], Math.max(goal[n] ?? 0, this.info.Idle?.face?.[n] ?? 0), this.talkLeft > 0 ? 22 : 9, dt);
+
+    // the eyes are never quite still: small quick jumps, for models whose eyes can turn
+    if ('lookLeft' in this.face) {
+      if (this.clock > this.nextGlance) {
+        const far = Math.random() < 0.2 ? 0.45 : 0.12;
+        this.glance = [(Math.random() - 0.5) * 2 * far, (Math.random() - 0.6) * far];
+        this.nextGlance = this.clock + 0.5 + Math.random() * 2.2;
+      }
+      const [x, y] = this.gaze ?? this.glance;
+      Object.entries({ lookLeft: x, lookRight: -x, lookUp: y, lookDown: -y }).forEach(([n, v]) => { this.face[n] = damp(this.face[n], Math.max(v, 0), 40, dt); });
+    }
 
     // blink every few seconds: 70 ms down, 110 ms up
     if (this.clock > this.nextBlink + 0.18) this.nextBlink = this.clock + 1.8 + Math.random() * 3.5;
@@ -527,7 +548,7 @@ export class Character extends THREE.EventDispatcher {
     for (const m of this.faces) {
       for (const [n, i] of Object.entries(m.morphTargetDictionary)) {
         let w = this.face[n];
-        if (n.startsWith('blink')) w = lid;
+        if (n.startsWith('blink')) w = Math.max(lid, w, (this.face.lookDown ?? 0) * 0.35);
         else if (n === 'squint' || n === 'eyesWide') w *= 1 - lid; // these push the lids too
         m.morphTargetInfluences[i] = w;
       }
