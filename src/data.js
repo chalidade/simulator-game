@@ -103,6 +103,7 @@ export const ORANG = {
   agen: { nama: 'Agen grosir', warna: '#6b5aa8' },
   ratna: { nama: 'Bu Ratna', warna: '#6b5aa8' }, mamat: { nama: 'Haji Mamat', warna: '#2f7d5b' },
   wawan: { nama: 'Mas Wawan', warna: '#2c7a5b' }, yem: { nama: 'Mbok Yem', warna: '#7a4a6b' }, jaka: { nama: 'Jaka', warna: '#a8571a' },
+  pintar: { nama: 'Anak pintar matematika', warna: '#2c4a73' }, streamer: { nama: 'Streamer game', warna: '#1762a8' },
   satpol: { nama: 'Petugas ketertiban', warna: '#5a6b34' },
   rt: { nama: 'Pak RT', warna: '#7a5a1c' },
   sum: { nama: 'Mbak Sum', warna: '#a85f1c' },
@@ -323,12 +324,12 @@ export const daftarPesanan = (kerja = 'ojek') => DAFTAR_PESANAN[kerja];
 // Preman memalak warga: muncul sekali sehari di tiap tempat. geser: letak korban dari titik tempatnya, dan arah hadapnya.
 export const ADEGAN = [
   { id: 'pasar', di: 'pasar', geser: [7, .6, Math.PI / 2], jam: [7.5, 12.5], korban: 'wati', jumlah: 1, kata: 'Uang keamanan, Bu. Biar aman dari saya.', terima: 'Itu uang belanja sampai Kamis. Makasih, ya, Nak. Tangannya tidak apa-apa?', ingat: 'Bu Wati bercerita ke seluruh pasar bahwa kamu menolongnya dari preman.' },
-  { id: 'terminal', di: 'terminal', geser: [-7, 1.2, -Math.PI / 2], jam: [12.5, 17.5], korban: 'slamet', jumlah: 2, kata: 'Duduk di terminal bayar, Pak. Berdiri juga bayar.', terima: 'Saya kira tidak ada yang mau berhenti. Biasanya orang tiba-tiba sibuk melihat ponsel.', ingat: 'Uang Pak Slamet tidak jadi diambil preman, karena kamu menolongnya.' },
+  { id: 'terminal', geng: true, di: 'terminal', geser: [-7, 1.2, -Math.PI / 2], jam: [12.5, 17.5], korban: 'slamet', jumlah: 2, kata: 'Duduk di terminal bayar, Pak. Berdiri juga bayar.', terima: 'Saya kira tidak ada yang mau berhenti. Biasanya orang tiba-tiba sibuk melihat ponsel.', ingat: 'Uang Pak Slamet tidak jadi diambil preman, karena kamu menolongnya.' },
   { id: 'halte', di: 'halte', geser: [-9, -1.8, -Math.PI / 2], jam: [17.8, 22], korban: 'sinta', jumlah: 1, kata: 'Ponselnya bagus, Mbak. Pinjam. Selamanya.', terima: 'Tadi ada tiga orang lewat. Kamu yang keempat. Makasih.', ingat: 'Ponsel Mbak Sinta tidak jadi diambil preman, karena kamu menolongnya.' },
   // mulai minggu kedua
   { id: 'puskesmas', hari: 8, di: 'puskesmas', geser: [-1.4, 7, 0], jam: [8, 12], korban: 'wati', jumlah: 2, kata: 'Obatnya gratis, kan, Bu? Berarti uangnya masih ada.', terima: 'Obat saya masih utuh. Yang gemetar cuma tangannya.', ingat: 'Obat dan uang Bu Wati tidak jadi diambil preman, karena kamu menolongnya.' },
-  { id: 'kafe', hari: 8, di: 'kafe', geser: [6, -1.6, Math.PI / 2], jam: [13, 17.5], korban: 'raka', jumlah: 1, kata: 'Laptopnya berat, ya? Sini, dibawakan. Sampai rumah saya.', terima: 'Skripsi saya di situ semua. Bab empat. (memeluk tasnya) Bab empat, Bang.', ingat: 'Laptop Raka yang berisi skripsinya tidak jadi diambil preman, karena kamu menolongnya.' },
-  { id: 'ruko', hari: 8, di: 'ruko', geser: [9, -1.4, Math.PI / 2], jam: [18, 22], korban: 'slamet', jumlah: 2, kata: 'Lewat sini malam-malam kena tarif malam, Pak.', terima: 'Tadi saya sudah siap kehilangan sandal juga. Makasih, Nak.', ingat: 'Pak Slamet berani pulang lewat ruko lagi, karena kamu mengusir premannya.' },
+  { id: 'kafe', geng: true, hari: 8, di: 'kafe', geser: [6, -1.6, Math.PI / 2], jam: [13, 17.5], korban: 'raka', jumlah: 1, kata: 'Laptopnya berat, ya? Sini, dibawakan. Sampai rumah saya.', terima: 'Skripsi saya di situ semua. Bab empat. (memeluk tasnya) Bab empat, Bang.', ingat: 'Laptop Raka yang berisi skripsinya tidak jadi diambil preman, karena kamu menolongnya.' },
+  { id: 'ruko', geng: true, hari: 8, di: 'ruko', geser: [9, -1.4, Math.PI / 2], jam: [18, 22], korban: 'slamet', jumlah: 2, kata: 'Lewat sini malam-malam kena tarif malam, Pak.', terima: 'Tadi saya sudah siap kehilangan sandal juga. Makasih, Nak.', ingat: 'Pak Slamet berani pulang lewat ruko lagi, karena kamu mengusir premannya.' },
 ];
 
 const NGOBROL = {
