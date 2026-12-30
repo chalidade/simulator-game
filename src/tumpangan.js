@@ -7,7 +7,10 @@ import { Motor } from './motor.js';
 import { bungkuk, pegangPipih, pose, raih } from './people.js';
 import { antara, antaraSudut, letakDuduk, lunak } from './pentas.js';
 import { ALAMAT, DATAR, TEGAK, TEMPAT, tinggi } from './peta.js';
-import { CERITA_ANGKOT, DI_ANGKOT, DI_BECAK, SAAT_BAYAR, SAAT_LARI } from './tumpangan-data.js';
+import { DI_ANGKOT } from './omelan-data.js';
+import { buatSeisi } from './omelan.js';
+import { lamaKalimat } from './suara.js';
+import { CERITA_ANGKOT, DI_BECAK, SAAT_BAYAR, SAAT_LARI } from './tumpangan-data.js';
 
 // Naik angkot dan becak: melambai, naik, ikut jalan, bilang berhenti, turun, lalu membayar.
 const { sin, cos, abs, hypot, min, max, sqrt, PI, round } = Math, layar = (t) => ['layar', t];
@@ -113,7 +116,7 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
 
   // ---- selama naik -------------------------------------------------------------------------------------
   function mulai(c, jenis, tuju = null) {
-    b = { c, jenis, tuju, tumpangan: true, tampak: jenis === 'becak' || !!kursi(c), jarak: 0, t: 5, n: c.id, v0: c.v0 };
+    b = { c, jenis, tuju, tumpangan: true, seisi: jenis === 'angkot' ? buatSeisi(DI_ANGKOT, { ucap: celetuk, lama: lamaKalimat }) : null, tampak: jenis === 'becak' || !!kursi(c), jarak: 0, t: 5, n: c.id, v0: c.v0 };
     if (jenis === 'becak') { siapkanBecak(); if (!ramai.lalu.alihkan(c, tuju.j, tuju.dari)) kabar('Becaknya menunggu jalan kosong dulu'); if (c.j === tuju.j) b.sampai = tuju.sampai; else Object.assign(b, { sampai: titikJalur(c.j, ...diTitik(tuju)).s }); c.v0 = ATUR.naikBecak.laju; becak.grup.visible = true; c.sembunyi = true; }
     c.tumpang = (mau) => { if (b.henti && !diSimpang(c)) return 0; if (b.sampai === undefined) return mau; const sisa = (b.sampai - c.s + c.j.panjang) % c.j.panjang; if (sisa < .7 || sisa > c.j.panjang - 3) { b.henti = true; return 0; } return min(mau, max(.6, sisa * .5)); };
     if (b.tampak) naikkan(hero, 'SitIdle'); dudukDi(b); tempel(0);
@@ -154,7 +157,7 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
     update(dt) {
       if (tunggu) { const { c } = tunggu, [kiri, maju] = dariKendaraan(c, hero.position.x, hero.position.z); tunggu.t += dt; if (tunggu.t > .3 && c.v < .15 && jarakBadan(c, hero.position.x, hero.position.z) < 6.5) { const jenis = nama(c); tunggu = null; c.tumpang = () => 0; hero.move(0, 0); hero.heading = Math.atan2(c.x - hero.position.x, c.z - hero.position.z); ajak(jenis === 'becak' ? tawarBecak(c) : tawarAngkot(c), siapanya(jenis)); } else if (tunggu.t > 12 || abs(kiri) > 8 || maju < -7) batal(`${c.jenis === 'becak' ? 'Becaknya' : 'Angkotnya'} tidak jadi berhenti`); }
       if (!b || b.turun) return; b.jarak += b.c.v * dt; if (b.henti && b.c.v < .05 && !diSimpang(b.c)) return void turun();
-      if ((b.t -= dt) < 0) { b.t = 12; const l = b.jenis === 'becak' ? DI_BECAK : DI_ANGKOT; celetuk(...l[b.n++ % l.length]); if (b.jenis === 'becak') becak.abang.talk(3); }
+      if (b.seisi) b.seisi.update(dt, { v: b.c.v, halte: !!b.henti }); else if ((b.t -= dt) < 0) { b.t = 12; celetuk(...DI_BECAK[b.n++ % DI_BECAK.length]); becak.abang.talk(3); }
     },
     /** Tangan melambai, sesudah animasi pemain. */
     lambai() { if (tunggu && hero.state === 'free') pose(hero, 'rekam', min(1, tunggu.t * 4)); },

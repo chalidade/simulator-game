@@ -1,6 +1,6 @@
 import { konteks } from './sound.js';
 import { siarkan } from './suara.js';
-import { LAGU, STASIUN, pilihSiaran } from './radio-data.js';
+import { LAGU, PENYIAR, STASIUN, barisSiaran, pilihSiaran } from './radio-data.js';
 
 // Radio di kendaraan, bis, dan warung. Stasiun yang punya rekaman di LAGU memutarnya; yang lain, atau kalau
 // berkasnya gagal diunduh, memakai musik yang dibuat langsung oleh program.
@@ -40,21 +40,24 @@ function pemusik() {
   return { siap, main, atur(keras, latar) { if (!siap()) return; const t = ctx.currentTime; bus.gain.setTargetAtTime(keras, t, .12); musik.gain.setTargetAtTime(latar, t, .25); if (!keras) piring?.pause(); }, get lagu() { return piring && !piring.paused ? dari : null; } };
 }
 
-/** @param alat { hari(), ada(): apakah ada radio di dekat pemain, pelan(): apakah harus dikecilkan } */
-export function buatRadio({ hari, ada, pelan }) {
-  const kotak = document.querySelector('#siaran'), tombol = document.querySelector('#radio'), musik = pemusik(), sudah = new Set(); let kini = null, ke = 0, jeda = 0, hidup = false;       // kini: { r, sisa, lagu, suara }
+/** @param alat { hari(), ada(): apakah ada radio di dekat pemain, pelan(): apakah harus dikecilkan, sela(): ada yang sedang berbicara di dekat pemain } */
+export function buatRadio({ hari, ada, pelan, sela = () => false }) {
+  const kotak = document.querySelector('#siaran'), tombol = document.querySelector('#radio'), musik = pemusik(), sudah = new Set(); let kini = null, ke = 0, jeda = 0, hidup = false;       // kini: { r, i: baris ke berapa, sisa, lagu, suara }
   const tulis = (nama, teks) => { kotak.hidden = !nama; if (nama) { kotak.firstElementChild.textContent = nama; kotak.lastElementChild.textContent = teks; } };
   const berhenti = () => { kini?.suara?.henti(); kini = null; tulis(); };
-  function putar(r) { const suara = musik.siap() ? siarkan(r.penyiar, r.teks, musik.siap()) : null; kini = { r, lagu: false, suara, sisa: suara ? suara.lama + .5 : 1.5 + r.teks.length * .062 }; sudah.delete(r.id); sudah.add(r.id); ke++; tulis(STASIUN[hari().s.radio].nama, r.teks); }
+  /** Ucapkan baris ke-i dari siaran r. Siaran biasa cuma punya satu baris. */
+  function ucap(r, i) { const l = barisSiaran(r), [siapa, teks] = l[i], suara = musik.siap() ? siarkan(siapa, teks, musik.siap()) : null; kini = { r, i, lagu: false, suara, sisa: suara ? suara.lama + (i < l.length - 1 ? .25 : .5) : 1.5 + teks.length * .062 }; tulis(`${STASIUN[hari().s.radio].nama}${r.baris && r.jenis !== 'iklan' ? `, ${PENYIAR[siapa] ?? r.tamu ?? 'Penelepon'}` : ''}`, teks); }
+  function putar(r) { sudah.delete(r.id); sudah.add(r.id); ke++; ucap(r, 0); }
   function update(dt) {
     const a = ada(), st = STASIUN[hari().s.radio]; if (tombol.hidden === a) tombol.hidden = !a;
     if (!a || !st) { if (hidup) { hidup = false; berhenti(); musik.atur(0, 0); } return; }
     if (!hidup) { hidup = true; ke = 0; jeda = .8; }
     if (!dt) return musik.atur(.12, .1);
-    musik.main(st.id); musik.atur(pelan() ? .12 : 1, kini && !kini.lagu ? .2 : .85); if (pelan()) return void (kotak.hidden = true);
+    musik.main(st.id); musik.atur(pelan() ? .12 : sela() ? .4 : 1, kini && !kini.lagu ? .2 : .85); if (pelan()) return void (kotak.hidden = true);
     if (!kini) { if ((jeda -= dt) <= 0) putar(pilihSiaran(st.id, hari(), sudah, ke)); return; }
     kotak.hidden = false;
     if ((kini.sisa -= dt) > 0) return;
+    if (kini.i < barisSiaran(kini.r).length - 1) return void ucap(kini.r, kini.i + 1);
     if (kini.r.judul && !kini.lagu) { kini.lagu = true; kini.sisa = 26; tulis(st.nama, `Lagu: ${kini.r.judul}`); } else { berhenti(); jeda = 5 + Math.random() * 5; }
   }
   function ganti() { if (!ada()) return; const s = hari().s; s.radio = (s.radio + 1) % STASIUN.length; berhenti(); ke = 0; jeda = .5; if (!s.radio) { hidup = false; musik.atur(0, 0); } }

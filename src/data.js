@@ -1,6 +1,7 @@
 // Semua isi hari pertama ada di sini: nama, harga, jam, dan dialog.
 // Mengubah cerita atau angka cukup di file ini. Uang dalam ribuan rupiah, jam 24 jam.
 
+import { OMELAN } from './omelan-data.js';
 import { malamGantung } from './gantung.js';
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { motorKredit } from './usaha-besar.js';
@@ -314,11 +315,6 @@ export const BECAK = [
     naik: [['raka', 'Mas, saya baru sekali naik becak. Duduknya di depan? Yang nabrak duluan saya, dong.']], cerita: ['Mas, itu ada motor. Mas. Mas!', 'Seru juga. Saya merem.'], turun: [['raka', 'Seru, Mas. Makasih, ya.']] },
   { jenis: 'penumpang', siapa: 'wati', dari: 'rt', ke: 'kos', naik: [['wati', 'Arisannya pindah tempat. Yang menang bulan lalu malah pindah ke Bekasi.']], cerita: ['Pelan-pelan. Arisannya juga belum tentu ada orangnya.'], turun: [['wati', 'Nah, dengar? Sudah ribut. Berarti benar di sini.']] },
 ];
-/** Yang terdengar di dalam bis. */
-export const DI_BIS = [
-  ['warga', 'Mas, geser sedikit. Geser sedikit lagi. Nah, sekarang itu tempat saya.'], ['kernet', 'Dompetnya ditaruh depan! Bukan nuduh, pengalaman!'], ['warga', 'Dulu ongkosnya seribu. Busnya juga yang ini.'],
-  ['kernet', 'Pelan-pelan, Pir! Ini bukan bawa karung! Eh, ada karung juga.'], ['warga', 'Saya turun di mana, ya? Tadi ketiduran sejak hari Kamis.'], ['kernet', 'Pintu belakang rusak! Yang mau turun, niatnya dari sekarang!'],
-];
 const DAFTAR_PESANAN = { ojek: OJEK, taksi: TAKSI, becak: BECAK };
 /** Semua pesanan untuk satu jenis pekerjaan. */
 export const daftarPesanan = (kerja = 'ojek') => DAFTAR_PESANAN[kerja];
@@ -502,7 +498,7 @@ export const DIALOG = {
   },
   sampai: (g) => {
     const p = g.pesananOjek(), h = g.selesaiOjek();
-    return { baris: [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, 'Mas, bawa motornya kasar sekali. Saya hampir jatuh.']] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]] };
+    return { baris: [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, OMELAN[p.siapa].kasar[0]]] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]] };
   },
   spbu: (g) => ({
     baris: [['layar', g.tangki().bensin > 95 ? 'Tangkinya sudah penuh.' : 'Antreannya pendek. Petugasnya bertanya: “Mau isi berapa?”']],
