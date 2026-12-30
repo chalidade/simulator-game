@@ -32,6 +32,9 @@ export function jalurBecak(c, [x, z]) {
 }
 const diSimpang = ({ x, z }) => TEGAK.some((t) => abs(x - t.p) < 8) && DATAR.some((d) => abs(z - d.p) < 8);
 
+/** Jarak berhenti yang tidak di tengah persimpangan: maju sampai keluar. Di persimpangan penumpang tidak bisa turun, jadi becak yang berhenti di situ macet selamanya. */
+export function lewatSimpang(j, s) { for (let n = 0; n < 40 && diSimpang(diJalur(j, s)); n++) s += 1; return s % j.panjang; }
+
 /**
  * @param alat { ramai, pentas, hero, props, warga, g(), putar(adegan), ajak(node, siapa), kabar, celetuk, play, naikkan(orang, klip), hangatkan, gelap, boleh(), dudukDi(b | null), tempatkan(x, z, h), simpan }
  */
@@ -118,7 +121,8 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
   function mulai(c, jenis, tuju = null) {
     b = { c, jenis, tuju, tumpangan: true, seisi: jenis === 'angkot' ? buatSeisi(DI_ANGKOT, { ucap: celetuk, lama: lamaKalimat }) : null, tampak: jenis === 'becak' || !!kursi(c), jarak: 0, t: 5, n: c.id, v0: c.v0 };
     if (jenis === 'becak') { siapkanBecak(); if (!ramai.lalu.alihkan(c, tuju.j, tuju.dari)) kabar('Becaknya menunggu jalan kosong dulu'); if (c.j === tuju.j) b.sampai = tuju.sampai; else Object.assign(b, { sampai: titikJalur(c.j, ...diTitik(tuju)).s }); c.v0 = ATUR.naikBecak.laju; becak.grup.visible = true; c.sembunyi = true; }
-    c.tumpang = (mau) => { if (b.henti && !diSimpang(c)) return 0; if (b.sampai === undefined) return mau; const sisa = (b.sampai - c.s + c.j.panjang) % c.j.panjang; if (sisa < .7 || sisa > c.j.panjang - 3) { b.henti = true; return 0; } return min(mau, max(.6, sisa * .5)); };
+    if (b.sampai !== undefined) b.sampai = lewatSimpang(c.j, b.sampai);
+    c.tumpang = (mau) => { if (b.henti) return diSimpang(c) ? mau : 0; if (b.sampai === undefined) return mau; const sisa = (b.sampai - c.s + c.j.panjang) % c.j.panjang; if (sisa < .7 || sisa > c.j.panjang - 3) { b.henti = true; return 0; } return min(mau, max(.6, sisa * .5)); };
     if (b.tampak) naikkan(hero, 'SitIdle'); dudukDi(b); tempel(0);
     if (jenis === 'becak' && !ditonton('becak')) { const f = di(c), kata = 'Enak, Mas, duduk di depan? Kalau ada apa-apa, Mas yang kena duluan.'; putar([{ lama: 3.2, dari: () => f(1.0, 3.4, 1.35), ke: () => f(.3, 3.0, 1.3), lihat: () => f(0, 0, 1.2), fov: [46, 42], teks: ['abangbecak', kata], rasa: () => [[becak.abang, 'senyum', 1, null], [hero, 'cemas', .8, null]] }]); }
   }

@@ -5,7 +5,7 @@ import { buatJenjang } from './adegan-jenjang.js';
 import { mainkanData } from './adegan-data.js';
 import { bahanFoto } from './bahan.js';
 import { bungkuk, condongkan, genggam, pegangPipih, pose, raih } from './people.js';
-import { TOILET, tinggi } from './peta.js';
+import { TABRAKAN, TOILET, tinggi } from './peta.js';
 import { gerobakKosong } from './usaha.js';
 
 // Adegan untuk kejadian yang tadinya cuma tulisan: ditangkap, diusir dari kamar, ketemu hantu, dan kegiatan di dalam quest.
@@ -236,10 +236,12 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
   function pergiSubuh() { diGang(-20); const p = salin(hero, scene), k = koper(p.object, -.42, .04, -.28, PI / 2); void k; letak(p, .1, -16, PI); L().gerak = (dt) => { ke(p, .1, -32, dt, .7); p.update(dt); }; L().pasca = () => pose(p, 'tarik'); const z = () => p.position.z; return [{ ...luar, jam: 4.4, lama: 4.4, teks: T('tagih-pergi', 0), hitam: .5, dari: () => [-.5, 1.4, z() + 3.5], lihat: () => [0, .72, z() - .6], fov: [48, 44], pudar: 1, rasa: rasa([p, 'sedih', 1, null]) }]; }
 
   // ---- saksi dan titipan -------------------------------------------------------------------------------
+  /** Di tepi Jalan Raya yang sebenarnya: motor Mas Yanto berhenti, ditabrak dari belakang, dan pemain melihatnya dari trotoar. */
   function saksi() {
-    const [s, g] = jalanan(8), mobil = alat('mobil-keluarga'), motor = alat('motor-matic'); if (!mobil.children.length) kotak(mobil, 1.7, 1.4, 4.2, cat('#e9ebee'), 0, .7, 0); mobil.rotation.y = PI / 2; motor.rotation.y = PI / 2; g.add(mobil, motor); const y = orang('yanto', s), p = salin(hero, s); if (!y) return []; letak(y, .9, -1.2, PI / 2); letak(p, -.6, 3.0, PI); motor.position.set(.9, 0, -1.75); let t = 0, jatuh = false;
-    L().gerak = (dt) => { t += dt; const u = max(0, t - 3.2), x = -8 + min(1, u / 1.1) ** .9 * 5.9; mobil.position.set(x + min(.25, max(0, u - 1.1)), 0, -1.75); if (u > 1.05) { if (!jatuh) { jatuh = true; y.fall(); } motor.rotation.x = min(1.15, (u - 1.05) * 4); motor.position.x = .9 + min(.7, (u - 1.05) * 2); y.position.x = min(1.7, y.position.x + dt * 1.2); } else y.move(0, 0); y.update(dt); p.move(0, 0); p.update(dt); };
-    return [{ lama: 3, teks: T('saksi', 0), hitam: .5, dari: [2.9, 1.5, 1.6], ke: [2.6, 1.45, 1.4], lihat: [.5, .85, -1.4], fov: [50, 46], rasa: rasa([y, 'biasa', 1, null]) }, { lama: 3, teks: T('saksi', 1), dari: [2.6, 1.9, 3.0], ke: [2.4, 1.8, 2.7], lihat: [-.2, .7, -1.5], fov: [56, 52] }, { lama: 2.6, teks: T('saksi', 2), wajah: [p, [.34, .03, 1.15], [.24, .02, .9]], rasa: rasa([p, 'kaget', 1, V(1, .5, -1.5)]) }];
+    const X = TABRAKAN[0], Z = TABRAKAN[1], pusat = [X, 0, Z], g = isiGrup(), mobil = alat('mobil-keluarga'), motor = alat('motor-matic'), y = orang('yanto'), p = salin(hero, scene); if (!y) return []; L().asal.set(X, 0, Z); L().jam = 8;
+    if (!mobil.children.length) kotak(mobil, 1.7, 1.4, 4.2, cat('#e9ebee'), 0, .7, 0); mobil.rotation.y = motor.rotation.y = PI / 2; g.add(mobil, motor); letak(y, X + .9, Z + .6, PI / 2); letak(p, X + 3.4, Z - 2.1, -PI * .3); let t = 0, jatuh = false; const maju = (u) => X - 9 + min(1, u / 1.1) ** .9 * 6.9;
+    L().gerak = (dt) => { t += dt; const u = max(0, t - 3.2); mobil.position.set(maju(u) + min(.25, max(0, u - 1.1)), 0, Z); motor.position.set(X + .9, 0, Z); if (u > 1.05) { if (!jatuh) { jatuh = true; y.fall(); } motor.rotation.x = min(1.15, (u - 1.05) * 4); motor.position.x += min(.7, (u - 1.05) * 2); y.position.x = min(X + 1.7, y.position.x + dt * 1.2); y.position.z = min(Z + 1.4, y.position.z + dt * 1.6); } else y.move(0, 0); y.update(dt); p.move(0, 0); p.update(dt); for (const o of [y, p]) napak(o); };
+    return [{ lama: 3, teks: T('saksi', 0), hitam: .5, pusat, dari: [X + 3.3, 1.5, Z + 3.5], ke: [X + 3.0, 1.45, Z + 3.2], lihat: [X + .4, .9, Z + .3], fov: [50, 46], rasa: rasa([y, 'biasa', 1, null]) }, { lama: 3, teks: T('saksi', 1), pusat, dari: [X + 3.0, 1.9, Z + 4.9], ke: [X + 2.8, 1.8, Z + 4.6], lihat: [X - .2, .7, Z + .2], fov: [56, 52] }, { lama: 2.6, teks: T('saksi', 2), pusat, wajah: [p, [.34, .03, 1.15], [.24, .02, .9]], rasa: rasa([p, 'kaget', 1, V(X + 1, .5, Z)]) }];
   }
   function tasFoto() {
     const [s, g] = ruang(3, 3, '#b9d0c4', '#cfc8ba', .7); L().jam = 21.5; L().gelapkan = true; const tas = new THREE.Group(), kain = cat('#2a3342', { roughness: .95 }); kotak(tas, .62, .03, .34, kain, 0, .015, 0); for (const [x, z, w, d] of [[0, .16, .62, .03], [0, -.16, .62, .03], [.3, 0, .03, .34], [-.3, 0, .03, .34]]) kotak(tas, w, .24, d, kain, x, .13, z); for (let i = 0; i < 12; i++) { const k = kertas(.15, .22, i % 3 ? '#fbfaf4' : '#f3d9dc'); k.rotation.set(-PI / 2 + .08 * (i % 4 - 1.5), 0, i * .5); k.position.set(-.16 + (i % 4) * .11, .16 + i * .008, -.03 + (i % 3) * .03); tas.add(k); } kotak(g, .9, .5, .55, kayu('#a87a4a'), 0, .25, -.75); tas.position.set(0, .5, -.75); g.add(tas);
