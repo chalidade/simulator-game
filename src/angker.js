@@ -152,7 +152,7 @@ export function buatAngker({ scene, adegan, sekitar, kini, mulai, bubar, usai, t
     coba: { tahap(n) { const m = kini(); m.jeda = false; if (n === 'dalam') { jaga(m); H.set(...[diRumah(0, -.8)].flatMap(([x, z]) => [x, D, z])); } m.tahap = n; m.t = 0; }, cegat: () => cegat(kini()), penutup(h) { const m = kini(); tataAkhir(m, h); return adegan(penutup(m, h)); }, adegan: (n) => adegan({ buka, kunci, masuki: () => (jaga(kini()), masuki(kini())), terkejut: () => (jaga(kini()), terkejut(kini())), isiKoper, besar, datang }[n]()) },
     update(m, dt) {
       if (warga.sri.object.visible && ke(ANGKER.di) < 40) { diam(warga.sri, dt); if (jarak(warga.sri.position) < 6) hadap(warga.sri, H.x, H.z, dt, 3); } if (m.jeda) { hero.move(0, 0); return; }
-      if (ke(diRumah(0, 0)) > ANGKER.batas) { bubar(); hari().s.misi.angkerLagi = hari().s.hari + 1; kabar('Kamu pergi dari rumah kosong. Mbak Sri menunggu lagi besok malam', 'buruk'); return; }
+      if (ke(diRumah(0, 0)) > ANGKER.batas) { bubar(); hari().s.misi.angkerLagi = hari().s.hari + 1; kabar('Kamu pergi dari rumah kosong. Mbak Sri menunggu lagi lain malam', 'buruk'); return; }
       const [lx, lz] = [H.x - ANGKER.pintu[0], H.z - ANGKER.pintu[1]], didalam = lz < -.5 && lz > -8.5 && Math.abs(lx) < 5.5;
       if (['kunci', 'pintu', 'dalam'].includes(m.tahap) && (tangis -= dt) < 0) { tangis = 9 + Math.random() * 5; if (m.tahap !== 'kunci' || ke(diRumah(0, -4)) < 9) play.tangis(didalam ? 1 : .4); }
       if (m.tahap === 'kunci') {
