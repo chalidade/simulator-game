@@ -7,6 +7,7 @@ import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { CAT_JALAN, CAT_MOTOR as CAT_MOTOR_JALAN, MOBIL_PARKIR, PARKIRAN } from './data.js';
 import { PELAT, bisaDicat, isian } from './props.js';
 import { MODEL } from './motor.js';
+import { REM } from './props.js';
 import { teras } from './gedung-data.js';
 import { BERDIAM, PEJALAN } from './keseharian.js';
 import { BAKUL } from './jajanan.js';
@@ -15,7 +16,7 @@ import { buatDekat } from './dekat.js';
 import { LaluLintas, lingkar } from './lalu-lintas.js';
 import { WARNA_BAJU, warnaPerSalinan } from './orang-nyata.js';
 import { Kerumunan, melangkah, titik } from './pejalan.js';
-import { BIS, DATAR, TEGAK, acak, tinggi } from './peta.js';
+import { BIS, DATAR, TEGAK, acak, dalamDi, tinggi } from './peta.js';
 import { buatPandangan } from './pandangan.js';
 
 // Orang lewat dan lalu lintas. Orangnya dicetak dari model warga menjadi bentuk ringan
@@ -116,7 +117,16 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const penunggang = Object.fromEntries(['ojol', 'warga'].map((apa) => [apa, [{ kasar: cetakan[apa].map((b) => K(satu(b), 24)), lama: true }]]));
   /** Bentuk rinci selama tempatnya masih ada; sisanya memakai bentuk kasar, supaya tidak ada yang hilang. */
   const muatan = (halus, kasar) => (halus && halus.n < halus.maks ? halus : kasar);
-  const menunggang = (c, d) => { const l = penunggang[c.ojol ? 'ojol' : 'warga'], r = l[c.urut % l.length], i = +(MODEL[c.rupa.model].klip === 'RideTrail'), [y, z] = MOTOR[c.rupa.model].kursi ?? [0, 0]; pasang(d < HALUS * rinci.jarak && r.halus ? muatan(r.halus[i], r.kasar[i]) : r.kasar[i], { x: c.x + Math.sin(c.h) * z, z: c.z + Math.cos(c.h) * z, h: c.h }, y - .12, 1, c.ojol ? undefined : WARNA_BAJU[c.urut * 3 % WARNA_BAJU.length]); };
+  /** Tempat duduk di kendaraan yang sedang miring dan mengangguk. */
+  const DUDUK = { x: 0, z: 0, h: 0, miring: 0, angguk: 0, naik: 0 }, dudukDi = (c, a, y, b) => { V.set(a, y, b).applyEuler(E.set(c.angguk ?? 0, c.h, c.miring ?? 0)); DUDUK.x = c.x + V.x; DUDUK.z = c.z + V.z; DUDUK.naik = V.y - .12 + (c.naik ?? 0); DUDUK.h = c.h; DUDUK.miring = (c.miring ?? 0) * .85; DUDUK.angguk = (c.angguk ?? 0) * 1.4; return DUDUK; };
+  /** Kendaraan di jalan tidak lagi meluncur kaku: motor rebah di tikungan, mobil sedikit oleng ke luar, semuanya menunduk waktu mengerem dan mengayun mengikuti jalan dan lubangnya. */
+  function hidupkan(c, dt) {
+    const m = c.jenis === 'motor', putus = c.kali !== kali - 1; c.kali = kali; if (putus) { c.hLalu = c.h; c.vG = c.v; c.miring = c.angguk = c.naik = 0; } const w = Math.atan2(Math.sin(c.h - c.hLalu), Math.cos(c.h - c.hLalu)) / dt, a = (c.v - c.vG) / dt, k = 1 - Math.exp(-dt * 5), laju = Math.min(1, c.v / 7), f = (c.s ?? 0) + (c.id ?? 0) * 3.7; c.hLalu = c.h; c.vG = c.v;
+    let turun = 0, tunduk = 0; if (m) { const sx = Math.sin(c.h) * .62, sz = Math.cos(c.h) * .62, dp = dalamDi(c.x + sx, c.z + sz), bl = dalamDi(c.x - sx, c.z - sz); turun = (dp + bl) / 2; tunduk = (dp - bl) / 1.24; }
+    c.miring += ((m ? Math.max(-.42, Math.min(.42, -w * c.v * .085)) + laju * (Math.sin(f * .31) * .016 + Math.sin(f * .13) * .014) : Math.max(-.035, Math.min(.035, w * c.v * .008)) + laju * Math.sin(f * .7) * .0035) - c.miring) * k;
+    c.angguk += (Math.max(-.045, Math.min(.06, -a * (m ? .011 : .0065))) + laju * Math.sin(f * 1.9) * (m ? .006 : .002) + tunduk - c.angguk) * (tunduk ? 1 - Math.exp(-dt * 20) : k); c.naik += (laju * (Math.sin(f * 1.3) * .5 + Math.sin(f * 3.1) * .3) * (m ? .012 : .007) - turun - c.naik) * (1 - Math.exp(-dt * 16));
+  }
+  const menunggang = (c, d) => { const l = penunggang[c.ojol ? 'ojol' : 'warga'], r = l[c.urut % l.length], i = +(MODEL[c.rupa.model].klip === 'RideTrail'), [y, z] = MOTOR[c.rupa.model].kursi ?? [0, 0]; pasang(d < HALUS * rinci.jarak && r.halus ? muatan(r.halus[i], r.kasar[i]) : r.kasar[i], dudukDi(c, 0, y, z), 0, 1, c.ojol ? undefined : WARNA_BAJU[c.urut * 3 % WARNA_BAJU.length]); };
   const warnai = (l) => l.map((c) => new THREE.Color(c)), CAT_MOTOR = warnai(CAT_MOTOR_JALAN), CAT_MOBIL = warnai(CAT_JALAN), URUT_CAT = [0, 2, 1, 0, 5, 0, 3, 1, 2, 7, 0, 6, 1];      // putih, perak, dan hitam paling banyak, seperti di jalan sungguhan
   const rupaDari = (l) => l.map(({ rupa: [model, warna] }) => ({ model, warna: new THREE.Color(warna) })), rupaParkir = rupaDari(PARKIRAN), rupaMobil = rupaDari(MOBIL_PARKIR);
   const mobil = [2.9, 1.5], roda2 = [1.1, 1.0], putar = [[[0, 2], [0, 0], [3, 0], [3, 2]], [[3, 3], [0, 3], [0, 2], [3, 2]], [[1, 3], [1, 2], [2, 2], [2, 3]], [[2, 2], [2, 0], [1, 0], [1, 2]], [[0, 3], [0, 0], [3, 0], [3, 3]], [[3, 2], [3, 0], [0, 0], [0, 2]], [[0, 2], [3, 2], [3, 3], [0, 3]]];
@@ -148,10 +158,10 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   /** Banyaknya orang dan kendaraan dalam jarak r yang bisa jadi saksi. */
   const saksi = (x, z, r) => orang.filter((o) => !o.jauh && Math.hypot(o.x - x, o.z - z) < r).length + kendaraan.filter((c) => Math.hypot(c.x - x, c.z - z) < r * .6).length;
   let pusat = { x: 0, z: 0 };
-  const jamSibuk = (j) => (j > 7 && j < 9) || (j > 17 && j < 19), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), muka = new THREE.Vector3();
-  const pasang = (k, o, y = 0, s = 1, warna, rem = 1, pelat = 0) => k.isi(M.compose(V.set(o.x, y, o.z), Q.setFromEuler(E.set(0, o.h, 0)), S.setScalar(s)), (o.x - pusat.x) ** 2 + (o.z - pusat.z) ** 2 < hasil.jarakBayang, warna, rem, pelat);
+  let kali = 0; const jamSibuk = (j) => (j > 7 && j < 9) || (j > 17 && j < 19), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), S = new THREE.Vector3(), muka = new THREE.Vector3();
+  const pasang = (k, o, y = 0, s = 1, warna, rem = 1, pelat = 0) => k.isi(M.compose(V.set(o.x, y + (o.naik ?? 0), o.z), Q.setFromEuler(E.set(o.angguk ?? 0, o.h, o.miring ?? 0)), S.setScalar(s)), (o.x - pusat.x) ** 2 + (o.z - pusat.z) ** 2 < hasil.jarakBayang, warna, rem, pelat);
   /** Pengemudi duduk di kursi kendaraannya. geser: [ke kiri, naik, maju] dari kursi yang dipakai klipnya. */
-  const pengemudi = (k, c, [a, y, b]) => pasang(k, { x: c.x + Math.cos(c.h) * a + Math.sin(c.h) * b, z: c.z - Math.sin(c.h) * a + Math.cos(c.h) * b, h: c.h }, y - .12, 1, c.jenis === 'becak' ? WARNA_BAJU[1] : undefined);      // baju tukang becak aslinya sewarna kulit
+  const pengemudi = (k, c, [a, y, b]) => pasang(k, dudukDi(c, a, y, b), 0, 1, c.jenis === 'becak' ? WARNA_BAJU[1] : undefined);      // baju tukang becak aslinya sewarna kulit
   const KURSI = { becak: [0, 0, 0], hatchback: [0, 0, 0], keluarga: [-.023, .089, -.04], pickup: [.02, 0, .55] };
 
   const kerumunan = new Kerumunan(), tembok = (x, z) => dekat(x, z).some((b) => x > b.x0 - .28 && x < b.x1 + .28 && z > b.z0 - .28 && z < b.z1 + .28);
@@ -173,12 +183,12 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const pandangan = buatPandangan(dekat), tampak = pandangan.terlihat, UKURAN = { motor: [1, 2], becak: [1.5, 2.2], hatchback: [2, 1.8], keluarga: [2.2, 1.9], angkot: [2.2, 2.3], pickup: [2.2, 2.3], bus: [4.6, 3.4] };
   function update(dt, jam, titik, camera, { rintangan = [], tokoh = [], kosong = null, sepi = null } = {}) {
     const kx = kosong?.ke ? (kosong.ke.x - kosong.x) * .85 : 0, kz = kosong?.ke ? (kosong.ke.z - kosong.z) * .85 : 0, kk = kx * kx + kz * kz || 1, halangi = (o) => { if (!kosong || o.tetap || o.tumpang) return false; const x = o.x - kosong.x, z = o.z - kosong.z, k = Math.max(0, Math.min(1, (x * kx + z * kz) / kk)); return Math.hypot(x - kx * k, z - kz * k) < kosong.r; };
-    pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); pandangan.arahkan(camera, muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r * jangkau.kali && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
+    if (dt) kali++; pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); pandangan.arahkan(camera, muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r * jangkau.kali && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
     lalu.update(dt, pemburu.length ? [...rintangan, ...pemburu.map((p) => ({ x: p.x, z: p.z, h: p.h, l: 1.9, w: .7 }))] : rintangan, { x: titik.x, z: titik.z, lihat: (c) => lihat(c, HP ? 200 : 120) > 0 }, (c, mau) => { if (c.cegat) return 0; if (c.tumpang) return c.tumpang(mau); if (sibuk && Math.abs(c.z - DATAR[2].p) < 5) mau *= c.jenis === 'motor' ? .55 : .24; return c.halte ? berhentiDiHalte(c, mau, dt) : mau; });
     for (const c of kendaraan) {
       c.gaib = malam && !c.cegat && !c.tumpang && !!(c.halte ? !c.isi : c.id % 3); if (c.gaib || c.sembunyi) continue;      // gaib: sudah pulang; sembunyi: sedang digantikan kendaraan utuh di adegan
       const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || !tampak(c, ...UKURAN[c.jenis]) || halangi(c) || sepi && !c.cegat && !c.tumpang && Math.hypot(c.x - sepi.x, c.z - sepi.z) < sepi.r || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.tampil ?? c.bentuk ?? c.jenis];      // jangan menggambar kendaraan yang menutupi kamera
-      const dekatnyaMobil = d < (J.batas ?? RINCI) * rinci.jarak && (!J.jauh || J.dekat.n < J.dekat.maks); if (dt) { c.rem = c.v < .3 || c.v < (c.vLalu ?? 0) - dt * .8 ? .3 : Math.max(0, (c.rem ?? 0) - dt); c.vLalu = c.v; } pasang(dekatnyaMobil || !J.jauh ? J.dekat : J.jauh, c, -.12, 1, c.rupa.warna, c.rem > 0 ? 6 : 1.4, c.id * 7 % PELAT); if (J.isi && (J.batasIsi ? d < J.batasIsi : dekatnyaMobil)) pasang(J.isi, c, -.12); if (c.jenis === 'motor') menunggang(c, d); else if (KURSI[c.jenis] && !c.bentuk && !c.kosong && (d < 32 || c.jenis === 'becak')) { const s = JENIS[c.jenis === 'becak' ? 'becak' : 'keluarga']; pengemudi(d < HALUS * rinci.jarak ? muatan(s.sopirHalus, s.sopir) : s.sopir, c, KURSI[c.tampil ?? c.jenis]); }
+      const dekatnyaMobil = d < (J.batas ?? RINCI) * rinci.jarak && (!J.jauh || J.dekat.n < J.dekat.maks); if (dt) { c.rem = c.v < .3 || c.v < (c.vLalu ?? 0) - dt * .8 ? .3 : Math.max(0, (c.rem ?? 0) - dt); c.vLalu = c.v; hidupkan(c, dt); } pasang(dekatnyaMobil || !J.jauh ? J.dekat : J.jauh, c, -.12, 1, c.rupa.warna, c.rem > 0 ? REM : 1.4, c.id * 7 % PELAT); if (J.isi && (J.batasIsi ? d < J.batasIsi : dekatnyaMobil)) pasang(J.isi, c, -.12); if (c.jenis === 'motor') menunggang(c, d); else if (KURSI[c.jenis] && !c.bentuk && !c.kosong && (d < 32 || c.jenis === 'becak')) { const s = JENIS[c.jenis === 'becak' ? 'becak' : 'keluarga']; pengemudi(d < HALUS * rinci.jarak ? muatan(s.sopirHalus, s.sopir) : s.sopir, c, KURSI[c.tampil ?? c.jenis]); }
     }
     for (const [i, p] of pemburu.entries()) { const d = lihat(p, 130); if (!d) continue; const q = { x: p.x, z: p.z, h: p.h, urut: i, rupa: { model: 'motor-matic' } }; for (const c of kendaraan) keluarkan(q, .5, c); pasang(MOTOR['motor-matic'][d < 11 ? 'dekat' : 'jauh'], q, -.12, 1, CAT_MOTOR[0]); menunggang(q, d); }
     for (const m of parkir) { if (m.hilang || hasil.kamera && Math.hypot(m.x - hasil.kamera.x, m.z - hasil.kamera.z) < 2.6) continue; const d = lihat(m, 90); if (!d || !tampak(m, 2)) continue; if (m.i >= 100) { const r = rupaMobil[m.i - 100], J = JENIS[r.model.slice(6)]; pasang(d < 14 ? J.dekat : J.jauh, m, tinggi(m.x, m.z), 1, r.warna, 0, m.i * 5 % PELAT); continue; } const r = rupaParkir[m.i % rupaParkir.length], J = MOTOR[r.model] ?? MOTOR['motor-matic']; pasang(d < 11 ? J.parkir : J.jauh, m, 0, 1, r.warna, 0, m.i * 5 % PELAT); }

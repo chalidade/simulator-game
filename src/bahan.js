@@ -150,6 +150,7 @@ const TINGGI = {
     #if PERMUKAAN > 2
       t += textureLod(retakan, p * 2.3, l + 1.2).b * .0022;
     #endif
+    if (vP.y < -.16) t = textureLod(retakan, p * 1.15, l).b * .02;      // kerikil di dasar lubang
     return t; }`,
   lantai: `float tinggiDi(vec2 p, float l) { vec2 w = p + (vec2(textureLod(bintik, p * .29, l - 1.8).r) - .5) * .4; return -.005 * smoothstep(.06, .0, textureLod(retakan, w * .21 + .6, l - 2.2).g) * smoothstep(.5, .66, textureLod(bintik, p.yx * .057 + .4, 0.).r); }`,
   tembok: `float tinggiDi(vec2 p, float l) { return textureLod(bintik, p * .9, l).r * .014 + textureLod(bintik, p.yx * 5.3, l + 2.4).r * .0025; }`,
@@ -172,8 +173,11 @@ const RAYA = `float rz = vP.z - 8.1, diRaya = step(abs(rz), 4.91) * step(.5, vQ.
   float celah = abs(rz + (texture2D(bintik, vec2(vP.x * .11, .3)).r - .5) * .5 + .32); diffuseColor.rgb *= 1. - .4 * smoothstep(.022, .0, celah) * smoothstep(.45, .6, alur);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19, .175, .15), smoothstep(4.25, 4.95, abs(rz) + (halus - .5) * .9) * .5);
 }`;
+/** Di dalam lubang lapisan atasnya sudah hilang: kerikil dan tanah. Letaknya diketahui dari tingginya, karena permukaan jalan selalu di -.12. */
+const ISI_LUBANG = `{ float isi = smoothstep(-.158, -.172, vP.y), patah = smoothstep(-.136, -.142, vP.y) * (1. - isi); if (isi + patah > 0.) { float b = texture2D(retakan, vP.xz * 1.15).b, b2 = texture2D(retakan, vP.zx * 2.9).b, d = texture2D(bintik, vP.xz * .9).r;
+  diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .45 * patah), mix(vec3(.21, .2, .185), vec3(.15, .115, .085), smoothstep(.45, .7, d)) * (.25 + 1.25 * b * (.5 + b2)) * vColor.rgb * 3.4, isi); } }`;
 /** Marka Jalan Raya digambar langsung di aspalnya, jadi ikut aus, ikut basah, dan tidak menambah gambar. */
-const MARKA = `{ float mz = vP.z - 8.1; vec2 lebar = max(vec2(fwidth(vP.x), fwidth(vP.z)), vec2(1e-4)); if (abs(mz) < 4.91 && vQ.y > .5 && vP.y < -.05) {
+const MARKA = `{ float mz = vP.z - 8.1; vec2 lebar = max(vec2(fwidth(vP.x), fwidth(vP.z)), vec2(1e-4)); if (abs(mz) < 4.91 && vQ.y > .5 && vP.y < -.05 && vP.y > -.13) {
   float simpang = min(abs(abs(vP.x) - 60.), abs(abs(vP.x) - 140.)), k = mod(vP.x, 6.), putus = clamp((1.5 - abs(k - 3.)) / lebar.x + .5, 0., 1.), tengah = clamp((.065 - abs(mz)) / lebar.y + .5, 0., 1.) * min(1., .13 / lebar.y) * max(putus, step(simpang, 17.)), pinggir = clamp((.055 - abs(abs(mz) - 4.42)) / lebar.y + .5, 0., 1.) * min(1., .11 / lebar.y);
   float aus = smoothstep(.2, .52, texture2D(bintik, vP.xz * vec2(.57, 1.7)).r * .55 + texture2D(bintik, vP.zx * .073).r * .45);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6, .59, .55), max(tengah, pinggir) * step(6.4, simpang) * (.25 + .67 * aus)); } }`;
@@ -192,7 +196,7 @@ const LUMUT = `if (vP.x < 250. && !(vP.x < -1.78 && vP.x > -5. && vP.z < -23. &&
 export const jalan = { basah: { value: .12 }, hujan: { value: 0 }, waktu: { value: 0 } };
 // genangan mengumpul di cekungan yang tetap tempatnya; aspal lembap di sekelilingnya
 const BASAH = `if (vQ.y > .5 && vP.y < .6) { float c = texture2D(bintik, vP.xz * .061 + .37).r * .7 + texture2D(bintik, vP.zx * .27).r * .3, a = mix(.86, .5, basah);
-  c += (texture2D(bintik, vP.xz * .83).r - .5) * .06; if (abs(vP.z - 8.1) < 4.91) c -= .16 * (1. - smoothstep(.12, .3, basah)); genang = smoothstep(a - .01, a + .06, c); lembap = max(genang, clamp(basah * 1.3 - .25, 0., 1.) * mix(.55, 1., smoothstep(a - .3, a, c))); lembap = max(lembap, smoothstep(a - .07, a, c) * .8);
+  c += (texture2D(bintik, vP.xz * .83).r - .5) * .06; if (abs(vP.z - 8.1) < 4.91) c -= .16 * (1. - smoothstep(.12, .3, basah)); /* lubang */ genang = smoothstep(a - .01, a + .06, c); lembap = max(genang, clamp(basah * 1.3 - .25, 0., 1.) * mix(.55, 1., smoothstep(a - .3, a, c))); lembap = max(lembap, smoothstep(a - .07, a, c) * .8);
   diffuseColor.rgb *= mix(1., .5, lembap); }`;
 const DINDING = `if (vQ.y < .5) {
   float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h * .06 + vP.x * .013, vP.y * .07)).r, s = texture2D(bintik, vec2(h * .34 + vP.y * .02, vP.y * .035 + .3)).r, k = texture2D(bintik, vec2(h * .42, vP.y * .42 + h * .05)).r;
@@ -207,7 +211,7 @@ const KAYU = `{ float h = vQ.x > .5 ? vP.z : vP.x, m = texture2D(bintik, vec2(h 
   diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, mix(.5, 1., m)) * mix(.62, 1.12, k) * mix(1., .55, smoothstep(.7, .0, vP.y + (k - .5) * .6)); }`;
 const SENG = `{ float m = texture2D(bintik, vP.xz * .23 + vP.y * .1).r, k = texture2D(bintik, vec2(vP.z * .9 + vP.x * .1, vP.x * .5)).r;
   diffuseColor.rgb *= mix(.7, 1.1, k); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.85, .45, .24), smoothstep(.45, .75, m * .7 + k * .35) * .85); }`;
-const CUACA = { gangKayu: KAYU, gangSeng: SENG, ground: TANAH + LANTAI_GANG + LANTAI_RETAK, paving: TANAH + LANTAI_RETAK, aspal: TANAH + RAYA + ASPAL_RETAK, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
+const CUACA = { gangKayu: KAYU, gangSeng: SENG, ground: TANAH + LANTAI_GANG + LANTAI_RETAK, paving: TANAH + LANTAI_RETAK, aspal: TANAH + RAYA + ASPAL_RETAK + ISI_LUBANG, rumput: TANAH, brick: DINDING.replace('KELUPAS', ''), zinc: `diffuseColor.rgb *= mix(.75, 1.1, texture2D(bintik, vP.xz * .11).r);`, genteng: `diffuseColor.rgb *= mix(.68, 1.14, texture2D(bintik, vP.xz * .13 + vP.y * .05).r);`,
   plaster: DINDING.replace('KELUPAS', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .275, .24), smoothstep(.7, .73, k * (.62 + .7 * m)) * smoothstep(1.9, .5, vP.y + m) * .75);' + BATA) };
 CUACA.gangCat = CUACA.plaster; CUACA.jauh = CUACA.brick;
 // trotoar dan tanah kota: bercak tumpahan dan lumut tipis di beberapa tempat
@@ -239,11 +243,11 @@ function cuaca(m, key, dunia = false) {
       #endif
       vP = (kota * vec4(transformed, 1.)).xyz; vQ = abs(normalize(mat3(kota) * objectNormal)); }`);
     const rupa = key === 'aspal' ? 'aspal' : tanah ? 'lantai' : CUACA[key].includes(TEMBOK_RETAK) ? 'tembok' : null, timbul = rupa ? TIMBUL.replace('TEMPAT', rupa === 'tembok' ? '!datar' : 'datar') : '';
-    s.fragmentShader = `uniform sampler2D bintik;uniform sampler2D retakan;${v}${rupa ? `\n#if PERMUKAAN > 1\n${TINGGI[rupa]}\n#endif\n` : ''}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${key === 'aspal' ? `\n${MARKA}` : ''}${tanah ? `\nfloat genang = 0., lembap = 0.;\n${BASAH}` : ''}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${timbul}`);
+    s.fragmentShader = `uniform sampler2D bintik;uniform sampler2D retakan;${v}${rupa ? `\n#if PERMUKAAN > 1\n${TINGGI[rupa]}\n#endif\n` : ''}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef CUACA\n${CUACA[key]}\n#endif${key === 'aspal' ? `\n${MARKA}` : ''}${tanah ? `\nfloat genang = 0., lembap = 0.;\n${key === 'aspal' ? BASAH.replace('/* lubang */', 'c += smoothstep(-.17, -.215, vP.y) * (.06 + 1.1 * basah);') : BASAH}` : ''}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${timbul}`);
     if (tanah) s.fragmentShader = 'uniform float basah;uniform float hujan;uniform float waktu;uniform float titip;' + s.fragmentShader
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(.36, .07, genang), lembap);')
       .replace(timbul, () => `${timbul}
-        { vec2 r = (texture2D(bintik, vP.xz * 1.3 + waktu * vec2(.31, .17)).rg + texture2D(bintik, vP.zx * 1.9 - waktu * vec2(.23, .37)).rg - 1.) * hujan * .22; normal = normalize(mix(normal, normalize(nonPerturbedNormal + (viewMatrix * vec4(r.x, 0., r.y, 0.)).xyz), genang)); }`)
+        { vec2 r = (texture2D(bintik, vP.xz * 1.3 + waktu * vec2(.31, .17)).rg + texture2D(bintik, vP.zx * 1.9 - waktu * vec2(.23, .37)).rg - 1.) * hujan * .22; normal = normalize(mix(normal, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz + (viewMatrix * vec4(r.x, 0., r.y, 0.)).xyz), genang)); }`)
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = 1. - titip * max(genang, lembap * .4);');
   };
   m.customProgramCacheKey = () => `cuaca-${key}${dunia ? '-dunia' : ''}`;

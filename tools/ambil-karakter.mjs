@@ -24,6 +24,14 @@ try {
   for (const f of readdirSync(join(akar, 'perabot'))) ambil(join(dir, f.endsWith('.glb') ? 'assets' : '.', f), join(akar, 'perabot', f), f, 3e6);
   for (const f of readdirSync(join(akar, 'pemeran'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/film' : '.', f), join(akar, 'pemeran', f), f, 4e6);
   for (const f of readdirSync(join(akar, 'angker'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(akar, 'angker', f), f, 3e6);
+  // salinan halus untuk Ultra: dibuat ulang dari karakter utuhnya kalau berubah
+  const catatanHalus = join(akar, 'karakter-halus/asal.json'), halus = JSON.parse(readFileSync(catatanHalus)), basi = Object.keys(halus).filter((n) => execFileSync('git', ['-C', dir, 'hash-object', `assets/${n}.glb`]).toString().trim() !== halus[n]);
+  if (basi.length) try {
+    const pip = ['-m', 'pip', 'install', '--quiet', 'numpy', 'pillow', 'meshoptimizer']; try { execFileSync('python3', ['-c', 'import numpy, PIL, meshoptimizer']); } catch { try { execFileSync('python3', [...pip, '--break-system-packages'], { stdio: 'pipe' }); } catch { execFileSync('python3', pip, { stdio: 'pipe' }); } }
+    execFileSync('python3', ['tools/ringan.py', 'assets', join(dir, 'halus'), ...basi, '--fine'], { cwd: dir, stdio: 'pipe' });
+    for (const n of basi) if (ambil(join(dir, 'halus', `${n}.glb`), join(akar, 'karakter-halus', `${n}.glb`), `halus/${n}`, 4e6) || sama(join(dir, 'halus', `${n}.glb`), join(akar, 'karakter-halus', `${n}.glb`))) halus[n] = execFileSync('git', ['-C', dir, 'hash-object', `assets/${n}.glb`]).toString().trim();
+    writeFileSync(catatanHalus, `${JSON.stringify(halus, null, 1)}\n`);
+  } catch (e) { ditolak.push(`salinan halus: ${e.message.split('\n')[0]}`); }
   // kendaraan: salinan ringannya dibuat di sini, dan hanya kalau berkas aslinya berubah
   const catatan = join(akar, 'vendor/kendaraan-asal.json'), asal = JSON.parse(readFileSync(catatan));
   for (const nama of Object.keys(asal)) {

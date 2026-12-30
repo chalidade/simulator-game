@@ -30,6 +30,8 @@ export const RUPA_LAIN = { ojolLain: 'pengemudi-ojol', polisi: 'polisi-lalu-lint
 export const ORANG_LEWAT = [
   { nama: 'ibu-belanja', perempuan: true }, { nama: 'bapak-kuli' }, { nama: 'pemulung' }, { nama: 'anak-sma', jam: [[6, 8], [11.5, 17.5]], aman: true },
 ];
+/** Orang lewat yang punya salinan halus di folder karakter-halus/, dari tools/ringan.py --fine di character-3d. Hanya diunduh di tingkat Ultra. */
+export const HALUS = ['karyawati', 'ibu-mukena', 'bapak-koko', 'karyawan', 'mbak-hijab', 'mbak-rambut-panjang', 'pria-batik', 'ibu-belanja', 'bapak-kuli', 'pemulung', 'anak-sma', 'pemuda-pns'];
 const KASAR = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/;
 /** Hewan di kota, lihat hewan.js. */
 export const HEWAN = ['ayam-jago', 'ayam-betina', 'anak-ayam-kuning', 'anak-ayam-belang', 'anjing-kampung', 'anak-anjing', 'kambing-kacang', 'anak-kambing', 'bebek-jawa', 'bebek-putih', 'anak-bebek', 'burung-gereja', 'burung-perkutut'];
@@ -39,7 +41,7 @@ const PUNYA_TULANG_SENDIRI = ['kucing-oren', 'pocong', 'suster-ngesot-klasik', '
 
 /**
  * @param {Character} pemain yang gerakannya dipinjam oleh karakter manusia
- * @param folder 'karakter' untuk salinan ringan, 'pemeran' untuk yang dilihat dari dekat di video
+ * @param folder 'karakter' untuk salinan ringan, 'karakter-halus' untuk Ultra, 'pemeran' untuk yang dilihat dari dekat di video
  */
 export async function muatKarakter(nama, pemain, folder = 'karakter') {
   const gltf = await ambilGlb(`${folder}/${nama}.glb`);
