@@ -90,18 +90,18 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat =
   bicara.aktif = true; box.hidden = false;
   const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); typeof nama === 'function' ? await nama() : await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
   while (node) {
-    await putar(node.adegan); tempat?.(node.tempat ?? null); const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris, ...opsi.map((x) => ['kamu', x.t])]);
+    await putar(node.adegan); tempat?.(node.tempat ?? null); const opsi = (node.pilihan ?? []).filter(Boolean); siapkan([...node.baris.map(([s, t, suara = s]) => [suara, t]), ...opsi.map((x) => ['kamu', x.t])]);
     const sela = node.sesudahBaris ?? node.baris.length;      // adegan sesudah diputar setelah baris sebanyak ini
     for (let i = 0; i < node.baris.length; i++) {
       if (i === sela) await putar(node.sesudah);
-      const [siapa, teks] = node.baris[i], akhir = i === node.baris.length - 1;
+      const [siapa, teks, suara = siapa] = node.baris[i], akhir = i === node.baris.length - 1;
       const o = ORANG[siapa];
       $('#siapa').textContent = o.nama; $('#siapa').style.color = o.warna;
       kata.className = siapa === 'layar' ? 'layar-teks' : '';
       kata.replaceChildren(...teks.split(/(\([^)]*\))/).filter(Boolean).map((t) => (t[0] === '(' && siapa !== 'layar' ? el('i', '', t) : document.createTextNode(t))));
       kartu.hidden = !(akhir && node.kartu);
       if (akhir && node.kartu) { const k = node.kartu, a = el('a', '', k.sumber); a.href = k.url; a.target = '_blank'; a.rel = 'noopener'; const p = el('p', '', `${k.isi} Sumber: `); p.append(a); kartu.replaceChildren(el('b', '', k.judul), p); }
-      const lama = ucapkan(siapa, teks); ucap(siapa, lama || Math.min(4, .5 + teks.length * .045), teks); if (!lama) play.kata();
+      const lama = ucapkan(suara, teks); ucap(siapa, lama || Math.min(4, .5 + teks.length * .045), teks); if (!lama) play.kata();
       const pilihDiSini = akhir && opsi.length > 0;
       pilih.replaceChildren(); lanjut.hidden = pilihDiSini;
       if (!pilihDiSini) { lanjut.focus({ preventScroll: true }); await new Promise((r) => { langkah = { lanjut: r }; }); }

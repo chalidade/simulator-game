@@ -141,7 +141,7 @@ const surat = (g, dari, teks) => g.s.kantor.surat.push({ dari, hari: g.s.hari + 
 
 // ---- juragan motor ----
 const DRIVER = ['Raka', 'Agus', 'Tono'];
-const KATA_SETORAN = ['Serius cuma segitu, Bang? Di tempat lain dua kali lipat. Motornya saya rawat, Bang.', 'Segitu wajar, Bang. Saya usahakan setor tiap malam.', 'Berat, Bang. Tapi saya butuh kerja. Saya coba dulu.'];
+export const KATA_SETORAN = ['Serius cuma segitu, Bang? Di tempat lain dua kali lipat. Motornya saya rawat, Bang.', 'Segitu wajar, Bang. Saya usahakan setor tiap malam.', 'Berat, Bang. Tapi saya butuh kerja. Saya coba dulu.'];
 export const driverAda = (s) => s.karier.armada?.driver.filter((d) => !d.keluar) ?? [];
 function mulaiArmada(g, i) { g.s.karier.armada = { sejak: g.s.hari, setoran: i, sisa: KARIER.armada.harga, driver: DRIVER.map((nama) => ({ nama, gagal: 0 })), tanya: 0, berikut: g.s.hari + KARIER.armada.jeda, potong: null, hasil: 0 }; aturSetoran(g, i); }
 function aturSetoran(g, i) { const a = g.s.karier.armada; a.setoran = i; if (i === 2 && !a.pernahBerat) { a.pernahBerat = true; g.namaBaik(-1); } if (!i && !a.pernahRingan) { a.pernahRingan = true; g.namaBaik(1); } }
@@ -163,7 +163,7 @@ export function armadaMalam(g) {
   else if (gagal.length) surat(g, 'yanto', `Tadi malam ${gagal.join(' dan ')} tidak setor. ${a.setoran === 2 ? 'Sudah narik dari subuh, tapi uangnya tidak cukup.' : 'Pesanannya sepi.'}`);
 }
 export const SETORAN = 'Setoran driver';
-const MINTA = [
+export const MINTA = [
   { siapa: 0, kata: 'Bapak saya masuk puskesmas, Bang. Uang hari ini sudah saya kirim ke rumah. Setoran malam ini bagaimana?' },
   { siapa: 1, kata: 'Rantai motor Agus putus tadi pagi, Bang. Dia baru bisa narik sore ini. Dia takut bilang sendiri.' },
   { siapa: -1, kata: 'Dari pagi sepi sekali, Bang. Kami semua baru dapat dua pesanan. Uangnya belum cukup buat setoran.' },
@@ -179,7 +179,7 @@ function mintaKeringanan(g) {
 /** Pilihan di percakapan Mas Yanto untuk yang sudah jadi juragan. */
 export function urusArmada(g) {
   const s = g.s, a = s.karier.armada, A = KARIER.armada, n = driverAda(s); if (!n.length) return false;
-  return { t: 'Urus motor yang kamu sewakan', aksi: () => ({ baris: [['yanto', `Drivermu ${n.length} orang: ${n.map((d) => d.nama).join(', ')}. Setorannya ${rp(A.setoran[a.setoran])} per motor. ${a.setoran === 2 ? 'Mereka pulang lewat tengah malam terus.' : a.setoran ? 'Mereka masih sanggup.' : 'Mereka betah kerja sama kamu.'}`], layar(a.sisa ? `Cicilan tiga motornya masih ${rp(a.sisa)}. Bagianmu sampai sekarang ${rp(a.hasil)}.` : `Motornya sudah lunas. Bagianmu sampai sekarang ${rp(a.hasil)}.`)], pilihan: [
+  return { t: 'Urus motor yang kamu sewakan', aksi: () => ({ baris: [layar(`Drivermu ${n.length} orang: ${n.map((d) => d.nama).join(', ')}. Setorannya ${rp(A.setoran[a.setoran])} per motor tiap malam.`), ['yanto', a.setoran === 2 ? 'Mereka pulang lewat tengah malam terus.' : a.setoran ? 'Mereka masih sanggup.' : 'Mereka betah kerja sama kamu.'], layar(a.sisa ? `Cicilan tiga motornya masih ${rp(a.sisa)}. Bagianmu sampai sekarang ${rp(a.hasil)}.` : `Motornya sudah lunas. Bagianmu sampai sekarang ${rp(a.hasil)}.`)], pilihan: [
     ...A.setoran.map((v, i) => i !== a.setoran && { t: `Ubah setoran jadi ${rp(v)}`, aksi: () => { aturSetoran(g, i); return { baris: [['yanto', i === 2 ? 'Segitu berat, lho. Jangan kaget kalau ada yang berhenti.' : i ? 'Oke, nanti saya kasih tahu mereka.' : 'Wah, mereka pasti senang. Nanti saya kasih tahu.']] }; } }), { t: 'Biarkan begitu' }] }) };
 }
 

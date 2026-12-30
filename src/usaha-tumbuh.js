@@ -111,7 +111,7 @@ function targetOjek(g) { const t = targetKarier(g); if (!t || t.dari < 2) return
 export const targetTerdekat = (g) => { const u = targetUsaha(g); const h0 = targetGelap(g), h = h0?.awas ? h0 : targetBeban(g) ?? h0; return h?.awas ? h : u?.awas ? u : h ?? u ?? targetOjek(g); };
 
 // ---- gangguan: tiap kejadian sekali saja, dan yang berikutnya mengingat jawaban sebelumnya ----
-const senyum = (u) => ({ kopi: 'Kopi Senyum', es: 'Es Senyum', gorengan: 'Gorengan Senyum' })[u.jenis];
+export const senyum = (u) => ({ kopi: 'Kopi Senyum', es: 'Es Senyum', gorengan: 'Gorengan Senyum' })[u.jenis];
 export const namaSaingan = (u) => (u.jenis && u.ganggu?.saing ? senyum(u) : null);
 const jawab = (g, id, n) => { g.s.usaha.ganggu[id] = [n, g.s.hari]; berubah(g); };
 export const GANGGU = [
