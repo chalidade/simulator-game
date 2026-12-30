@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { pose, raih } from './people.js';
 import { RUANG, depanPintu, ruangDi, titikRuang } from './rumah-data.js';
-import { DENAH, LOOT, MUAT, SECARIK, akibatMaling, isiUang, langkahKe, tertangkapDiRumah } from './maling-data.js';
+import { DENAH, LOOT, MUAT, SECARIK, akibatMaling, isiUang, langkahKe, suaraPemilik, tertangkapDiRumah } from './maling-data.js';
 import { rp } from './data.js';
 import { KLIK } from './gembok.js';
 import { alatKunci } from './gelap.js';
@@ -74,11 +74,11 @@ export function buatMaling({ scene, hero, rumah, tangkas: T, gelap, dalam, kabar
   }
   function bangunkan(m) {
     const [x, z] = m.keadaan === 'tidur' ? titikRuang(m.id, DENAH[m.id].bangun) : depanPintu(m.id); m.keadaan = 'cari'; m.t = 0; if (!m.orang) return; m.orang.state = 'free'; m.orang.object.rotation.set(0, 0, 0); m.orang.position.set(x, 0, z); m.orang.heading = m.malam ? 0 : Math.PI; m.orang.object.visible = true; for (let i = 0; i < 12; i++) m.orang.update(.05);
-    play.pukul(); celetuk('pintu', m.malam ? 'Siapa itu? Siapa di sana?!' : 'Lho, kok pintunya tidak dikunci?'); kabar(m.malam ? 'Dia bangun! Keluar lewat pintu depan.' : 'Pemiliknya pulang! Hindari dia, lalu keluar lewat pintu depan.', 'buruk');
+    play.pukul(); celetuk('pintu', m.malam ? 'Siapa itu? Siapa di sana?!' : 'Lho, kok pintunya tidak dikunci?', suaraPemilik(m.i)); kabar(m.malam ? 'Dia bangun! Keluar lewat pintu depan.' : 'Pemiliknya pulang! Hindari dia, lalu keluar lewat pintu depan.', 'buruk');
   }
   function gerakOrang(m, dt) {
     const o = m.orang, A = lokal(), R = RUANG[m.id].di, B = [o.position.x - R[0], o.position.z - R[1]], D = DENAH[m.id], jauh = hypot(A[0] - B[0], A[1] - B[1]); m.t += dt;
-    if (m.keadaan === 'cari' && m.t > .9 && D.kamar(...A) === D.kamar(...B)) { m.keadaan = 'kejar'; m.dilihat = true; celetuk('pintu', 'Maling! Maling!'); play.peluit(); }
+    if (m.keadaan === 'cari' && m.t > .9 && D.kamar(...A) === D.kamar(...B)) { m.keadaan = 'kejar'; m.dilihat = true; celetuk('pintu', 'Maling! Maling!', suaraPemilik(m.i)); play.peluit(); }
     const tujuan = m.t < .9 ? null : m.keadaan === 'kejar' || m.malam ? A : (m.t % 14 < 7 ? D.bangun : [RUANG[m.id].koper[0], RUANG[m.id].koper[1]]);
     if (!tujuan) o.move(0, 0); else { const [x, z] = langkahKe(m.id, B, tujuan), dx = x - B[0], dz = z - B[1], l = hypot(dx, dz) || 1, v = m.keadaan === 'kejar' ? 1 : .6; if (l < .3) o.move(0, 0); else { m.macet = hypot(B[0] - (m.dulu?.[0] ?? 9e3), B[1] - (m.dulu?.[1] ?? 9e3)) < .25 * dt ? (m.macet ?? 0) + dt : max(0, (m.macet ?? 0) - dt * .5); const k = m.macet > .3 ? (Math.floor(m.t / 2) % 2 ? 1.2 : -1.2) : 0, c = cos(k), s = sin(k); o.move((dx * c - dz * s) / l * v, (dz * c + dx * s) / l * v, false); } }
     m.dulu = B; tembok(o.position); return jauh < .85 && m.keadaan === 'kejar';
@@ -102,7 +102,7 @@ export function buatMaling({ scene, hero, rumah, tangkas: T, gelap, dalam, kabar
     update(dt, waktu) {
       if (mau && waktu && !sibuk) return void mulai(); if (!M) return; const m = M; if (!ruangDi(hero.position.x, hero.position.z) && !sibuk) return void bongkar();      // dipindahkan urusan lain
       if (m.orang) m.orang.update(dt); if (m.keadaan === 'tidur' && m.orang) pose(m.orang, 'baringSempit'); if (!waktu && !(sibuk && T.di)) { if (m.orang && m.keadaan !== 'tidur') m.orang.move(0, 0); return; }
-      if (m.keadaan === 'tidur') { if (!sibuk && m.awas < 1) m.awas = max(0, min(1, m.awas + suaraLangkah(hero.speed) * dt)); if (m.awas > .6 && !m.ingat) { m.ingat = 1; celetuk('pintu', 'Mmh... kucing, ya?'); } if (m.awas < .3) m.ingat = 0; if (m.awas >= 1) bangunkan(m); }
+      if (m.keadaan === 'tidur') { if (!sibuk && m.awas < 1) m.awas = max(0, min(1, m.awas + suaraLangkah(hero.speed) * dt)); if (m.awas > .6 && !m.ingat) { m.ingat = 1; celetuk('pintu', 'Mmh... kucing, ya?', suaraPemilik(m.i)); } if (m.awas < .3) m.ingat = 0; if (m.awas >= 1) bangunkan(m); }
       else if (m.keadaan === 'pergi') { m.sisa -= dt * (hero.speed > 2.2 ? 1.6 : 1) + m.awas * 40; m.awas = 0; if (m.sisa < 22 && !m.ingat) { m.ingat = 1; play.ketuk?.(); kabar('Ada suara motor berhenti di depan rumah', 'buruk'); } if (m.sisa <= 0) { if (sibuk) T.berhenti(); bangunkan(m); } }
       else if (m.orang && !sibuk && gerakOrang(m, dt)) tertangkap(m);
     },
