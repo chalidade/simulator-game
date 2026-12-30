@@ -400,6 +400,14 @@ export function sikuTurun(person) {
 }
 
 const GA = new THREE.Matrix4(), GB = new THREE.Matrix4(), U0 = new THREE.Vector3(), N0 = new THREE.Vector3(), W0 = new THREE.Vector3();
+/** Bagian putaran telapak yang diambil lengan bawah. Kalau semuanya di pergelangan, kulitnya terpilin dan tangannya tampak patah. */
+const PILIN = .6, putaran = (q, v) => { const t = 2 * Math.atan2(q.x * v.x + q.y * v.y + q.z * v.z, q.w); return t > Math.PI ? t - 2 * Math.PI : t < -Math.PI ? t + 2 * Math.PI : t; };
+function pilinLengan(person, sisi) {
+  const lengan = person.bones[`${sisi}ForeArm`], tangan = person.bones[`${sisi}Hand`], lama = (person.pilin ??= {})[sisi], sumbu = tangan.position.clone().normalize();
+  if (lama && lengan.quaternion.equals(lama.hasil)) { tangan.quaternion.premultiply(lama.putar); lengan.quaternion.copy(lama.asal); }      // tidak ada yang menggerakkan lengannya sejak gambar tadi
+  const asal = lengan.quaternion.clone(), putar = new THREE.Quaternion().setFromAxisAngle(sumbu, putaran(tangan.quaternion, sumbu) * PILIN);
+  lengan.quaternion.multiply(putar); tangan.quaternion.premultiply(putar.clone().invert()); person.pilin[sisi] = { asal, putar, hasil: lengan.quaternion.clone() }; lengan.updateMatrixWorld(true);
+}
 /**
  * Putar telapak tangan dan tekuk jarinya, sesudah lengannya ditempatkan oleh `pose`.
  * jari: arah jari; telapak: arah muka telapak, dua-duanya di ruang orangnya; lentur: tekukan tiap ruas dalam radian, ibu jari paling akhir.
@@ -408,7 +416,7 @@ export function genggam(person, sisi, jari, telapak, lentur, rapat = 0) {
   const B = person.bones, t = `${sisi}Hand`, b = B[t], s = sisi === 'Right' ? 1 : -1;
   U0.copy(B[`${t}Middle1`].position).normalize(); W0.copy(B[`${t}Index1`].position).sub(B[`${t}Pinky1`].position); N0.crossVectors(W0, U0).multiplyScalar(s).normalize(); GA.makeBasis(U0, N0, W0.crossVectors(U0, N0)); const sumbu = W0.clone();
   U0.set(...jari).normalize(); N0.set(...telapak); N0.addScaledVector(U0, -N0.dot(U0)).normalize(); GB.makeBasis(U0, N0, W0.crossVectors(U0, N0)); Q.setFromRotationMatrix(GB.multiply(GA.transpose()));
-  P.identity(); for (let o = b.parent; o && o !== person.object; o = o.parent) P.premultiply(o.quaternion); b.quaternion.copy(P.invert().multiply(Q));
+  P.identity(); for (let o = b.parent; o && o !== person.object; o = o.parent) P.premultiply(o.quaternion); b.quaternion.copy(P.invert().multiply(Q)); pilinLengan(person, sisi);
   for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) { lentur.slice(0, 3).forEach((a, i) => B[`${t}${n}${i + 1}`]?.quaternion.setFromAxisAngle(sumbu, a)); if (rapat) { const arah = B[`${t}${n}2`].position.clone().normalize(), lurus = B[`${t}Middle2`].position.clone().normalize(); B[`${t}${n}1`].quaternion.multiply(Q.setFromUnitVectors(arah, lurus.lerp(arah, 1 - rapat).normalize())); } }
   if (lentur[3] !== undefined) for (let i = 1; i < 3; i++) B[`${t}Thumb${i}`]?.quaternion.setFromAxisAngle(sumbu, lentur[3]);
   b.updateMatrixWorld(true);

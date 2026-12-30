@@ -38,6 +38,8 @@ export const DAFTAR = {
   'sekolah-sd': { masuk: true, dekat: .01, jauh: .16 },
   'kantor-lurah': { masuk: true, dekat: .012, jauh: .14 },
   'masjid-kampung': { masuk: true, dekat: .012, jauh: .12 },
+  'dealer-motor-bekas': { masuk: true, dekat: .012, jauh: .14 },
+  'toko-sepeda-ruko': { masuk: true, dekat: .009, jauh: .12 },
   'rental-mobil': { masuk: true, dekat: .008, jauh: .12 },
   'rumah-angker-belanda': { masuk: true, utuh: /^(Jaring|Pecahan|Rumput)/, dekat: .042, jauh: .25 },
   // jajanan, warung, dan jasa pinggir jalan
@@ -108,7 +110,8 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
   }
 }
 const daftar = (o) => Object.entries(o).map(([k, v]) => `  '${k}': ${JSON.stringify(v)},`).join('\n');
-if (!hanya) await writeFile(new URL('../src/gedung-blok.js', import.meta.url), `// Dibuat tools/ambil-bangunan.mjs dari aset character-3d. Muka bangunan ke +z.
+if (hanya) { const { BLOK_GEDUNG, LANTAI_GEDUNG, KURSI_GEDUNG } = await import('../src/gedung-blok.js'); for (const [baru, lama] of [[blok, BLOK_GEDUNG], [lantai, LANTAI_GEDUNG], [kursi, KURSI_GEDUNG]]) { const isi = { ...baru }; for (const k in baru) delete baru[k]; Object.assign(baru, lama, isi); } }      // satu bangunan: yang lain tetap
+await writeFile(new URL('../src/gedung-blok.js', import.meta.url), `// Dibuat tools/ambil-bangunan.mjs dari aset character-3d. Muka bangunan ke +z.
 /** Kotak tabrakan: [x0, x1, z0, z1, tinggi]. */
 export const BLOK_GEDUNG = {\n${daftar(blok)}\n};
 /** Teras dan undakan yang bisa dipijak: [x0, x1, z0, z1, tinggi]. */

@@ -8,7 +8,7 @@ const LAYANAN = [[8, 15]], OBAT = [[8, 14]], KELAS = [[7, 12.2]], SPBU = [[5, 24
 /** Jam buka tempat yang petugasnya bisa diajak bicara. */
 export const BUKA = { kelurahan: LAYANAN[0], puskesmas: OBAT[0], sekolah: KELAS[0] };
 /** Tempat bicara di depan petugasnya. */
-export const MEJA = { kelurahan: titikGedung('kantor-lurah', .2, -4.05), puskesmas: titikGedung('puskesmas', .2, -4.15), sekolah: titikGedung('sekolah-sd', 6.2, -.75), rental: titikGedung('rental-mobil', -1.75, -1.35) };
+export const MEJA = { kelurahan: titikGedung('kantor-lurah', .2, -4.05), puskesmas: titikGedung('puskesmas', .2, -4.15), sekolah: titikGedung('sekolah-sd', 6.2, -.75), rental: titikGedung('rental-mobil', -1.75, -1.35), sepeda: titikGedung('toko-sepeda-ruko', 1.75, 1.3), motor: titikGedung('dealer-motor-bekas', 1.3, -2.05) };
 
 /**
  * rupa: id warga, nama berkas di RUPA_GEDUNG, 'murid', atau kosong untuk siapa saja. kursi: nomor kursi aset; di: [ke kanan, ke depan, hadap].
@@ -24,6 +24,7 @@ const ISI = [
   { gedung: 'masjid-kampung', jam: SALAT, rupa: 'slamet', di: [[0, -6.9, U]], aman: true }, { gedung: 'masjid-kampung', jam: SALAT, rupa: 'pria', di: [[-1.1, -5.6, U], [-.35, -5.6, U], [.4, -5.6, U], [1.1, -5.6, U], [-.7, -4.2, U], [.1, -4.2, U]], sedikit: 4, aman: true },
   { gedung: 'masjid-kampung', jam: SALAT, rupa: 'wati', di: [[2.5, -1.1, U], [3.3, -1.1, U], [4.1, -1.1, U]], aman: true },
   { gedung: 'rental-mobil', jam: [[7, 20]], rupa: 'raka', kursi: [0] }, { gedung: 'rental-mobil', jam: [[9, 17]], kursi: [2, 4] },
+  { gedung: 'toko-sepeda-ruko', jam: [[8, 20]], rupa: 'slamet', di: [[3.05, 1.3, -T]] }, { gedung: 'dealer-motor-bekas', jam: [[8, 20]], rupa: 'sinta', kursi: [0] },
   { gedung: 'spbu', jam: SPBU, rupa: 'raka', di: [[-1.45, 2.9, 0], [1.45, -2.9, U]] },
 ];
 /** Berkas di karakter/ yang hanya dipakai di sini. */

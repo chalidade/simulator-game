@@ -135,12 +135,14 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     const p = papan.length; alih = 'deret'; rumah(o, tukar); alih = false; papan.length = p;
     for (const [i, b] of ganti.entries()) { const n = Math.abs(Math.round(b.x * 3 + b.z * 7) + i) % TOKO.length; deretBaru.push(b); catatPintu(tukar ? b.z : b.x, o.w, o.s, tukar, o.toko ? n : null); if (b.papan) papan.push([b.papan.x, b.papan.y, b.papan.z, b.papan.putar, b.papan.lebar, n, b.papan.tinggi]); }
   }
+  /** Pintu rumah yang baru diganti bangunan tetap dihitung, supaya nomor pintu di simpanan pemain (toko miliknya, rumah yang kemalingan) tidak bergeser. */
+  const tahanPintu = (o) => { for (let i = Math.max(1, pilihDeret(o, false).length); i > 0; i--) catatPintu(1e6, 1e6, 1, false, null); };
   const { rumah: deret, gang } = petak();
   const bangun = (r, f = rumahDeret) => f({ u0: r.x0, u1: r.x1, w: r.hadap > 0 ? r.z1 : r.z0, s: r.hadap, d: r.z1 - r.z0, tingkat: r.tingkat, toko: r.toko, jalan: r.jalan, kiri: r.kiri, kanan: r.kanan });
   const kapling = GEDUNG.map((g) => g.ganti).filter(Boolean), potLama = new Set();
   for (const r of deret) {
     if (!kapling.some(([a, b, c, d]) => r.x0 > a && r.x1 < b && r.z0 > c && r.z1 < d)) { bangun(r); continue; }
-    const p = papan.length, q = pot.length; sementara(() => bangun(r, rumah)); papan.length = p; for (const x of pot.slice(q)) potLama.add(x);
+    const p = papan.length, q = pot.length; sementara(() => bangun(r, rumah)); papan.length = p; if (GEDUNG.some((g) => g.baru && r.x0 > g.ganti[0] && r.x1 < g.ganti[1] && r.z0 > g.ganti[2] && r.z1 < g.ganti[3])) bangun(r, tahanPintu); for (const x of pot.slice(q)) potLama.add(x);
   }
   // tepi peta: deret yang menutup pandangan keluar
   for (let x = X0; x < X1;) { const w = Math.min(rnd(6, 9), X1 - x); rumahDeret({ u0: x, u1: x + w, w: 90, s: -1, d: 8, tingkat: rnd() < .6 ? 2 : 1, toko: rnd() < .4 }); x += w; }
