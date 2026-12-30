@@ -14,7 +14,7 @@ export const MODEL = {
   'motor-matic-ramping': { ...RODA2, klip: 'RideScooter', kursi: true }, ...Object.fromEntries(['bebek-standar', 'bebek-pedagang', 'bebek-harian', 'anti-banjir', 'ojek-paket'].map((n) => [`motor-${n}`, { ...RODA2, klip: 'RideTrail', kursi: true }])),
   // yang bisa dibeli, dimuat dari folder dijual/ (lihat milik.js). cepat: pengali laju tertinggi
   'motor-sport': { ...RODA2, klip: 'RideTrail', kursi: true, cepat: 1.2 },
-  ...Object.fromEntries([['jengki', 1], ['lipat', .92], ['gunung', 1.08], ['balap', 1.3]].map(([n, cepat]) => [`sepeda-${n}`, { ...RODA2, jenis: 'sepeda', klip: 'Pedal', kursi: true, titik: [.5, -.45], r: .28, panjang: 1.7, cepat }])),
+  ...Object.fromEntries([['jengki', 1], ['lipat', .92], ['gunung', 1.08], ['balap', 1.3]].map(([n, cepat]) => [`sepeda-${n}`, { ...RODA2, jenis: 'sepeda', klip: 'Pedal', kursi: true, titik: [.5, -.45], r: .28, panjang: 1.7, cepat, condong: n === 'gunung' ? .16 : 0 }])),      // condong: tambahan membungkuk supaya tangannya sampai ke setang
   ...Object.fromEntries([['listrik-mini', .85, .95, .74, 2.9], ['lcgc', 1, 1.05, .82, 3.6], ['kabin-ganda', 1, 1.6, .92, 4.7]].map(([n, cepat, t, r, panjang]) => [`mobil-${n}`, { jenis: 'mobil', klip: 'Drive', kursiSopir: true, tamu: ['SitIdle', 0], titik: [t, 0, -t], r, panjang, dekat: 2.4, samping: -1.5, cepat }])),
   'mobil-hatchback': { jenis: 'mobil', klip: 'Drive', tamu: ['SitIdle', 1], titik: [1.12, 0, -1.12], r: .84, panjang: 3.9, dekat: 2.3, samping: -1.45 },
   'mobil-keluarga': { jenis: 'mobil', klip: 'Drive', kursiSopir: true, tamu: ['SitIdle', 1], titik: [1.32, 0, -1.32], r: .88, panjang: 4.4, dekat: 2.4, samping: -1.5 },
@@ -39,10 +39,10 @@ export class Motor {
   /** rupa: [nama model, warna cat] */
   constructor(props, rupa) {
     this.object = new THREE.Group(); this.badan = new THREE.Group(); this.object.add(this.badan); this.object.visible = false; this.props = props; this.dipakai = false; this.rupa(rupa);
-    this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = this.lajuBelok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0; this.gas = 0; this.jalan = 0; this.rebah = 0; this.tenang();
+    this.x = 0; this.z = 0; this.h = 0; this.y = 0; this.v = 0; this.belok = this.lajuBelok = 0; this.miring = 0; this.sudut = 0; this.kayuh = 0; this.genjot = 0; this.gas = 0; this.jalan = 0; this.rebah = 0; this.tenang();
   }
   /** Suspensi dan badan pengendara kembali diam. */
-  tenang() { this.gerak = { angguk: [0, 0], ayun: [0, 0], miring: [0, 0] }; this.dorong = this.tunduk = this.oleng = 0; this.rem = 0; this.vRem = this.v; this.vLama = this.v; this.napak = this.dipakai && this.model?.jenis === 'motor' ? 1 : 0; }
+  tenang() { this.gerak = { angguk: [0, 0], ayun: [0, 0], miring: [0, 0] }; this.dorong = this.tunduk = this.oleng = 0; this.rem = 0; this.vRem = this.v; this.vLama = this.v; this.napak = this.dipakai && this.model?.roda2 ? 1 : 0; }
   rupa([nama, warna]) {
     this.ingin = [nama, warna]; if (!this.props.rakitan[nama]) nama = 'motor-matic';
     if (this.nama !== nama) {
@@ -86,7 +86,7 @@ export class Motor {
   sentak(kuat) { this.gerak.ayun[1] -= kuat * .9; this.gerak.angguk[1] += kuat * .5; }
   #pegas(nama, tuju, dt) { const p = this.gerak[nama], [w, z] = PEGAS[nama]; for (let sisa = Math.min(dt, .1); sisa > 0; sisa -= .008) { const h = Math.min(sisa, .008); p[1] += (w * w * (tuju - p[0]) - 2 * z * w * p[1]) * h; p[0] += p[1] * h; } return p[0]; }
   #pasang(dt) {
-    const roda2 = !!this.model.roda2, laju = Math.abs(this.v), setang = roda2 ? -this.belok * .5 / (1 + laju * .35) : this.sudut ?? 0, y0 = this.y;
+    const roda2 = !!this.model.roda2, sepeda = this.model.jenis === 'sepeda', laju = Math.abs(this.v), setang = roda2 ? -this.belok * .5 / (1 + laju * .35) : this.sudut ?? 0, y0 = this.y;
     // tinggi jalan dibaca di tiap roda, jadi roda depan masuk lubang dulu, lalu yang belakang
     const poros = (this.info.wheelbase || 1.2) / 2, sx = Math.sin(this.h), sz = Math.cos(this.h), lebar = roda2 ? 0 : (this.info.track ?? 1.3) / 2, roda = (e, k) => tinggi(this.x + sx * e + sz * k, this.z + sz * e - sx * k), [dk, da, bk, ba] = roda2 ? [roda(poros, 0), 0, roda(-poros, 0), 0] : [roda(poros, lebar), roda(poros, -lebar), roda(-poros, lebar), roda(-poros, -lebar)], depan = roda2 ? dk : (dk + da) / 2, buntut = roda2 ? bk : (bk + ba) / 2, ikut = 1 - Math.exp(-dt * 22);
     this.y += ((depan + buntut) / 2 - this.y) * Math.min(1, dt * 18); this.tunduk += (Math.atan2(buntut - depan, poros * 2) - this.tunduk) * ikut; this.oleng += ((roda2 ? 0 : Math.atan2(dk + bk - da - ba, lebar * 4)) - this.oleng) * ikut; this.jalan += laju * dt;
@@ -95,18 +95,19 @@ export class Motor {
     if (roda2 && dt) {
       // percepatan yang dihaluskan: mengerem membuat depan menunduk, menarik gas membuatnya mendongak
       this.dorong += ((this.v - this.vLama) / dt - this.dorong) * (1 - Math.exp(-dt * 12)); this.vLama = this.v; if (Math.abs(this.y - y0) / dt > .5) this.sentak(Math.min(.35, Math.abs(this.y - y0) * 1.6));
-      this.napak += ((laju < .9 && this.model.jenis === 'motor' ? 1 : 0) - this.napak) * (1 - Math.exp(-dt * (laju < .9 ? 6 : 9)));      // berhenti: kaki kiri turun menahan motor
+      this.napak += ((laju < (sepeda ? .35 : .9) ? 1 : 0) - this.napak) * (1 - Math.exp(-dt * (laju < .9 ? 6 : 9)));      // berhenti: kaki kiri turun menahan motor atau sepedanya
       const kasar = Math.min(1, laju / 8) * (Math.sin(this.jalan * 1.1 + 2) * .45 + Math.sin(this.jalan * 2.9) * .5 + Math.sin(this.jalan * 7.3 + 1) * .3), lenggang = Math.min(1, laju / 6) * (Math.sin(this.jalan * .31) * .013 + Math.sin(this.jalan * .13 + 1) * .011), goyah = laju > .3 && laju < 2.5 ? Math.sin(this.jalan * 3.1) * .02 : 0;
       this.#pegas('angguk', THREE.MathUtils.clamp(-this.dorong * .0075, -.05, .075) + kasar * .005, dt); this.#pegas('ayun', kasar * .014 - Math.min(.012, Math.abs(this.miring) * .03), dt);
       // semakin kencang dan semakin tajam beloknya, semakin rebah, seperti menahan gaya keluar
-      this.miring = this.#pegas('miring', this.dipakai ? this.belok * Math.min(1, laju / 6.5) * .56 + goyah + lenggang * (1 - Math.min(1, Math.abs(this.belok) * 2)) - this.napak * .055 : 0, dt);
+      this.miring = this.#pegas('miring', this.dipakai ? this.belok * Math.min(1, laju / 6.5) * .56 + goyah + lenggang * (1 - Math.min(1, Math.abs(this.belok) * 2)) - this.napak * (sepeda ? .11 : .055) : 0, dt);
     } else if (!roda2) this.miring += -this.miring * (1 - Math.exp(-dt * 9));
     this.object.position.set(this.x, this.y, this.z); this.object.rotation.set(0, this.h, 0);
     this.badan.rotation.set((roda2 ? this.gerak.angguk[0] : 0) + this.tunduk, 0, this.oleng + this.miring + this.rebah * REBAH); this.badan.position.y = (roda2 ? Math.max(-.045, Math.min(.055, this.gerak.ayun[0])) : 0) + this.rebah * .16;
     for (const s of this.setang) s.rotation.y = setang; if (this.setir) this.setir.rotation.z = -setang * 3;
     if (roda2) for (const [i, [r]] of this.roda.entries()) { r.asalY ??= r.position.y; r.position.y = r.asalY + THREE.MathUtils.clamp((i ? -1 : 1) * this.gerak.angguk[0] * poros - this.badan.position.y * (1 - this.rebah), -.05, .06); }      // peredam kejut: badannya turun naik, rodanya tetap di jalan
     for (const [r, jari] of this.roda) r.rotation.x = (r.rotation.x + this.v * dt / jari) % (Math.PI * 2);
-    if (this.pedal) { this.kayuh = (this.kayuh + this.v * dt / this.info.wheelRadius[1] / 2.35 / (Math.PI * 2) + 1) % 1; this.pedal.rotation.x = -4.169 + this.kayuh * Math.PI * 2; for (const o of this.injakan) o.rotation.x = -this.pedal.rotation.x; }
+    if (this.pedal) { this.genjot += ((this.model.jenis !== 'sepeda' || this.gas > .05 ? 1 : 0) - this.genjot) * (1 - Math.exp(-dt * 7)); this.kayuh = (this.kayuh + this.v * this.genjot * dt /      // sepeda meluncur: pedalnya diam
+       this.info.wheelRadius[1] / 2.35 / (Math.PI * 2) + 1) % 1; this.pedal.rotation.x = -4.169 + this.kayuh * Math.PI * 2; for (const o of this.injakan) o.rotation.x = -this.pedal.rotation.x; }
   }
   /** Letakkan orang yang sedang memutar klip naik kendaraan. Klipnya dibuat untuk tinggi 1, jadi kursinya disamakan dulu. tamu: duduk di kursi penumpang. */
   dudukkan(orang, tamu = false) {
@@ -129,7 +130,7 @@ export class Motor {
   /** Badan pengendara tidak menempel kaku: condong saat ngebut, terdorong saat mengerem, tegak lagi melawan miringnya motor. */
   #lenturkan(orang, tamu) {
     const g = orang.sway; if (!g) return; const laju = Math.min(1, Math.abs(this.v) / 9), a = THREE.MathUtils.clamp(this.dorong, -9, 6);
-    g.pitch = (tamu ? 0 : this.info.lean ?? 0) + laju * (tamu ? .05 : .13) - a * (tamu ? .017 : .014) - this.gerak.ayun[1] * .16 - this.tunduk * .5 + Math.sin(this.jalan * .8) * .008 * laju; g.roll = -this.miring * .38 + Math.sin(this.jalan * .31) * .018 * laju;
+    g.pitch = (tamu ? 0 : (this.info.lean ?? 0) + (this.model.condong ?? 0)) + laju * (tamu ? .05 : .13) - a * (tamu ? .017 : .014) - this.gerak.ayun[1] * .16 - this.tunduk * .5 + Math.sin(this.jalan * .8) * .008 * laju; g.roll = -this.miring * .38 + Math.sin(this.jalan * .31) * .018 * laju; if (this.pedal && !tamu) g.roll += Math.sin(this.pedal.rotation.x + .55) * .035 * this.genjot * Math.min(1, laju * 2);      // bahu condong ke kaki yang sedang menekan
     const kiri = !tamu && this.model.jenis === 'motor' && orang.holds?.[2]; if (!kiri) return; kiri.asal ??= kiri.at.clone(); TAPAK.set(.33, .1 - this.badan.position.y, .02).applyAxisAngle(DEPAN, -this.miring); kiri.at.copy(kiri.asal).lerp(TAPAK, this.napak); kiri.at.y += Math.sin(this.napak * Math.PI) * .05;
   }
 }
