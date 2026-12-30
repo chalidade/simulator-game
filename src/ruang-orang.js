@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { bahanFoto, makeCanvas, papanFoto, texture } from './bahan.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ambilGlb } from './loader.js';
+import { padatkanPetak } from './padat.js';
 import { RUMAH_ORANG, tabrakOrang } from './rumah-orang-data.js';
 
 // Rumah orang yang dimasuki diam-diam: ruangan aset character-3d, ditambah dinding, kusen, dan langit di balik jendelanya.
@@ -13,6 +15,12 @@ function belah(geo, pilih) {
   const p = geo.attributes.position, idx = geo.index.array, ya = [], tidak = [], v = new THREE.Vector3(), a = new THREE.Vector3();
   for (let k = 0; k < idx.length; k += 3) { v.set(0, 0, 0); for (let q = 0; q < 3; q++) v.add(a.fromBufferAttribute(p, idx[k + q])); v.divideScalar(3); (pilih(v) ? ya : tidak).push(idx[k], idx[k + 1], idx[k + 2]); }
   if (!ya.length) return [null, geo]; const buat = (l) => { const g = new THREE.BufferGeometry(); Object.assign(g.attributes, geo.attributes); g.setIndex(l); return g; }; return [buat(ya), tidak.length ? buat(tidak) : null];
+}
+
+/** Papan dinding, lis, dan kusen dengan bahan yang sama digambar sekali saja. */
+function satukanPapan(grup) {
+  const per = new Map(); for (const o of grup.children) if (o.isMesh && o.material.isMeshStandardMaterial) { if (!per.has(o.material)) per.set(o.material, []); per.get(o.material).push(o); }
+  for (const [bahan, l] of per) { if (l.length < 2) continue; const jadi = mergeGeometries(l.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })); if (!jadi) continue; for (const o of l) { o.removeFromParent(); o.geometry.dispose(); } const m = new THREE.Mesh(jadi, bahan); m.receiveShadow = true; grup.add(m); }
 }
 
 export function ruangOrang(id) {
@@ -33,8 +41,11 @@ export function ruangOrang(id) {
   for (const [x0, x1, z0, z1, ikut] of D.langit) { const n = new THREE.Group(); n.add(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, T, z1 - z0), new THREE.MeshBasicMaterial({ color: '#dfeaf0' }))); n.position.set((x0 + x1) / 2, T / 2, (z0 + z1) / 2); (ikut ? tamu : g).add(n); kaca.push(n); }
   { const [x, z] = D.kertas ?? [D.sekat[0][0], D.d - 1.4], k = pasang(g, new THREE.PlaneGeometry(.21, .28), new THREE.MeshStandardMaterial({ map: kertas(), roughness: .9 }), x - .008, 1.52, z); k.rotation.y = -Math.PI / 2; }
 
-  /** Unduh ruangannya. Yang gagal dilewati: dinding dan lantainya tetap ada. */
-  async function muat() {
+  satukanPapan(g); satukanPapan(tamu); satukanPapan(dapur);
+
+  /** Unduh ruangannya, lalu satukan bahannya supaya satu rumah cukup beberapa kali gambar. Yang gagal dilewati: dinding dan lantainya tetap ada. */
+  async function muat(renderer) {
+    const isinya = new Map([[g, []], [tamu, []], [dapur, []]]);
     if (!location.protocol.startsWith('http')) return;
     await Promise.all(D.ruang.map(async ([nama, x, z, putar], n) => { try {
       const { scene: isi } = await ambilGlb(`gedung/${nama}.glb`), M = new THREE.Matrix4(); isi.updateMatrixWorld(true);
@@ -42,12 +53,14 @@ export function ruangOrang(id) {
       const wadah = new THREE.Group(); wadah.position.set(x, 0, z); wadah.rotation.y = putar; wadah.updateMatrixWorld(true); const meshes = []; isi.traverse((o) => { if (o.isMesh) meshes.push(o); });
       for (const o of meshes) {
         M.multiplyMatrices(wadah.matrixWorld, o.matrixWorld); if (o.material.isMeshStandardMaterial) o.material.envMapIntensity = .9;
-        const taruh = (geo, ke) => { if (!geo) return; const m = new THREE.Mesh(geo, o.material); m.matrixAutoUpdate = false; m.matrix.copy(M); m.receiveShadow = true; ke.add(m); }, W = o.matrixWorld;
+        const taruh = (geo, ke) => { if (!geo) return; isinya.get(ke).push({ geometry: geo, material: o.material, matrix: M.clone() }); }, W = o.matrixWorld;
         if (!n) { const [a, b] = belah(o.geometry, (v) => (v.applyMatrix4(W), v.z < belakang && v.y > .02)); taruh(a, tamu); taruh(b, g); }
         else if (D.dapur && nama === 'ruang-keluarga-dapur') { const [a, b] = belah(o.geometry, (v) => (v.applyMatrix4(W), v.x > .5 && v.z < 1.1 && v.y > .02)); taruh(a, dapur); taruh(b, g); }
         else taruh(o.geometry, g);
       }
     } catch (e) { console.warn('ruangan rumah orang:', nama, e); } }));
+    const petak = [...isinya.values()], jadi = renderer ? await padatkanPetak(renderer, petak) : petak;
+    [...isinya.keys()].forEach((ke, i) => { for (const b of jadi[i]) { const m = new THREE.Mesh(b.geometry, b.material); if (b.matrix) { m.matrixAutoUpdate = false; m.matrix.copy(b.matrix); } m.receiveShadow = true; ke.add(m); } });
   }
   const lepas = [{ z: D.tamu, grup: tamu }]; if (D.dapur) lepas.push({ z: D.dapur, grup: dapur });
   return { g, kaca, lepas, aset: [], tabrak: tabrakOrang(id), muat };

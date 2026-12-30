@@ -138,10 +138,10 @@ export function buatRuangRumah(scene, solid, lampu) {
   return {
     get kini() { return kini.id; },
     /** Buat ruangannya, unduh perabotnya, dan siapkan bahannya. Boleh dipanggil berkali-kali. */
-    async siapkan(id, punya, hangatkan) {
+    async siapkan(id, punya, hangatkan, renderer) {
       if (!RUANG[id]) return; if (!jadi[id]) {
         const n = jadi[id] = BUAT[id](RUANG[id]); n.g.position.set(RUANG[id].di[0], 0, RUANG[id].di[1]); n.g.visible = false; n.g.name = 'ruang-rumah'; n.g.userData.ruangan = true; scene.add(n.g);
-        n.siap = (async () => { n.benda = []; await n.muat?.(); if (location.protocol.startsWith('http')) await Promise.all([...new Set(n.aset.map((a) => a[0]))].map(async (nama) => { try { const { scene: isi } = await ambilGlb(`tanaman/${nama}.glb`); for (const [q, x, y, z, h, s, tanpa, dengan] of n.aset) if (q === nama) { const o = isi.clone(); o.position.set(x, y, z); o.rotation.y = h; o.scale.setScalar(s); o.traverse((m) => { if (m.isMesh) m.receiveShadow = true; }); n.g.add(o); n.benda.push({ o, tanpa, dengan }); } } catch (e) { console.warn('perabot rumah:', nama, e); } })); await hangatkan?.([n.g]); })();
+        n.siap = (async () => { n.benda = []; await n.muat?.(renderer); if (location.protocol.startsWith('http')) await Promise.all([...new Set(n.aset.map((a) => a[0]))].map(async (nama) => { try { const { scene: isi } = await ambilGlb(`tanaman/${nama}.glb`); for (const [q, x, y, z, h, s, tanpa, dengan] of n.aset) if (q === nama) { const o = isi.clone(); o.position.set(x, y, z); o.rotation.y = h; o.scale.setScalar(s); o.traverse((m) => { if (m.isMesh) m.receiveShadow = true; }); n.g.add(o); n.benda.push({ o, tanpa, dengan }); } } catch (e) { console.warn('perabot rumah:', nama, e); } })); await hangatkan?.([n.g]); })();
       }
       atur(+id, punya); await jadi[id].siap; atur(+id, punya);
     },
