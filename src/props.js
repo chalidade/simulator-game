@@ -15,20 +15,23 @@ const KENDARAAN = ['motor-matic', 'motor-trail', 'becak', 'mobil-hatchback', 'mo
 const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 }, cat: { metalness: .22, roughness: .2 }, pelat: { metalness: 0, roughness: .5 }, kaca: { metalness: 0, roughness: .03, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false } };
 for (const k in POLOS) POLOS[k] = Object.assign(new THREE.MeshStandardMaterial({ ...POLOS[k], vertexColors: true }), { name: k });
 
-/** Lampu kendaraan. Bagian yang menyala ditandai kanal alfa warna titiknya (tools/ambil-kendaraan.mjs), jadi tidak butuh bahan sendiri. Kuatnya per kendaraan dari instanceColor.r: 0 mati, 1 menyala, lebih besar waktu mengerem. */
-export const lampuJalan = { value: 1 };
+/** Lampu kendaraan. Bagian yang menyala ditandai kanal alfa warna titiknya (tools/ambil-kendaraan.mjs), jadi tidak butuh bahan sendiri. Kuatnya per kendaraan dari instanceColor.r, atau dari NYALA bahannya untuk kendaraan pemain: 0 mati, 1.4 menyala, REM waktu mengerem. Waktu mengerem hanya yang merah yang bertambah terang; lampu depannya tetap. */
+export const lampuJalan = { value: 1 }, REM = 6;
 const sisip = (m, kunci, olah) => { m.onBeforeCompile = olah; m.customProgramCacheKey = () => kunci; };
-sisip(POLOS.licin, 'licin-lampu', (s) => {
-  s.uniforms.lampuJalan = lampuJalan; s.vertexShader = 'varying float vNyala;\n' + s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
-    vNyala = 0.;
+const lampui = (bahan, kuat) => sisip(bahan, 'licin-lampu', (s) => {
+  s.uniforms.lampuJalan = lampuJalan; s.uniforms.kuatLampu = kuat; s.vertexShader = 'varying float vNyala;varying float vRem;uniform float kuatLampu;\n' + s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+    vNyala = 0.; vRem = 0.;
     #ifdef USE_COLOR_ALPHA
       vNyala = 1. - color.a; vColor = vec4(color.rgb, 1.);
+      float kuat = kuatLampu;
       #ifdef USE_INSTANCING_COLOR
-        vNyala *= instanceColor.r;
+        kuat = instanceColor.r;
       #endif
+      float merah = step(max(color.g, color.b) * 5., color.r); vRem = vNyala * merah * step(3., kuat);      // merah hanya ada di belakang
+      vNyala *= min(kuat, 1.4) * mix(1., .4, merah);
     #endif`);
-  s.fragmentShader = 'varying float vNyala;uniform float lampuJalan;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vNyala * lampuJalan;');
-});
+  s.fragmentShader = 'varying float vNyala;varying float vRem;uniform float lampuJalan;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vNyala * lampuJalan + vec3(3.6, .16, .07) * vRem * (.7 + .3 * lampuJalan);');
+}); lampui(POLOS.licin, { value: 1 });
 // debu jalanan di bagian bawah badan mobil dan motor
 sisip(POLOS.cat, 'cat-debu', (s) => {
   s.vertexShader = 'varying vec3 vBadan;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBadan = position;');
@@ -148,7 +151,7 @@ export const bisaDicat = (material) => material === POLOS.cat;
 export const isian = (material) => ({ cat: 'cat', licin: 'lampu', pelat: 'pelat' })[Object.keys(POLOS).find((k) => POLOS[k] === material)];
 /** Kendaraan yang rodanya berputar dan setangnya berbelok. */
 export function rakit(props, name, warna) {
-  const g = props.rakitan[name].clone(true), cat = POLOS.cat.clone(); cat.color.set(warna); g.traverse((o) => { if (o.isMesh && bisaDicat(o.material)) o.material = cat; }); return { g, cat };
+  const g = props.rakitan[name].clone(true), cat = POLOS.cat.clone(), licin = POLOS.licin.clone(), nyala = { value: 0 }; cat.color.set(warna); lampui(licin, nyala); g.traverse((o) => { if (o.isMesh && bisaDicat(o.material)) o.material = cat; else if (o.isMesh && o.material === POLOS.licin) o.material = licin; }); return { g, cat, licin, nyala };
 }
 
 /** One movable copy. */

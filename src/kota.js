@@ -14,7 +14,7 @@ import { MEJA_BENSIN, MEJA_JAJAN } from './jajanan.js';
 import { HP } from './perangkat.js';
 import { AC_DALAM, DI_TEMBOK, GEDUNG, PRINTILAN, TEMBOK, kotakGedung, titikGedung } from './gedung-data.js';
 import { ANGKER, diRumah } from './angker-data.js';
-import { BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, petak } from './peta.js';
+import { AMBLES, BIS, BIS_TERMINAL, BLOK, DATAR, LUBANG, TEGAK, TEMPAT, dalamLubang, petak, tepiLubang } from './peta.js';
 
 // Kampung kota di sekeliling gang. Semua yang diam digabung per petak 60 meter,
 // jadi petak yang tidak terlihat kamera tidak ikut digambar.
@@ -69,14 +69,29 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     }
   }
   for (const [x0, x1, z0, z1] of [[-168, X0, -118, 104], [X1, 168, -118, 104], [X0, X1, 88, 104], [X0, X1, -118, -113]]) T.box('ground', '#9d968b', x0, x1, -.3, -.01, z0, z1);
-  for (const d of DATAR) T.box('aspal', A, X0, X1, -.3, -.12, d.p - d.l / 2, d.p + d.l / 2);
-  for (const t of TEGAK) DATAR.slice(0, 3).forEach((d, i) => T.box('aspal', A, t.p - t.l / 2, t.p + t.l / 2, -.3, -.12, d.p + d.l / 2, DATAR[i + 1].p - DATAR[i + 1].l / 2));
+  /** Sepotong jalan. Di sekitar lubang permukaannya benar-benar dibolongi, dan bolongnya diisi mangkuk dari `lubang` di bawah. */
+  const SUDUT = HP ? 22 : 36, tepian = (k, t = 1) => Array.from({ length: SUDUT }, (_, i) => { const a = i / SUDUT * Math.PI * 2, l = tepiLubang(k, a) * t; return [LUBANG[k][0] + Math.cos(a) * l, LUBANG[k][1] + Math.sin(a) * l]; });
+  function aspal(x0, x1, z0, z1) {
+    const datar = x1 - x0 > z1 - z0, u0 = datar ? x0 : z0, u1 = datar ? x1 : z1, potong = [];
+    for (const [k, u] of LUBANG.map(([x, z], i) => [i, datar ? x : z, x > x0 && x < x1 && z > z0 && z < z1]).filter((l) => l[2]).sort((a, b) => a[1] - b[1])) { const p = potong.at(-1), a = Math.max(u0, u - 1.5), b = Math.min(u1, u + 1.5); if (p && a < p.b) { p.b = b; p.k.push(k); } else potong.push({ a, b, k: [k] }); }
+    const utuh = (a, b) => b - a > .01 && (datar ? T.box('aspal', A, a, b, -.3, -.12, z0, z1) : T.box('aspal', A, x0, x1, -.3, -.12, a, b)); let kini = u0;
+    for (const { a, b, k } of potong) { utuh(kini, a); kini = b; const [p, q, r, s] = datar ? [a, b, z0, z1] : [x0, x1, a, b], bentuk = new THREE.Shape([[p, -r], [p, -s], [q, -s], [q, -r]].map((v) => new THREE.Vector2(...v)));      // -z, karena lembarnya nanti direbahkan
+      for (const n of k) bentuk.holes.push(new THREE.Path(tepian(n, AMBLES).map(([x, z]) => new THREE.Vector2(x, -z)))); T.add(new THREE.ShapeGeometry(bentuk).rotateX(-Math.PI / 2), 'aspal', A, 0, -.12, 0); }
+    utuh(kini, u1);
+  }
+  for (const d of DATAR) aspal(X0, X1, d.p - d.l / 2, d.p + d.l / 2);
+  for (const t of TEGAK) DATAR.slice(0, 3).forEach((d, i) => aspal(t.p - t.l / 2, t.p + t.l / 2, d.p + d.l / 2, DATAR[i + 1].p - DATAR[i + 1].l / 2));
   for (const t of TEGAK) for (const e of [-4.4, 4.4]) for (let z = 3.8; z < 12.6; z += 1) box('plain', '#e9e6dc', t.p + e - .9 * Math.sign(e) - .9, t.p + e - .9 * Math.sign(e) + .9, -.12, -.108, z, z + .5);
-  // lubang jalan: tepi aspal yang rompal, makin dalam makin gelap
-  LUBANG.forEach(([x, z, r], k) => [[1.35, '#5b5a57', -.117], [1.08, '#3f3e3c', -.114], [.7, '#2b2a28', -.111]].forEach(([u, warna, y], n) => {
-    const s = new THREE.Shape(); for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, l = r * u * (1 + .13 * Math.sin(a * 3 + k * 2 + n) + .07 * Math.sin(a * 7 + k + n * 2)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * l, Math.sin(a) * l); }
-    add(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), 'aspal', warna, x, y, z);
-  }));
+  // lubang jalan: mangkuk yang benar-benar cekung, makin dalam makin gelap, dengan batu lepas di sekitarnya
+  LUBANG.forEach(([x, z, r], k) => {
+    const CINCIN = [AMBLES, 1.18, 1, .96, .82, .62, .32], p = [], n = [], ke = [], w = [], titik = CINCIN.map((t) => tepian(k, t).map(([a, b], i) => [a, -.12 - dalamLubang(k, t) + (t < .9 ? .009 * Math.sin(i * 2.4 + t * 19 + k) : 0), b])), gelap = [1, .82, .66, .5, .62, .7, .74];
+    for (const [t, l] of titik.entries()) for (const q of l) { p.push(...q); w.push(gelap[t]); } p.push(x, -.12 - dalamLubang(k, 0), z); w.push(.76);
+    for (let c = 0; c < CINCIN.length - 1; c++) for (let i = 0; i < SUDUT; i++) { const a = c * SUDUT + i, b = c * SUDUT + (i + 1) % SUDUT; ke.push(a, a + SUDUT, b, b, a + SUDUT, b + SUDUT); }
+    for (let i = 0; i < SUDUT; i++) ke.push((CINCIN.length - 1) * SUDUT + i, p.length / 3 - 1, (CINCIN.length - 1) * SUDUT + (i + 1) % SUDUT);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); g.setIndex(ke); g.computeVertexNormals(); T.add(g, 'aspal', '#6b6660');
+    const jadi = T.parts.aspal?.at(-1); if (jadi) for (let i = 0; i < ke.length; i++) { const c = jadi.attributes.color; c.setXYZ(i, c.getX(i) * w[ke[i]], c.getY(i) * w[ke[i]], c.getZ(i) * w[ke[i]]); }
+    for (let i = 0; i < 8; i++) { const a = i * 2.4 + k, l = tepiLubang(k, a) * (.78 + (i * 7 + k) % 6 * .13), b = .014 + (i * 5 + k * 3) % 4 * .007, t = l / tepiLubang(k, a); T.add(new THREE.OctahedronGeometry(b), 'aspal', '#b0a99c', x + Math.cos(a) * l, -.12 - dalamLubang(k, t) + b * .4, z + Math.sin(a) * l, i, a, k); }
+  });
 
   // ---- rumah dan toko ---------------------------------------------------------------------------
   const sewa = ['minimarket', 'toko-helm'];      // toko pertama di Jalan Raya memakai nama dari sponsor.js

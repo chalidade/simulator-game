@@ -7,13 +7,15 @@ const KULIT = 1024, KOTAK = 256;      // titik gambar: kulit selalu di petak kir
 /** Warna pengali untuk baju. Yang pertama warna aslinya. */
 export const WARNA_BAJU = ['#ffffff', '#9dbbe0', '#e0a58c', '#a9c79a', '#e8cd86', '#bda6d2', '#94a3b3', '#e39aa6'].map((c) => new THREE.Color(c));
 
-/** bagian per titik: x kulit, y kain, z atasan (yang boleh diwarnai). tulang: nama tulang per nomor. */
-export function bagianTubuh(g, tulang, [lebar, tinggi]) {
+/** bagian per titik: x kulit, y kain, z atasan (yang boleh diwarnai). tulang: nama tulang per nomor. petaknya: [x0, y0, x1, y1, kulit] dalam pecahan, dibawa salinan halus. */
+export function bagianTubuh(g, tulang, [lebar, tinggi], petaknya) {
+  if (lebar <= 1024 && !petaknya) { lebar *= 2; tinggi *= 2; }      // gambar untuk HP sudah diperkecil separuh, petaknya ikut
   const uv = g.attributes.uv, J = g.attributes.skinIndex, W = g.attributes.skinWeight, n = uv.count, hasil = new Uint8Array(n * 4), petak = new Int32Array(n), besar = new Set();
   const kelas = tulang.map((t) => (/Head|Jaw|Eye|Hair/.test(t) ? 0 : /Spine|Shoulder|Arm/.test(t) ? 1 : /Hips/.test(t) ? 4 : /Leg/.test(t) ? 2 : 3));
-  for (let i = 0; i < n; i++) { const x = Math.min(uv.getX(i) * lebar, lebar - 1), y = Math.min(uv.getY(i) * tinggi, tinggi - 1); petak[i] = x < KULIT && y < KULIT ? -1 : Math.floor(y / KOTAK) * 64 + Math.floor(x / KOTAK); }
+  for (let i = 0; i < n; i++) { const x = Math.min(uv.getX(i) * lebar, lebar - 1), y = Math.min(uv.getY(i) * tinggi, tinggi - 1); petak[i] = x < KULIT && y < KULIT ? -1 : Math.floor(y / KOTAK) * 64 + Math.floor(x / KOTAK);
+    if (petaknya) { const u = uv.getX(i), v = uv.getY(i), k = petaknya.findIndex(([a, b, c, d]) => u > a - .002 && u < c + .002 && v > b - .002 && v < d + .002); petak[i] = k < 0 ? 4000 : petaknya[k][4] ? -1 : k; } }
   const setengah = (p) => (p >> 7) * 128 + ((p & 63) >> 1);      // petak 512 yang memuatnya
-  for (let t = 0; t < g.index.count; t += 3) { const a = petak[g.index.getX(t)]; for (const q of [1, 2]) { const b = petak[g.index.getX(t + q)]; if (a >= 0 && b >= 0 && a !== b && setengah(a) === setengah(b)) besar.add(setengah(a)); } }
+  if (!petaknya) for (let t = 0; t < g.index.count; t += 3) { const a = petak[g.index.getX(t)]; for (const q of [1, 2]) { const b = petak[g.index.getX(t + q)]; if (a >= 0 && b >= 0 && a !== b && setengah(a) === setengah(b)) besar.add(setengah(a)); } }
   const jumlah = new Map(), kunci = (p) => (besar.has(setengah(p)) ? 1e5 + setengah(p) : p);
   for (let i = 0; i < n; i++) if (petak[i] >= 0) { const k = kunci(petak[i]), s = jumlah.get(k) ?? jumlah.set(k, [0, 0, 0, 0, 0]).get(k); let q = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, q)) q = c; s[kelas[J.getComponent(i, q)]]++; }
   for (let i = 0; i < n; i++) {
@@ -54,6 +56,6 @@ export function rincikanBahan(m) {
 export function rincikanOrang(akar) {
   akar.traverse((m) => {
     if (!m.isSkinnedMesh || m.material.name !== 'Light' || !m.material.map || m.geometry.attributes.bagian) return; const { width, height } = m.material.map.image;
-    m.geometry.setAttribute('bagian', bagianTubuh(m.geometry, m.skeleton.bones.map((b) => b.name), [width, height])); if (!m.material.userData.baju) rincikanBahan(m.material);
+    m.geometry.setAttribute('bagian', bagianTubuh(m.geometry, m.skeleton.bones.map((b) => b.name), [width, height], m.material.userData.parts)); if (!m.material.userData.baju) rincikanBahan(m.material);
   });
 }
