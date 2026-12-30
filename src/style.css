@@ -239,6 +239,8 @@ h1 { font: clamp(56px, 11cqw, 128px)/.88 var(--spanduk); color: var(--merah); -w
 #akhir.tamat .isi > :not(.a-kepala, #a-poster) { grid-column: 2; margin-inline: 0; }
 #akhir.tamat :is(.a-kepala, #a-poster) { grid-area: 1 / 1 / 7 / 2; height: min(calc(100cqh - 2 * clamp(14px, 3cqh, 32px)), 900px); aspect-ratio: 2 / 3; border-radius: 6px; position: sticky; top: 0; margin: 0; }
 #akhir.tamat #a-jejak { display: none; } #akhir.tamat .a-kepala { display: grid; background: linear-gradient(var(--p-gelap), var(--p-tengah)); padding: 7%; align-content: end; } #akhir.tamat #a-hari { color: var(--p-terang); } #akhir.tamat #a-judul { color: var(--p-judul); font-size: clamp(34px, 5cqw, 64px); line-height: 1; text-transform: uppercase; }
+/* poster ending lama tidak boleh ikut muncul di akhir hari biasa */
+#akhir:not(.tamat) #a-poster { display: none; }
 #a-poster { display: block; object-fit: cover; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); animation: cetak .7s cubic-bezier(.2, .8, .2, 1); } @keyframes cetak { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 #akhir.tamat #a-angka span { color: rgba(255, 255, 255, .8); } #akhir.tamat #a-angka b { font-size: clamp(27px, 2.8cqw, 38px); color: #fff; } #akhir.tamat #a-angka small { color: var(--p-terang); } #akhir.tamat #a-angka .buruk :is(b, small) { color: #ffb4a6; } #akhir.tamat #a-angka .buruk b { color: #fff; }
 #akhir.tamat #a-kolom { margin: 20px 0; gap: 34px; } #akhir.tamat #a-uang .masuk b { color: var(--p-terang); } #akhir.tamat #a-uang u { background: var(--p-terang); } #akhir.tamat #a-uang .keluar u { background: rgba(255, 255, 255, .45); }
