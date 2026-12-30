@@ -43,8 +43,9 @@ const telepon = (g) => ({ kegiatan: null, t: 'Telepon Ibu sekarang', aksi: () =>
 export function malamIbu(g) {
   if (rumahSepi(g.s)) return malamSepi(g);
   const semua = suaraDatang(g.s).length, belum = belumDiputar(g.s), n = belum.length;
-  if (!n) return { adegan: 'rumah-25', baris: [layar(`Sebelum tidur kamu membuka ponsel. ${semua > 1 ? `${semua} pesan suara dari Ibu sudah kamu dengar semua.` : 'Pesan suara dari Ibu sudah kamu dengar.'}`), layar('Kamu tahu kabar Ibu dari pesannya. Tapi Ibu belum tahu kabarmu.')], pilihan: [telepon(g), tidur(g)] };
-  return { adegan: 'rumah-25', baris: [layar(`Sebelum tidur kamu membuka ponsel. Ada ${n} pesan suara dari Ibu yang belum kamu putar.`), layar(belum[0].hari === g.s.hari ? 'Pesannya baru datang hari ini.' : `Yang paling lama dikirim di hari ke-${belum[0].hari}. Sekarang hari ke-${g.s.hari}.`)], pilihan: [
+  const sakit = dirawat(g.s), adegan = sakit ? undefined : 'rumah-25';
+  if (!n) return { adegan, baris: [layar(`Sebelum tidur kamu membuka ponsel. ${semua > 1 ? `${semua} pesan suara dari Ibu sudah kamu dengar semua.` : 'Pesan suara dari Ibu sudah kamu dengar.'}`), layar(sakit ? 'Ibu masih di rumah sakit. Suaranya di pesan yang lama terdengar lebih kuat.' : 'Kamu tahu kabar Ibu dari pesannya. Tapi Ibu belum tahu kabarmu.')], pilihan: [telepon(g), tidur(g)] };
+  return { adegan, baris: [layar(`Sebelum tidur kamu membuka ponsel. Ada ${n} pesan suara dari Ibu yang belum kamu putar.`), layar(belum[0].hari === g.s.hari ? 'Pesannya baru datang hari ini.' : `Yang paling lama dikirim di hari ke-${belum[0].hari}. Sekarang hari ke-${g.s.hari}.`)], pilihan: [
     { kegiatan: null, t: n > 1 ? 'Putar semua pesannya' : 'Putar pesannya', aksi: () => {
       for (const m of belum) dengarkan(g, m.id);
       return { baris: [...belum.flatMap((m) => [layar(`Hari ke-${m.hari}.`), ...cari(m.id).suara.map((t) => ['ibu', t])]), layar('Pesannya habis. Sekarang sepi lagi.')], pilihan: [telepon(g), tidur(g)] }; } },
@@ -59,7 +60,7 @@ function malamSepi(g) {
     { kegiatan: null, t: 'Telepon nomor Ibu', aksi: () => { putar(); return { baris: [layar('Nada sambungnya berbunyi lama. Tidak ada yang mengangkat.'), ...(tiada ? [layar('Kamu tahu tidak akan ada yang mengangkat. Kamu tetap menunggu sampai nadanya putus.')] : [layar('Yang mengangkat suster rumah sakit, atau tidak ada sama sekali. Malam ini tidak ada sama sekali.')])] }; } },
     { kegiatan: null, t: 'Matikan ponselnya', aksi: () => { jawab(g, 'biar'); return { baris: [layar('Kamu mematikan ponselnya. Kamarmu gelap dan sepi sekali.')] }; } }] };
 }
-const tidur = (g) => ({ kegiatan: null, t: 'Sudah malam. Tidur saja', aksi: () => { jawab(g, 'dengar'); return { sesudah: 'rumah-25-dengar', baris: [layar('Kamu menaruh ponselmu di dekat bantal, lalu tidur.')] }; } });
+const tidur = (g) => ({ kegiatan: null, t: 'Sudah malam. Tidur saja', aksi: () => { jawab(g, 'dengar'); return { sesudah: dirawat(g.s) ? undefined : 'rumah-25-dengar', baris: [layar('Kamu menaruh ponselmu di dekat bantal, lalu tidur.')] }; } });
 
 /** Yang diingat di layar akhir hari, di malam itu saja. */
 export const ingatSuara = (g) => (g.s.cerita.hariSuara === g.s.hari ? { telepon: 'Kamu menelepon Ibu, cuma untuk mendengar suaranya.', dengar: 'Kamu sudah mendengar semua pesan suara Ibu.', biar: 'Ibu tahu pesan suaranya tidak kamu putar.' }[jawaban(g)] : null);

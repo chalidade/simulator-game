@@ -17,6 +17,12 @@ const KATA = {
   telat: 'Pagi. Ini dari rumah sakit. Pengobatan Ibu Anda perlu ditambah, jadi biayanya bertambah Rp500.000. Mohon segera dilunasi.',
   pulang: 'Nak, Ibu sudah boleh pulang. Kata dokter Ibu harus istirahat. Ibu bilang, istirahatnya nanti, kalau sudah ketemu kamu.',
 };
+/** Isi obrolan waktu menjenguk, berurutan. Yang terakhir dipakai terus. */
+const JENGUK = [
+  [['ibu', 'Ibu bilang tidak usah datang. (memegang tanganmu) Tapi Ibu senang kamu datang.'], ['ibu', 'Uangnya dari mana, Nak?'], ['kamu', 'Dari kerja, Bu.'], ['ibu', 'Ibu percaya. Dari dulu kamu tidak bisa bohong.']],
+  [['ibu', 'Kamu datang lagi. Kerjaanmu tidak apa-apa ditinggal?'], ['kamu', 'Tidak apa-apa, Bu.'], ['ibu', 'Tadi Ibu sudah bisa jalan sampai jendela. Dari situ kelihatan sawah.'], layar('Kamu mengupas jeruk. Ibu makan dua potong, lalu menyuruhmu makan sisanya.')],
+  [['ibu', '(tidur, tangannya tetap memegang tanganmu)'], layar('Kamu duduk di sebelahnya sampai jam besuk habis. Batuknya sudah jarang.'), ['ibu', '(membuka mata sebentar) Pulangnya hati-hati, Nak. Kabari Ibu kalau sudah sampai.']],
+];
 export const dirawat = (s) => s.beban?.tahap === 'rawat';
 export const ibuSembuh = (s) => s.beban?.tahap === 'sembuh';
 const sembuh = (g, tahap = 'sembuh') => { const b = g.s.beban; b.sisa = 0; b.tahap = tahap; b.lunas = g.s.hari; surat(g, 'ibu', KATA.pulang, 9); g.dekat('ibu', 2); };
@@ -51,7 +57,7 @@ function urusBiaya(g) {
   if (s.uang >= b.sisa) p.push({ jalur: 'baik', t: `Lunasi semuanya, ${rp(b.sisa)}`, harga: b.sisa, aksi: bayar(b.sisa) }); if (b.sisa > B.cicil || s.uang < b.sisa) { const n = Math.min(B.cicil, b.sisa); p.push({ t: `Cicil ${rp(n)}`, harga: n, aksi: bayar(n) }); }
   if (motor && !motor.cicil && s.narikSendiri !== 'motor') p.push({ jalur: 'baik', t: `Jual motormu, dapat ${rp(hargaJual(g, 'motor'))}`, aksi: () => { const n = jual(g, 'motor'), k = Math.min(n, b.sisa); g.bayar(k, 'Rumah sakit Ibu'); kurangi(g, k); b.jual = 'motor'; return { baris: [layar('Pembelinya datang sore itu. Kamu menyerahkan kuncinya, dan melihat motormu dibawa pergi.'), sisanya(b)] }; } });
   if (u.jenis && g.nilaiUsahaku() > 0) p.push({ jalur: 'baik', t: `Jual usahamu, dapat ${rp(g.nilaiUsahaku())}`, aksi: () => { const n = g.nilaiUsahaku(); g.jualGerobak(); const k = Math.min(n, b.sisa); g.bayar(k, 'Rumah sakit Ibu'); kurangi(g, k); b.jual = 'usaha'; return { baris: [layar('Kamu menurunkan papan nama usahamu sendiri. Pelangganmu bertanya, besok buka atau tidak.'), ['kamu', 'Libur dulu.'], sisanya(b)] }; } });
-  if (b.jenguk !== s.hari && g.jam() < 15) p.push({ jalur: 'baik', t: 'Naik bus, jenguk Ibu. Lima jam', aksi: () => { b.jenguk = s.hari; g.lewat(B.jenguk); g.dekat('ibu', 2); return { adegan: 'kisah-beban-jenguk', baris: [['ibu', 'Ibu bilang tidak usah datang. (memegang tanganmu) Tapi Ibu senang kamu datang.'], ['ibu', 'Uangnya dari mana, Nak?'], ['kamu', 'Dari kerja, Bu.'], ['ibu', 'Ibu percaya. Dari dulu kamu tidak bisa bohong.']] }; } });
+  if (b.jenguk !== s.hari && g.jam() < 15) p.push({ jalur: 'baik', t: 'Naik bus, jenguk Ibu. Lima jam', aksi: () => { b.jenguk = s.hari; b.kali ??= 0; g.lewat(B.jenguk); g.dekat('ibu', 2); return { adegan: 'kisah-beban-jenguk', baris: JENGUK[Math.min(b.kali++, JENGUK.length - 1)] }; } });
   return { baris: [layar(`Ibu di rumah sakit. Tagihannya ${rp(b.sisa)}, dan tiap malam bertambah ${rp(B.malam)}.`), ...(b.telat ? [] : [layar(`Kalau sampai tanggal ${B.telat[0]} belum lunas, biayanya bertambah ${rp(B.telat[1])}.`)])], pilihan: [...p, { t: 'Nanti saja' }] };
 }
 function tawaran(g) {

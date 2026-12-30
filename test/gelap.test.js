@@ -81,3 +81,20 @@ test('yang tidak punya uang tetap ditolong warga, dan Ibu tidak pernah meninggal
 test('tawaran Bang Rompal melunasi tagihannya dan membawa pemain ke jalan gelap', () => {
   const g = beban(100); g.s.hari = 24; g.s.menit = 720; pilih(buka(g, 'beban-tawaran'), 'Iya'); assert.deepEqual([g.s.beban.sisa, g.s.beban.tahap, g.s.gelap.tahap], [0, 'gelap', 1]); assert.equal(akhirBeban(g), null); const h = beban(100); h.s.hari = 24; h.s.menit = 720; pilih(buka(h, 'beban-tawaran'), 'Tidak'); assert.equal(h.s.gelap.tahap, 0); assert.ok(!titik(h, 'beban-tawaran'));
 });
+
+// ---- temuan waktu memainkan musim sampai tamat ----
+test('dicari hansip tidak mengunci jalan gelap: bisa disuap, dan hansip lupa sendiri sesudah beberapa tanggal', () => {
+  const g = new Hari(); Object.assign(g.s, { hari: 10, menit: 720, uang: 500 }); g.s.sewa.status = 'lunas'; g.s.gelap.tahap = 1; g.naikDicari(3);
+  const n = L.titikGelap(g).find((t) => t.id === 'gelap').node(g), suap = n.pilihan.find((p) => /menyuap hansip/.test(p.t)); assert.ok(suap && !suap.kunci); suap.aksi(); assert.equal(g.s.lirik.n, 0); assert.equal(g.s.uang, 350);
+  g.naikDicari(3); const catat = []; for (let i = 0; i < 4; i++) { g.tamat(); g.besok(); g.s.sehat = 8; catat.push(g.s.lirik.n); } assert.deepEqual(catat, [3, 3, 3, 0]);
+});
+test('uang rumah sakit dari Bang Rompal harus dibalas kalau berhenti', () => {
+  const g = new Hari(); Object.assign(g.s, { hari: 24, menit: 720, uang: 100 }); g.s.gelap.tahap = 1; g.s.beban = { tahap: 'gelap', tawar: 'terima', total: 1300, sisa: 0 };
+  const henti = L.titikGelap(g).find((t) => t.id === 'gelap').node(g).pilihan.find((p) => /berhenti/.test(p.t)).aksi(), l = henti.pilihan; assert.equal(l[0].harga, 1300);
+  l[1].aksi(); assert.equal(g.s.gelap.tahap, 0); assert.ok(g.s.utang.some(([k, v]) => /rumah sakit/.test(k) && v === 1300)); assert.ok(g.s.gelap.keluar.buru > 0);
+});
+test('jenjang naik satu per satu: hari pertama dipercaya belum boleh merebut wilayah, dan cuma satu wilayah sehari', () => {
+  const g = new Hari(); Object.assign(g.s, { hari: 13, menit: 720 }); Object.assign(g.s.gelap, { tahap: 2, anak: [{ nama: 'Jabrik', tugas: 'tagih', bagian: 1, kesal: 0 }] }); g.s.gelap.capai.percaya = 13;
+  const rebut = () => L.titikGelap(g).find((t) => t.id === 'gelap').node(g).pilihan.filter((p) => /^Rebut/.test(p.t)); assert.match(rebut()[0].kunci, /dipercaya/);
+  g.s.gelap.capai.percaya = 10; assert.ok(!rebut()[0].kunci); g.s.gelap.wilayah.pasar = 13; assert.ok(rebut().every((p) => /satu tempat/.test(p.kunci)));
+});
