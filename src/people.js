@@ -351,6 +351,8 @@ function point(person, bone, child, dir, k = 1) {
   b.updateMatrixWorld(true);
 }
 
+export { point as arahkan };
+
 const POSES = {
   // hold a load in front of the chest with both hands
   bawa: [['Arm', 'ForeArm', [.34, -1, .16]], ['ForeArm', 'Hand', [-.32, .16, 1]]],
@@ -384,12 +386,12 @@ const POSES = {
 };
 
 const S0 = new THREE.Vector3(), E0 = new THREE.Vector3(), H0 = new THREE.Vector3(), A0 = new THREE.Vector3();
-/** Tempatkan pergelangan tangan di satu titik di ruang orangnya. siku: arah siku menekuk. Yang terlalu jauh dijangkau sejauh lengannya. */
-export function raih(person, sisi, titik, siku = [sisi === 'Right' ? -.5 : .5, -1, -.35]) {
+/** Tempatkan pergelangan tangan di satu titik di ruang orangnya. siku: arah siku menekuk. Yang terlalu jauh dijangkau sejauh lengannya. Untuk kaki: tulang paha, betis, dan tapaknya, dan arah lututnya. */
+export function raih(person, sisi, titik, siku = [sisi === 'Right' ? -.5 : .5, -1, -.35], [pangkal, tengah, ujungnya] = ['Arm', 'ForeArm', 'Hand']) {
   siapkan(person); const B = person.bones; person.object.updateMatrixWorld(true); const di = (n, v) => person.object.worldToLocal(B[sisi + n].getWorldPosition(v));
-  di('Arm', S0); di('ForeArm', E0); di('Hand', H0); const a = E0.distanceTo(S0), b = H0.distanceTo(E0); A0.set(...titik).sub(S0); const d = Math.min(A0.length(), (a + b) * .985); A0.normalize();
+  di(pangkal, S0); di(tengah, E0); di(ujungnya, H0); const a = E0.distanceTo(S0), b = H0.distanceTo(E0); A0.set(...titik).sub(S0); const d = Math.min(A0.length(), (a + b) * .985); A0.normalize();
   E0.set(...siku); E0.addScaledVector(A0, -E0.dot(A0)).normalize(); const m = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), n = Math.sqrt(1 - m * m), arah = [0, 1, 2].map((q) => A0.getComponent(q) * m + E0.getComponent(q) * n), ujung = [0, 1, 2].map((q) => A0.getComponent(q) * d - arah[q] * a);
-  point(person, `${sisi}Arm`, `${sisi}ForeArm`, arah); point(person, `${sisi}ForeArm`, `${sisi}Hand`, ujung);
+  point(person, sisi + pangkal, sisi + tengah, arah); point(person, sisi + tengah, sisi + ujungnya, ujung);
 }
 
 const SIKU = new THREE.Quaternion(), INDUK = new THREE.Quaternion(), H1 = new THREE.Vector3();

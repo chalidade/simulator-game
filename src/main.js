@@ -51,6 +51,7 @@ import { lampuJalan, loadProps, MOBIL_BARU, MOTOR_BARU, muatBis, muatMilik, muat
 import { PENJUAL_KENDARAAN, kerjaMilik, tokoKendaraan } from './milik.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
+import { kayuhRapi, lepasKayuh } from './kayuh.js';
 import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, helm, makePerson, gerakLaga, pose, sikuTurun } from './people.js';
 import { teras } from './gedung-data.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
@@ -200,7 +201,7 @@ async function start(panas) {
   // orang di kendaraan memutar klip; tempatnya diatur dari luar, jadi mereka tetap anak dari benda diam ini
   const diam = new THREE.Group(), pelana = new THREE.Group(); diam.visible = false; scene.add(diam, pelana);      // diam: tempat mencetak pose, tidak ikut tampil. pelana: induk orang yang benar-benar naik kendaraan
   const naikkan = (p, naik, induk = pelana) => { const motor = naik.model && naik, klip = motor ? motor.model.klip : naik;      // naik: nama klip, atau Motor; tangan dan kaki lalu menempel di setang dan pijakannya
-    if (!p.berkendaraRapi) { p.berkendaraRapi = true; const lama = p.update; p.update = function (dt) { const r = lama.call(this, dt); if (this.state === 'riding' && /^Ride[ST]/.test(this.current)) sikuTurun(this); return r; }; }
+    if (!p.berkendaraRapi) { p.berkendaraRapi = true; const lama = p.update; p.update = function (dt) { if (this.kayuhan && (this.state !== 'riding' || !this.sepedanya)) lepasKayuh(this); const r = lama.call(this, dt); if (this.state === 'riding') { if (/^Ride[ST]/.test(this.current)) sikuTurun(this); else if (this.sepedanya) kayuhRapi(this, this.sepedanya); } return r; }; } p.sepedanya = motor?.model.jenis === 'sepeda' && klip === 'Pedal' ? motor : null;
     if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(motor?.badan ?? induk, klip); if (motor) { induk.add(p.object); motor.dudukkan(p, motor.dipakai && p !== hero); } for (let i = 0; i < 6; i++) p.update(.05); };
   const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k, diam); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
@@ -534,7 +535,7 @@ async function start(panas) {
   }
   // ---- naik motor ---------------------------------------------------------------------------------
   const kiri = () => [Math.cos(motor.h), -Math.sin(motor.h)];
-  function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; g.s.pakaiMilik = jenisMilik(m); naik = true; naikkan(hero, motor); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
+  function naikMotor(m = motor) { motor = m; g.s.pakaiCuri = m === motorCuri; g.s.pakaiSewa = m === motorSewa; g.s.pakaiMilik = jenisMilik(m); naik = true; motor.pakai(true); naikkan(hero, motor); hero.speed = 0; cam.yaw = motor.h + Math.PI; bonceng(); }
   /** Kendaraan yang dipakai bekerja: motor Mas Yanto atau yang disewa. */
   /** Seragam ojol dipakai selama narik: di atas motornya, dan waktu turun sebentar menjemput atau mengantar. */
   const sedangNgojek = () => g.kerja() === 'ojek' && !g.s.pakaiCuri && !g.s.pakaiSewa && (naik ? motor === motorKerja() : ['jemput', 'antar'].includes(g.s.ojek?.tahap));
