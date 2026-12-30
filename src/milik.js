@@ -1,5 +1,6 @@
 import { rp } from './data.js';
 import { jalanDi } from './peta.js';
+import { punyaSendiri } from './jenjang.js';
 
 // Sepeda, motor, dan mobil yang dibeli pemain. Letak, bensin, dan pemiliknya disimpan di s.milik, dan tidak dikosongkan waktu ganti hari.
 // Tidak tahu apa-apa soal tampilan.
@@ -91,6 +92,8 @@ export function hentiNarik(g) { const s = g.s; s.narikSendiri = null; if (s.ojek
 export function cekNarik(g) { const s = g.s, k = kerjaMilik(s); if (!k || s.ojek || g.adaPesanan(k) && g.jam() < MILIK.tutup) return; hentiNarik(g); g.kabar(g.jam() < MILIK.tutup ? 'Pesanan hari ini habis. Aplikasinya kamu matikan.' : 'Sudah malam. Aplikasinya kamu matikan.'); }
 
 // ---- percakapan ----
+/** Motor atau mobil pertama: adegannya diputar sesudah percakapannya, lalu akibatnya disebut. */
+export function denganJenjang(g, node) { const p = punyaSendiri(g); return p ? { ...node, sesudah: p.sesudah, sesudahBaris: node.baris.length, baris: [...node.baris, ...p.baris] } : node; }
 const SAPA = { penjualsepeda: 'Cari sepeda? Semuanya bekas, tapi rantainya baru.', penjualmotor: 'Silakan dilihat. Semua surat motornya lengkap. Bayarnya tunai, ya.', rental: 'Ada empat mobil yang mau saya jual. Bayarnya tunai.' };
 export function tokoKendaraan(g, jenis) {
   const s = g.s, P = PENJUAL_KENDARAAN[jenis], m = s.milik[jenis], kata = P.siapa, j = g.jam();
@@ -99,7 +102,7 @@ export function tokoKendaraan(g, jenis) {
   const lama = m && takBisaLepas(g, jenis), pulang = m ? hargaJual(g, jenis) : 0;
   return { baris: [[kata, m ? `${barangnya(g, jenis).nama}mu bagaimana, masih enak dipakai? Bisa tukar tambah. Punyamu saya hargai ${rp(pulang)}.` : SAPA[kata]]], pilihan: [
     ...KENDARAAN[jenis].filter((k) => k.model !== m?.model).map((k) => { const n = k.harga - pulang; return { t: m ? `Tukar dengan ${k.nama.toLowerCase()}` : k.nama, harga: n > 0 ? n : undefined, kunci: lama, aksi: () => ({ baris: [[kata, k.kata]], pilihan: [
-      { t: n > 0 ? `Beli, ${rp(n)}` : `Tukar, kamu terima ${rp(-n)}`, kunci: n > s.uang && 'Bayarnya harus tunai', aksi: () => { beli(g, jenis, k); return { baris: [[kata, jenis === 'sepeda' ? 'Ini kuncinya. Sepedanya sudah saya taruh di depan.' : 'Ini kunci dan suratnya. Kendaraannya sudah ada di depan.'], layar(jenis === 'sepeda' ? 'Sepeda ini milikmu. Besok pun tetap ada di tempat kamu parkir.' : 'Kendaraan ini milikmu. Besok pun tetap ada di tempat kamu parkir. Buka Kendaraan di ponsel kalau mau narik.')] }; } }, { t: 'Lihat yang lain', aksi: () => tokoKendaraan(g, jenis) }, { t: 'Tidak jadi' }] }) }; }),
+      { t: n > 0 ? `Beli, ${rp(n)}` : `Tukar, kamu terima ${rp(-n)}`, kunci: n > s.uang && 'Bayarnya harus tunai', aksi: () => { beli(g, jenis, k); return denganJenjang(g, { baris: [[kata, jenis === 'sepeda' ? 'Ini kuncinya. Sepedanya sudah saya taruh di depan.' : 'Ini kunci dan suratnya. Kendaraannya sudah ada di depan.'], layar(jenis === 'sepeda' ? 'Sepeda ini milikmu. Besok pun tetap ada di tempat kamu parkir.' : 'Kendaraan ini milikmu. Besok pun tetap ada di tempat kamu parkir. Buka Kendaraan di ponsel kalau mau narik.')] }); } }, { t: 'Lihat yang lain', aksi: () => tokoKendaraan(g, jenis) }, { t: 'Tidak jadi' }] }) }; }),
     m?.cicil && { t: 'Lunasi cicilan motormu', harga: MILIK.lunas, kunci: s.uang < MILIK.lunas && 'Bayarnya harus tunai', aksi: () => { lunasi(g); return { baris: [[kata, 'Saya uruskan ke tempat cicilannya. Mulai minggu ini tidak ada tagihan lagi.']] }; } },
     m && { t: `Jual ${jenis}mu, ${rp(pulang)}`, kunci: lama, aksi: () => ({ baris: [[kata, `Yakin? Saya bayar ${rp(pulang)}.`]], pilihan: [{ t: 'Jual', aksi: () => { jual(g, jenis); return { baris: [[kata, 'Ini uangnya. Kalau berubah pikiran, harganya sudah lain.']] }; } }, { t: 'Tidak jadi' }] }) },
     { t: 'Tidak dulu' }].filter(Boolean) };

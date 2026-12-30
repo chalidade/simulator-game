@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buatBansos } from './adegan-bansos.js';
+import { buatJenjang } from './adegan-jenjang.js';
 import { mainkanData } from './adegan-data.js';
 import { bahanFoto } from './bahan.js';
 import { bungkuk, pegangPipih, pose } from './people.js';
@@ -44,10 +45,19 @@ export const KATA_KISAH = {
   'bansos-jual': ['Kamu membawa lima kardus bantuan ke mobil pembelinya.', 'Dia membayarmu. Lima rumah tidak jadi dapat bantuan.'],
   'bansos-jatah': ['Di kamar, kamu membuka kardus jatahmu. Isinya beras dua kilo.', 'Sisanya cuma stiker bergambar wajah pejabat.'],
   saksi: ['Tadi pagi, Mas Yanto sedang berhenti di pinggir jalan.', 'Sebuah mobil menabraknya dari belakang.', 'Kamu melihat semuanya.'],
+  'karier-motor': ['Motor ini milikmu sendiri.', 'Tidak ada lagi uang sewa yang harus disetor ke Mas Yanto.', 'Mas Yanto melambaikan tangan. Dia ikut senang.'],
+  'karier-andalan': ['Ada tanda baru di aplikasimu: Driver Andalan.', 'Mas Yanto sudah lama narik, tapi belum pernah dapat tanda itu.', 'Orang-orang di pangkalan bertepuk tangan untukmu.'],
+  'karier-mobil': ['Dulu kamu menyewa motor. Sekarang kamu narik mobil.', 'Penumpang pertamamu datang. Dia senang tidak akan kehujanan.', 'Kamu mengantar penumpangmu sampai tujuan.'],
+  'karier-simpang': ['Mbak Sinta sudah menunggumu di halte.', 'Izin usahanya keluar sesudah berminggu-minggu antre.', 'Sekarang dia menawarimu tiga jalan. Kamu cuma boleh pilih satu.'],
+  'karier-kantor': ['Kantor Mbak Sinta kecil, tapi raknya penuh paket.', 'Dia menunjukkan mejamu. Dari sini kamu mengatur para driver.'],
+  'karier-modal': ['Mbak Sinta menyerahkan amplop berisi uang modal.', 'Baru kali ini ada orang yang percaya kamu bisa punya usaha.'],
+  'karier-juragan': ['Tiga motor itu sekarang kamu yang mengurus.', 'Dulu Mas Yanto yang menyerahkan kunci kepadamu. Sekarang kamu yang menyerahkannya.', 'Raka menerima kuncinya. Dia berjanji menjaga motornya.'],
+  'karier-bebas': ['Kamu menolak uang setoran dari Raka malam itu.', 'Uangnya bisa dia kirim ke rumah.'],
+  'karier-tagih': ['Raka menyerahkan semua uang yang dia punya.', 'Dia pulang jalan kaki, tanpa uang makan.'],
   'tas-foto': ['Kamu membuka tasnya pelan-pelan, lalu memotret isinya.', 'Kamu berhenti waktu mendengar langkah di luar.'],
 };
 
-export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk }) {
+export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk, naikkan, milikKu, potongan }) {
   const K = KATA_KISAH, kayu = (w = '#8a6238') => bahanFoto('wood', w), T = (nama, i) => [null, K[nama][i]];
   /** Salinan warga bernama. Orang aslinya disembunyikan selama adegannya di kota, supaya tidak ada yang kembar. */
   const orang = (id, induk = scene) => { const w = [id].flat().map((i) => warga[i]).find((o) => o?.clips); if (!w) return null; if (induk === scene) L().sembunyi.push(w.object); return salin(w, induk); };
@@ -233,8 +243,10 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
     return [{ lama: 3.6, teks: T('tas-foto', 0), hitam: .4, dari: [1.25, 1.85, .7], ke: [1.05, 1.75, .5], lihat: [0, 1.02, -.5], fov: [56, 50], rasa: rasa([p, 'cemas', .7, V(0, .7, -.75)]) }, { lama: 2.6, teks: T('tas-foto', 1), dari: [-.65, 1.5, -1.25], ke: [-.5, 1.48, -1.1], lihat: [0, 1.4, -.1], fov: [42, 38], rasa: rasa([p, 'kaget', .9, V(2, 1.4, 1)]) }];
   }
   const data = (pilihan) => mainkanData(pilihan, { L, salin, letak, duduk, ruang, taruh, kotak, cat, hero, warga, rasa, T: (n) => T(`data-${pilihan}`, n) });
+  const jenjang = buatJenjang({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, props, orang, jalanan, naikkan, milikKu, tamu, potongan });
   const bansos = buatBansos({ L, T, salin, letak, duduk, ruang, isiGrup, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, scene, props, orang, jalanan, truk });
   const isi = {
+    'karier-motor': jenjang.motorSendiri, 'karier-andalan': jenjang.andalan, 'karier-mobil': jenjang.mobil, 'karier-simpang': jenjang.simpang, 'karier-kantor': jenjang.kantor, 'karier-modal': jenjang.modal, 'karier-juragan': jenjang.juragan, 'karier-bebas': jenjang.bebas, 'karier-tagih': jenjang.tagih,
     bansos: bansos.datang, 'bansos-rata': bansos.rata, 'bansos-jual': bansos.jual, 'bansos-jatah': bansos.jatah,
     borgol, kepung, ronda, gerebek, usir, kunti, ketuk, rusak, banjir, 'banjir-bantu': menggendong, 'banjir-sendiri': selamatkan, 'banjir-gerobak': () => gerobakBanjir(), slot, 'slot-temani': slotTemani, 'dodi-kosong': dodiKosong, 'dodi-terminal': dodiTerminal,
     bocor, setoran, stoples: () => warung(false), pecah: () => warung(true), rapat, penagihan, 'tagih-bongkar': bongkar, 'tagih-ikut': () => gerobakBanjir('tagih-ikut'), 'tagih-pergi': pergiSubuh, saksi, 'tas-foto': tasFoto, 'data-salin': () => data('salin'), 'data-hapus': () => data('hapus'), 'data-jual': () => data('jual'),

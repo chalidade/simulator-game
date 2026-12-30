@@ -17,10 +17,10 @@ const acakDari = (g, l) => l[Math.floor(g.acak() * l.length) % l.length], jamTek
 const isi = (t, hari, jam) => t.replace('{hari}', hari).replace('{jam}', jam ? jamTeks(jam) : ''), kirim = (s, dari, hari, jam, teks, aksi) => s.kantor.surat.push({ dari, hari, jam, teks, aksi });
 
 // ---- melamar -------------------------------------------------------------------------------
-export const lowonganHari = (s) => LOWONGAN.filter((l) => s.hari >= l.mulaiHari);
+export const lowonganHari = (s) => LOWONGAN.filter((l) => !l.undangan && s.hari >= l.mulaiHari);
 export function takBisaLamar(g, id) {
   const s = g.s, K = s.kantor, l = K.lamar[id];
-  return s.buron ? 'Namamu ada di daftar lain' : K.kerja ? 'Kamu sudah bekerja' : !g.punya('ijazah') ? 'Ijazahmu tidak ada padamu' : l && s.hari - l.hari < KANTOR.lamarLagi ? `Bisa melamar lagi hari ke-${l.hari + KANTOR.lamarLagi}` : l && ['palsu', 'bayar'].includes(l.status) ? 'Sudah tahu akhirnya' : Object.values(K.lamar).filter((q) => q.hari === s.hari).length >= KANTOR.lamarMaks && 'Cukup dua lamaran sehari';
+  return lowongan(id)?.undangan ? 'Cuma lewat tawaran' : s.buron ? 'Namamu ada di daftar lain' : K.kerja ? 'Kamu sudah bekerja' : !g.punya('ijazah') ? 'Ijazahmu tidak ada padamu' : l && s.hari - l.hari < KANTOR.lamarLagi ? `Bisa melamar lagi hari ke-${l.hari + KANTOR.lamarLagi}` : l && ['palsu', 'bayar'].includes(l.status) ? 'Sudah tahu akhirnya' : Object.values(K.lamar).filter((q) => q.hari === s.hari).length >= KANTOR.lamarMaks && 'Cukup dua lamaran sehari';
 }
 export function lamar(g, id) {
   const s = g.s, K = s.kantor, L = lowongan(id); if (takBisaLamar(g, id)) return false; g.lewat(15);

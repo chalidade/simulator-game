@@ -10,7 +10,8 @@ import { ingatRumah, rumahku } from './rumah.js';
 import { titikKantor, ingatKantor } from './kantor.js';
 import { TEMPAT } from './peta.js';
 import { MEJA } from './isi-gedung.js';
-import { masihCicil, motorCicilan } from './milik.js';
+import { denganJenjang, masihCicil, motorCicilan } from './milik.js';
+import { titikKarier } from './jenjang.js';
 
 // Cerita hari ke-2 sampai ke-7, dari Naskah Season 1 Babak 1. Hari ke-8 dan seterusnya ada di babak.js. Uang dalam ribuan rupiah.
 // Keadaannya di s.cerita: { surat: antre | calo, kerja: ojol | pasar | parkir, giliran: hari terakhir masuk, kali, upah: terima | protes | malam, cicilan }
@@ -50,7 +51,7 @@ function kerjaPertama(g) {
     pilihan: [
       { t: `Ojol, motornya cicil ${rp(C.cicilan)} seminggu`, harga: tambah || undefined, aksi: () => {
         if (tambah) g.bayar(tambah, 'Biaya tanpa surat domisili'); masuk('ojol'); if (!motorCicilan(g)) return { baris: [['layar', 'Kamu mendaftar pakai motormu sendiri, jadi tidak perlu mencicil.'], ['yanto', 'Wah, sudah punya motor sendiri. Kalau mau narik, nyalakan aplikasinya dari ponselmu.']] };
-        return { baris: [...(tambah ? [['layar', `Karena kamu tidak punya surat domisili, kamu harus bayar biaya tambahan ${rp(tambah)}.`]] : c.surat === 'calo' ? [['layar', 'Petugas cicilan membaca tanggal lahir yang salah di suratmu, lalu melihat wajahmu. “Bapak awet muda, ya.”']] : []), ['layar', 'Petugas cicilan menyerahkan kunci motor. Gantungannya berlogo bibir tersenyum, logo perusahaan pinjaman Senyum Rakyat.'], ['layar', '“Tanda tangan di sini, Pak. Bagian dendanya tidak usah dibaca, nanti Bapak sedih.”'], ['yanto', 'Motormu parkir di pangkalan saja, sama motor kami. Motor gue juga masih dicicil. Kita saling jaga.'], ['layar', 'Motor ini milikmu. Kalau mau narik, buka Kendaraan di ponsel.']] };
+        return denganJenjang(g, { baris: [...(tambah ? [['layar', `Karena kamu tidak punya surat domisili, kamu harus bayar biaya tambahan ${rp(tambah)}.`]] : c.surat === 'calo' ? [['layar', 'Petugas cicilan membaca tanggal lahir yang salah di suratmu, lalu melihat wajahmu. “Bapak awet muda, ya.”']] : []), ['layar', 'Petugas cicilan menyerahkan kunci motor. Gantungannya berlogo bibir tersenyum, logo perusahaan pinjaman Senyum Rakyat.'], ['layar', '“Tanda tangan di sini, Pak. Bagian dendanya tidak usah dibaca, nanti Bapak sedih.”'], ['yanto', 'Motormu parkir di pangkalan saja, sama motor kami. Motor gue juga masih dicicil. Kita saling jaga.'], ['layar', 'Motor ini milikmu. Kalau mau narik, buka Kendaraan di ponsel.']] });
       } },
       { t: 'Angkut barang di pasar', aksi: () => { masuk('pasar'); g.namaBaik(1); return { baris: [['tini', 'Besok pagi, temui Mandor Gino di pasar. Jangan pakai baju bagus, nanti kotor.']] }; } },
       { t: 'Jaga parkir liar', aksi: () => { masuk('parkir'); g.namaBaik(-1); s.jejakKotor++; return { baris: [['layar', 'Bang Rompal memberimu rompi oranye untuk jaga parkir. Di punggungnya ada logo Senyum Rakyat yang dicoret spidol.'], ['rompal', 'Tugas kamu gampang. Waktu orang mau pulang, datangi, lalu minta dua ribu.'], ['kamu', 'Kalau mereka enggak mau bayar?'], ['rompal', '(tersenyum) Kalau lihat Abang, mereka pasti mau.']] }; } },
@@ -93,7 +94,7 @@ function upah(g) {
 const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
 /** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. hadir: warga yang menunggu di situ dan letaknya, null kalau di mana saja di dekatnya. */
 export function titikCerita(g) {
-  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g));
+  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g), ...titikKarier(g));
   if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Urus surat domisili', di: MEJA.kelurahan, r: 1.9, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
   if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [1.0, -2.2], r: 2, siapa: 'tini', hadir: { rompal: [-.75, -3.1], dodi: [-.6, -1.2] }, node: kerjaPertama, wajib: !s.kantor.kerja });
   if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], hadir: c.kerja === 'parkir' ? { rompal: null } : undefined, node: upah, wajib: s.hari === 6 });
