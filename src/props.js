@@ -106,8 +106,16 @@ export const MOBIL_BARU = ['mobil-mpv-besar', 'mobil-lcgc', 'mobil-suv', 'mobil-
 /** Mobil yang menyusul, dari folder mobil/, untuk lalu lintas. Sebagian juga bisa dibeli pemain. */
 export const muatMobil = (out, nama) => sekaliSaja(nama, async () => { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`mobil/${n}.glb`)).scene); });
 
+/** Pelat depan dan belakang yang ada di satu benda: tulisannya dibaca dari luar, jadi arah gambarnya berlawanan. */
+function pelatTerbaca({ geometry: g, scale }) {
+  const p = g.attributes.position, uv = g.attributes.uv; if (!uv || g.userData.terbaca) return; g.userData.terbaca = true; let z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.count; i++) { z0 = Math.min(z0, p.getZ(i)); z1 = Math.max(z1, p.getZ(i)); } if ((z1 - z0) * scale.z < 1) return;
+  const tengah = (z0 + z1) / 2, batas = [[1e9, -1e9], [1e9, -1e9]], sisi = (i) => +(p.getZ(i) > tengah); for (let i = 0; i < p.count; i++) { const b = batas[sisi(i)], x = p.getX(i); b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); }
+  for (let i = 0; i < p.count; i++) { const [a, b] = batas[sisi(i)], u = (p.getX(i) - a) / (b - a || 1); uv.setX(i, sisi(i) ? u : 1 - u); }
+}
+
 /** Kelompok bahan di berkas kendaraan (logam, licin, kasar, kaca) diganti dengan bahan yang dipakai bersama. */
 export function bahanBersama(scene) {
+  scene.traverse((o) => { if (o.isMesh && o.material.name === 'pelat') pelatTerbaca(o); });
   scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });
 }
 

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ATUR } from '../src/data.js';
 import { LaluLintas, diJalur, lingkar } from '../src/lalu-lintas.js';
-import { ALAMAT, TEMPAT } from '../src/peta.js';
+import { ALAMAT, DATAR, TEGAK, TEMPAT } from '../src/peta.js';
 import { Hari } from '../src/state.js';
-import { dilewati, jalurBecak, titikJalur } from '../src/tumpangan.js';
+import { dilewati, jalurBecak, lewatSimpang, titikJalur } from '../src/tumpangan.js';
 
 const semua = [...Object.values(TEMPAT), ...Object.values(ALAMAT)];
 test('becak sampai di dekat tempat mana pun, lewat jalan yang wajar', () => {
@@ -24,4 +24,13 @@ test('ongkos dibayar waktu turun, yang kurang jadi kasbon, yang lari menanggung 
   const g = new Hari(); g.s.uang = 20; g.bayarNaik('angkot', ATUR.naikAngkot.ongkos); assert.equal(g.s.uang, 15); assert.ok(g.ongkosBecak(400) > g.ongkosBecak(100));
   g.s.uang = 2; g.bayarNaik('becak', 10); assert.equal(g.s.uang, 0); assert.ok(g.s.utang.some(([n, sisa]) => n === 'Kasbon abang becak' && sisa === 8));
   const h = new Hari(), nama = h.s.nama, kotor = h.s.jejakKotor; h.acak = () => 0; h.lariOngkos('becak'); assert.ok(h.s.nama < nama && h.s.jejakKotor > kotor && h.tingkat() > 0);
+});
+test('becak tidak pernah berhenti di tengah persimpangan', () => {
+  const simpang = ({ x, z }) => TEGAK.some((t) => Math.abs(x - t.p) < 8) && DATAR.some((d) => Math.abs(z - d.p) < 8); let geser = 0;
+  for (const t of semua) for (const d of DATAR) for (let x = -120; x <= 120; x += 30) { const r = jalurBecak({ x, z: d.p, h: Math.PI / 2 }, t.di), s = lewatSimpang(r.j, r.sampai); if (s !== r.sampai) geser++; assert.ok(!simpang(diJalur(r.j, s)), `${t.nama}: berhenti di persimpangan`); }
+  assert.ok(geser > 0);
+});
+test('kendaraan yang menahan becak pemain dipindahkan, yang tidak membawa pemain tetap menunggu', () => {
+  const j = lingkar([[0, 2], [0, 0], [3, 0], [3, 2]], [2.9, 1.5]);
+  for (const naik of [true, false]) { let u = 0; const L = new LaluLintas((n = 1) => n * ((u += .37) % 1)), a = L.tambah({ jenis: 'becak', j, s: 40, v: 2, v0: 3, l: 2.5 }), b = L.tambah({ jenis: 'angkot', j, s: 60, v: 0, v0: 0, l: 4 }); if (naik) a.tumpang = (mau) => mau; for (let i = 0; i < 600; i++) L.update(.05, [], { x: a.x, z: a.z, lihat: (o) => Math.hypot(o.x - a.x, o.z - a.z) < 50 }); assert.equal(a.s > 60, naik); assert.equal(Math.abs(b.s - 60) > 5, naik); }
 });

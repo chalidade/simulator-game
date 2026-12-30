@@ -6,7 +6,7 @@ import { DATAR, TEGAK } from './peta.js';
 // dan kalau langkah berikutnya tetap mengenai sesuatu, ia tidak melangkah.
 
 const LEBAR = { motor: .75, becak: 1.2, angkot: 1.7, pickup: 1.75, hatchback: 1.7, keluarga: 1.75, bus: 2.4 };
-const RAYA = 2, JARI_SIMPANG = 9, SABAR = 12, JAUH = 55, REM = 4;
+const RAYA = 2, JARI_SIMPANG = 9, SABAR = 12, TAHAN = 8, JAUH = 55, REM = 4;
 
 /** Jalur melingkar di lajur kiri. sudut: [indeks TEGAK, indeks DATAR]..., geser: jarak dari garis tengah di jalan raya dan jalan lain. */
 export function lingkar(sudut, [raya, lain]) {
@@ -47,9 +47,9 @@ export class LaluLintas {
   /** Boleh masuk persimpangan q? Lurus searah atau berpapasan aman; yang berbelok hanya boleh diikuti yang selajur, supaya motor dan mobil tidak berebut tikungan. */
   #giliran(c, q) {
     const lurus = q.dari === q.ke, damai = (o, r) => lurus && r.dari === r.ke && (q.dari + r.dari) % 2 === 0 || r.dari === q.dari && (o.jenis === 'motor') === (c.jenis === 'motor');
-    c.antre = null; for (const { c: o, q: r } of this.simpang[q.id]) if (o !== c && !damai(o, r)) { c.antre = q; return false; }
-    if (this.semua.some((o) => o !== c && o.antre?.id === q.id && o.macet > 8 && o.macet > c.macet && !damai(o, o.antre))) { c.antre = q; return false; }      // yang sudah lama menunggu didahulukan
-    const sesudah = { ...this.#pose(c, q.masuk + q.lama + c.l / 2 + .5) }; return !this.semua.some((o) => o !== c && o.v < 1 && bertumpuk(sesudah, o, .3));      // jangan berhenti di tengah persimpangan
+    c.antre = null; for (const { c: o, q: r } of this.simpang[q.id]) if (o !== c && !damai(o, r)) { c.antre = q; c.penghalang = o; return false; }
+    const lama = this.semua.find((o) => o !== c && o.antre?.id === q.id && o.macet > 8 && o.macet > c.macet && !damai(o, o.antre)); if (lama) { c.antre = q; c.penghalang = lama; return false; }      // yang sudah lama menunggu didahulukan
+    const sesudah = { ...this.#pose(c, q.masuk + q.lama + c.l / 2 + .5) }; const isi = this.semua.find((o) => o !== c && o.v < 1 && bertumpuk(sesudah, o, .3)); if (isi) c.penghalang = isi; return !isi;      // jangan berhenti di tengah persimpangan
   }
   /**
    * @param rintangan { x, z, h, l, w }[] pemain, kendaraannya, dan orang yang sedang menyeberang
@@ -63,16 +63,18 @@ export class LaluLintas {
       const pandang = 2 + c.v * c.v / (2 * REM) + c.v * .4, sekitar = [], jangkau = pandang + c.l;
       for (const o of this.semua) if (o !== c && Math.abs(o.x - c.x) < jangkau + o.l / 2 && Math.abs(o.z - c.z) < jangkau + o.l / 2) sekitar.push(o); for (const o of orang) if (Math.abs(o.x - c.x) < jangkau + o.l && Math.abs(o.z - c.z) < jangkau + o.l) sekitar.push(o);
       // raba jalur di depan, sedikit demi sedikit, sampai ketemu yang menghalangi
-      if (sekitar.length) for (let f = .4; f <= pandang; f += .7) { const p = this.#pose(c, c.s + f), o = sekitar.find((o) => bertumpuk(p, o, .18) && !bertumpuk(c, o, .1)); if (!o) continue; const searah = o.v ? Math.max(0, o.v * Math.cos(o.h - p.h)) : 0; mau = Math.min(mau, Math.sqrt(2 * REM * Math.max(0, f - 1)) + (f > 1 ? searah : Math.min(searah, .8) * .5)); halang = true; depan = f; break; }
+      if (sekitar.length) for (let f = .4; f <= pandang; f += .7) { const p = this.#pose(c, c.s + f), o = sekitar.find((o) => bertumpuk(p, o, .18) && !bertumpuk(c, o, .1)); if (!o) continue; const searah = o.v ? Math.max(0, o.v * Math.cos(o.h - p.h)) : 0; mau = Math.min(mau, Math.sqrt(2 * REM * Math.max(0, f - 1)) + (f > 1 ? searah : Math.min(searah, .8) * .5)); halang = true; depan = f; c.penghalang = o; break; }
       // persimpangan: ambil giliran sebelum masuk, kembalikan setelah buntutnya keluar
       for (const q of c.j.simpang) {
         const antrean = this.simpang[q.id], punya = [...antrean].find((e) => e.c === c && e.q === q), kuluar = this.#sisa(c, q.masuk + q.lama + c.l / 2), ke = this.#sisa(c, q.masuk - c.l / 2), dalam = kuluar < q.lama + c.l;
         if (punya && !dalam && ke > 14) antrean.delete(punya); else if (!punya) { if (dalam) antrean.add({ c, q }); else if (ke < pandang + 1) { if (depan <= ke) c.antre = null; if (depan > ke && this.#giliran(c, q)) antrean.add({ c, q }); else { mau = Math.min(mau, Math.sqrt(2 * REM * Math.max(0, ke - .4))); halang ||= ke < 2; } } }
       }
       c.v += Math.max(-9 * dt, Math.min(2.4 * dt, mau - c.v)); if (c.v < .02) c.v = 0;
-      if (c.v) { const p = this.#pose(c, c.s + c.v * dt), kena = sekitar.some((o) => bertumpuk(p, o) && !bertumpuk(c, o, -.04)); if (kena) { c.v = 0; halang = true; } else this.#letakkan(c, c.s + c.v * dt); }
+      if (c.v) { const p = this.#pose(c, c.s + c.v * dt), kena = sekitar.find((o) => bertumpuk(p, o) && !bertumpuk(c, o, -.04)); if (kena) { c.v = 0; halang = true; c.penghalang = kena; } else this.#letakkan(c, c.s + c.v * dt); }
       c.macet = c.v < .1 && halang ? c.macet + dt : 0;
       if (c.macet > SABAR && Math.hypot(c.x - mata.x, c.z - mata.z) > JAUH && !mata.lihat(c)) this.pindah(c, mata);
+      // pemain sedang menumpang: kendaraan yang menahannya terlalu lama dipindahkan, supaya perjalanannya tidak berhenti selamanya
+      if (!c.macet) c.tahan = TAHAN; else if (c.tumpang && c.macet > c.tahan && c.penghalang?.j && !c.penghalang.tumpang) { this.pindah(c.penghalang, mata); c.penghalang = null; c.tahan = c.macet + 2; }
     }
   }
   /** Pindahkan c ke jalur j di jarak s, mundur sedikit kalau tempatnya sedang dipakai. Mengembalikan false kalau tidak ada tempat; c lalu tetap di jalurnya. */
