@@ -22,6 +22,11 @@ export const MODEL = {
   'bus-putih': { jenis: 'mobil', setir: 'bis', klip: 'Drive', kursiSopir: true, tamu: ['SitIdle', 0], titik: [3.3, 1.65, 0, -1.65, -3.3], r: 1.18, panjang: 9, dekat: 4.6, samping: -1.95, maju: 3.5, kamera: 7.5, atas: .9, rendah: .17 },
   becak: { jenis: 'becak', klip: 'Pedal', tamu: ['SitIdle', 0], titik: [.62, -.65], r: .5, panjang: 2.5, dekat: 1.8, samping: 1 },
 };
+// Setiap `jenis` di MODEL harus ada di sini: yang tertinggal membuat letak kamera bukan angka, dan layarnya gelap
+/** Mundurnya kamera dari yang dinaiki, meter. */
+export const mundurKamera = (m) => ({ motor: 1.2, sepeda: 1.1, becak: 1.8, mobil: m.kamera ?? 3 })[m.jenis];
+/** Jari-jari yang tetap tajam di sekitar yang dinaiki waktu ngebut, meter. */
+export const jariTajam = (m) => ({ motor: 1.7, sepeda: 1.6, becak: 2.2, mobil: Math.max(3.2, m.panjang * .7) })[m.jenis];
 const PUTAR = new THREE.Vector3(), TAPAK = new THREE.Vector3(), ATAS = new THREE.Vector3(0, 1, 0), DEPAN = new THREE.Vector3(0, 0, 1);
 const PEGAS = { angguk: [10, .42], ayun: [13, .32], miring: [7.5, .8] };      // [kekakuan, redaman]: redaman di bawah 1 membuatnya berayun sedikit lalu diam
 const REBAH = 1.32;       // rad; motor tergeletak di sisi kanannya
