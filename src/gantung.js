@@ -15,6 +15,7 @@ export const PETUNJUK = {
 
 const jawab = (id, ...isi) => (g) => isi.includes(g.s.cerita.q?.[id]);
 /** hari: [syarat | null, malam, pertanyaan untuk besok, jawaban paginya][]. Dipakai yang pertama syaratnya cocok; yang null kalau tidak ada yang cocok.
+ *  Isi kelima true: didahulukan dari yang lain.
  *  Nomornya tersimpan, jadi yang baru ditulis di akhir daftar. */
 export const GANTUNG = {
   1: [
@@ -100,6 +101,7 @@ export const GANTUNG = {
     [jawab('kampung', 'belum'), [layar('Adikmu, Sari, mengirim pesan: “Kak, Ibu melarang aku cerita. Tapi sebenarnya Ibu sakit.”')], 'Seberapa parah sakitnya Ibu?', [layar('Pesan dari Sari sudah dihapus. Kamu bertanya lagi, dan dia cuma membalas: “Kata Ibu, Kakak jangan khawatir.”')]],
     [null, [layar('Di kalender warung Bu Tini, tanggal besok dilingkari dengan spidol merah. Bu Tini bilang bukan dia yang melingkari.')], 'Siapa yang melingkari tanggal 20 di kalender Bu Tini?', [['tini', 'Rompal yang melingkari kalender saya. Tanggal 20 dia menagih uang aman lagi. Dia mau saya ingat tiap kali melihat kalender.']]],
     [jawab('timbangan', 'bareng'), [layar('Buku belanja warga digantung di warung Bu Tini. Malam ini satu halamannya disobek orang.')], 'Siapa yang menyobek buku belanja warga?', [['tini', 'Yang disobek halaman nama toko grosirnya. Pasti orang yang rugi kalau kita belanja murah. Kalau bukan Udin, ya Rompal.']]],
+    [(g) => !!g.s.misi?.kebakaran && g.s.cerita.q?.kampung !== 'belum', [layar('Dari jendela kamu masih mencium bau asap. Di gang, orang-orang bertanya satu sama lain dari mana asal apinya.')], 'Dari mana asal api di rumah Bu Wati?', [['rt', 'Pemadam menemukan colokan yang meleleh di rumah Bu Wati. Empat alat listrik dipasang di satu colokan.'], ['rt', 'Kabel di gang ini memang sudah tua. Tiga kali saya minta diganti, dan belum pernah ada yang datang.']], true],
   ],
   20: [
     [null, [layar('Dodi berdiri di depan pintumu sambil membawa tas. Dia mau mengetuk, tapi tidak jadi.'), layar('Dodi lalu berjalan ke arah jalan raya, bukan ke kamarnya.')], 'Mau ke mana Dodi malam-malam membawa tas?', [layar('Pagi ini kamar Dodi sepi. Dodi tidak pulang semalaman.')]],
@@ -147,7 +149,7 @@ export const GANTUNG = {
     [null, [layar('Kamu membaca lagi kertas petunjuk dari penghuni lama. Petunjuk untuk hari ke-31 kosong. Tapi di baliknya ada tulisan tipis.'), layar('“Kalau stiker di kopermu sudah dikerok, berarti kamu anakku.”'), layar('Kamu membuka koper Bapak. Stikernya memang sudah dikerok, dan di sebelahnya ada tulisan tangan yang sama.'), layar('Penghuni lama kamarmu, orang yang menulis semua petunjuk itu, adalah Bapakmu.')], 'Apa yang dilakukan Bapak pada malam tanggal 31?', [['kakek', 'Malam tanggal 31 itu Bapakmu berdiri sendirian di mulut gang. Semua orang mengunci pintu. Sesudah malam itu dia tidak pernah terlihat lagi di sini.']]],
   ],
 };
-const cocok = (g) => { const l = GANTUNG[g.s.hari]; if (!l) return null; const i = l.findIndex(([syarat]) => syarat?.(g)), umum = l.findIndex(([syarat]) => !syarat); return i >= 0 ? i : umum < 0 ? null : umum; };
+const cocok = (g) => { const l = GANTUNG[g.s.hari]; if (!l) return null; const utama = l.findIndex(([syarat, , , , dulu]) => dulu && syarat(g)); if (utama >= 0) return utama; const i = l.findIndex(([syarat]) => syarat?.(g)), umum = l.findIndex(([syarat]) => !syarat); return i >= 0 ? i : umum < 0 ? null : umum; };
 const kertas = (h) => { const n = hariMainBerikut(h), kapan = n === h + 1 ? 'besok' : `hari ke-${n}`; return h === 1 ? [layar('Di celah dinding kamarmu terselip selembar kertas tua. Isinya petunjuk untuk tiap hari, dari hari ke-1 sampai hari ke-31, ditulis tangan oleh penghuni lama.'), layar('Petunjuk hari ke-1 sudah dicoret. Bukan kamu yang mencoretnya.'), layar(`Petunjuk untuk besok: “${PETUNJUK[2]}.”`)] : h < 30 ? [layar(`Kamu membaca kertas dari penghuni lama. Petunjuk untuk ${kapan}: “${PETUNJUK[n]}.”`)] : []; };
 /** Adegan terakhir sebelum tidur, sekaligus mencatat pertanyaan mana yang harus dijawab besok. */
 export function malamGantung(g) { const i = cocok(g); if (i === null) return []; const h = g.s.hari; g.s.cerita.gantung = [h, i]; return [...GANTUNG[h][i][1], ...kertas(h)]; }

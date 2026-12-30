@@ -1,5 +1,6 @@
 import { questAtap } from './atap.js';
 import { questAngker } from './angker-data.js';
+import { kebakaranTerbuka, questKebakaran } from './kebakaran-data.js';
 import { questMakam } from './makam-data.js';
 import { ATUR, ORANG, pernahAntar, rp } from './data.js';
 import { ceritaBerikut, ceritaHari } from './babak.js';
@@ -49,6 +50,7 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
     if (!l.some((q) => q.jenis === 'utama')) { const kalimat = s.hari > 1 && tujuanCerita(g), b = besok(g); tambah('utama', 'Lanjut ke hari berikutnya', kalimat || `${b?.cerita ?? ''} Tidur di ${s.rumah.id ? 'kamarmu' : 'terminal'} kapan saja untuk melewati hari ini.`.trim(), rumah); }
   }
   { const q = questMisi(g); if (q) tambah('misi', q.nama, q.ket, q.di, q.nanti); }
+  { const q = !kebakaranTerbuka(g) && questKebakaran(g); if (q) tambah('sampingan', q.nama, q.ket, q.di); }
   { const q = questMakam(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAngker(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAtap(g, letak('kakek') ?? [12.4, -16.6]); if (q) tambah('sampingan', q.nama, q.ket, q.di); }

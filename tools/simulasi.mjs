@@ -6,6 +6,7 @@ import { CERITA } from '../src/cerita.js';
 import { RENCANA, akanMelompat, lompatiSemua } from '../src/lompat.js';
 import { Hari } from '../src/state.js';
 import { gerobakku } from '../src/usaha.js';
+import { API, catatKebakaran, daftarTolong } from '../src/kebakaran-data.js';
 import { gangguanKini, misiModal, modalTerbuka } from '../src/usaha-tumbuh.js';
 
 const dadu = (n) => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -34,6 +35,7 @@ export function musim(biji, gaya, catat = () => {}) {
       if (acak() < (gaya.kerja ?? .8) && s.sehat > 2) { const k = s.cerita.kerja, K = CERITA.giliran[k]; g.dapat(k === 'ojol' ? 95 + Math.round(acak() * 80) : K?.upah ?? 90, 'Kerja'); if (k === 'parkir') { s.cerita.kali = (s.cerita.kali ?? 0) + 1; if (s.cerita.kali % 2 === 0) { g.namaBaik(-1); s.jejakKotor++; } } }
       if (s.uang >= 45) { g.bayar(45, 'Makan'); s.makan = 2; } else s.makan = 1;
       if (s.sewa.status === 'jalan' && s.uang >= g.sisaSewa()) g.bayarSewa(g.sisaSewa()); if (gaya.lunas !== false) for (let i = s.utang.length - 1; i >= 0; i--) if (s.uang >= s.utang[i][1] + 250) g.lunasi(i);
+      if (s.hari === API.hari) { const l = daftarTolong(g).map((id) => [acak(), id]).sort((x, y) => x[0] - y[0]).map(([, id]) => id); catatKebakaran(g, { selamat: l.slice(0, 1 + Math.floor(acak() * 3)), pertama: l[0] }); }      // kebakaran di gang: sempat menolong satu sampai tiga
       s.tenaga = Math.max(s.tenaga, 40); ke(g, 22); if (!s.tamat) jalani(g, s.hari === 1 ? { baris: [], selesai: () => g.tamat() } : malam(g), mau, acak);
     }
     if (!g.bisaLanjut()) break; if (akanMelompat(g)) lompatiSemua(g, gaya.rencana?.(g, acak) ?? Object.keys(RENCANA)[Math.floor(acak() * 3)], (n, k) => jalani(g, n, mau, acak)); else g.besok();
