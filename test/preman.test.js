@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ADEGAN, ATUR, DIALOG, ORANG, penutup } from '../src/data.js';
 import { lokasi } from '../src/peta.js';
+import { buatPreman } from '../src/preman.js';
 import { Hari } from '../src/state.js';
 
 const mulai = () => { const g = new Hari(); g.acak = () => 0; g.s.tanda.kenalIda = true; g.tagihanBaru(); return g; };
@@ -38,4 +39,11 @@ test('dua kali membela warga punya penutup sendiri; simpanan lama tetap bisa dib
 test('memanggil warga: berhasil kalau namamu baik, tanpa dendam', () => {
   const a = ADEGAN[0], g = mulai(); let h; const n = g.s.nama; opsi(DIALOG.preman(g, a, (x) => { h = x; }), 'Panggil').aksi().selesai(); assert.equal(h, 'warga'); assert.equal(g.s.nama, n + 1); assert.equal(g.s.preman.dendam, null);
   const b = mulai(); b.s.nama = 1; opsi(DIALOG.preman(b, a, (x) => { h = x; }), 'Panggil').aksi().selesai(); assert.equal(h, 'lawan');
+});
+
+test('korban tidak berdiri angkat tangan sendirian kalau premannya tidak terlihat', () => {
+  const a = ADEGAN[0], [x, z] = lokasi(a.di).di, orang = () => ({ object: { visible: false }, position: { x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } }, tangan: false, handsUp(ya = true) { this.tangan = ya; } }), warga = Object.fromEntries(['codet', 'gondrong', a.korban].map((id) => [id, orang()])), g = mulai(); g.s.hari = Math.max(2, a.hari ?? 1); g.s.menit = (a.jam[0] + .5) * 60;
+  let boleh = false; const p = buatPreman({ hero: { position: { x: x + a.geser[0] - 20, y: 0, z: z + a.geser[1] }, state: 'free' }, warga, laga: { semua: [], tantang() {} }, hari: () => g, tembok() {}, pandang: () => 99, bebas: () => true, ajak() {}, celetuk() {}, kabar() {}, boleh: () => boleh });
+  p.update(1); assert.equal(p.kini, null); boleh = true; p.update(1); assert.equal(p.kini.fase, 'palak'); p.update(.1); assert.ok(warga[a.korban].tangan && warga.codet.object.visible);
+  warga.codet.object.visible = false; p.update(.1); assert.equal(p.kini.fase, 'usai'); assert.equal(warga[a.korban].tangan, false);
 });

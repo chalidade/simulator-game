@@ -28,6 +28,7 @@ export function gerakPilihan(teks) {
 const bahan = new Map(), cat = (c, o) => { const k = c + JSON.stringify(o ?? ''); if (!bahan.has(k)) bahan.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: .75, ...o })); return bahan.get(k); };
 const isi = (...l) => { const g = new THREE.Group(); for (const [geo, w, x = 0, y = 0, z = 0, r] of l) { const m = new THREE.Mesh(geo, typeof w === 'string' ? cat(w) : w); m.position.set(x, y, z); if (r) m.rotation.set(...r); m.castShadow = true; g.add(m); } return g; };
 const K = (a, b, c) => new THREE.BoxGeometry(a, b, c), T = (a, b, h, n = 20, buka = false) => new THREE.CylinderGeometry(a, b, h, n, 1, buka), B = (r, n = 14) => new THREE.SphereGeometry(r, n, n * .7 | 0);
+const EMAS = () => cat('#d9a92e', { metalness: .85, roughness: .24 });
 const BARANG = {
   kapur: () => isi([T(.007, .007, .09, 10), '#fbfaf4', -.03, .01, .02]),
   mangkuk: () => isi([new THREE.LatheGeometry([[0, 0], [.035, 0], [.04, .012], [.068, .035], [.082, .072], [.078, .072], [.062, .038], [0, .02]].map(([x, y]) => new THREE.Vector2(x, y)), 28), cat('#f3f5f4', { roughness: .35, side: THREE.DoubleSide })], [T(.073, .073, .003), cat('#b9853f', { roughness: .15 }), 0, .056], [B(.021), '#8d5b33', .02, .062, .01], [B(.021), '#8d5b33', -.026, .062, .018], [B(.018), '#8d5b33', -.004, .062, -.03]),
@@ -40,6 +41,7 @@ const BARANG = {
   sepatu: () => isi([K(.09, .07, .22), '#1b1b1d', -.06], [K(.09, .07, .22), '#1b1b1d', .06], [K(.092, .02, .222), '#f4f4f1', -.06, -.035], [K(.092, .02, .222), '#f4f4f1', .06, -.035]),
   raket: () => isi([T(.012, .014, .2), '#22242a', 0, .06], [T(.11, .11, .025, 26), '#1d6fb8', 0, .27, 0, [PI / 2, 0, 0]]),
   sekop: () => isi([T(.014, .014, 1.15), '#8a6240', 0, -.1], [K(.2, .26, .02), cat('#7b8086', { metalness: .5, roughness: .45 }), 0, -.78]),
+  jam: () => isi([new THREE.TorusGeometry(.03, .0045, 8, 32).scale(1, .8, 3.2), EMAS(), 0, 0], [T(.021, .021, .008, 28), EMAS(), 0, .027], [T(.018, .018, .0012, 28), '#f7f3e4', 0, .0317], [K(.0016, .0008, .013), '#1b1b1d', 0, .0326, -.005], [K(.009, .0008, .0016), '#1b1b1d', .0035, .0326, 0], [T(.003, .003, .006, 10), EMAS(), .0235, .027, 0, [0, 0, PI / 2]]),
   gunting: () => isi([K(.02, .2, .008), cat('#e9c14d', { metalness: .6, roughness: .3 }), .02, .1, 0, [0, 0, -.18]], [K(.02, .2, .008), cat('#e9c14d', { metalness: .6, roughness: .3 }), -.02, .1, 0, [0, 0, .18]]),
 };
 const PIPIH = { kertas: [.15, .21, '#f7f5ee'], uang: [.07, .15, '#c94f5a'], ponsel: [.072, .15, '#16181b'], dompet: [.12, .09, '#5b3420'], buku: [.15, .21, '#2f5f8f'] };
@@ -58,15 +60,18 @@ const R = 'Right', L = 'Left', ayun = (t, v, a = 0) => sin(t * v + a), tangan = 
 const kepal = (b, sisi, jari, telapak) => genggam(b, sisi, jari, telapak, [.75, .95, .6, .4]), tadah = (b, sisi) => genggam(b, sisi, [sisi === R ? .25 : -.25, .08, 1], [0, 1, .1], [.3, .35, .25, .15]);
 const kadang = (t, tiap, lama) => { const k = t % tiap; return k < lama ? sin(k / lama * PI) : 0; };
 const diTelapak = (b, sisi, m, naik = .05, maju = .06) => { b.object.updateMatrixWorld(true); b.object.worldToLocal(b.bones[`${sisi}Hand`].getWorldPosition(m.position)); m.position.y += naik; m.position.z += maju; };
+/** Menunjuk: telunjuk lurus, jari lainnya mengepal. */
+const telunjuk = (b, sisi, jari, telapak) => { kepal(b, sisi, jari, telapak); for (const n of [1, 2, 3]) b.bones[`${sisi}HandIndex${n}`]?.quaternion.setFromAxisAngle(MIRING, n === 1 ? .04 : .06); };
+const MIRING = V(1, 0, 0);
 const genggaman = (b, sisi, m) => { b.object.updateMatrixWorld(true); const a = V(); b.object.worldToLocal(b.bones[`${sisi}HandMiddle1`].getWorldPosition(a)); m.position.copy(a); return m; };
 /** Tangan kanan menyodorkan barangnya. Yang pipih menempel di telapak. */
-function sodor(b, t, f, pegang, nama, x = .16, y = 1.1, z = .44) { tangan(b, R, x, y + .02 * ayun(t, 1.8), z + .04 * ayun(t, 1.1), f); if (!nama) return tadah(b, R); const m = pegang(nama); if (PIPIH[nama]) pegangPipih(b, R, m, .015, .11, .2); else { tadah(b, R); diTelapak(b, R, m, nama === 'bungkus' ? .1 : .085, .08); } }
+function sodor(b, t, f, pegang, nama, x = .16, y = 1.1, z = .44) { tangan(b, R, x, y + .02 * ayun(t, 1.8), z + .04 * ayun(t, 1.1), f); if (!nama) return tadah(b, R); const m = pegang(nama); if (PIPIH[nama]) pegangPipih(b, R, m, .015, .11, .2); else { tadah(b, R); diTelapak(b, R, m, nama === 'bungkus' ? .1 : nama === 'jam' ? .066 : .085, .08); } }
 export const GERAK = {
   diam() {},
   bicara(b, t, f) { const k = .5 + .5 * ayun(t, .7); tangan(b, R, .2 + .05 * ayun(t, 2.3), 1.08 + .07 * ayun(t, 3.1), .3 + .05 * ayun(t, 1.9), f); tadah(b, R); if (k > .3) tangan(b, L, .2 + .04 * ayun(t, 2), .98 + .05 * ayun(t, 2.7, 1), .26, f); },
   lipat(b, t, f) { tangan(b, R, -.13, 1.13, .2, f, [-1, -.7, .1]); tangan(b, L, -.13, 1.09, .23, f, [1, -.7, .1]); },
   pinggang(b, t, f) { tangan(b, R, .2, .98, .04, f, [-1, -.1, -.5]); if (ayun(t, .35) > -.3) tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
-  tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); genggam(b, R, [-.1, .05, 1], [0, -1, 0], [.1, .1, .1, .15]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
+  tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); telunjuk(b, R, [-.1, .1, 1], [.35, -1, 0]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
   /** Menggaris di tembok, di atas kepala orang yang bersandar di depannya. Temboknya di sebelah kanan. */
   garis(b, t, f, pegang) { const g = .07 * ayun(t, 1.5); raih(b, R, [-.2 - .02 * f, b.garisY ?? 1.38, .36 * min(1, f + .1) + g * .6], [-.6, -1, -.1]); genggam(b, R, [-.45, .35, 1], [0, 0, 1], [.35, .5, .4, 0], 0, .2); const k = pegang('kapur'); genggaman(b, R, k); k.rotation.set(0, 0, 1.2); tangan(b, L, .17, .92, .22, f); },
   stop(b, t, f) { tangan(b, R, .28, 1.42 + .03 * ayun(t, 2), .4, f); genggam(b, R, [0, 1, .1], [0, -.1, 1], [.04, .04, .04, .1]); tangan(b, L, .42, 1.12, .3 + .05 * ayun(t, 2.4), f); },

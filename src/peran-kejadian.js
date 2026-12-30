@@ -58,7 +58,7 @@ export const PERAN = {
   halte_kosong: { orang: [['sinta', 'tunjuk', 'sedih']] },
   halte_pulang: { orang: [['raka', 'termenung', 'sedih']] },
   halte_marah: { orang: [['wati', 'termenung', 'sedih']] },
-  emas_dicari: { orang: [['tangan-kanan-mafia', 'tunjuk', 'kecut'], ['preman-penagih', 'pinggang', 'kecut']], pergi: { 0: [1], 1: [0, 1] } },
+  emas_dicari: { orang: [['tangan-kanan-mafia', 'ulur', 'kecut', { bawa: 'jam' }], ['preman-penagih', 'pinggang', 'kecut']], pergi: { 0: [1], 1: [0, 1] } },
   emas_polisi: { orang: [['polisi', 'bicara', 'cemas']] },
   emas_sum: { orang: [['sum', 'takut', 'cemas']] },
   emas_mobil: { orang: [['kantoran', 'tangan', 'cemas']] },

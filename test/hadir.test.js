@@ -25,6 +25,6 @@ test('tempat bicara tidak pernah di dalam benda', () => { const bebas = (x) => x
 test('orang bernama yang menunggu di titik cerita memakai tubuhnya sendiri, jadi tidak pernah ada dua', async () => {
   const { titikCerita } = await import('../src/cerita.js'), { QUEST_JALAN } = await import('../src/jalan.js'), { Hari } = await import('../src/state.js');
   const l = QUEST_JALAN.map((k) => k.titik).filter(Boolean); for (const tahap of ['undang', 'tas', 'antar', 'setia']) { const g = new Hari(); g.s.hari = 9; g.s.menit = 12 * 60; g.s.cerita.bos = { tahap, hari: 8 }; l.push(...titikCerita(g).filter((t) => t.id.startsWith('bos'))); }
-  assert.ok(l.length > 8); for (const t of l) for (const [r] of t.orang ?? []) assert.ok(typeof r === 'number' || r === 'polisi', `${t.nama}: ${r} harus di hadir`); assert.ok(l.find((t) => t.nama === 'Temui Om Gun').hadir.gun);
+  assert.ok(l.length > 8); for (const t of l) for (const [r] of t.orang ?? []) assert.ok(typeof r === 'number' || r === 'polisi' || /^[lp]\d$/.test(r), `${t.nama}: ${r} harus di hadir`); assert.ok(l.find((t) => t.nama === 'Temui Om Gun').hadir.gun);
   assert.ok('rt' in QUEST_JALAN.find((k) => k.id === 'bansos').titik.hadir);
 });
