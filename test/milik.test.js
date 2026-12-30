@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DIALOG, ORANG } from '../src/data.js';
 import { KENDARAAN, MILIK, PENJUAL_KENDARAAN, beli, hargaJual, jual, lunasi, masihCicil, mulaiNarik, takBisaNarik, tokoKendaraan } from '../src/milik.js';
-import { MODEL } from '../src/motor.js';
+import { MODEL, jariTajam, mundurKamera } from '../src/motor.js';
 import { MEJA } from '../src/isi-gedung.js';
 import { MOTOR_BARU } from '../src/props.js';
 import { jalanDi, rute } from '../src/peta.js';
@@ -59,4 +59,8 @@ test('motor cicilan ojol jadi milik pemain, juga di simpanan lama', () => {
   const p = new Hari({ cerita: { kerja: 'ojol' }, hari: 5, bensin: 33, motor: { ada: true, x: 9, z: 9, h: 0 } }); assert.equal(p.s.motor.ada, false); assert.deepEqual([p.s.milik.motor.x, p.s.milik.motor.bensin, p.kerja()], [9, 33, 'ojek']);
   g.s.uang = 5000; g.s.menit = 600; lunasi(g); assert.equal(g.s.uang, 5000 - MILIK.lunas); assert.ok(!masihCicil(g.s) && !g.s.milik.motor.cicil); g.s.hari = 6; g.s.sewa.status = 'lunas'; malam(g); assert.equal(g.s.hari, 7); assert.ok(!g.s.utang.some(([k]) => k === 'Cicilan motor'));
   const a = kaya(); beli(a, 'motor', KENDARAAN.motor[0]); const t = new Hari({ ...a.s, hari: 3 }); t.s.cerita.kerja = 'ojol'; t.s.cerita.tanpaCicilan = true; assert.ok(!masihCicil(t.s));
+});
+
+test('kamera punya jarak untuk setiap kendaraan yang bisa dinaiki', () => {
+  for (const [nama, m] of Object.entries(MODEL)) { assert.ok(mundurKamera(m) > 0, nama); assert.ok(jariTajam(m) > 0, nama); }
 });

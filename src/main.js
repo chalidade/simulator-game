@@ -39,7 +39,7 @@ import { buatKejadian } from './kejadian.js';
 import { buatPanggungKejadian } from './adegan-kejadian.js';
 import { buatLaga } from './laga.js';
 import { buatPreman } from './preman.js';
-import { Motor } from './motor.js';
+import { Motor, jariTajam, mundurKamera } from './motor.js';
 import { gambarIklan, gambarPoster, gambarStiker } from './iklan.js';
 import { STIKER, buatStiker, depanStiker, sobek } from './stiker.js';
 import { IKUT_LEWAT, ORANG_LEWAT, PENJAGA_JALAN, PENUNGGANG, RUPA_BARU, TEMAN_UCUP, RUPA_LAIN, gantiTubuh, muatKarakter, muatSeragam, patung, PEMERAN_ANGKER } from './karakter-baru.js';
@@ -1154,7 +1154,7 @@ async function start(panas) {
       const gx = p.x - cam.dari.x, gz = p.z - cam.dari.z; if (gx * gx + gz * gz < 4) for (const v of [cam.pos, cam.look]) { v.x += gx; v.z += gz; }      // dibawa serta dulu, supaya jaraknya tidak maju mundur saat gambarnya tersendat
       cam.bebas -= dt; if (cam.bebas < 0 && !jari) { const a = motor.h + Math.PI - cam.yaw; cam.yaw += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 3.6); }
       kejut = Math.max(0, kejut - dt); look.set(p.x, motor.y + 1.5 + (motor.model.atas ?? 0) + Math.sin(kejut * 40) * kejut * .16, p.z); const naikan = cam.pitch + .06 - (motor.model.rendah ?? 0); dir.set(Math.sin(cam.yaw) * Math.cos(naikan), Math.sin(naikan), Math.cos(cam.yaw) * Math.cos(naikan));
-      const bebas = pandang(look, dir, cam.dist + { motor: 1.2, becak: 1.8, mobil: motor.model.kamera ?? 3 }[motor.model.jenis] + Math.abs(motor.v) * .11) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.6, cam.now)); cepat = 20;
+      const bebas = pandang(look, dir, cam.dist + mundurKamera(motor.model) + Math.abs(motor.v) * .11) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.6, cam.now)); cepat = 20;
     } else {
       cam.bebas -= dt;
       if (cam.bebas < 0 && hero.speed > .4 && !jari) { const a = hero.heading + Math.PI - cam.yaw, d = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(d) < 2.5) cam.yaw += d * Math.min(1, dt * 1.5); }
@@ -1162,6 +1162,7 @@ async function start(panas) {
       const bebas = pandang(look, dir, cam.dist) - .05; cam.now = bebas < cam.now ? bebas : damp(cam.now, bebas, 3, dt); want.copy(look).addScaledVector(dir, Math.max(.5, cam.now)); cepat = 14;
     }
     cam.dari.copy(p); cam.pos.lerp(want, 1 - Math.exp(-cepat * dt)); cam.look.lerp(look, 1 - Math.exp(-cepat * dt));
+    if (!Number.isFinite(cam.pos.x + cam.pos.y + cam.pos.z)) { cam.now = 2; cam.pos.copy(look).addScaledVector(dir, 2); cam.look.copy(look); }      // sekali bukan angka, seterusnya layarnya gelap
     camera.position.copy(cam.pos); camera.lookAt(cam.look);
     hero.object.visible = (!bis || !!bis.tampak) && cam.pos.distanceTo(P.set(p.x, Math.max(0, p.y) + 1.4, p.z)) > .45;
   }
@@ -1171,7 +1172,7 @@ async function start(panas) {
   function gambar(c, dt = .016) {
     const ngebut = main && naik ? THREE.MathUtils.smoothstep(Math.abs(motor.v), 5, 13) : 0;
     kulit.emissiveIntensity = malamKini * .09;
-    dalam.gambar(diDalam && c === camera, () => lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, udara: adegan.latar ? null : world.langit.udara, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? { motor: 1.7, becak: 2.2, mobil: Math.max(3.2, motor.model.panjang * .7) }[motor.model.jenis] : 1, ...c === camera && adegan.lensa }));
+    dalam.gambar(diDalam && c === camera, () => lensa.gambar(scene, c, { dt, malam: malamKini, basah: jalan.basah.value, hujan: jalan.hujan.value, udara: adegan.latar ? null : world.langit.udara, laju: ngebut, pusat: ngebut ? hero.position : null, jari: naik ? jariTajam(motor.model) : 1, ...c === camera && adegan.lensa }));
   }
   const frame = (now) => {
     const mulaiKerja = performance.now(), dt = Math.max(0, Math.min((now - last) / 1000, .1)); last = now; step(dt); renderer.shadowMap.needsUpdate = lensa.penuh || giliran++ % (HP ? 3 : 2) === 0; if (film.di === 'panggung') lensa.gambar(film.scene, film.camera, { dt, ...film.lensa }); else if (adegan.latar) lensa.gambar(adegan.latar.scene, camera, { dt, ...adegan.lensa }); else if (ruangan && !adegan.di) lensa.gambar(ruangan.scene, camera, { dt, malam: ruangan.malam(), basah: 0, hujan: 0 }); else gambar(camera, dt);      // bayangan cukup diperbarui tiap dua gambar, di HP tiap tiga
