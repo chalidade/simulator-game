@@ -13,6 +13,8 @@ import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
 import { LAPIS_BAYANGAN } from './bayangan.js';
 import { rinci } from './mutu.js';
+import { buatMenara } from './menara.js';
+import { buatTembokRinci } from './tembok-rinci.js';
 import { LANGIT_RAYA, dalamGang, diRaya, letakMatahari, miring, udaraGang } from './cahaya-gang.js';
 import { hiasGang } from './hiasan-gang.js';
 import { hiasKota } from './hiasan-kota.js';
@@ -264,11 +266,12 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   const glass = new THREE.ShaderMaterial({ fog: false, uniforms: { peta: { value: texture(tc, true) }, nyala: { value: texture(ec, true) }, kabut, terang, malam: malamGedung }, vertexShader: 'varying vec2 u;varying float t;attribute vec3 rona_;varying vec3 rona;varying vec3 n;void main(){u=uv;t=position.y;n=normal;rona=rona_;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform sampler2D peta;uniform sampler2D nyala;uniform vec3 kabut;uniform vec3 terang;uniform float malam;varying vec2 u;varying float t;varying vec3 n;varying vec3 rona;void main(){vec3 c=texture2D(peta,u).rgb*rona*terang*(.62+.3*n.x+.22*abs(n.z)+.25*n.y);c+=texture2D(nyala,u).rgb*malam*.8;gl_FragColor=vec4(mix(c,kabut,1.-.6*smoothstep(2.,64.,t)),1.);\n#include <colorspace_fragment>\n}' });
   const RONA = [[1, .97, .9], [.62, .78, .92], [.9, .74, .62], [.55, .62, .68], [.98, .98, 1]], menara = [], kotakMenara = (x, z, w, d, y0, y1) => { const g = new THREE.BoxGeometry(w, y1 - y0, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(w / 24)), uv.getY(i) * (y1 - y0) / 62); const r = RONA[Math.abs(Math.round(x + z)) % RONA.length]; g.setAttribute('rona_', new THREE.Float32BufferAttribute(Array.from({ length: uv.count }, () => r).flat(), 3)); menara.push(g.translate(x, (y0 + y1) / 2, z)); };
-  [[-150, -205, 22, 90], [-105, -230, 26, 130], [-52, -215, 20, 105], [-8, -240, 30, 150], [40, -212, 20, 96], [86, -228, 26, 138], [138, -206, 22, 84], [205, -120, 24, 110], [225, -60, 26, 140], [208, 0, 20, 92], [230, 62, 28, 126], [204, 118, 22, 88], [-204, -108, 22, 96], [-226, -48, 26, 128], [-206, 22, 22, 90], [-228, 84, 26, 118], [-130, 160, 24, 84], [-70, 178, 28, 112], [-14, 160, 22, 78], [44, 182, 26, 120], [104, 164, 22, 92], [160, 176, 26, 104]].forEach(([x, z, w, h], i) => {
+  const letakMenara = [[-150, -205, 22, 90], [-105, -230, 26, 130], [-52, -215, 20, 105], [-8, -240, 30, 150], [40, -212, 20, 96], [86, -228, 26, 138], [138, -206, 22, 84], [205, -120, 24, 110], [225, -60, 26, 140], [208, 0, 20, 92], [230, 62, 28, 126], [204, 118, 22, 88], [-204, -108, 22, 96], [-226, -48, 26, 128], [-206, 22, 22, 90], [-228, 84, 26, 118], [-130, 160, 24, 84], [-70, 178, 28, 112], [-14, 160, 22, 78], [44, 182, 26, 120], [104, 164, 22, 92], [160, 176, 26, 104]];
+  letakMenara.forEach(([x, z, w, h], i) => {
     if (i === 4) return;      // di sana sekarang berdiri menara-kaca dari aset, lihat gedung-data.js
     const t = h * .55; if (i % 3 === 0) { kotakMenara(x, z, w, w, -1, t * .78); kotakMenara(x, z, w * .68, w * .68, t * .78, t); kotakMenara(x, z, .7, .7, t, t + 9); } else if (i % 3 === 1) { kotakMenara(x - w * .2, z, w * .58, w * .8, -1, t); kotakMenara(x + w * .26, z + 2, w * .5, w * .7, -1, t * .84); } else { kotakMenara(x, z, w, w * .7, -1, t); kotakMenara(x, z, w * .35, w * .35, t, t + 3); }
   });
-  { const m = new THREE.Mesh(mergeGeometries(menara), glass); m.frustumCulled = false; scene.add(m); }
+  const menaraLama = new THREE.Mesh(mergeGeometries(menara), glass); menaraLama.frustumCulled = false; scene.add(menaraLama);
   // barisan pohon jauh di belakang rumah tepi, satu gambar yang diulang
   { const [c, g] = makeCanvas(2048, 256), daun = (x, y, r, v) => { for (const d of [-2048, 0, 2048]) { g.fillStyle = `rgb(${74 * v},${96 * v},${58 * v})`; g.beginPath(); g.ellipse(x + d, y, r, r * acak(.6, .95), acak(3), 0, 7); g.fill(); } };
     // tiap pohon: rumpun daun bertumpuk, gelap di bawah dan terang di atas; di sela-selanya kelapa
@@ -358,5 +361,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   /** Halangan yang datang dan pergi, misalnya truk yang parkir sehari. */
   const halang = (o, ya) => { for (let i = Math.floor((o.x0 - 1) / 8); i <= Math.floor((o.x1 + 1) / 8); i++) for (let j = Math.floor((o.z0 - 1) / 8); j <= Math.floor((o.z1 + 1) / 8); j++) { const k = i * 1000 + j, l = petak.get(k) ?? []; petak.set(k, ya ? [...l, o] : l.filter((q) => q !== o)); } };
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
-  return { rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, pintuJalan: kota.pintu, hariKe, solid, dekat, halang, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, rumah, semuaLampu, get lampuNyala() { return titik[0].visible; }, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  /** Tingkat Ultra: menara jauh dan tembok samping ruko memakai bentuk rincinya, dibuat waktu pertama kali diminta. */
+  let rinciUltra = null; const nyatakan = async (ya, siap) => { if (ya && !rinciUltra) { rinciUltra = [buatMenara(letakMenara.filter((_, i) => i !== 4).map(([x, z, w, h]) => [x, z, w, h * .55]), { kabut, terang, malam: malamGedung }), buatTembokRinci(b)]; await siap(rinciUltra); for (const o of rinciUltra) scene.add(o); ya = rinci.nyata; } menaraLama.visible = !ya; for (const o of rinciUltra ?? []) o.visible = ya; };
+  return { nyatakan, rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, pintuJalan: kota.pintu, hariKe, solid, dekat, halang, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, rumah, semuaLampu, get lampuNyala() { return titik[0].visible; }, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }

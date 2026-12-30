@@ -20,7 +20,7 @@ export function jalanDi(x, z, lebih = 0) {
   return DATAR.find((j) => Math.abs(z - j.p) <= j.l / 2 + lebih) ?? TEGAK.find((j) => Math.abs(x - j.p) <= j.l / 2 + lebih);
 }
 /** Tinggi tanah: jalan sedikit lebih rendah daripada trotoar. */
-export const tinggi = (x, z) => (jalanDi(x, z) ? -.12 : 0);
+export const tinggi = (x, z) => (jalanDi(x, z) ? -.12 - dalamDi(x, z) : 0);
 
 /**
  * Tempat bernama. `di` titik berhenti di tepi jalan, `lahan` [x0, x1, z0, z1] tanah yang dipakai bangunannya.
@@ -57,7 +57,6 @@ export const ALAMAT = {
 };
 export const lokasi = (id) => TEMPAT[id] ?? ALAMAT[id];
 
-/** Lubang di jalan: [x, z, jari-jari]. Motor harus pelan di sini. */
 /** Bis antarkota yang menunggu di terminal: [x, y, z, arah]. */
 export const BIS_TERMINAL = [[99, 0, 66, 0], [105, 0, 65, 0], [111, 0, 66.5, 0], [127, 0, 65.5, 0]];
 // Rute bis kota. jalur: nomor lingkaran di ramai.js; di: tempat orang menunggu, di sisi kiri arah jalannya bis.
@@ -65,10 +64,22 @@ export const BIS = [
   { nama: 'A', lewat: 'Halte, Terminal, Warteg, SPBU', jalur: 1, halte: [['halte', [36, 3.6]], ['terminal', [108, 87.9]], ['warteg', [-20, 87.9]], ['spbu', [-104, 3.4]]] },
   { nama: 'B', lewat: 'Ruko, Pasar, Layanan, Tepi kali, Makam', jalur: 0, halte: [['ruko', [78, 12.9]], ['pasar', [-31, 12.9]], ['layanan', [-94, 12.9]], ['kali', [-90, -112.8]], ['makam', [104, -112.8]]] },
 ];
+/** Lubang di jalan: [x, z, jari-jari]. Motor harus pelan di sini. */
 export const LUBANG = [
   [2.2, 5.0, .55], [-1.4, 6.4, .45], [-47, 6.0, .5], [48, 10.4, .55], [88, 5.8, .5], [-112, 10.6, .5], [-61.2, -30, .5], [-58.6, 34, .55], [61.4, 28, .5], [58.8, -80, .5],
   [-20, -56.6, .45], [24, -55.2, .5], [-90, -56.5, .45], [98, -55.5, .5], [-70, -108.6, .55], [30, -111.4, .5], [84, -108.8, .5], [-100, 86.2, .5], [8, 83.8, .5], [76, 86.0, .55], [-141, -20, .5], [139, 50, .5],
+  [-16.5, 5.5, .62], [20, 10.7, .58], [70, 5.3, .6], [-79, 11.2, .6], [-31, 10.3, .5], [112, 10.4, .6], [-97, 5.6, .55],
 ];
+/** Jarak tepi lubang ke-k dari tengahnya, di arah a (radian). Memanjang searah jalannya dan bergerigi. */
+export const tepiLubang = (k, a) => LUBANG[k][2] * 1.22 * (1 + .1 * Math.sin(a * 2 + k) + .08 * Math.sin(a * 3 + k * 2) + .04 * Math.sin(a * 7 + k * 5) + .035 * Math.sin(a * 13 + k * 3));
+/** Pinggir jalan di sekeliling lubang ikut turun sampai sejauh ini, dalam kelipatan jari-jarinya. */
+export const AMBLES = 1.4;
+/** Dalamnya lubang di t: 0 di tengah, 1 di tepinya. Pinggirnya ambles sedikit, lapisan aspalnya patah tegak, lalu melandai ke dasarnya. */
+export const dalamLubang = (k, t) => { if (t >= AMBLES) return 0; const w = Math.min(1, (AMBLES - t) / (AMBLES - 1)), u = Math.max(0, Math.min(1, (1 - t) / .6)); return .014 * w * w + .032 * Math.max(0, Math.min(1, (1 - t) / .04)) + (.055 + LUBANG[k][2] * .07) * u * u * (3 - 2 * u); };
+const petakLubang = new Map(), kunciLubang = (i, j) => (i + 500) * 1000 + j + 500;
+LUBANG.forEach(([x, z, r], k) => { const R = r * 2.2; for (let i = Math.floor((x - R) / 2); i <= Math.floor((x + R) / 2); i++) for (let j = Math.floor((z - R) / 2); j <= Math.floor((z + R) / 2); j++) { const n = kunciLubang(i, j); petakLubang.set(n, [...petakLubang.get(n) ?? [], k]); } });
+/** Sedalam apa jalannya cekung di titik ini, dalam meter. */
+export function dalamDi(x, z) { const l = petakLubang.get(kunciLubang(Math.floor(x / 2), Math.floor(z / 2))); if (!l) return 0; for (const k of l) { const dx = x - LUBANG[k][0], dz = z - LUBANG[k][1], t = Math.hypot(dx, dz) / tepiLubang(k, Math.atan2(dz, dx)); if (t < AMBLES) return dalamLubang(k, t); } return 0; }
 
 // ---- rute ------------------------------------------------------------------------
 const simpul = TEGAK.flatMap((t) => DATAR.map((d) => [t.p, d.p]));
