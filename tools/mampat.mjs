@@ -5,8 +5,9 @@ import sharp from 'sharp';
 await E.ready;
 const U = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, B = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
 
-/** Gambar diperkecil sampai sisi panjangnya paling besar `sisi`, disimpan sebagai webp. Yang malah membesar dibiarkan. */
+/** Gambar diperkecil sampai sisi panjangnya paling besar `sisi` (di bawah 1: sebagian dari ukuran aslinya), disimpan sebagai webp. Yang malah membesar dibiarkan. */
 export async function kecilkan(data, sisi, mutu = 80) {
+  if (sisi < 1) { const { width, height } = await sharp(data).metadata(); sisi = Math.round(Math.max(width, height) * sisi); }
   const baru = await sharp(data).resize(sisi, sisi, { fit: 'inside', withoutEnlargement: true }).webp({ quality: mutu, alphaQuality: 90 }).toBuffer(), m = await sharp(data).metadata();
   return Math.max(m.width, m.height) <= sisi && baru.length >= data.length ? null : baru;
 }

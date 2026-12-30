@@ -14,13 +14,12 @@ await rm(at('dist/'), { recursive: true, force: true });
 const js = await build({ entryPoints: [at('src/main.js').pathname], bundle: true, minify: true, format: 'esm', write: false });
 const kode = js.outputFiles[0].text, namaKode = `main.js?v=${sidik(kode)}`; await tulis('main.js', kode);      // namanya tetap, supaya halaman yang masih tersimpan di browser tidak kehilangan kodenya sesudah terbit baru
 
-// aset: [folder, sisi gambar terpanjang di HP (0: tidak pernah dipakai di HP), mutu gambarnya di HP]
-const ASET = [['pemain', 0], ['karakter', 1024], ['pemeran', 1024], ['karakter-halus', 1024], ['angker', 1024], ['bis', 1024], ['motor', 512], ['mobil', 512], ['dijual', 512], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['deret', 256], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512], ['muat', 1280, 62]], ukuran = { penuh: 0, hp: 0, suara: 0 }, sidikan = { penuh: {}, hp: {} }, antre = [];
+// aset: [folder, sisi gambar terpanjang di HP (di bawah 1: sebagian dari ukuran aslinya), mutu gambarnya di HP]
+const ASET = [['pemain', .5], ['karakter', 1024], ['pemeran', 1024], ['karakter-halus', 1024], ['angker', 1024], ['bis', 1024], ['motor', 512], ['mobil', 512], ['dijual', 512], ['perabot', 512], ['tanaman', 512], ['gedung', 512], ['deret', 256], ['vendor/kendaraan', 512], ['vendor/asia-3d-assets', 512], ['vendor/character-3d', 1024], ['permukaan', 512], ['muat', 1280, 62]], ukuran = { penuh: 0, hp: 0, suara: 0 }, sidikan = { penuh: {}, hp: {} }, antre = [];
 for (const [d, sisi, mutu] of ASET) for (const f of await readdir(at(`${d}/`))) {
   const p = `${d}/${f}`, jenis = f.split('.').at(-1); if (!['glb', 'webp', 'jpg'].includes(jenis)) continue;
   antre.push(async () => {
     const b = await baca(p); let penuh = b, hp = b;
-    if (!sisi) { penuh = await mampatkan(b); sidikan.penuh[p] = sidik(penuh); ukuran.penuh += await tulis(p, penuh); return; }
     if (jenis === 'glb') [penuh, hp] = [await mampatkan(b), await mampatkan(b, sisi)]; else if (p.endsWith('.hdr.jpg')) hp = await kecilkanLangit(b, 2048); else hp = await kecilkan(b, sisi, mutu) ?? b;
     sidikan.penuh[p] = sidik(penuh); sidikan.hp[p] = sidik(hp);
     ukuran.penuh += await tulis(p, penuh); ukuran.hp += await tulis(`hp/${p}`, hp);

@@ -33,8 +33,8 @@ test('kancing ikut bajunya, dan salinan untuk adegan memakai badan yang sedang d
   const s = salinOrang(h); assert.equal(s.object.getObjectByName('Body').geometry, d.getObjectByName('Body').geometry); assert.ok(s.object.getObjectByName('Kancing').visible); r.pakai(false); assert.equal(s.object.getObjectByName('Body').geometry, d.getObjectByName('Body').geometry);
 });
 test('bagian yang hilang ditolak, jadi badan biasa tetap dipakai', () => { assert.throws(() => pasangRinci(pemain(), badan(['Body', 'Eyes'])), /Clothes/); });
-test('berkasnya punya semua bagian dan tulang pemain, dan tidak pernah disalin untuk HP', () => {
+test('berkasnya punya semua bagian dan tulang pemain, dan HP hanya mengambil salinan kecilnya di Ultra', () => {
   const a = isiGlb(baca('vendor/character-3d/character.glb')), b = isiGlb(baca('pemain/pemuda-detail.glb')); for (const t of a.tulang) assert.ok(b.tulang.has(t), t);
   for (const n of ['Body', 'Eyes', 'Teeth', 'Tongue', 'Lashes', 'Hair', 'HairCap', 'Clothes', 'Cuff0', 'Cuff1', 'Belt', 'Buckle', 'Shoes', 'Basah', 'Kancing']) assert.ok(b.bagian.has(n), n);
-  assert.ok(statSync(new URL('../pemain/pemuda-detail.glb', import.meta.url)).size < 12e6); assert.match(baca('tools/build.mjs').toString(), /\['pemain', 0\]/); assert.match(baca('src/main.js').toString(), /siapkanRinci = \(\) => \(?HP \|\|/);
+  assert.ok(statSync(new URL('../pemain/pemuda-detail.glb', import.meta.url)).size < 12e6); assert.match(baca('tools/build.mjs').toString(), /\['pemain', \.5\]/); assert.match(baca('src/main.js').toString(), /bolehRinci = \(\) => \(HP \? rinci\.nyata && bolehHalus\(\)/);
 });

@@ -4,7 +4,7 @@ import { ambilGlb } from './loader.js';
 
 // Pemain untuk dilihat dari dekat: pori kulit, alis dan rambut helai demi helai, jahitan baju (pemuda-detail.glb dari character-3d).
 // Orangnya sama. Yang ditukar hanya isi tiap bagian tubuhnya, di tempat, jadi baju, jaket, toga, dan salinannya di adegan tidak perlu tahu.
-// Dipakai terus di tingkat Ultra, dan di tingkat lain hanya selama adegan. Tidak pernah di HP.
+// Dipakai terus di tingkat Ultra, dan di tingkat lain hanya selama adegan. Di HP hanya di Ultra, dengan gambar setengah ukuran.
 
 const ISI = ['geometry', 'material', 'skeleton', 'bindMatrix', 'bindMatrixInverse', 'morphTargetDictionary', 'morphTargetInfluences'], INDUK = { Basah: 'Eyes', Kancing: 'Clothes' };
 
@@ -23,7 +23,7 @@ export function pasangRinci(hero, scene) {
   return {
     bahan, get kini() { return kini; },
     pakai(ya) {
-      if (ya === kini) return; kini = ya;
+      if (ya === kini) return false; kini = ya;
       for (const { m, rinci, asal } of tukar) {
         const ke = ya ? rinci : asal, dari = m.morphTargetDictionary, w = m.morphTargetInfluences; Object.assign(m, ke);
         for (const n in ke.morphTargetDictionary ?? {}) ke.morphTargetInfluences[ke.morphTargetDictionary[n]] = dari?.[n] === undefined ? 0 : w[dari[n]];      // wajahnya tidak berkedip waktu ditukar
@@ -31,7 +31,10 @@ export function pasangRinci(hero, scene) {
       for (const q of tambahan) q.visible = ya;
       hero.faces = hero.faces.filter((m) => !tambahan.includes(m) && m.morphTargetInfluences); for (const m of [...tukar.map((t) => t.m), ...ya ? tambahan : []]) if (m.morphTargetInfluences && !hero.faces.includes(m)) hero.faces.push(m);
       for (const m of hero.faces) for (const n in m.morphTargetDictionary) hero.face[n] ??= 0;
+      return true;
     },
+    /** Kosongkan memori kartu grafisnya. Terisi lagi sendiri kalau dipakai lagi. */
+    lepas() { for (const b of baru) { b.geometry.dispose(); for (const k of ['map', 'normalMap', 'roughnessMap']) b.material[k]?.dispose(); } },
   };
 }
 const BAGIAN = { Body: 1, Eyes: 1, Teeth: 1, Tongue: 1, Lashes: 1, Hair: 1, HairCap: 1, Clothes: 1, Cuff0: 1, Cuff1: 1, Belt: 1, Buckle: 1, Shoes: 1 };

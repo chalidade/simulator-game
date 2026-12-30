@@ -159,7 +159,7 @@ const saatNyata = [];      // dipanggil waktu tingkatnya berganti: yang hanya di
 const ATAS = NAMA.length - 1; let awalTangga = bacaTangga(null, ATAS), mulaiTangga = null, tangga = null; if (HP) try { awalTangga = bacaTangga(localStorage.getItem(SIMPAN_TANGGA), ATAS); } catch { /* private window */ }
 let kelas = awalTangga.tingkat;      // tingkat yang sedang dipakai Otomatis di HP
 const tingkatKini = () => (HP && mutu === 'auto' ? isiMutu(NAMA[kelas]) : isiMutu(mutu));
-/** Salinan halus 7 MB: di Otomatis hanya diunduh lewat wifi, supaya kuota pemain tidak terpakai tanpa diminta. */
+/** Salinan halus dan badan pemain yang rinci, sekitar 11 MB: di Otomatis hanya diunduh lewat wifi, supaya kuota pemain tidak terpakai tanpa diminta. */
 const bolehHalus = () => mutu !== 'auto' || !HP || !navigator.connection?.saveData && ['wifi', 'ethernet'].includes(navigator.connection?.type);
 /** Pasang satu tingkat dari mutu.js. Peta bayangan dibuat ulang oleh world.js begitu ukurannya berubah. */
 function terapkanMutu() { const T = tingkatKini(); detail = Math.min(devicePixelRatio, T.tajam); aturPermukaan(T.permukaan); lensa.tingkat = T.lensa; lensa.penuh = !!T.penuh; Object.assign(rinci, { jarak: T.jarak, orang: T.orang, bayangan: T.bayangan, nyata: !!T.nyata }); jangkau.kali = T.jangkau; resize(); for (const f of saatNyata) f(); }
@@ -200,9 +200,10 @@ async function start(panas) {
   const hero = new Character(gltf); hero.object.add(softSpot(.62, .5, .75)); scene.add(hero.object); hero.object.visible = false;
   let kulit = null; hero.object.traverse((o) => { if (o.material?.name === 'Skin') kulit = o.material; }); kulit.emissiveMap = kulit.map; kulit.emissive.set('#ffd6b4'); kulit.emissiveIntensity = 0; kulit.needsUpdate = true; const kulitPemain = [kulit];      // malam hari wajahnya sedikit diterangi, supaya tidak jadi hitam di depan tembok yang terang
   const rompi = atributOjol(hero, isiSlot('jaket-ojol')), lemari = buatLemari(hero); let jaketOjol = null;      // rompi: sampai seragam lengkapnya datang
-  // badan pemain yang rinci: terus di Ultra, selama adegan di tingkat lain. disorot: berapa adegan yang sedang jalan
-  let badanRinci = null, videonya = null, disorot = 0, janjiRinci = null; const aturRinci = () => badanRinci?.pakai(rinci.nyata || disorot > 0 || !!videonya?.di);
-  const siapkanRinci = () => HP || !janjiRinci && mutu === 'low' || !location.protocol.startsWith('http') || navigator.connection?.saveData ? Promise.resolve() : (janjiRinci ??= muatRinci(hero).then(async (r) => {
+  // badan pemain yang rinci: terus di Ultra, selama adegan di tingkat lain (di HP hanya di Ultra). disorot: berapa adegan yang sedang jalan
+  let badanRinci = null, videonya = null, disorot = 0, janjiRinci = null; const aturRinci = () => { if (badanRinci?.pakai(rinci.nyata || !HP && (disorot > 0 || !!videonya?.di)) && HP && !badanRinci.kini) badanRinci.lepas(); };
+  const bolehRinci = () => (HP ? rinci.nyata && bolehHalus() : mutu !== 'low') && location.protocol.startsWith('http') && !navigator.connection?.saveData;
+  const siapkanRinci = () => !janjiRinci && !bolehRinci() ? Promise.resolve() : (janjiRinci ??= muatRinci(hero).then(async (r) => {
     const { Skin, Clothes, Cuffs, Kancing } = r.bahan; Skin.emissiveMap = Skin.map; Skin.emissive.copy(kulit.emissive); Skin.emissiveIntensity = kulit.emissiveIntensity; kulitPemain.push(Skin); lemari.tambah(Clothes, [Cuffs], Kancing);
     r.scene.traverse((m) => { if (m.isMesh) for (const q of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (q) renderer.initTexture(q); }); await new Promise((q) => setTimeout(q, 60)); await hangatkan([r.scene]); badanRinci = r; window.game && ((window.game.badanRinci = r)); aturRinci();
   }).catch((e) => console.warn('badan biasa dipakai:', e)));
@@ -1274,7 +1275,7 @@ async function start(panas) {
         return new Promise((r) => { pasangNanti = () => { if (!turun && !bolehNaik()) return; pasangNanti = null; kelas = n; terapkanMutu(); r(true); }; });
       } });
   };
-  mulaiTangga(); navigator.connection?.addEventListener?.('change', () => wajahHalus());
+  mulaiTangga(); navigator.connection?.addEventListener?.('change', () => { if (halusSiap) siapkanRinci(); wajahHalus(); });
   const irama = buatIrama({ kunci: HP, ringankan, tajam: () => detail > 1.2, nilai: (u) => !!tangga?.nilai(u) }); let last = performance.now();
   renderer.setAnimationLoop((now) => { if (irama.giliran(now - last)) frame(now); });
 
