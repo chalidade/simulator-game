@@ -10,15 +10,16 @@ export const WARNA_BAJU = ['#ffffff', '#9dbbe0', '#e0a58c', '#a9c79a', '#e8cd86'
 /** bagian per titik: x kulit, y kain, z atasan (yang boleh diwarnai). tulang: nama tulang per nomor. */
 export function bagianTubuh(g, tulang, [lebar, tinggi]) {
   const uv = g.attributes.uv, J = g.attributes.skinIndex, W = g.attributes.skinWeight, n = uv.count, hasil = new Uint8Array(n * 4), petak = new Int32Array(n), besar = new Set();
-  const kelas = tulang.map((t) => (/Head|Jaw|Eye|Hair/.test(t) ? 0 : /Spine|Shoulder|Arm/.test(t) ? 1 : /Leg|Hips/.test(t) ? 2 : 3));
+  const kelas = tulang.map((t) => (/Head|Jaw|Eye|Hair/.test(t) ? 0 : /Spine|Shoulder|Arm/.test(t) ? 1 : /Hips/.test(t) ? 4 : /Leg/.test(t) ? 2 : 3));
   for (let i = 0; i < n; i++) { const x = Math.min(uv.getX(i) * lebar, lebar - 1), y = Math.min(uv.getY(i) * tinggi, tinggi - 1); petak[i] = x < KULIT && y < KULIT ? -1 : Math.floor(y / KOTAK) * 64 + Math.floor(x / KOTAK); }
   const setengah = (p) => (p >> 7) * 128 + ((p & 63) >> 1);      // petak 512 yang memuatnya
   for (let t = 0; t < g.index.count; t += 3) { const a = petak[g.index.getX(t)]; for (const q of [1, 2]) { const b = petak[g.index.getX(t + q)]; if (a >= 0 && b >= 0 && a !== b && setengah(a) === setengah(b)) besar.add(setengah(a)); } }
   const jumlah = new Map(), kunci = (p) => (besar.has(setengah(p)) ? 1e5 + setengah(p) : p);
-  for (let i = 0; i < n; i++) if (petak[i] >= 0) { const k = kunci(petak[i]), s = jumlah.get(k) ?? jumlah.set(k, [0, 0, 0, 0]).get(k); let q = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, q)) q = c; s[kelas[J.getComponent(i, q)]]++; }
+  for (let i = 0; i < n; i++) if (petak[i] >= 0) { const k = kunci(petak[i]), s = jumlah.get(k) ?? jumlah.set(k, [0, 0, 0, 0, 0]).get(k); let q = 0; for (let c = 1; c < 4; c++) if (W.getComponent(i, c) > W.getComponent(i, q)) q = c; s[kelas[J.getComponent(i, q)]]++; }
   for (let i = 0; i < n; i++) {
-    if (petak[i] < 0) { hasil[i * 4] = 255; continue; } const [kepala, badan, kaki, lain] = jumlah.get(kunci(petak[i])), semua = kepala + badan + kaki + lain; if (kepala > semua * .3 || lain > semua * .5) continue;
-    hasil[i * 4 + 1] = 255; if (badan > semua * .6 && !kepala && semua > 120) hasil[i * 4 + 2] = 255;
+    if (petak[i] < 0) { hasil[i * 4] = 255; continue; } const [kepala, badan, kaki, lain, pinggul] = jumlah.get(kunci(petak[i])), semua = kepala + badan + kaki + lain + pinggul; if (kepala > semua * .3 || lain > semua * .5) continue;
+    hasil[i * 4 + 1] = 255; if (badan > (semua - pinggul) * .6 && badan > semua * .3 && kepala < semua * .06 && semua > 120)      // baju panjang juga menempel di pinggul
+      hasil[i * 4 + 2] = 255;
   }
   return new THREE.BufferAttribute(hasil, 4, true);
 }
