@@ -226,6 +226,11 @@ export const MOBIL_PARKIR = [
   { rupa: ['mobil-hatchback', '#7a1016'], di: [-116, -49.4, 0], lihat: 'Tumpukan rapor di jok depan. Kuncinya tertinggal di pintu.', kunci: 'gantung', bensin: 35, harga: 6000, besok: 'Mobil yang kamu ambil milik seorang guru. Rapor 32 muridnya ikut hilang dan harus ditulis ulang.' },
   { rupa: ['mobil-hatchback', '#2c4a73'], di: [129.5, 78, 0], lihat: 'Mobil taksi online. Di spion ada foto dua anak dan jadwal cicilan.', kunci: 'stang', bensin: 65, harga: 7500, besok: 'Pemilik mobil yang kamu ambil ternyata sopir taksi online. Cicilan mobilnya masih 41 bulan lagi.' },
 ];
+// Kendaraan dinas yang parkir. di: [x, z, arah hadap], badan: [panjang, lebar]
+export const DINAS_PARKIR = [
+  { nama: 'mobil-ambulans', di: [67.2, -39, -Math.PI / 2], badan: [5.8, 2.1] },
+  { nama: 'mobil-polisi', di: [-99.6, 16.9, Math.PI], badan: [4.9, 1.9] },
+];
 /** Cat mobil yang lewat di jalan, bergiliran. */
 export const CAT_JALAN = ['#e8e8e6', '#b9bcc0', '#1d1f23', '#7a1016', '#e0a514', '#5b6670', '#2c4a73', '#8a7a62'];
 // Sopir mobil yang dirampas di jalan. mohon: yang dia katakan sesudah ditarik keluar.

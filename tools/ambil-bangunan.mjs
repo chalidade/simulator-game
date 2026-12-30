@@ -12,7 +12,9 @@ import { buka, ringkas, tulis } from './glb-ringan.mjs';
 // dekat, jauh: penyimpangan bentuk yang boleh, dalam meter. gambarJauh: bahan yang gambarnya tetap dibawa di versi jauh.
 // utuh: bahan yang tidak disederhanakan, karena lembarnya terlalu tipis dan akan hilang.
 // dari: memakai aset lain, misalnya tanpa papan namanya karena pemain memberi nama sendiri.
+// halus: [bahan, penyimpangan dekat, jauh] untuk batang tipis seperti pagar dan tangga besi. tanpaJauh: bahan yang tidak dibawa di versi jauh.
 // masuk: pintunya dibuka supaya pemain bisa masuk, dan kursinya ikut dicatat.
+const RUANGAN = ['ruang-tamu-kampung', 'ruang-tamu-klasik', 'ruang-tamu-minimalis', 'ruang-keluarga-dapur', 'kamar-tidur-kampung', 'kamar-tidur-modern'];
 const TIPIS = /^(Zinc|Tarp|Terpal|Leaves)/, ATAS = /^(Zinc|ZincOld|Leaves)$/;      // terpal dibiarkan utuh; seng dan daun yang berkulit dua cukup kulit atasnya
 export const DAFTAR = {
   'warung-bu-tini': { dekat: .004, jauh: .06 },
@@ -50,6 +52,12 @@ export const DAFTAR = {
   'gerobak-warkop': { hanyaDekat: true, dekat: .005 }, 'kios-es': { dari: 'stand-kontainer', hanyaDekat: true, utuh: TIPIS, dekat: .006, buang: (x, y, z, bahan) => /Papan kopi/.test(bahan) }, 'kios-gorengan': { dari: 'booth-risol', hanyaDekat: true, dekat: .005, buang: (x, y, z, bahan) => bahan !== 'Roof' && y > 2.56 || /^(Letter|White|Dark)$/.test(bahan) && z > .8 && y > .5 && y < .9 }, 'kafe-ruko': { hanyaDekat: true, dekat: .012, buang: (x) => Math.abs(x) > 3.02 },
   // hanya untuk video pembuka: dilihat dari luar. Isi ruang tamunya dibuang karena dapur dan perabotnya sudah ada di panggung.js
   'rumah-ibu': { masuk: true, hanyaDekat: true, dekat: .006, buang: (x, y, z) => y > .3 && y < 3.12 && x > -3.42 && x < 5.62 && z > -5.52 && z < (x > 3.5 ? -2.46 : -.16) || y > 3 && y < 3.2 && z < -.2 && z > -5.5 && x > -3.4 && x < 3.4 || z < -5.7 && y < 3 },
+  // isi rumah yang dimasuki diam-diam (src/ruang-orang.js): hanya diunduh waktu pemain masuk ke sana
+  ...Object.fromEntries(RUANGAN.map((n) => [n, { masuk: true, hanyaDekat: true, utuh: /^(Tirai|Kelambu|PutihKain)/, dekat: .005 }])),
+  // kanal di tepi kali (src/kanal.js): tanah, dasar, dan airnya dibuang karena kalinya memakai air sendiri. iris: hanya di antara dua x ini
+  ...Object.fromEntries(Object.entries({
+    lurus: { buang: (x, y, z) => z > 2.3 && (x > .7 || y > 1.75) }, outlet: {}, dok: {}, tangga: { iris: [-4, 1.55] }, 'pintu-air': { iris: [-1.2, 3], buang: (x, y, z) => z > 1.5 },
+  }).map(([n, a]) => [`kanal-${n}`, { masuk: true, utuh: /^(Busa|Arus)/, dekat: .006, jauh: .03, halus: [/^(Galvan|Karat|KaratG|Leaf|Leaf2|Red|White|Pelampung|Lamp|LampuK)$/, .0012, .004], tanpaJauh: /^(Karat|KaratG|Leaf|Leaf2|Steel|Busa|Arus|BatuBulat|Rope|Black)/, ...a, buang: (x, y, z, bahan) => /^(AlasK|Bening|AirKanal|AirSisi|Garis|TanahKanal|BatuTanah|Lumpur)$/.test(bahan) || y < 1.25 && z > -1 || z < -3.98 || a.buang?.(x, y, z) }])),
   // yang dibawa hanya perabotnya, untuk lantai 3 di misi bongkar markas
   'markas-pinjol': { hanyaDekat: true, dekat: .005, buang: (x, y, z, bahan) => /^(Wall|Inner|Lantai|Ceiling|Beton|Kabel|Tanah|Kertas\d)/.test(bahan) || !Object.values(POTONGAN).some((p) => dalamPotongan(p, x, y, z)) },
 };
@@ -66,6 +74,15 @@ function rata(b) {
   const { data } = jpeg.decode(b, { useTArray: true }), n = [0, 0, 0]; let k = 0;
   for (let i = 0; i < data.length; i += 4 * 17, k++) for (let q = 0; q < 3; q++) n[q] += (data[i + q] / 255) ** 2.2;
   return n.map((v) => v / k);
+}
+
+/** Buang bagian segitiga di luar x0..x1, tepat di garisnya. */
+function irisan({ pos, nor, war, uv, idx }, [x0, x1]) {
+  const r = { pos: [], nor: [], war: [], uv: uv && [], idx: [] }, tambah = (t) => { r.pos.push(...t.slice(0, 3)); r.nor.push(...t.slice(3, 6)); r.war.push(...t.slice(6, 9)); if (uv) r.uv.push(t[9], t[10]); return r.pos.length / 3 - 1; };
+  const titik = (i) => [...pos.slice(i * 3, i * 3 + 3), ...nor.slice(i * 3, i * 3 + 3), ...war.slice(i * 3, i * 3 + 3), ...(uv ? [uv[i * 2], uv[i * 2 + 1]] : [])];
+  const potong = (l, sisa) => l.flatMap((a, i) => { const b = l[(i + 1) % l.length], p = sisa(a[0]), q = sisa(b[0]), isi = p >= 0 ? [a] : []; if (p * q < 0) { const t = p / (p - q); isi.push(a.map((v, k) => v + (b[k] - v) * t)); } return isi; });
+  for (let k = 0; k < idx.length; k += 3) { const l = potong(potong([0, 1, 2].map((q) => titik(idx[k + q])), (x) => x - x0), (x) => x1 - x), n = l.map(tambah); for (let q = 2; q < n.length; q++) r.idx.push(n[0], n[q - 1], n[q]); }
+  return r;
 }
 
 /** Satu lembar tegak seukuran bagian itu, menghadap ke arah tipisnya. */
@@ -91,13 +108,14 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
       if (n.mesh !== undefined) for (const p of j.meshes[n.mesh].primitives) {
         const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, tembus = b.alphaMode === 'BLEND', malam = b.extras?.night, bolong = aturan.kulit && b.alphaMode === 'MASK', seng = b.name === SENG && !b.doubleSided || aturan.kulit?.test(b.name), dua = b.doubleSided || seng, R = pbr.roughnessFactor ?? 1, M_ = pbr.metallicFactor ?? 1; let f = pbr.baseColorFactor ?? [1, 1, 1, 1];
         const sumber = pbr.baseColorTexture && j.textures[pbr.baseColorTexture.index].source, bawa = sumber !== undefined && (!jauh || aturan.gambarJauh?.includes(b.name)); let pic = null; const bawaGambar = (g) => { const data = gambar(g); return { data, mime: mime(g), sidik: createHash('md5').update(data).digest('hex') }; };
-        if (jauh && tembus) { if (f[3] < .3 && sumber === undefined) continue; f = KACA_JAUH; }
+        if (jauh && aturan.tanpaJauh?.test(b.name)) continue; if (jauh && tembus) { if (f[3] < .3 && sumber === undefined) continue; f = KACA_JAUH; }
         if (bawa) pic = bawaGambar(sumber); else if (sumber !== undefined) { if (!rataan.has(sumber)) rataan.set(sumber, mime(sumber) === 'image/jpeg' ? rata(gambar(sumber)) : bolong ? [.1, .2, .05] : [.5, .5, .5]); f = f.map((v, q) => (q < 3 ? v * rataan.get(sumber)[q] : v)); }
         const kasar = Math.round(R * 5) / 5, logam = M_ > .5 ? .8 : 0, sendiri = bolong && !jauh || !jauh && (malam || tembus) || jauh && bawa, k = sendiri ? `${b.name}` : jauh ? 'jauh' : `${pic?.sidik ?? ''}|${kasar}|${logam}|${dua || ''}`;
         const P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = p.attributes.COLOR_0 === undefined ? null : baca(p.attributes.COLOR_0), v = new Vector3(), pos = [], nor = [], war = [];
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push((C ? C.d[q * C.u + w] : 1) * f[w]); }
         const titik = p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d], semua = seng ? kulitAtas(titik, pos) : titik, idx = aturan.buang ? semua.filter((_, q) => { const k = q - q % 3, t = (s) => (pos[semua[k] * 3 + s] + pos[semua[k + 1] * 3 + s] + pos[semua[k + 2] * 3 + s]) / 3; return !aturan.buang(t(0), t(1), t(2), b.name); }) : semua; if (!idx.length) continue;
-        const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas({ pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx }, lipit || aturan.utuh?.test(b.name) ? 0 : salah);
+        const asli = { pos, nor, war, uv: pic && baca(p.attributes.TEXCOORD_0).d, idx }, bahanBaku = aturan.iris ? irisan(asli, aturan.iris) : asli; if (!bahanBaku.idx.length) continue;
+        const lipit = LIPIT.includes(b.name), r = lipit && jauh ? lembar(pos, nor, war) : ringkas(bahanBaku, lipit || aturan.utuh?.test(b.name) ? 0 : aturan.halus?.[0].test(b.name) ? aturan.halus[jauh ? 2 : 1] : salah);
         const lama = isi.get(k); if (lama) { const g = lama.b.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv']) for (const x of r[a] ?? []) lama.b[a].push(x); for (const x of r.idx) lama.b.idx.push(x + g); continue; }
         const mat = { name: sendiri ? b.name : k === 'jauh' ? 'Jauh' : pic ? 'Gambar' : 'Polos', pbrMetallicRoughness: { roughnessFactor: jauh ? .85 : kasar, metallicFactor: jauh ? 0 : logam } }; if (dua || jauh) mat.doubleSided = true;
         if (!jauh && tembus) { mat.alphaMode = 'BLEND'; mat.pbrMetallicRoughness.baseColorFactor = [1, 1, 1, f[3]]; }

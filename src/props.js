@@ -98,7 +98,7 @@ export async function muatBis(nama) {
 export const MOTOR_BARU = ['motor-ojek-paket', 'motor-bebek-harian', 'motor-matic-ramping', 'motor-bebek-standar', 'motor-bebek-pedagang', 'motor-anti-banjir'];
 /** Motor yang menyusul, diunduh belakangan dari folder motor/ ke daftar benda yang sudah ada. */
 const dimuat = {}, sekaliSaja = (nama, isi) => (dimuat[nama] ??= isi().catch((e) => { delete dimuat[nama]; throw e; }));
-export const muatMotor = (out, nama) => sekaliSaja(nama, async () => { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`motor/${n}.glb`)).scene); });
+export const muatMotor = (out, nama) => sekaliSaja(nama, async () => { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`motor/${n}.glb`)).scene); for (const { material: m } of out[nama]) if (/^stiker-/.test(m.name)) Object.assign(m, { roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
 /** Kendaraan yang dimiliki pemain: dari folder dijual/, motor/, mobil/, atau yang memang sudah ada. */
 export const muatMilik = (out, nama) => (out.rakitan[nama] ? Promise.resolve() : MOTOR_BARU.includes(nama) ? muatMotor(out, nama) : MOBIL_BARU.includes(nama) ? muatMobil(out, nama) : sekaliSaja(nama, async () => kendaraan(out, nama, (await ambilGlb(`dijual/${nama}.glb`)).scene)));
 

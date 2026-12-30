@@ -28,6 +28,10 @@ const DAFTAR = {
   ...Object.fromEntries(['lcgc', 'mpv-besar', 'suv', 'boks'].map((n) => [`mobil-${n}`, { dekat: .006, jauh: .026, gerak: RODA4, cat: ['Paint'], ke: 'mobil' }])),
   // mobil pemadam: hanya muncul di malam kebakaran. menyala: lampu sirene, terpisah supaya bisa berkedip. gerak: pintu gulung lemari alat
   'mobil-damkar': { dekat: .01, gerak: ['RollingAL', 'RollingBL', 'RollingCL', 'RollingAR', 'RollingBR', 'RollingCR'], cat: [], ke: 'mobil', stiker: ['TulisanDepan', 'Damkar', 'Lencana', 'PlatH', 'Kaki', 'Belakang', 'Rescue', 'Darurat', 'Panel', 'Bordes'], menyala: ['StrobeMerah', 'StrobeBiru'] },
+  // kendaraan dinas: ambulans dan mobil polisi yang parkir, motor patroli untuk polisi yang mengejar
+  'mobil-ambulans': { dekat: .008, gerak: [], cat: [], ke: 'mobil', stiker: ['Ambulans', 'Darurat', 'Layanan', 'Siaga', 'Telepon', 'Bintang', 'BintangB', 'Perisai', 'Lencana', 'Monitor', 'BintangP', 'PlatA'], menyala: ['StrobeMerah', 'StrobeBiru'] },
+  'mobil-polisi': { dekat: .008, gerak: [], cat: [], ke: 'mobil', stiker: ['Polisi', 'Patroli', 'PatroliB', 'Telepon', 'Lencana', 'PolisiT', 'Garis', 'GarisB', 'RadioP', 'SireneP', 'Peta', 'PlatB'], menyala: ['StrobeMerah', 'StrobeBiru'] },
+  'motor-patroli': { dekat: .004, jauh: .02, gerak: RODA2, cat: [], stiker: ['Polisi', 'Lencana', 'Jam'], menyala: ['StrobeMerah', 'StrobeBiru'], ke: 'motor' },
   // bis: berkas terpisah di folder bis/, diunduh sesudah gamenya bisa dimainkan. stiker: gambar yang ikut dibawa; yang lain dibuang
   'bus-putih': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Mark', 'MarkD', 'Stripe', 'PlateY'], buang: ['Tour'], ke: 'bis' },
   'bus-kuning': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Tour', 'PlateY'], ke: 'bis' },
