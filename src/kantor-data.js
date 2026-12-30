@@ -24,6 +24,7 @@ export const LOWONGAN = [
   { id: 'sales', perusahaan: 'Asuransi Doa Restu', posisi: 'Tenaga penjual', gaji: 60, gajian: 'Jumat', suka: 'nekat', panggil: 0.8, sulit: 0.15, mulaiHari: 2, iklan: 'Penghasilan tidak terbatas. Batasnya cuma kamu, dan jumlah kenalanmu.', catatan: 'komisi Rp0 sampai Rp250 ribu sehari' },
   { id: 'kontrak', perusahaan: 'PT Karya Sementara', posisi: 'Staf administrasi kontrak', gaji: 170, gajian: 'tanggal 25', suka: 'aman', panggil: 0.25, sulit: -0.15, mulaiHari: 2, iklan: 'Kontrak tiga bulan, diperpanjang sejak 2014. Ijazah asli dititipkan ke perusahaan.', catatan: 'ijazah asli ditahan' },
   { id: 'analis', perusahaan: 'PT Sinergi Selaras Sejahtera', posisi: 'Analis muda', gaji: 220, gajian: 'tanggal 25', suka: 'nekat', panggil: 0.15, sulit: -0.25, mulaiHari: 8, iklan: 'Lulusan baru, pengalaman lima tahun. Bahasa Inggris aktif, atasannya pasif.' },
+  { id: 'antar', undangan: true, perusahaan: 'Antar Sampai', posisi: 'Pengatur pengiriman', gaji: 150, gajian: 'Jumat', suka: 'jujur', panggil: 0, sulit: 0, mulaiHari: 2, iklan: 'Kantornya Mbak Sinta. Tidak lewat lamaran, cuma lewat tawaran.' },
   { id: 'senyum', perusahaan: 'Grup Senyum Rakyat', posisi: 'Staf masa depan', gaji: 0, gajian: 'tidak pernah', suka: 'aman', panggil: 1, sulit: 1, mulaiHari: 2, iklan: 'Semua pelamar diterima. Biaya seragam Rp300 ribu dibayar di depan.', catatan: 'penipuan yang sama dengan hari pertama' },
 ];
 /** gaya: jujur | aman | nekat. */

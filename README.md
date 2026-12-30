@@ -60,6 +60,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | File | Isi |
 |---|---|
 | `src/data.js` | cerita, angka, dialog |
+| `src/jenjang.js`, `src/adegan-jenjang.js` | jenjang karier ojek (motor sendiri, Driver Andalan, mobil, tawaran Mbak Sinta) dan adegannya |
 | `src/petunjuk.js` | petunjuk tombol untuk pemain baru, versi laptop dan HP |
 | `src/hitung.js` | catatan jumlah pemain |
 | `src/state.js` | aturan hari dan ngojek, tanpa tampilan |
