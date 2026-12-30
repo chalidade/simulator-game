@@ -275,7 +275,6 @@ export function buatPanggungKejadian({ pustaka = null, scene, hero, sumber, puta
       if (!S) return; const jauh = hypot(S.x - hero.position.x, S.z - hero.position.z); if (jauh > JAUH + 3) { for (const p of S.orang) p.object.visible = false; return; } if (!S.siap) { if (jauh > JAUH || S.unduh) return; siapkan(); }
       for (const p of S.orang) if (SENTUH[p.gerak]) { const q = S.pemain && !S.pemain.tujuan && S.pemain.bones; p.tuju = q && S.hasil === null ? q[SENTUH[p.gerak][0]].getWorldPosition(p.tuju ?? V()) : null; if (p.tuju && p.gerak === 'raba') p.tuju.y -= .06; if (p.tuju && S.main) p.arah = p.asli = atan2(S.pemain.x - p.x, S.pemain.z - p.z); }
       let laju = 0, g = 0; if (S.masuk) { const m = S.masuk, u = min(1, (m.t += dt) / m.lama), k = 1 - u; g = m.jauh * k; laju = u < 1 ? abs(m.jauh) / m.lama : 0; } S.geser = g; S.grup.position.set(S.asal.x + cos(S.h) * g, S.asal.y, S.asal.z - sin(S.h) * g);
-      for (const o of S.grup.children) if (o.name === 'asap') { o.position.y += dt * .45; o.position.x += dt * .06; if (o.position.y > 3.1) { o.position.y -= 2.2; o.position.x -= .29; } }
       for (const p of S.orang) {
         p.object.visible = ada(p); if (!p.object.visible) continue; const x0 = p.x, z0 = p.z;
         if (p.pergi) { p.x += sin(p.arah) * p.laju * dt; p.z += cos(p.arah) * p.laju * dt; p.y = tinggi(p.x, p.z); if ((p.sisa = (p.sisa ?? 7) - dt) < 0) p.hilang = true; }
