@@ -1,6 +1,7 @@
 import { akhirSuara } from './pesan-suara.js';
 import { nilaiUsaha } from './usaha-besar.js';
 import { nilaiToko } from './toko-sendiri.js';
+import { sisaModal } from './jenjang.js';
 import { ATUR, rp } from './data.js';
 import { TEMPAT } from './peta.js';
 import { rumahku } from './rumah.js';
@@ -189,7 +190,7 @@ export const ENDING = {
   buronan: { judul: 'Buronan', teks: 'Polisi mencarimu. Fotomu ditempel di terminal.', nasib: 'fotoku ditempel di terminal, dicari polisi', lanjut: 'Kamu akan mulai tanpa alamat tetap, dan tidak berani memakai KTP.' },
 };
 /** Uang dan gerobak, dikurangi semua utang. */
-export const sisaBersih = (g) => g.s.uang + nilaiUsaha(g) + nilaiToko(g) + (g.s.rumah.milik?.dibayar ?? 0) - g.totalUtang();
+export const sisaBersih = (g) => g.s.uang + nilaiUsaha(g) + nilaiToko(g) + (g.s.rumah.milik?.dibayar ?? 0) - sisaModal(g) - g.totalUtang();
 /** Diperiksa dari atas ke bawah. */
 export function tentukan(g) {
   const s = g.s, E = B.ending, u = g.totalUtang(), bersih = sisaBersih(g);

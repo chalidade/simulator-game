@@ -1,6 +1,7 @@
 // Usaha pemain yang membesar: gerobak, lalu kios, lalu ruko. Keadaannya di s.usaha, menyambung gerobak di usaha.js.
 // Langganan bertambah kalau usahanya dibuka dan pergi kalau ditinggal. Tiga hari main tidak diurus: bangkrut. Tidak tahu apa-apa soal tampilan.
 import { ATUR, rp } from './data.js';
+import { targetKarier } from './jenjang.js';
 import { nasibnya } from './nasib-warga.js';
 import { kocok, rangkai } from './shift.js';
 
@@ -102,9 +103,10 @@ export function targetUsaha(g) {
   const perlu = T.muka ?? T.harga; if (g.s.uang < perlu) return { nama: T.nama, ket: `kurang ${rp(perlu - g.s.uang)}`, maju: Math.max(0, g.s.uang), dari: perlu };
   return u.langganan < T.langganan ? { nama: T.nama, ket: `kurang ${T.langganan - u.langganan} langganan`, maju: u.langganan, dari: T.langganan } : { nama: T.nama, ket: `sudah bisa dibuka, datangi ${nama.toLowerCase()}mu`, maju: 1, dari: 1 };
 }
-export const SUMBER_TARGET = [targetUsaha];
-/** Peringatan didahulukan, lalu yang paling dekat selesai. */
-export const targetTerdekat = (g) => SUMBER_TARGET.map((f) => f(g)).filter(Boolean).sort((a, b) => !!b.awas - !!a.awas || b.maju / b.dari - a.maju / a.dari)[0] ?? null;
+/** Target kerja ojek yang bisa dihitung, dengan kalimat pendek supaya muat di layar. Yang cuma satu langkah tidak ditampilkan. */
+function targetOjek(g) { const t = targetKarier(g); if (!t || t.dari < 2) return null; const n = t.dari - t.maju; return { ...t, ket: t.dari >= 1000 ? n > 0 ? `kurang ${rp(n)}` : 'uangnya cukup' : `${n} pesanan lagi` }; }
+/** Peringatan dan target usaha didahulukan. Yang belum punya usaha melihat target kerjanya. */
+export const targetTerdekat = (g) => targetUsaha(g) ?? targetOjek(g);
 
 // ---- gangguan: tiap kejadian sekali saja, dan yang berikutnya mengingat jawaban sebelumnya ----
 const senyum = (u) => ({ kopi: 'Kopi Senyum', es: 'Es Senyum', gorengan: 'Gorengan Senyum' })[u.jenis];

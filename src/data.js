@@ -5,6 +5,7 @@ import { malamGantung } from './gantung.js';
 import { jualBeliGerobak, urusIzin } from './usaha.js';
 import { motorKredit } from './usaha-besar.js';
 import { narikMotorSendiri, tokoKendaraan } from './milik.js';
+import { naikJenjang, urusArmada } from './jenjang.js';
 import { jualBarang, kembaliKeIda } from './rumah.js';
 import { tidurAwal } from './tidur.js';
 import { cuciBaju, cuciSum, gantiBaju, lapakBaju } from './baju.js';
@@ -489,7 +490,7 @@ export const DIALOG = {
           const p = PESANAN[s.antarKe];
           return { baris: [['yanto', `${p.barang[0].toUpperCase()}${p.barang.slice(1)}. ${p.petunjuk}.`], ...(p.cod ? [['yanto', `Yang ini belum dibayar. Minta ${rp(p.cod)} ke pemesannya, lalu kasih ke saya.`]] : [])], selesai: () => g.mulaiAntar() };
         } },
-        motorKredit(g), { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') },
+        urusArmada(g), motorKredit(g), { t: 'Ngobrol', aksi: () => ngobrol(g, 'yanto') },
         { t: 'Pamit' },
       ],
     };
@@ -501,8 +502,8 @@ export const DIALOG = {
     return { baris: p.masak ? [['pintu', 'Nasinya baru dimasak, Mas. Duduk dulu.'], ['layar', 'Kamu menunggu sepuluh menit.'], ...baris] : baris, selesai: () => { if (p.masak) g.lewat(10); g.jemput(); } };
   },
   sampai: (g) => {
-    const p = g.pesananOjek(), h = g.selesaiOjek();
-    return { baris: [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, 'Mas, bawa motornya kasar sekali. Saya hampir jatuh.']] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]] };
+    const p = g.pesananOjek(), jenis = g.s.ojek.jenis ?? 'ojek', h = g.selesaiOjek(), naik = naikJenjang(g, jenis), baris = [...(h.goyang > 1 && p.jenis === 'penumpang' ? [[p.siapa, 'Mas, bawa motornya kasar sekali. Saya hampir jatuh.']] : p.turun), ['layar', `${h.telat ? 'Telat, ongkosnya dipotong. ' : ''}${rp(h.uang)}${h.tip ? `, termasuk tip ${rp(h.tip)}` : ''}. Bintang ${h.bintang}.`]];
+    return { baris: [...baris, ...naik.baris], ...(naik.sesudah && { sesudah: naik.sesudah, sesudahBaris: baris.length }) };
   },
   spbu: (g) => ({
     baris: [['layar', g.tangki().bensin > 95 ? 'Tangkinya sudah penuh.' : 'Antreannya pendek. Petugasnya bertanya: “Mau isi berapa?”']],
