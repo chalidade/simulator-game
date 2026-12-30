@@ -128,16 +128,17 @@ export function buatLensa(renderer) {
   const terang = olah(TERANG, { isi: utama.texture, titik: V2(), ambang: 1 }), turun = olah(TURUN, { isi: null, titik: V2() }), naik = olah(NAIK, { isi: null, titik: V2(), kuat: 1 }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
   const akhir = olah(AKHIR, { ...D, gambar: utama.texture, teduh: ao1.texture, pantul: cermin.texture, pendar: pendar[0].texture, sinar: sinar1.texture, warnaKabut: new THREE.Color(), warnaSinar: new THREE.Color(), arah: new THREE.Vector3(0, 1, 0), kabut: 0, adaSinar: 0, kalem: 0, adaTeduh: 0, adaPantul: 0, kuatPendar: 0, cahaya: 1, malam: 0, laju: 0, detik: 0, buka: 0, fokus: 1, kembali: new THREE.Matrix4(), lalu: new THREE.Matrix4(), pusat: new THREE.Vector4(), atas });
   const tembus = olah(SINAR, { ...D, peta: null, keDunia: new THREE.Matrix4(), kePeta: new THREE.Matrix4(), arah: new THREE.Vector3() });
-  const ukuran = V2(), kini = V2(), lalu = new THREE.Matrix4(); let adaLalu = false, detik = 0;
+  const ukuran = V2(), kini = V2(), lalu = new THREE.Matrix4(); let adaLalu = false, detik = 0, penuhnya;
 
   function atur(w, h) {
-    if (kini.x === w && kini.y === h) return; kini.set(w, h); utama.samples = HP || w * h > 2.6e6 ? 2 : 4; utama.setSize(w, h); utama.depthTexture.image.width = w; utama.depthTexture.image.height = h;
-    const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin, sinar1, sinar2]) t.setSize(...s(2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
+    if (kini.x === w && kini.y === h && penuhnya === alat.penuh) return; kini.set(w, h); penuhnya = alat.penuh; utama.samples = HP || w * h > 2.6e6 ? 2 : 4; utama.setSize(w, h); utama.depthTexture.image.width = w; utama.depthTexture.image.height = h;
+    const s = (n) => [Math.max(1, Math.ceil(w / n)), Math.max(1, Math.ceil(h / n))]; for (const t of [ao1, ao2, cermin, sinar1, sinar2]) t.setSize(...s(alat.penuh && t !== sinar1 && t !== sinar2 ? 1 : 2)); pendar.forEach((t, i) => t.setSize(...s(4 << i))); adaLalu = false;
   }
   function ke(target, material, bersih = true) { layar.material = material; renderer.setRenderTarget(target); renderer.autoClear = bersih; renderer.render(panggung, kamera); renderer.autoClear = true; }
 
   const alat = {
-    tingkat: 2, target: utama, lompat() { adaLalu = false; },
+    tingkat: 2, penuh: false, target: utama,      // penuh: teduh celah dan pantulan setajam gambarnya, tidak setengahnya
+    lompat() { adaLalu = false; },
     siap() { renderer.getDrawingBufferSize(ukuran); atur(ukuran.x, ukuran.y); },
     /** ket: { malam 0..1, basah 0..1, hujan 0..1, laju 0..1, pusat: Vector3, jari, dt, fokus: jarak yang tajam dalam meter, buka: kuatnya kabur, udara: { kabut, sinar, warna, hangat, matahari } } */
     gambar(scene, camera, { malam = 0, basah = 0, hujan = 0, laju = 0, pusat = null, jari = 2, dt = .016, fokus = 0, buka = 0, udara = null } = {}) {

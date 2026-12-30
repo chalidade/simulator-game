@@ -12,6 +12,7 @@ import { RUMAH_GANG, pilihDeret } from './deret-data.js';
 import { pasangIklan } from './iklan.js';
 import { place, placeDua, single } from './props.js';
 import { LAPIS_BAYANGAN } from './bayangan.js';
+import { rinci } from './mutu.js';
 import { LANGIT_RAYA, dalamGang, diRaya, letakMatahari, miring, udaraGang } from './cahaya-gang.js';
 import { hiasGang } from './hiasan-gang.js';
 import { hiasKota } from './hiasan-kota.js';
@@ -318,6 +319,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   }
   const semuaLampu = (v) => { for (const l of titik) l.visible = v; };
   function light(hour, focus, motor = null, main = true) {
+    if (rinci.bayangan && sun.shadow.mapSize.x !== rinci.bayangan) { sun.shadow.mapSize.setScalar(rinci.bayangan); sun.shadow.map?.depthTexture?.dispose(); sun.shadow.map?.dispose(); sun.shadow.map = null; }      // tingkat grafiknya diganti
     let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < hour) i++;
     const A = SKY[i], Z = SKY[i + 1], t = THREE.MathUtils.clamp((hour - A[0]) / (Z[0] - A[0]), 0, 1), mix = (k) => A[k] + (Z[k] - A[k]) * t;
     dome.material.uniforms.a.value.lerpColors(C(i, 1), C(i + 1, 1), t); dome.material.uniforms.b.value.lerpColors(C(i, 2), C(i + 1, 2), t); scene.fog.color.copy(dome.material.uniforms.b.value);

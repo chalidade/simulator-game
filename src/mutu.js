@@ -1,0 +1,24 @@
+import { HP } from './perangkat.js';
+
+// Empat tingkat grafik. Angka yang dibaca tiap gambar oleh modul lain ada di `rinci`; yang lain diterapkan main.js.
+//   tajam: titik gambar per titik layar; lensa: 0 tanpa efek, 1 pendar dan warna, 2 pantulan, teduh celah, sinar
+//   permukaan: 0 polos, 1 bernoda dan retak, 2 retaknya timbul, 3 tembok mengelupas sampai batanya, aspal berkerikil
+//   jarak: pengali jarak bentuk rinci; orang: tubuh utuh sekaligus; jangkau: pengali jarak orang dan kendaraan; bayangan: titik peta bayangan
+export const TINGKAT = {
+  low: { tajam: .85, lensa: 0, permukaan: 0, jarak: .8, orang: HP ? 2 : 4, jangkau: HP ? .5 : .75, bayangan: 1024 },
+  medium: { tajam: HP ? 1.5 : 1.25, lensa: 1, permukaan: 1, jarak: 1, orang: HP ? 3 : 6, jangkau: HP ? .6 : 1, bayangan: HP ? 1024 : 2048 },
+  high: { tajam: 2, lensa: 2, permukaan: 2, jarak: HP ? 1.2 : 1.25, orang: HP ? 4 : 10, jangkau: HP ? .8 : 1.15, bayangan: 2048 },
+  ultra: { tajam: 2, lensa: 2, permukaan: 3, jarak: HP ? 1.5 : 1.9, orang: HP ? 6 : 18, jangkau: HP ? 1 : 1.5, bayangan: HP ? 2048 : 4096, penuh: true },
+};
+/** Yang dipakai Otomatis: medium di HP, high di laptop dengan ketajaman yang lebih hemat. */
+export const OTOMATIS = HP ? TINGKAT.medium : { ...TINGKAT.high, tajam: 1.5, jarak: 1, orang: 8, jangkau: 1 };
+/** Nama pilihan dari simpanan, termasuk nama lamanya. */
+export const bacaMutu = (v) => { const m = { ringan: 'low', bagus: 'high' }[v] ?? v; return Object.hasOwn(TINGKAT, m) ? m : 'auto'; };
+export const isiMutu = (m) => TINGKAT[m] ?? OTOMATIS;
+/** Penjelasan satu kalimat di bawah pilihannya. */
+export const ARTI = {
+  auto: `Mulai dari ${HP ? 'Medium' : 'High'}, lalu turun sendiri kalau gambarnya tersendat.`, low: 'Paling ringan. Untuk HP atau laptop lama.', medium: 'Jalan dan tembok bernoda dan retak. Cocok untuk kebanyakan HP.',
+  high: 'Ditambah pantulan di jalan basah, sinar matahari, dan retakan yang timbul. Untuk laptop.', ultra: 'Paling nyata dan paling berat. Untuk komputer dengan kartu grafis yang kuat.',
+};
+/** Keadaan sekarang, dibaca modul lain tiap gambar. */
+export const rinci = { jarak: 1, orang: OTOMATIS.orang };
