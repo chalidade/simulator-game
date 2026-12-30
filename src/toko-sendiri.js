@@ -1,9 +1,10 @@
 // Membeli toko di pinggir jalan dan menjalankannya. Tidak tahu apa-apa soal tampilan. Pintunya di tetangga-data.js, angkanya di sini.
-// Yang diputuskan pemain: siapa yang menjaga, harga, dan stok. Yang ditinggal begitu saja tetap terjadi sesuatu, tapi tidak pernah mengakhiri permainan.
+// Yang diputuskan pemain: siapa yang menjaga, harga, dan stok. Yang ditinggal begitu saja tetap terjadi sesuatu, tapi tidak pernah mengakhiri permainan. Tiga hari main tidak diurus: tokonya bangkrut.
 import { rp } from './data.js';
 import { catatRantai } from './rantai.js';
 import { kocok, rangkai, tidakBisa } from './shift.js';
 import { ingatan } from './tetangga-data.js';
+import { TUMBUH } from './usaha-tumbuh.js';
 
 const layar = (t) => ['layar', t], bulat = (n) => Math.round(n / 5) * 5;
 /** Harga beli tiap toko, ribu rupiah, urutannya sama dengan TOKO di kota.js. 0: tidak dijual. */
@@ -77,7 +78,7 @@ export function tokoku(g, i) {
 /** Malam: tiap toko yang dijaga pegawai menyetor hasilnya. Dipanggil dari Hari.tamat. */
 export function tokoMalam(g) {
   const s = g.s; for (const [i, t] of Object.entries(s.tokoku ?? {})) {
-    const H = HARGA_JUAL[t.jual];
+    const H = HARGA_JUAL[t.jual], diurus = t.jagaHari === s.hari || !!t.jaga && t.stok > 0;
     if (t.jagaHari !== s.hari) {
       if (!t.jaga) t.kabar = 'Kemarin tokonya tutup. Ada kertas terselip di pintu: “Kok tutup? Saya mau beli.”';
       else if (t.stok <= 0) { const upah = A.upah[t.jaga]; g.bayar(upah, `Upah pegawai ${t.nama}`, 'wajib'); t.hasil -= upah; t.kabar = `Raknya kosong, jadi tidak ada yang terjual. Upah pegawai ${rp(upah)} tetap kamu bayar.`; }
@@ -90,6 +91,12 @@ export function tokoMalam(g) {
     // yang pernah masuk ke rumah orang, suatu malam giliran tokonya
     if (s.rampok?.jumlah && !s.rampok.balas && g.acak() < A.balas) { const rugi = bulat(t.harga * .08); s.rampok.balas = s.hari; g.bayar(rugi, `${t.nama} kemalingan`, 'wajib'); t.hasil -= rugi; t.kabar = `Tokomu kemalingan, ruginya ${rp(rugi)}. Kuncinya dibuka pelan-pelan tanpa dirusak, persis caramu waktu masuk ke rumah orang.`; }
     if (t.jual === 'murah' && (s.hari - t.hari) % 3 === 2 && (t.jaga || t.jagaHari === s.hari)) g.namaBaik(1); if (t.jual === 'mahal' && g.acak() < .25 && (t.jaga || t.jagaHari === s.hari)) g.namaBaik(-1);
+    if (diurus || s.hari === t.hari) t.abai = 0;
+    else if (!g.melompat) {
+      t.abai = (t.abai ?? 0) + 1; const kirim = (teks) => s.kantor.surat.push({ dari: 'penjagatoko', hari: s.hari + 1, jam: 7, teks });
+      if (t.abai >= TUMBUH.abai) { const n = Math.max(0, bulat(t.harga * TUMBUH.sisa) - t.sisa); delete s.tokoku[i]; if (n) g.dapat(n, `Sisa ${t.nama}`); g.namaBaik(-1); kirim(`${t.nama} bangkrut. Tiga hari tidak diurus, dan pelanggannya habis.${n ? ` Barang sisanya laku ${rp(n)}.` : ''}`); g.dispatchEvent(new Event('tokoku')); continue; }
+      kirim(t.abai === 1 ? `${t.nama} kemarin tidak jualan. Buka tokonya, atau isi stoknya kalau ada pegawai.` : `${t.nama} sudah dua hari tidak jualan. Kalau hari ini tidak diurus juga, tokonya bangkrut.`);
+    }
     if (t.sisa > 0 && s.hari >= t.hari + A.tempo) { delete s.tokoku[i]; s.kantor.surat.push({ dari: 'penjagatoko', hari: s.hari + 1, jam: 8, teks: `Maaf, sudah ${A.tempo} hari dan cicilan ${t.nama} belum lunas. Tokonya saya ambil lagi sesuai perjanjian. Saya juga sedih. Uang muka yang kamu bayar sudah saya pakai.` }); g.dispatchEvent(new Event('tokoku')); }
   }
 }

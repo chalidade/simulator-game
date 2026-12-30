@@ -12,6 +12,8 @@ import { questMisi } from './misi-data.js';
 import { KASIR } from './keseharian.js';
 import { TEMPAT } from './peta.js';
 import { rumahku } from './rumah.js';
+import { gangguanKini, modalTerbuka } from './usaha-tumbuh.js';
+import { LAPAK } from './usaha.js';
 
 // Semua yang bisa dikerjakan sekarang, untuk peta dan daftar quest. Tidak mengubah apa pun; hanya membaca keadaan hari ini.
 const BANTUAN = 4, jarak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -49,6 +51,8 @@ export function daftarQuest(g, { letak = () => null, acara = null, pemain = [0, 
   { const q = questMakam(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAngker(g); if (q) tambah('sampingan', q.nama, q.ket, q.di, q.nanti); }
   { const q = questAtap(g, letak('kakek') ?? [12.4, -16.6]); if (q) tambah('sampingan', q.nama, q.ket, q.di); }
+  if (modalTerbuka(g)) tambah('sampingan', 'Modal pertama', 'Bu Tini punya gerobak lama yang menganggur. Temui dia di warung.', WARUNG);
+  { const q = gangguanKini(g); if (q) tambah('sampingan', q.nama, 'Ada yang menunggumu di tempat usahamu.', LAPAK.gang.di); }
   // ---- sampingan
   if (s.curian) { tambah('sampingan', `Jual ${g.kataCurian()} curian`, `Bengkel tanpa papan di Tepi kali. Masuk pelan-pelan, dan jangan sambil dikejar. Bisa ada polisi.`, TEMPAT.kali.di); if (s.curian.asal) tambah('sampingan', `Kembalikan ${g.kataCurian()}nya`, 'Parkir lagi di tempat asalnya sebelum pemiliknya sadar.', s.curian.asal); }
   if (T.galon === 'bawa') tambah('sampingan', 'Antar galon', 'Ke Kakek Darmo, belok di gang samping.', letak('kakek') ?? [12.4, -16.6]);

@@ -3,6 +3,7 @@ import { ATUR, rp } from './data.js';
 import { alatBentuk, lukisBaris } from './momen.js';
 import { dodiJaga } from './nasib-warga.js';
 import { kocok, rangkai, tidakBisa } from './shift.js';
+import { TINGKAT, gangguanKini, kaliUsaha, kataCicil, nilaiJual, penjaganya, pilihanKios, pilihanNaik, setorUsaha, sudahJaga } from './usaha-tumbuh.js';
 
 // Gerobak milik pemain: dibeli bekas, dijaga sendiri atau dititipkan, dan setiap harinya punya pilihan. Angkanya di ATUR.usaha.
 
@@ -60,34 +61,38 @@ export const KARTU = [NAIK, BON, HUJAN, ULASAN, JATAH, PESAN];
 /** Hasil awal sehari di tempat dan jam ini, sebelum ada kejadian. */
 export function dasar(g) {
   const u = g.s.usaha, D = DAGANGAN[u.jenis], pas = g.jam() < D.ramai[1] && g.jam() + U().jam > D.ramai[0] + 1.5;
-  return U().dasar + LAPAK[u.tempat].ramai + (pas ? U().pas : 0) + { tetap: 10, naik: 0, kecil: -10 }[u.harga] + Math.min(20, g.s.nama * 3) + Math.floor(g.acak() * 25);
+  return Math.round((U().dasar + LAPAK[u.tempat].ramai + (pas ? U().pas : 0) + { tetap: 10, naik: 0, kecil: -10 }[u.harga] + Math.min(20, g.s.nama * 3) + Math.floor(g.acak() * 25)) * kaliUsaha(u)) - u.jatah;
 }
 function jaga(g) {
-  const u = g.s.usaha, k = { hasil: dasar(g), denda: 0 }, kartu = kocok(g, KARTU), isi = kartu.slice(0, 3); u.buka = 'sendiri'; if (g.acak() < LAPAK[u.tempat].tertib) isi.splice(1, 0, TERTIB); else isi.push(kartu[3]);
+  const u = g.s.usaha, k = { hasil: dasar(g), denda: 0 }, kartu = kocok(g, KARTU), isi = kartu.slice(0, 3); u.buka = 'sendiri'; if (u.tingkat === 1 && g.acak() < LAPAK[u.tempat].tertib) isi.splice(1, 0, TERTIB); else isi.push(kartu[3]);
   return rangkai(g, U().jam * 60 / isi.length, isi.map((f) => (lanjut) => f(g, k, lanjut)), () => {
-    g.lelah(U().lelah); const n = Math.max(0, Math.round(k.hasil)); g.hasilUsaha(n); if (k.denda) g.bayar(k.denda, 'Denda gerobak', 'wajib');
-    return { baris: [layar(`Bahan sudah dipotong. Hasil hari ini ${rp(n)}${k.denda ? `, dendanya ${rp(k.denda)}` : ''}.`), layar(n > 150 ? 'Hasil hari ini banyak sekali. Kamu sampai menghitungnya dua kali.' : n > 80 ? 'Capek, tapi hasilnya lumayan.' : 'Hari ini sepi. Besok coba di jam yang lebih ramai.')] };
+    g.lelah(U().lelah); const n = Math.max(0, Math.round(k.hasil)); const potong = setorUsaha(g, n, 'Hasil usaha'); sudahJaga(u); if (k.denda) g.bayar(k.denda, 'Denda gerobak', 'wajib');
+    return { baris: [layar(`Bahan sudah dipotong. Hasil hari ini ${rp(n)}${k.denda ? `, dendanya ${rp(k.denda)}` : ''}.${kataCicil(u, potong)}`), layar(`Langgananmu sekarang ${u.langganan} orang.`), layar(n > 150 * TINGKAT[u.tingkat].kali ? 'Hasil hari ini banyak sekali. Kamu sampai menghitungnya dua kali.' : n > 80 * TINGKAT[u.tingkat].kali ? 'Capek, tapi hasilnya lumayan.' : 'Hari ini sepi. Besok coba di jam yang lebih ramai.')] };
   });
 }
 
 // ---- percakapan ----
-const sibuk = (g) => { const s = g.s; return s.usaha.buka === 'sendiri' ? 'Hari ini sudah' : s.usaha.buka ? `${s.usaha.upah === 2 ? 'Dodi' : 'Mas Wawan'} sedang menjaganya` : s.antar || s.ojek ? 'Selesaikan dulu pesananmu' : s.motor.ada || s.sewaan ? 'Kembalikan dulu kendaraannya' : ''; };
+const sibuk = (g) => { const s = g.s; return s.usaha.buka === 'sendiri' ? 'Hari ini sudah' : s.usaha.buka === 'tutup' ? 'Hari ini tutup' : s.usaha.buka ? `${penjaganya(s.usaha)[1]} sedang menjaganya` : s.antar || s.ojek ? 'Selesaikan dulu pesananmu' : s.motor.ada || s.sewaan ? 'Kembalikan dulu kendaraannya' : ''; };
 export function gerobakku(g) {
+  const ganggu = gangguanKini(g); if (ganggu) return ganggu.node(g, g.s.usaha);
   const s = g.s, u = s.usaha, D = DAGANGAN[u.jenis], L = LAPAK[u.tempat], tutup = sibuk(g), jam = g.jam(), kabar = u.kabar; u.kabar = null;
+  const kios = u.tingkat > 1, bahan = kios && u.bahan <= 0 && 'Bahannya habis. Belanja dulu';
   const pindah = Object.entries(LAPAK).filter(([id]) => id !== u.tempat).map(([id, l]) => ({ t: `Dorong ke ${l.nama}`, kunci: u.buka ? 'Hari ini sudah buka di sini' : s.tenaga < 15 && 'Kamu terlalu capek', aksi: () => ({ baris: [layar(l.tertib ? `Dua puluh lima menit mendorong. Di sini ramai${u.izin === 'ada' ? '.' : ', dan petugas juga suka yang ramai. Kamu belum punya izin.'}` : 'Dua puluh lima menit mendorong. Di sini aman, dan pembelinya kamu kenal semua.')], selesai: () => g.pindahGerobak(id) }) }));
-  return { baris: [layar(kabar ?? `${D.nama}, di ${L.nama}. ${jam < D.ramai[0] ? 'Belum jam ramainya, jadi pembeli masih sedikit.' : jam < D.ramai[1] ? 'Ini jam ramainya.' : 'Jam ramainya sudah lewat.'}`)], pilihan: [
-    { t: `Jualan sendiri, ${U().jam} jam`, kunci: tutup || s.lapak.buka === 'sendiri' && 'Tadi sudah jaga lapak. Badanmu cuma satu' || tidakBisa(g, 0, 'gerobak') || jam + U().jam > 23 && 'Sudah kemalaman', aksi: () => jaga(g) },
-    dodiJaga(g) && { t: `Titipkan ke Dodi, upah ${rp(U().upah[2])}`, kunci: tutup || jam > 13 && 'Terlalu siang untuk mulai', aksi: () => { g.titipGerobak(2); return { baris: [['dodi', 'Kembaliannya nanti gue tulis. Yang salah gue garis bawah.']] }; } },
-    { t: 'Titipkan ke Mas Wawan hari ini', kunci: tutup || jam > 13 && 'Terlalu siang untuk mulai', aksi: () => ({ baris: [['wawan', 'Saya bisa. Upahnya berapa, Mas?']], pilihan: [
+  return { baris: [...(kabar ? [layar(kabar)] : []), layar(`${u.merek ?? D.nama}, ${kios ? `${TINGKAT[u.tingkat].nama.toLowerCase()} ${D.nama.toLowerCase()}` : `di ${L.nama}`}. Langganan ${u.langganan} orang.${kios ? ` Bahan untuk ${u.bahan} hari.` : ''}${u.cicil ? ` Sisa cicilan ${rp(u.cicil)}.` : ''}${u.abai && !u.buka ? ` Sudah ${u.abai} hari tutup.` : ''}`), ...(u.buka ? [] : [layar(` ${jam < D.ramai[0] ? 'Belum jam ramainya, jadi pembeli masih sedikit.' : jam < D.ramai[1] ? 'Ini jam ramainya.' : 'Jam ramainya sudah lewat.'}`)])], pilihan: [
+    { t: `Jualan sendiri, ${U().jam} jam`, kunci: tutup || bahan || s.lapak.buka === 'sendiri' && 'Tadi sudah jaga lapak. Badanmu cuma satu' || tidakBisa(g, 0, 'gerobak') || jam + U().jam > 23 && 'Sudah kemalaman', aksi: () => jaga(g) },
+    !u.pegawai && dodiJaga(g) && { t: `Titipkan ke Dodi, upah ${rp(U().upah[2])}`, kunci: tutup || bahan || jam > 13 && 'Terlalu siang untuk mulai', aksi: () => { g.titipGerobak(2); return { baris: [['dodi', 'Kembaliannya nanti gue tulis. Yang salah gue garis bawah.']] }; } },
+    !u.pegawai && { t: 'Titipkan ke Mas Wawan hari ini', kunci: tutup || bahan || jam > 13 && 'Terlalu siang untuk mulai', aksi: () => ({ baris: [['wawan', 'Saya bisa. Upahnya berapa, Mas?']], pilihan: [
       { t: `${rp(U().upah[1])}, seperti seharusnya`, aksi: () => { g.titipGerobak(1); return { baris: [['wawan', 'Segitu, Mas? Wah, makasih! Saya jaga baik-baik.']] }; } },
       { t: `${rp(U().upah[0])}, namanya juga merintis`, aksi: () => { g.titipGerobak(0); return { baris: [['wawan', 'Oh, dibayar sedikit dulu karena baru mulai? Bos saya dulu juga bilang begitu, Mas. Ya sudah, saya coba.']] }; } }, { t: 'Tidak jadi' }] }) },
-    { t: 'Dorong ke tempat lain', kunci: tutup, aksi: () => ({ baris: [layar('Di gang aman dari razia, tapi sepi pembeli. Halte dan sekolah ramai, tapi sering ada petugas.')], pilihan: [...pindah, { t: 'Di sini saja' }] }) },
+    ...pilihanKios(g), pilihanNaik(g),
+    !kios && { t: 'Dorong ke tempat lain', kunci: tutup, aksi: () => ({ baris: [layar('Di gang aman dari razia, tapi sepi pembeli. Halte dan sekolah ramai, tapi sering ada petugas.')], pilihan: [...pindah, { t: 'Di sini saja' }] }) },
     { t: 'Biarkan dulu' }] };
 }
 /** Pilihan di percakapan Bang Udin. */
 export const jualBeliGerobak = (g) => {
   const u = g.s.usaha, J = U().modal;
-  if (u.jenis) return { t: 'Jual gerobakku', aksi: () => ({ baris: [['udin', `Separuh harga, ${rp(J / 2)}. Kan gerobaknya sudah bekas.`]], pilihan: [{ t: `Jual, terima ${rp(J / 2)}`, kunci: u.buka === 'titip' && 'Masih dijaga Mas Wawan', aksi: () => { g.jualGerobak(); return { baris: [['udin', 'Oke, ini uangnya.']] }; } }, { t: 'Tidak jadi' }] }) };
+  const n = nilaiJual(u); if (u.jenis && u.tingkat > 1) return false;
+  if (u.jenis) return { t: 'Jual gerobakku', aksi: () => ({ baris: [['udin', `Separuh harga, ${rp(n)}${u.cicil ? ', sudah dipotong sisa cicilanmu' : ''}. Kan gerobaknya sudah bekas.`]], pilihan: [{ t: `Jual, terima ${rp(n)}`, kunci: u.buka === 'titip' && `Masih dijaga ${penjaganya(u)[1]}`, aksi: () => { g.jualGerobak(); return { baris: [['udin', 'Oke, ini uangnya.']] }; } }, { t: 'Tidak jadi' }] }) };
   return { t: 'Tanya gerobak bekas', aksi: () => ({ baris: [['udin', `Ini, ${rp(J)}. Gerobaknya masih bagus.`], ['kamu', 'Terus kenapa dijual?'], ['udin', 'Yang punya pulang kampung, Mas.'], ...(g.s.uang < J ? [layar(g.bukaPinjol() ? 'Uangmu belum cukup. Di Dompet, kamu bisa pinjam dari SenyumCash. Tapi bunganya besar.' : 'Uangmu belum cukup.')] : [])], pilihan: [
     ...Object.entries(DAGANGAN).map(([id, D]) => ({ t: `Beli, untuk jualan ${D.nama.toLowerCase()}`, harga: J, aksi: () => { g.beliGerobak(id); return { baris: [['udin', 'Selamat. Mulai hari ini kamu punya usaha sendiri.'], layar(`Gerobakmu menunggu di mulut gang, dekat konter pulsa. ${D.nama} paling laku jam ${Math.floor(D.ramai[0])} sampai ${Math.floor(D.ramai[1])}.`)] }; } })), { t: 'Pikir-pikir dulu' }] }) };
 };
