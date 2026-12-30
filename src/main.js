@@ -46,10 +46,10 @@ import { isiSlot } from './sponsor.js';
 import { bekukan, buatRamai, cetak } from './ramai.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pisahRoda } from './roda.js';
-import { loadProps, MOTOR_BARU, muatBis, muatMotor } from './props.js';
+import { lampuJalan, loadProps, MOBIL_BARU, MOTOR_BARU, muatBis, muatMobil, muatMotor } from './props.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
-import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, helm, makePerson, gerakLaga, pose } from './people.js';
+import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, helm, makePerson, gerakLaga, pose, sikuTurun } from './people.js';
 import { teras } from './gedung-data.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
 import { buatLapakPasar, lapakPasar } from './usaha-besar.js';
@@ -185,6 +185,7 @@ async function start(panas) {
   // orang di kendaraan memutar klip; tempatnya diatur dari luar, jadi mereka tetap anak dari benda diam ini
   const diam = new THREE.Group(), pelana = new THREE.Group(); diam.visible = false; scene.add(diam, pelana);      // diam: tempat mencetak pose, tidak ikut tampil. pelana: induk orang yang benar-benar naik kendaraan
   const naikkan = (p, naik, induk = pelana) => { const motor = naik.model && naik, klip = motor ? motor.model.klip : naik;      // naik: nama klip, atau Motor; tangan dan kaki lalu menempel di setang dan pijakannya
+    if (!p.berkendaraRapi) { p.berkendaraRapi = true; const lama = p.update; p.update = function (dt) { const r = lama.call(this, dt); if (this.state === 'riding' && /^Ride[ST]/.test(this.current)) sikuTurun(this); return r; }; }
     if (p.state === 'riding') { if (p.current === klip) return; p.leave(); } p.state = 'free'; p.ride(motor?.badan ?? induk, klip); if (motor) { induk.add(p.object); motor.dudukkan(p, motor.dipakai && p !== hero); } for (let i = 0; i < 6; i++) p.update(.05); };
   const berjalan = (p, lagi) => [...Array.from({ length: 8 }, (_, i) => () => { for (let k = 0; !i && k < 30; k++) { p.move(0, 1); p.update(.05); p.position.set(0, 0, 0); } p.phase = i / 8; p.update(0); p.position.set(0, 0, 0); }), () => { p.move(0, 0); for (let k = 0; k < 40; k++) p.update(.05); p.position.set(0, 0, 0); }, ...(lagi ? [() => pose(p, lagi), () => { pose(p, null); p.sit({ position: V(0, 0, 0), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); }] : [])];
   const berkendara = (p, ...klip) => cetak(p, klip.map((k) => () => { naikkan(p, k, diam); const s = p.info[k].seat, b = 1 - p.look.height; p.actions[k].time = 0; p.update(0); p.position.set(s[0] * b, s[1] * b, s[2] * b); }));
@@ -402,6 +403,7 @@ async function start(panas) {
     if (!location.protocol.startsWith('http') || navigator.connection?.saveData) return;
     const ada = []; for (const n of MOTOR_BARU) { try { await muatMotor(props, n); ramai.tambahMotor(n); ada.push(n); } catch (e) { console.warn('motor lama dipakai:', n, e); } await new Promise((r) => setTimeout(r, 60)); }
     ramai.bagiMotor(HP ? ada.slice(0, 3) : ada); ramai.motorSiap = true; for (const m of [...semuaMotor, kurir.motor]) m.segarkan();
+    const mobil = []; for (const n of HP ? MOBIL_BARU.slice(0, 2) : MOBIL_BARU) { try { await muatMobil(props, n); ramai.tambahMobil(n); mobil.push(n); } catch (e) { console.warn('mobil lama dipakai:', n, e); } await new Promise((r) => setTimeout(r, 60)); } if (mobil.length) ramai.bagiMobil(mobil);
   }
   /** Warga yang tubuh barunya masih diunduh. Mereka belum digambar, supaya tidak berganti wajah di depan pemain. */
   async function rupaBaru() {
@@ -1060,8 +1062,9 @@ async function start(panas) {
     kamera(dt); if (film.di) { hero.object.visible = true; kejarKoper.sutradara(camera, film.adegan, film.t, dt); }
     if (ruangan && !adegan.di) ruangan.update(jeda ? 0 : dt, g.s.menit, camera); adegan.update(jeda ? 0 : dt); if (!jeda) menelepon.update(dt, !adegan.di); musikTegang(main && !jeda ? adegan.di ? +adegan.tegang : bicara.aktif ? Math.min(1, misi.musik) : misi.musik || maling.musik : 0); if (g && (tikJejak = (tikJejak + 1) % 60) === 0) jejakMisi(g);
     { const q = adegan.di ? adegan.pusat : hero.position.toArray(), r = main && q ? ruangDi(q[0], q[2]) : 0; world.rumah.tampil(r); diDalam = r > 0; if (main && dalam.dilepas && !ruangDi(hero.position.x, hero.position.z)) dalam.keluar(); if (r) world.rumah.update(camera.position, adegan.di ? adegan.lihat : hero.position, jamTampak()); }
+    { const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; world.suasana.muka.x = -e[8] / l; world.suasana.muka.z = -e[10] / l; }      // arah kamera, untuk letak bayangan di Jalan Raya
     world.suasana.dalam = main && partikel.beratap(hero.position.x, hero.position.z); cuacaKini(jeda ? 0 : dt); const hour = g ? jamTampak() : 6.6, night = malamKini = world.light(hour, look.set(...adegan.pusat ?? [main ? hero.position.x : 0, 0, main ? hero.position.z : -8]), naik ? motor : main ? maling.senter() ?? misi.senter() : null, main);
-    cahayaLangit(dt, world.langit.atas, world.langit.bawah, world.langit.siang); butiran(jeda ? 0 : dt, hour, night);
+    lampuJalan.value = 1 + night * 2; ramai.jarakBayang = 260 + world.suasana.raya * (HP ? 320 : 1700); cahayaLangit(dt, world.langit.atas, world.langit.bawah, world.langit.siang); butiran(jeda ? 0 : dt, hour, night);
     renderer.toneMappingExposure = terangnya * (ruangan && !adegan.di ? 1 : adegan.di && !adegan.latar ? adegan.cahaya ?? 1 + .9 * night : misi.kini?.id === 'makam' ? 1 + .55 * night : misi.kini?.id === 'angker' ? 1 + .4 * night : 1);      // di antara makam tidak ada lampu
     hijau?.update(waktu); gedung.malam(night); gedung.update(dt, hero.position.x, hero.position.z); deret.malam(night); rumahGang?.malam(night); deret.update(dt, hero.position.x, hero.position.z); gerakHewan(jeda ? 0 : dt); world.update(jeda ? 0 : dt); ambience(dt, Math.exp(-Math.min(...DATAR.map((d) => Math.abs(hero.position.z - d.p))) / 12), night);
     hemat.update(camera); camera.updateMatrixWorld(); gambarTanda(waktu);

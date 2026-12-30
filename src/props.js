@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ambilGlb } from './loader.js';
-import { tembusCahaya } from './bahan.js';
+import { makeCanvas, tembusCahaya, texture } from './bahan.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Everyday Indonesian props from "Asia 3D Assets" by PandhuWibowo (CC BY 4.0), pictures reduced.
@@ -12,8 +12,42 @@ const KENDARAAN = ['motor-matic', 'motor-trail', 'becak', 'mobil-hatchback', 'mo
 
 // Bahan polos (tanpa gambar) digabung jadi tiga saja, warnanya dipindah ke titik. Satu motor tadinya butuh 19 kali gambar.
 // `cat` putih, diwarnai per kendaraan.
-const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 }, cat: { metalness: .15, roughness: .34 }, kaca: { metalness: 0, roughness: .05, transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false } };
+const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 }, cat: { metalness: .22, roughness: .2 }, pelat: { metalness: 0, roughness: .5 }, kaca: { metalness: 0, roughness: .03, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false } };
 for (const k in POLOS) POLOS[k] = Object.assign(new THREE.MeshStandardMaterial({ ...POLOS[k], vertexColors: true }), { name: k });
+
+/** Lampu kendaraan. Bagian yang menyala ditandai kanal alfa warna titiknya (tools/ambil-kendaraan.mjs), jadi tidak butuh bahan sendiri. Kuatnya per kendaraan dari instanceColor.r: 0 mati, 1 menyala, lebih besar waktu mengerem. */
+export const lampuJalan = { value: 1 };
+const sisip = (m, kunci, olah) => { m.onBeforeCompile = olah; m.customProgramCacheKey = () => kunci; };
+sisip(POLOS.licin, 'licin-lampu', (s) => {
+  s.uniforms.lampuJalan = lampuJalan; s.vertexShader = 'varying float vNyala;\n' + s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+    vNyala = 0.;
+    #ifdef USE_COLOR_ALPHA
+      vNyala = 1. - color.a; vColor = vec4(color.rgb, 1.);
+      #ifdef USE_INSTANCING_COLOR
+        vNyala *= instanceColor.r;
+      #endif
+    #endif`);
+  s.fragmentShader = 'varying float vNyala;uniform float lampuJalan;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vNyala * lampuJalan;');
+});
+// debu jalanan di bagian bawah badan mobil dan motor
+sisip(POLOS.cat, 'cat-debu', (s) => {
+  s.vertexShader = 'varying vec3 vBadan;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBadan = position;');
+  s.fragmentShader = 'varying vec3 vBadan;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat debu = smoothstep(.75, .2, vBadan.y + sin(vBadan.z * 7.) * sin(vBadan.z * 17. + 1.) * .05) * .5; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .18, .15), debu);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .75, debu);');
+});
+// 32 pelat nomor di satu gambar; nomor kotaknya dari instanceColor.r. Angkanya sengaja diawali nol, supaya tidak ada yang sama dengan pelat sungguhan
+export const PELAT = 32;
+function gambarPelat() {
+  if (POLOS.pelat.map) return; const [c, g] = makeCanvas(1024, 768), huruf = 'BCDEFGHJKLMNPRSTUVWXYZ'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < PELAT; i++) { const x = i % 4 * 256, y = Math.floor(i / 4) * 96, hitam = i % 5 === 3, acak = (n) => { const v = Math.sin(i * 57.3 + n * 131.7) * 43758.5; return v - Math.floor(v); }, H = (n) => huruf[Math.floor(acak(n) * huruf.length)];
+    g.fillStyle = hitam ? '#121214' : '#e9e8e2'; g.fillRect(x, y, 256, 96); g.strokeStyle = g.fillStyle = hitam ? '#e4e4e0' : '#141416'; g.lineWidth = 3; g.strokeRect(x + 5, y + 5, 246, 86); g.font = 'bold 50px "DejaVu Sans Condensed", "Arial Narrow", Arial, sans-serif'; g.fillText(`B 0${100 + Math.floor(acak(1) * 899)} ${H(2)}${H(3)}${i % 3 ? H(4) : ''}`, x + 128, y + 42, 232); g.font = 'bold 18px Arial, sans-serif'; g.fillText(`${String(1 + Math.floor(acak(5) * 12)).padStart(2, '0')} · ${27 + Math.floor(acak(6) * 5)}`, x + 128, y + 78); }
+  POLOS.pelat.map = texture(c); POLOS.pelat.vertexColors = false;
+}
+sisip(POLOS.pelat, 'pelat', (s) => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+  { float n = 9.;
+  #ifdef USE_INSTANCING_COLOR
+    n = floor(instanceColor.r * 32. + .5);
+  #endif
+  vMapUv = (vec2(mod(n, 4.), 7. - floor(n / 4.)) + uv) / vec2(4., 8.); }`).replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nvColor = vec4(1.);\n#endif'); });
 
 /** Load every prop as one geometry per material, so many copies stay cheap to draw. */
 /** @param selesai dipanggil tiap satu benda sampai, dengan bagian yang sudah selesai 0..1 */
@@ -62,8 +96,13 @@ export const MOTOR_BARU = ['motor-ojek-paket', 'motor-bebek-harian', 'motor-mati
 /** Motor yang menyusul, diunduh belakangan dari folder motor/ ke daftar benda yang sudah ada. */
 export async function muatMotor(out, nama) { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`motor/${n}.glb`)).scene); }
 
+export const MOBIL_BARU = ['mobil-mpv-besar', 'mobil-lcgc', 'mobil-suv', 'mobil-boks'];
+/** Mobil yang menyusul, dari folder mobil/. Hanya untuk lalu lintas. */
+export async function muatMobil(out, nama) { for (const n of [nama, `${nama}_jauh`]) kendaraan(out, n, (await ambilGlb(`mobil/${n}.glb`)).scene); }
+
 /** Kendaraan: bahannya diganti dengan yang dipakai bersama. Yang bisa bergerak disimpan utuh di out.rakitan. */
 function kendaraan(out, name, scene) {
+  gambarPelat();
   scene.traverse((o) => { if (o.isMesh && POLOS[o.material.name]) o.material = POLOS[o.material.name]; if (o.isMesh) { o.castShadow = o.material !== POLOS.kaca; o.receiveShadow = true; } });
   const datar = () => { const by = new Map(); scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isMesh) return; const g = polosin(o.geometry).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); }); return [...by].map(([material, l]) => ({ material, geometry: Object.assign(mergeGeometries(l), { name }) })); };
   out[name] = datar(); if (!scene.getObjectByName('Crank') && !scene.getObjectByName('SteerL') && !scene.getObjectByName('Stand')) return;
@@ -72,7 +111,7 @@ function kendaraan(out, name, scene) {
 /** Ubah angka ringkas di berkas menjadi angka biasa supaya bisa dipindah dan digabung. */
 function polosin(g) {
   const b = new THREE.BufferGeometry(), n = g.attributes.position.count; b.setIndex(g.index.clone());
-  for (const [k, u] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = g.attributes[k], f = new Float32Array(n * u); if (k === 'uv' && !a) continue; for (let i = 0; i < n; i++) for (let q = 0; q < u; q++) f[i * u + q] = a.getComponent(i, q); b.setAttribute(k, new THREE.BufferAttribute(f, u)); }
+  for (const [k, u] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 4]]) { const a = g.attributes[k], f = new Float32Array(n * u); if (k === 'uv' && !a) continue; for (let i = 0; i < n; i++) for (let q = 0; q < u; q++) f[i * u + q] = q < a.itemSize ? a.getComponent(i, q) : 1; b.setAttribute(k, new THREE.BufferAttribute(f, u)); }
   return b;
 }
 /** Turunkan atau lipat standar motor. Standar samping membuat motornya sedikit miring. */
@@ -102,6 +141,8 @@ export function placeDua(parent, dekat, jauh, at, warna = null) {
 
 const WARNA = new THREE.Color();
 export const bisaDicat = (material) => material === POLOS.cat;
+/** Bahan yang isinya berbeda tiap kendaraan: 'cat', 'lampu', 'pelat', atau undefined. */
+export const isian = (material) => ({ cat: 'cat', licin: 'lampu', pelat: 'pelat' })[Object.keys(POLOS).find((k) => POLOS[k] === material)];
 /** Kendaraan yang rodanya berputar dan setangnya berbelok. */
 export function rakit(props, name, warna) {
   const g = props.rakitan[name].clone(true), cat = POLOS.cat.clone(); cat.color.set(warna); g.traverse((o) => { if (o.isMesh && bisaDicat(o.material)) o.material = cat; }); return { g, cat };

@@ -19,19 +19,26 @@ const DAFTAR = {
   becak: { dekat: .004, jauh: .02, gerak: RODA3, cat: [], putar: { Crank: -4.169 } },
   'mobil-hatchback': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
   'mobil-keluarga': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
+  // mobil yang menyusul: folder mobil/, diunduh sesudah gamenya bisa dimainkan
+  ...Object.fromEntries(['lcgc', 'mpv-besar', 'suv', 'boks'].map((n) => [`mobil-${n}`, { dekat: .006, jauh: .026, gerak: RODA4, cat: ['Paint'], ke: 'mobil' }])),
   // bis: berkas terpisah di folder bis/, diunduh sesudah gamenya bisa dimainkan. stiker: gambar yang ikut dibawa; yang lain dibuang
   'bus-putih': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Mark', 'MarkD', 'Stripe', 'PlateY'], buang: ['Tour'], ke: 'bis' },
   'bus-kuning': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Tour', 'PlateY'], ke: 'bis' },
   ...Object.fromEntries([['angkot-biru', ['Word', 'Small', 'Sticker', 'PlateY']], ['angkot-merah', ['Word', 'Route', 'Rear', 'Emblem', 'Flash', 'PlateY']]].map(([n, stiker]) => [n, { dekat: .006, jauh: .03, cat: [], stiker, ke: 'bis' }])),
   ...Object.fromEntries([['bak', ['Stripe', 'Tulisan', 'PlateB']], ['terpal', ['PlateB', 'Canvas']], ['warung', ['PlateB', 'BoxA', 'BoxB', 'BoxC']]].map(([n, stiker]) => [`pikap-${n}`, { dekat: .006, jauh: .03, cat: [], stiker, ke: 'bis' }])),
 };
-const RATA = { Plate: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03, .03], Wood: [.2, .075, .03] };   // pengganti gambar kecil
+const RATA = { Plate: [.72, .72, .7], PlateB: [.02, .02, .02], PlateW: [.72, .72, .7], Gauges: [.03, .03, .03], Radio: [.03, .03, .03], Wood: [.2, .075, .03] };   // pengganti gambar kecil
+// Lampu menyala lewat kanal alfa warna titiknya: 1 berarti tidak menyala, makin kecil makin terang (lihat POLOS di src/props.js)
+const nyalaBahan = (m) => { const e = m.emissiveFactor; if (!e || !Math.max(...e) || /Screen|Gauges/.test(m.name)) return 0; return e[0] > e[1] * 3 ? (e[1] / e[0] > .15 ? .12 : .9) : .35; };
+const PELAT = /^Plate[BWY]?$/;      // pelat nomor: gambarnya dari game, supaya nomornya berbeda-beda
 const KACA_JAUH = [.035, .04, .05], DALAM = /^(Seat|Gauges|Radio|Light)$/;
 
 const [, , asal, hanya] = process.argv, tujuan = new URL('../vendor/kendaraan/', import.meta.url);
-await mkdir(tujuan, { recursive: true }); for (const f of ['bis', 'motor']) await mkdir(new URL(`../../${f}/`, tujuan), { recursive: true });
+await mkdir(tujuan, { recursive: true }); for (const f of ['bis', 'motor', 'mobil']) await mkdir(new URL(`../../${f}/`, tujuan), { recursive: true });
 
 function kelompok(m, aturan, jauh) {
+  if (PELAT.test(m.name) && !aturan.stiker) return jauh ? 'licin' : 'pelat';
+  if (nyalaBahan(m)) return 'licin';
   if (jauh && aturan.ke === 'motor' && !aturan.cat.includes(m.name)) return 'licin';      // dua kali gambar saja per model
   const p = m.pbrMetallicRoughness ?? {}, M = p.metallicFactor ?? 1, R = p.roughnessFactor ?? 1;
   if (aturan.cat.includes(m.name)) return 'cat';
@@ -51,7 +58,7 @@ function tulis(simpul, extras, gambar) {
       for (const [nama, b] of s.isi) {
         const N = b.pos.length / 3; if (!b.idx.length) continue; segitiga += b.idx.length / 3;
         const p = new Int16Array(N * 4), no = new Int8Array(N * 4), w = new Uint16Array(N * 4).fill(65535), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-        for (let k = 0; k < N; k++) for (let q = 0; q < 3; q++) { const v = p[k * 4 + q] = Math.round(b.pos[k * 3 + q] * skala); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); no[k * 4 + q] = Math.round(b.nor[k * 3 + q] * 127); w[k * 4 + q] = Math.round(Math.min(1, Math.max(0, b.war[k * 3 + q])) * 1023) * 64; }
+        for (let k = 0; k < N; k++) for (let q = 0; q < 3; q++) { const v = p[k * 4 + q] = Math.round(b.pos[k * 3 + q] * skala); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); no[k * 4 + q] = Math.round(b.nor[k * 3 + q] * 127); w[k * 4 + q] = Math.round(Math.min(1, Math.max(0, b.war[k * 3 + q])) * 1023) * 64; w[k * 4 + 3] = 65535 * (1 - (b.nyala?.[k] ?? 0)); }
         const at = { POSITION: acc(p, 'VEC3', 5122, N, { langkah: 8, isi: { min: lo, max: hi } }), NORMAL: acc(no, 'VEC3', 5120, N, { langkah: 4, isi: { normalized: true } }) };
         at.COLOR_0 = acc(w, 'VEC4', 5123, N, { isi: { normalized: true } });
         if (b.uv) at.TEXCOORD_0 = acc(new Float32Array(b.uv), 'VEC2', 5126, N);
@@ -78,13 +85,18 @@ for (const [nama, aturan] of Object.entries(DAFTAR)) {
       const lokal = new Matrix4().compose(new Vector3(...(n.translation ?? [0, 0, 0])), new Quaternion(...(n.rotation ?? [0, 0, 0, 1])), new Vector3(...(n.scale ?? [1, 1, 1]))); let s = induk, m = new Matrix4().multiplyMatrices(M, lokal);
       if (!induk || (n.mesh === undefined && memuat(i))) { s = { nama: n.name, t: n.translation, r: n.rotation, isi: new Map(), anak: [] }; induk?.anak.push(s); m = new Matrix4(); }
       if (n.mesh !== undefined) for (const p of j.meshes[n.mesh].primitives) {
-        const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, f = pbr.baseColorFactor ?? [1, 1, 1, 1]; if (jauh && DALAM.test(b.name) && /^(mobil|bus)/.test(nama)) continue; if (jauh && b.alphaMode === 'BLEND' && f[3] < .3) continue;
+        const b = j.materials[p.material], pbr = b.pbrMetallicRoughness ?? {}, f = pbr.baseColorFactor ?? [1, 1, 1, 1]; if (jauh && DALAM.test(b.name) && /^(mobil|bus)/.test(nama)) continue; if (b.name === 'Lens' && f[3] < .3 && /^mobil/.test(nama)) continue; if (jauh && b.alphaMode === 'BLEND' && f[3] < .3) continue;
         if (aturan.buang?.includes(b.name) || jauh && aturan.stiker?.includes(b.name) && !/Name|Big|Stripe/.test(b.name)) continue;
         const stiker = aturan.stiker?.includes(b.name), batik = stiker || b.name === 'Batik' && !jauh, k = stiker ? `stiker-${b.name}` : batik ? 'gambar' : kelompok(b, aturan, jauh), P = baca(p.attributes.POSITION), N = baca(p.attributes.NORMAL), C = baca(p.attributes.COLOR_0), v = new Vector3();
         const warna = k === 'cat' ? [1, 1, 1] : stiker ? f : b.name === 'Batik' ? (batik ? [1, 1, 1] : [.24, .12, .06]) : RATA[b.name] ?? rata[b.name] ?? (b.alphaMode === 'BLEND' && jauh ? KACA_JAUH : f), pos = [], nor = [], war = []; if (batik) { const g = j.textures[pbr.baseColorTexture.index].source; pics[k] = Object.assign(gambar(g), { mime: mime(g) }); }
         for (let q = 0; q < P.n; q++) { v.fromArray(P.d, q * 3).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromArray(N.d, q * 3).transformDirection(m); nor.push(v.x, v.y, v.z); for (let w = 0; w < 3; w++) war.push(C.d[q * C.u + w] * warna[w]); }
         const r = ringkas({ pos, nor, war, uv: batik && baca(p.attributes.TEXCOORD_0).d, idx: p.indices === undefined ? Array.from({ length: P.n }, (_, q) => q) : [...baca(p.indices).d] }, stiker ? .002 : k === 'cat' && !jauh ? salah * .5 : salah, k === 'cat');      // cat paling kelihatan, jadi jangan sampai retak
-        const isi = s.isi.get(k); if (!isi) s.isi.set(k, r); else { const g = isi.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv']) for (const x of r[a] || []) isi[a].push(x); for (const x of r.idx) isi.idx.push(x + g); }
+        r.nyala = Array(r.pos.length / 3).fill(nyalaBahan(b));
+        if (k === 'pelat') {      // satu gambar untuk depan dan satu untuk belakang, dibaca dari luar
+          const kotak = {}; for (let q = 0; q < r.pos.length; q += 3) { const d = r.pos[q + 2] > 0, o = kotak[d] ??= [9, -9, 9, -9]; o[0] = Math.min(o[0], r.pos[q]); o[1] = Math.max(o[1], r.pos[q]); o[2] = Math.min(o[2], r.pos[q + 1]); o[3] = Math.max(o[3], r.pos[q + 1]); }
+          r.uv = []; for (let q = 0; q < r.pos.length; q += 3) { const d = r.pos[q + 2] > 0, o = kotak[d], u = (r.pos[q] - o[0]) / (o[1] - o[0] || 1); r.uv.push(d ? u : 1 - u, (r.pos[q + 1] - o[2]) / (o[3] - o[2] || 1)); }
+        }
+        const isi = s.isi.get(k); if (!isi) s.isi.set(k, r); else { const g = isi.pos.length / 3; for (const a of ['pos', 'nor', 'war', 'uv', 'nyala']) for (const x of r[a] || []) isi[a].push(x); for (const x of r.idx) isi.idx.push(x + g); }
       }
       for (const a of n.children ?? []) telusur(a, s, m);
       return s;

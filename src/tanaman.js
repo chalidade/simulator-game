@@ -11,7 +11,7 @@ import { letakkan } from './rumah-gang.js';
 
 const POT = ['lidah-mertua', 'paku-hias', 'bougenville', 'sirih-gading'];
 /** Jarak ganti dari bentuk rinci ke bentuk jauh, dalam meter. */
-const GANTI = { 'pohon-mangga': 26, 'pohon-pisang': 24, 'tiang-listrik': 22 };
+const GANTI = { 'pohon-mangga': 26, 'ketapang-kencana': 26, 'pohon-pisang': 24, 'tiang-listrik': 22 };
 
 /** Sirih gading punya tiang sendiri; di gang ia tergantung di kanopi, jadi tiangnya ditinggal. */
 const tiangGantung = ({ geometry: g, matrix }) => { g.computeBoundingBox(); return g.boundingBox.clone().applyMatrix4(matrix).min.y < .1; };
@@ -19,7 +19,7 @@ const tiangGantung = ({ geometry: g, matrix }) => { g.computeBoundingBox(); retu
 /** Dahan yang menjulur ke jalan bergoyang pelan; batangnya diam. */
 const angin = { value: 0 };
 function goyang(m) {
-  tembusCahaya(m, .9); const lama = m.onBeforeCompile;
+  tembusCahaya(m, .9); m.envMapIntensity = .6; const lama = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => { lama(s, r); s.uniforms.angin = angin; s.vertexShader = `uniform float angin;\n${s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     { 
       #ifdef USE_BATCHING
@@ -28,6 +28,8 @@ function goyang(m) {
         mat4 M = modelMatrix;
       #endif
       vec3 q = (M * vec4(position, 1.)).xyz; float k = smoothstep(.3, 3., q.y) * .035; transformed.x += sin(angin * 1.3 + q.x * .9 + q.y * 1.7) * k / length(M[0].xyz); transformed.z += cos(angin * 1.1 + q.z * 1.1 + q.y) * k / length(M[2].xyz); }`)}`; };
+  // hijau daun asli lebih redup dari gambarnya, dan tiap rumpun sedikit berbeda
+  const lagi = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { lagi(s, r); s.vertexShader = s.vertexShader.replace('uniform float angin;', 'uniform float angin;varying float vRumpun;').replace('vec3 q = (M * vec4(position, 1.)).xyz;', 'vec3 q = (M * vec4(position, 1.)).xyz; vRumpun = sin(q.x * 2.1 + q.y * 1.3) * sin(q.z * 1.9 - q.y * 1.7);'); s.fragmentShader = `varying float vRumpun;\n${s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  { float l = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)); diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, .85) * vec3(.92, .95, .82) * (1. + .22 * vRumpun); }')}`; };
   m.customProgramCacheKey = () => 'daun-goyang'; return m;
 }
 
@@ -35,7 +37,7 @@ function goyang(m) {
 const GANTI_PERABOT = { plastic_chair: [['kursi-plastik'], 24], plastic_stool: [['bangku-bakso'], 24], market_umbrella: [['payung-pelangi', 'payung-lusuh', 'payung-kotak'], 60] };
 
 /**
- * @param letak { mangga, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, rimbun: pot, [nama, x, y, z, putar, s][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
+ * @param letak { mangga, ketapang, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, rimbun: pot, [nama, x, y, z, putar, s][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
  * @param hemat penghemat gambar di pandangan.js, yang menyalakan dan mematikan tiap benda menurut jaraknya
  */
 export async function muatTanaman(scene, letak, hemat) {
@@ -44,7 +46,7 @@ export async function muatTanaman(scene, letak, hemat) {
     const { scene: isi } = await ambilGlb(`tanaman/${n}.glb`), l = []; isi.updateMatrixWorld(true);
     isi.traverse((o) => { if (!o.isMesh) return; const m = o.material; m.envMapIntensity = .9; if (m.map) m.map.anisotropy = 4; if (m.name === 'Daun') goyang(m); l.push({ geometry: o.geometry, material: m, matrix: o.matrixWorld.clone() }); }); return l;
   };
-  const nama = ['pohon-mangga', 'pohon-mangga_jauh', 'tiang-listrik', 'tiang-listrik_jauh', ...POT], isi = Object.fromEntries((await Promise.all(nama.map(ambil))).map((v, i) => [nama[i], v]));
+  const nama = ['pohon-mangga', 'pohon-mangga_jauh', 'ketapang-kencana', 'ketapang-kencana_jauh', 'tiang-listrik', 'tiang-listrik_jauh', ...POT], isi = Object.fromEntries((await Promise.all(nama.map(ambil))).map((v, i) => [nama[i], v]));
   const akar = new THREE.Group(), T = new THREE.Matrix4(), q = new THREE.Quaternion(), atas = new THREE.Vector3(0, 1, 0); akar.name = 'tanaman'; akar.matrixAutoUpdate = false;
   // semua pohon, tiang, dan perabot sejenis berbagi bahan: satu bahan satu kali gambar, seberapa pun banyaknya
   let antre = new Map();
@@ -57,7 +59,7 @@ export async function muatTanaman(scene, letak, hemat) {
     } antre = new Map();
   };
   const dua = (n, di) => { const g = GANTI[n]; tanam(n, di, [0, g], true); tanam(`${n}_jauh`, di, [g, 1e9], false); };
-  for (const p of letak.mangga) dua('pohon-mangga', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
+  for (const p of letak.mangga) dua('pohon-mangga', p); for (const p of letak.ketapang) dua('ketapang-kencana', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
   // pot digabung menurut bahannya tiap petak 40 meter: puluhan pot cukup digambar belasan kali. Gang Sempit utuh di satu petak
   const petakPot = new Map(); for (const p of letak.rimbun ?? []) { const k = `${Math.floor((p[1] + 20) / 40)},${Math.floor((p[3] + 38) / 40)}`; if (!petakPot.has(k)) petakPot.set(k, []); petakPot.get(k).push(p); }
   for (const isinya of petakPot.values()) { const per = new Map(), putih = new THREE.Color('#ffffff');
