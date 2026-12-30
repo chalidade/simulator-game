@@ -26,6 +26,8 @@ const DAFTAR = {
   'mobil-keluarga': { dekat: .005, jauh: .024, gerak: RODA4, cat: ['Paint'] },
   // mobil yang menyusul: folder mobil/, diunduh sesudah gamenya bisa dimainkan
   ...Object.fromEntries(['lcgc', 'mpv-besar', 'suv', 'boks'].map((n) => [`mobil-${n}`, { dekat: .006, jauh: .026, gerak: RODA4, cat: ['Paint'], ke: 'mobil' }])),
+  // mobil pemadam: hanya muncul di malam kebakaran. menyala: lampu sirene, terpisah supaya bisa berkedip. gerak: pintu gulung lemari alat
+  'mobil-damkar': { dekat: .01, gerak: ['RollingAL', 'RollingBL', 'RollingCL', 'RollingAR', 'RollingBR', 'RollingCR'], cat: [], ke: 'mobil', stiker: ['TulisanDepan', 'Damkar', 'Lencana', 'PlatH', 'Kaki', 'Belakang', 'Rescue', 'Darurat', 'Panel', 'Bordes'], menyala: ['StrobeMerah', 'StrobeBiru'] },
   // bis: berkas terpisah di folder bis/, diunduh sesudah gamenya bisa dimainkan. stiker: gambar yang ikut dibawa; yang lain dibuang
   'bus-putih': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Mark', 'MarkD', 'Stripe', 'PlateY'], buang: ['Tour'], ke: 'bis' },
   'bus-kuning': { dekat: .008, jauh: .05, cat: [], stiker: ['Name', 'Big', 'Tour', 'PlateY'], ke: 'bis' },
@@ -42,6 +44,7 @@ const [, , asal, hanya] = process.argv, tujuan = new URL('../vendor/kendaraan/',
 await mkdir(tujuan, { recursive: true }); for (const f of ['bis', 'motor', 'mobil', 'dijual']) await mkdir(new URL(`../../${f}/`, tujuan), { recursive: true });
 
 function kelompok(m, aturan, jauh) {
+  if (aturan.menyala?.includes(m.name)) return m.name;
   if (PELAT.test(m.name) && !aturan.stiker) return jauh ? 'licin' : 'pelat';
   if (nyalaBahan(m)) return 'licin';
   if (jauh && aturan.ke === 'motor' && !aturan.cat.includes(m.name)) return 'licin';      // dua kali gambar saja per model

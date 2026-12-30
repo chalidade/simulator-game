@@ -4,8 +4,8 @@ import { KATA_ADEGAN_GELAP, buatGelap } from './adegan-gelap.js';
 import { buatJenjang } from './adegan-jenjang.js';
 import { mainkanData } from './adegan-data.js';
 import { bahanFoto } from './bahan.js';
-import { bungkuk, pegangPipih, pose } from './people.js';
-import { tinggi } from './peta.js';
+import { bungkuk, condongkan, genggam, pegangPipih, pose, raih } from './people.js';
+import { TOILET, tinggi } from './peta.js';
 import { gerobakKosong } from './usaha.js';
 
 // Adegan untuk kejadian yang tadinya cuma tulisan: ditangkap, diusir dari kamar, ketemu hantu, dan kegiatan di dalam quest.
@@ -184,9 +184,11 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
     L().gerak = (dt) => { t += dt; if (ke(p, -.7, -.4, dt, .5) < .15) belokKe(p, PI, dt); p.update(dt); if (t0) { t0.move(0, 0); t0.update(dt); } }; L().pasca = () => { if (t > 4) pose(p, 'ulur', min(1, t - 4)); };
     return [{ lama: 3.2, teks: T('dodi-kosong', 0), hitam: .5, dari: [-1.35, 1.75, -.9], ke: [-1.2, 1.65, -.7], lihat: [.4, .9, .5], fov: [58, 54], rasa: rasa([p, 'cemas', 1, null], [t0, 'cemas', 1, null]) }, { lama: 3.2, teks: T('dodi-kosong', 1), dari: [.75, 1.6, .15], ke: [.55, 1.58, -.1], lihat: [-.1, 1.48, -1.58], fov: [44, 38] }];
   }
+  /** Di depan toilet umum terminal yang sebenarnya, di bangku tempat Dodi menunggu pemain. */
   function dodiTerminal() {
-    const [s, g] = ruang(5, 3.6, '#8fa3a0', '#a9a59b', -8); L().jam = 19.5; for (const x of [-.9, .9]) { kotak(g, .8, 2, .05, cat('#4a7d92', { roughness: .5 }), x, 1, -1.76); kotak(g, .2, .2, .02, cat('#f0ede2'), x, 1.6, -1.72); taruh(g, new THREE.SphereGeometry(.03, 12, 8), cat('#d8d2c0', { metalness: .7 }), x + .32, 1, -1.72); } kotak(g, 1.3, .06, .4, kayu('#7d6040'), 0, .42, -1.25); const d = orang('dodi', s), p = salin(hero, s); if (!d) return []; duduk(d, 0, -.98, 0); letak(p, 1.9, 1.3, -PI * .7); let t = 0;
-    L().gerak = (dt) => { t += dt; d.update(dt); if (ke(p, .65, .1, dt, .55) < .15) belokKe(p, PI * 1.15, dt); p.update(dt); }; L().pasca = () => { pose(d, 'dorong', .8); }; return [{ lama: 3.2, teks: T('dodi-terminal', 0), hitam: .5, dari: [-1.9, 1.5, 1.4], ke: [-1.5, 1.4, 1.1], lihat: [.2, .9, -1], fov: [54, 48], rasa: rasa([d, 'sedih', 1, null]) }, { lama: 3, teks: T('dodi-terminal', 1), wajah: [d, [-.32, .02, 1], [-.22, .02, .82]], rasa: rasa([d, 'sedih', 1, null]) }];
+    const [x, z] = TOILET.bangku, d = orang('dodi'), p = salin(hero, scene), pusat = [x, 0, z + 2]; if (!d) return []; L().asal.set(x, 0, z + 2); duduk(d, x, z, 0); letak(p, x + 3.6, z + 4.6, -PI * .75); let t = 0;
+    L().gerak = (dt) => { t += dt; condongkan(d, 0); d.update(dt); if (ke(p, x + .55, z + 1.35, dt, .6) < .15) belokKe(p, Math.atan2(-.55, -1.35), dt); p.update(dt); }; L().pasca = () => { condongkan(d, .3); for (const [sisi, x] of [['Right', -1], ['Left', 1]]) { raih(d, sisi, [x * .05, .62, .47], [x, -.5, -.2]); genggam(d, sisi, [-x * .5, -.35, 1], [-x, -.2, -.3], [.6, .7, .5, .2]); } };
+    return [{ lama: 4, teks: T('dodi-terminal', 0), hitam: .5, pusat, cahaya: 1.1, dari: [x - 2.1, 1.65, z + 4.6], ke: [x - 1.5, 1.55, z + 3.9], lihat: [x + 1.0, 1.15, z], fov: [56, 50], rasa: rasa([d, 'sedih', 1, null], [p, 'cemas', 1, d]) }, { lama: 3, teks: T('dodi-terminal', 1), pusat, cahaya: 1.2, wajah: [d, [-.32, .02, 1], [-.22, .02, .82]], rasa: rasa([d, 'sedih', 1, null]) }];
   }
 
   // ---- atap bocor, setoran, dan warung -----------------------------------------------------------------

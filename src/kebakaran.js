@@ -7,6 +7,7 @@ import { condongkan, genggam, pose, raih } from './people.js';
 import { mulaiBatuk, rasakan, tatap } from './peran.js';
 import { HP } from './perangkat.js';
 import { diGang } from './peta.js';
+import { bahanBersama } from './props.js';
 import { gemuruh } from './sound.js';
 
 const { hypot, atan2, sin, cos, min, max, floor, PI } = Math, jepit = (x, a, b) => min(b, max(a, x)), { lerp } = THREE.MathUtils, halus = (x) => x * x * (3 - 2 * x);
@@ -79,17 +80,14 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
   }
   function helm(p) { if (p.helm) return; const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#d8c21f', roughness: .35 }), a = new THREE.Mesh(new THREE.SphereGeometry(.135, 28, 14, 0, PI * 2, 0, PI / 2), m), b = new THREE.Mesh(new THREE.CylinderGeometry(.175, .18, .014, 28), m); a.scale.set(1, .95, 1.16); b.scale.z = 1.18; g.add(a, b); p.helm = g; g.visible = false; scene.add(g); hangatkan([g]).catch(() => {}); }
   const pakaiHelm = (p) => { const b = p.bones?.Head; if (!p.helm || !b) return; b.getWorldPosition(p.helm.position); p.helm.position.y += .125; p.helm.rotation.set(0, p.heading, 0); p.helm.visible = p.object.visible; };
-  /** Mobil pemadam: truk boks dicat merah, dengan tangga, lampu tanda, dan gulungan selang. */
+  /** Mobil pemadam, melintang di mulut gang dengan depan ke +x. Pintu gulung lemari alatnya terbuka, dan selang keluar dari panel pompanya. */
   function muatTruk() {
-    return trukJadi ??= ambilGlb('mobil/mobil-boks.glb').then((b) => {
-      const g = new THREE.Group(), o = b.scene, merah = new THREE.MeshStandardMaterial({ color: '#b5121b', roughness: .35 }); o.traverse((q) => { if (!q.isMesh) return; q.castShadow = true; if (/^(cat|kasar)$/.test(q.material.name)) { if (q.material.name === 'cat') q.material = merah; } }); g.add(o); const B = new THREE.Box3().setFromObject(o), S = B.getSize(new THREE.Vector3()), tepi = max(-B.min.x, B.max.x);
-      const putih = new THREE.MeshStandardMaterial({ color: '#e9ecef', roughness: .4 }), kotak = (a, c, d, m, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(a, c, d), m); q.position.set(x, y, z); q.castShadow = true; g.add(q); return q; };
-      const boks = [B.min.z + .06, B.min.z + S.z * .64], tengah = (boks[0] + boks[1]) / 2, lebar = boks[1] - boks[0]; for (const s of [-1, 1]) { const x = s * (tepi * .93 + .02); kotak(.03, S.y * .66, lebar, merah, x, S.y * .62, tengah); kotak(.036, .16, lebar, putih, x, S.y * .42, tengah); const t = board(lebar * .86, .42, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `${h * .62}px ${FONT}`; c.fillText('PEMADAM KEBAKARAN', w / 2, h / 2, w * .96); }); t.position.set(x + s * .022, S.y * .72, tengah); t.rotation.y = s * PI / 2; g.add(t); }
-      kotak(tepi * 1.8, S.y * .66, .03, merah, 0, S.y * .62, B.min.z - .01); for (const x of [-.28, .28]) kotak(.05, .06, lebar * 1.1, putih, x, S.y + .12, tengah); for (let i = 0; i < 9; i++) kotak(.56, .035, .035, putih, 0, S.y + .12, tengah + (i / 8 - .5) * lebar);
-      const gulung = new THREE.Mesh(new THREE.TorusGeometry(.26, .075, 12, 32), new THREE.MeshStandardMaterial({ color: '#d9c48a', roughness: .8 })); gulung.position.set(.35, S.y * .5, B.min.z - .09); g.add(gulung);
-      g.tanda = [-.42, .42].map((x, i) => { const q = new THREE.Mesh(new THREE.BoxGeometry(.42, .14, .2), new THREE.MeshBasicMaterial({ color: i ? '#ff3020' : '#2f6bff' })); q.position.set(x, S.y * .93 + .08, boks[1] + .5); g.add(q); return q; });
-      const jalur = new THREE.CatmullRomCurve3([[-2.6, .5, 5.4], [-1.9, .05, 4.3], [-.7, .04, 3.1], [.2, .04, .6], [-.5, .04, -2.6], [.25, .04, -5.2], [-.15, .3, -7.0], [.02, 1.02, -7.55]].map((v) => new THREE.Vector3(...v))); g.selang = new THREE.Mesh(new THREE.TubeGeometry(jalur, 90, .038, 10), new THREE.MeshStandardMaterial({ color: '#d9c48a', roughness: .85 })); g.selang.castShadow = true; g.selang.visible = false; scene.add(g.selang);
-      g.panjang = S.z; g.position.set(.1, 0, 5.75); g.position.y = -.12; g.rotation.y = PI / 2; g.visible = false; scene.add(g); hangatkan([g, g.selang]).catch(() => {}); return truk = g;
+    return trukJadi ??= ambilGlb('mobil/mobil-damkar.glb').then(({ scene: g }) => {
+      bahanBersama(g); g.tanda = [];
+      g.traverse((o) => { if (/^Rolling/.test(o.name)) o.scale.y = .06; if (!o.isMesh) return; const m = o.material; if (/^Strobe/.test(m.name)) { o.material = new THREE.MeshBasicMaterial({ color: m.name === 'StrobeBiru' ? '#3f86ff' : '#ff3626' }); o.castShadow = false; g.tanda.push(o.material); } else if (/^stiker-/.test(m.name)) Object.assign(m, { roughness: .5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); });
+      g.terang = g.tanda.map((m) => m.color.clone()); const S = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+      const jalur = new THREE.CatmullRomCurve3([[.12, 1.0, 4.74], [.1, .8, 4.42], [-.25, .05, 4.05], [-.7, .04, 3.1], [.2, .04, .6], [-.5, .04, -2.6], [.25, .04, -5.2], [-.15, .3, -7.0], [.02, 1.02, -7.55]].map((v) => new THREE.Vector3(...v))); g.selang = new THREE.Mesh(new THREE.TubeGeometry(jalur, 90, .038, 10), new THREE.MeshStandardMaterial({ color: '#d9c48a', roughness: .85 })); g.selang.castShadow = true; g.selang.visible = false; scene.add(g.selang);
+      g.panjang = S.z; g.position.set(.1, -.12, 5.75); g.rotation.y = PI / 2; g.visible = false; scene.add(g); hangatkan([g, g.selang]).catch(() => {}); return truk = g;
     }).catch((e) => { trukJadi = null; console.warn('mobil pemadam tidak ada:', e); });
   }
 
@@ -205,7 +203,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
       const g = hari(); if (!g) return; const m = kini()?.id === 'kebakaran' ? kini() : null, nyala = m ? !m.bara : kebakaranTerbuka(g), n = m?.bara ? 1 : nyala ? m?.tingkat ?? (m ? tingkatnya(m) : 1) : 0;      // bara: apinya padam, tinggal sedikit yang masih merah
       api.atur(n, m && n ? m.lain ?? m.hilang.filter((id) => id !== 'koper' && id !== 'kakek') : []); const b = nyala ? null : bekasKebakaran(g); bekas.atur(b && (kayuPaksa ? { ...b, kayu: true, terpal: false } : m ? { ...b, terpal: false, posko: false } : b), nyala ? [0, .35, .7, .9][n] : 0); api.puing(!!b && g.s.hari - g.s.misi.kebakaran.hari < 1);
       const K = kamera(), d = hypot(K.x - 1.7, K.z + 11.3); api.update(dt, K, m?.redup ?? 1); gemuruh(n ? (.35 + n * .22) * (m?.redup ?? 1) * jepit(1 - d / 55, 0, 1) ** 1.6 : 0); if (n && d < 30 && (bunyi -= dt) < 0) { bunyi = .05 + Math.random() * .3; play.retak(); }
-      if (truk?.visible) { const u = floor(performance.now() / 160) % 2; truk.tanda[0].visible = !u; truk.tanda[1].visible = !!u; }
+      if (truk?.visible) { const u = floor(performance.now() / 160) % 2; truk.tanda.forEach((m, i) => m.color.copy(truk.terang[i]).multiplyScalar(i % 2 === u ? 1.6 : .12)); }
     },
     get bawa() { const m = kini(); return m?.id === 'kebakaran' && !!m.bawa; },
     selesai(m) {
