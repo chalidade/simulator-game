@@ -37,7 +37,7 @@ export const sedangBatuk = (p) => (p.peran?.batuk ?? 0) > 0;
 export function lupakan(p) { pulihkan(p); delete p.peran; }
 
 const P = new THREE.Quaternion(), Q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
-const tulang = (p) => { if (!p.bones) { p.bones = {}; p.object.traverse((o) => { if (o.isBone) p.bones[o.name] = o; }); } return p.bones; };
+const tulang = (p) => { if (!p.bones) { p.bones = {}; p.object.traverse((o) => { if (o.isBone) p.bones[o.name] ??= o; }); } return p.bones; };
 /** Putar tulang di ruang orangnya: `x` menunduk, `y` menoleh ke kirinya. */
 function putar(p, nama, x, y) { const b = tulang(p)[nama]; if (!b) return; P.identity(); for (let o = b.parent; o && o !== p.object; o = o.parent) P.premultiply(o.quaternion); Q.setFromAxisAngle(Y, y); Q.multiply(B0.setFromAxisAngle(X, x)); b.quaternion.premultiply(P.clone().invert().multiply(Q).multiply(P)); b.updateMatrixWorld(true); }
 /** Kembalikan tulangnya ke letak menurut klip. Panggil sebelum p.update(dt): klip yang diam tidak menulis ulang tulangnya, jadi tanpa ini aktingnya menumpuk. */

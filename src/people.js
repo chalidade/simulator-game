@@ -455,7 +455,8 @@ export function gerakLaga(person, name, k) {
   siapkan(person);
   for (const [bone, child, a, b, only] of LAGA[name]) for (const s of only ? [only] : ['Left', 'Right']) { const e = s === 'Left' ? 1 : -1; point(person, s + bone, s + child, [e * lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]); }
 }
-const siapkan = (person) => { if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] = o; }); } };
+/** Tulang milik orangnya sendiri. Kalau dia sedang menggendong orang, tulang yang digendong tidak ikut terambil. */
+const siapkan = (person) => { if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] ??= o; }); } };
 
 /** Overlay an arm pose after the animation ran. Call once per frame, after `update`. k: how far the arm has moved into the pose. */
 export function pose(person, name, k = 1) {
