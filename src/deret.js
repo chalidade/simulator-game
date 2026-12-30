@@ -54,11 +54,11 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = asy
   }
   const T = new THREE.Matrix4(), C = new THREE.Color();
   function susun(x, z) {
-    const pilih = semua.filter((s) => rinci.has(s.nama)).map((s) => [Math.hypot(s.x - x, s.z - z) - (s.rinci ? SISA : 0), s]).filter(([d]) => d < DEKAT * mutu.jarak).sort((a, b) => a[0] - b[0]).slice(0, Math.min(MUAT, Math.round((HP ? 7 : 18) * mutu.jarak ** 1.3))).map((q) => q[1]);
+    const pilih = semua.filter((s) => rinci.has(s.nama) && !s.sembunyi).map((s) => [Math.hypot(s.x - x, s.z - z) - (s.rinci ? SISA : 0), s]).filter(([d]) => d < DEKAT * mutu.jarak).sort((a, b) => a[0] - b[0]).slice(0, Math.min(MUAT, Math.round((HP ? 7 : 18) * mutu.jarak ** 1.3))).map((q) => q[1]);
     for (const [nama, r] of rinci) {
       const isi = pilih.filter((s) => s.nama === nama);
       if (isi.length === r.isi.length && isi.every((s) => s.rinci)) continue;
-      for (const s of r.isi) if (!isi.includes(s)) { s.rinci = false; for (const [m, i] of s.nomor) m.setVisibleAt(i, true); } for (const s of isi) if (!s.rinci) { s.rinci = true; for (const [m, i] of s.nomor) m.setVisibleAt(i, false); }
+      for (const s of r.isi) if (!isi.includes(s)) { s.rinci = false; for (const [m, i] of s.nomor) m.setVisibleAt(i, !s.sembunyi); } for (const s of isi) if (!s.rinci) { s.rinci = true; for (const [m, i] of s.nomor) m.setVisibleAt(i, false); }
       r.isi = isi; for (const m of r.benda) { m.count = isi.length; m.visible = isi.length > 0; isi.forEach((s, i) => { m.setMatrixAt(i, T.multiplyMatrices(s.M, m.userData.asal)); if (m.name !== 'bayangan') m.setColorAt(i, m.userData.cat ? C.copy(s.cat).multiplyScalar(m.userData.cat) : putih); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
     }
   }
@@ -70,6 +70,8 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = asy
       let nama = null, d = DEKAT * mutu.jarak + 12; for (const s of semua) if (!rinci.has(s.nama)) { const j = Math.hypot(s.x - x, s.z - z); if (j < d) { d = j; nama = s.nama; } }
       if (nama) { sibuk = true; muatRinci(nama).catch((e) => { console.warn(nama, e); tunggu = 20; }).finally(() => { sibuk = false; }); }
     },
+    /** Satu rumah diganti bangunan lain. rumah: yang ada di daftar letaknya. */
+    sembunyi(rumah, ya) { const s = semua.find((q) => q.x === rumah.x && q.z === rumah.z); if (!s) return; s.sembunyi = ya; if (!s.rinci) for (const [m, i] of s.nomor) m.setVisibleAt(i, !ya); tunggu = 0; },
     get siap() { return !!jauh; }, get lama() { return lama; }, get rinci() { return [...rinci.keys()]; }, semua,
   };
 }

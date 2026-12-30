@@ -1,3 +1,4 @@
+import { targetTerdekat } from './usaha-tumbuh.js';
 import { MAHIR, tingkatMahir } from './mahir.js';
 import { STIKER, jumlahStiker } from './stiker.js';
 import { catatanRahasia } from './rahasia-data.js';
@@ -45,6 +46,7 @@ function tujuan(teks) {
 export function hud(g, laju = null, darah = 100, misi = null) {
   const s = g.s, ada = (id, nilai, low, nama) => { put(`${id}?`, nilai !== null, (v) => { $(id).hidden = !v; }); if (nilai !== null) bar(id, nilai, low, nama); };
   put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
+  const t = misi ? null : targetTerdekat(g); put('target', t && `${t.nama}|${t.ket}|${Math.round(t.maju / t.dari * 100)}`, () => { const e = $('#target'); e.hidden = !t; if (!t) return; e.classList.toggle('awas', !!t.awas); e.firstElementChild.textContent = `${t.nama}: ${t.ket}`; e.querySelector('u').style.width = `${Math.max(0, Math.min(1, t.maju / t.dari)) * 100}%`; });
   bar('#b-tenaga', s.tenaga / 100, s.tenaga < 20, 'Tenaga'); bar('#b-sehat', s.sehat / 10, s.sehat < 4, 'Sehat');
   const isi = g.tangki().bensin; ada('#b-bensin', (s.pakaiMilik ? s.pakaiMilik !== 'sepeda' : s.motor.ada || s.sewaan?.jenis === 'mobil' || s.curian && s.pakaiCuri) ? isi / 100 : null, isi < 12, 'Bensin');
   const n = g.tingkat(); put('dicari', n, () => { const e = $('#dicari'); e.hidden = !n; e.setAttribute('aria-label', `${DICARI[n]}, tingkat ${n} dari 5`); e.lastElementChild.textContent = DICARI[n]; [...e.firstElementChild.children].forEach((x, i) => x.classList.toggle('on', i < n)); });
@@ -192,7 +194,8 @@ export function akhir(g) {
   $('#a-angka').replaceChildren(kotak('Uang', rp(s.uang), selisih ? `${tanda(selisih)} hari ini` : 'Sama seperti pagi tadi', selisih < 0 ? 'buruk' : 'baik'), kotak('Utang', rp(utang), utang ? 'Bisa dicicil lewat Dompet' : 'Tidak ada', utang ? 'buruk' : 'baik'), kotak('Sehat', `${s.sehat} dari 10`, s.alasan.length ? `Turun: ${s.alasan.join(', ')}` : 'Aman', s.alasan.length || s.sehat < 4 ? 'buruk' : 'baik', s.sehat), kotak('Nama baik', `${s.nama}`, s.nama < 2 ? 'Orang mulai berbisik' : s.nama > 5 ? 'Orang mulai menyapa' : 'Biasa saja', s.nama < 2 ? 'buruk' : 'baik'));
   const sum = new Map(); for (const [, k, n] of s.catatan) sum.set(k, (sum.get(k) ?? 0) + n); const besar = Math.max(1, ...[...sum.values()].map(Math.abs));
   lipat($('#a-uang'), sum.size ? [...sum].sort((a, b) => b[1] - a[1]).map(([k, n]) => { const r = el('li', n < 0 ? 'keluar' : 'masuk'), u = el('u'); u.style.width = `${Math.max(3, Math.abs(n) / besar * 100)}%`; u.setAttribute('aria-hidden', 'true'); r.append(el('span', '', k), el('b', '', tanda(n)), u); return r; }) : [el('li', '', 'Tidak ada uang masuk atau keluar.')], 6);
-  const T = s.tanda, ingat = [
+  const T = s.tanda, target = targetTerdekat(g), ingat = [
+    s.usaha.jenis && `${s.usaha.merek ?? 'Usahamu'} punya ${s.usaha.langganan} langganan.${target ? ` ${target.nama}: ${target.ket}.` : ''}`, s.usaha.bangkrut === s.hari && 'Usahamu bangkrut, karena tiga hari tidak diurus.',
     s.ending && teoriku(g), s.ending && `${JUMLAH_JEJAK - jejakku(g).length} jejak tentang Bapak tidak kamu temukan. Pemain lain mungkin menemukannya.`,
     T.susu && 'Seorang anak bisa minum susu malam ini karena kamu.', T.roti === 'bayar' && 'Kamu membayar roti yang diambil dua anak lapar.', T.roti === 'teriak' && 'Kamu meneriaki anak yang mengambil roti. Dia takut lewat situ lagi.', T.label && 'Ada orang yang makan roti basi, karena tanggalnya kamu ganti.', T.haus === 'tolak' && 'Seorang anak yang haus tidak kamu beri minum.',
     ...Object.entries(s.dibantu).filter(([id]) => s.hariBantu?.[id]).map(([id, n]) => BANTU[id].pilih[n].akibat && BANTU[id].pilih[n].sebut), ...Object.entries({ ...s.acak.hasil, ...s.momen.temu }).map(([id, n]) => cariKejadian(id)?.pilih[n]?.sebut), s.lirik.n > 2 && 'Hansip masih ingat wajahmu, dan mengawasimu.', s.buron?.foto && 'Fotomu ditempel di halte sebagai orang yang dicari.',

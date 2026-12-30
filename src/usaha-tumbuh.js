@@ -108,6 +108,7 @@ export const targetTerdekat = (g) => SUMBER_TARGET.map((f) => f(g)).filter(Boole
 
 // ---- gangguan: tiap kejadian sekali saja, dan yang berikutnya mengingat jawaban sebelumnya ----
 const senyum = (u) => ({ kopi: 'Kopi Senyum', es: 'Es Senyum', gorengan: 'Gorengan Senyum' })[u.jenis];
+export const namaSaingan = (u) => (u.jenis && u.ganggu?.saing ? senyum(u) : null);
 const jawab = (g, id, n) => { g.s.usaha.ganggu[id] = [n, g.s.hari]; berubah(g); };
 export const GANGGU = [
   { id: 'jatah', nama: 'Bang Rompal di kiosmu', siapa: 'rompal', bisa: (u) => u.tingkat >= 2, node: (g, u) => ({ baris: [['rompal', 'Dulu gerobak, sekarang kios. Rezekimu lancar, ya. Biar tetap lancar, setor ke saya tiap hari.'], layar(`Dia minta ${rp(A.jatah)} setiap hari usahamu buka.`)], pilihan: [

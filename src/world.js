@@ -181,11 +181,11 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   sign(3.6, .55, -5.0, 2.12, 2.72, 0, (g, w, h) => { stripes(g, w, h, ['#22262b', '#22262b']); g.fillStyle = '#ffc914'; g.font = `${h * .5}px ${FONT}`; g.fillText('PANGKALAN OJOL', w / 2, h * .4); g.fillStyle = '#fff'; g.font = `${h * .24}px ${FONT}`; g.fillText('yang penting sampai', w / 2, h * .8); });
   b.box('brick', '#c9a98a', -26, -1.72, 0, 3.4, -.5, -.02);  block(-26, -1.7, -5, 0, 4); block(5.5, 26, -6.6, 0, 4);
   // ruko di sebelah warung: dari aset character-3d (src/deret.js). Sampai asetnya datang, tembok dengan pintu gulung yang tampil
-  const rukoLama = new Builder({ dari: b, kosong: adaDeret }), rukoGrup = new THREE.Group(), rukoBaru = [];
+  const rukoLama = new Builder({ dari: b, kosong: adaDeret }), rukoGrup = new THREE.Group(), rukoBaru = []; let papanKonter = null;
   rukoLama.box('plaster', '#e3cfae', 5.7, 26, 0, 3.6, -6.6, -.2);
   for (const [i, [c, t, rupa, cat]] of [['#c9552f', 'FOTOKOPI & LAMINATING', 'ruko-sempit-balkon', '#e6d3b1'], ['#1762a8', 'KONTER PULSA', 'ruko-sempit-rolling-door', '#9dbdb6'], ['#2f8f5b', 'APOTEK', 'ruko-sempit-balkon', '#efeee8'], ['#8f1d1a', 'PENJAHIT RAPI', 'ruko-sempit-rolling-door', '#ebdfbd']].entries()) {
     const u0 = 5.7 + i * 5.075, [r] = pilihDeret({ u0, u1: u0 + 5.075, w: -.1, s: 1, d: 6.5, toko: true, rupa }); r.cat = cat; rukoBaru.push(r); rukoLama.box('rolling', '#aab0b2', u0 + .2, u0 + 4.8, 0, 2.3, -.22, -.16);
-    const P = r.papan; sign(P.lebar, P.tinggi, P.x, P.y, P.z + .06, 0, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .6}px ${FONT}`; g.fillText(t, w / 2, h / 2, w * .92); });
+    const P = r.papan, tanda = sign(P.lebar, P.tinggi, P.x, P.y, P.z + .06, 0, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `${h * .6}px ${FONT}`; g.fillText(t, w / 2, h / 2, w * .92); }); if (i === 1) papanKonter = tanda;      // rukonya bisa dibeli pemain, lihat usaha-rupa.js
   }
 
   // parked motorbikes, one with Mas Yanto's bag
@@ -363,5 +363,5 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
   const dekat = (x, z) => petak.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) ?? kosong;
   /** Tingkat Ultra: menara jauh dan tembok samping ruko memakai bentuk rincinya, dibuat waktu pertama kali diminta. */
   let rinciUltra = null; const nyatakan = async (ya, siap) => { if (ya && !rinciUltra) { rinciUltra = [buatMenara(letakMenara.filter((_, i) => i !== 4).map(([x, z, w, h]) => [x, z, w, h * .55]), { kabut, terang, malam: malamGedung }), buatTembokRinci(b)]; await siap(rinciUltra); for (const o of rinciUltra) scene.add(o); ya = rinci.nyata; } menaraLama.visible = !ya; for (const o of rinciUltra ?? []) o.visible = ya; };
-  return { nyatakan, rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, pintuJalan: kota.pintu, hariKe, solid, dekat, halang, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, rumah, semuaLampu, get lampuNyala() { return titik[0].visible; }, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
+  return { nyatakan, rumahLama: rumahGrup, suasana, langit, lampu, markas, tanaman: kota.tanaman, cadangan: kota.cadangan, deret: kota.deret, konter: { papan: papanKonter, rumah: rukoBaru[1] }, pintuJalan: kota.pintu, hariKe, solid, dekat, halang, parkir: kota.parkir, doors, seats, spots, front, ghost, cat, light, rumah, semuaLampu, get lampuNyala() { return titik[0].visible; }, update, room: { x0: kx1, x1: kx0 - .12, z0: kz0, z1: kz1, door: { x: kx0, z: dz } }, gallon: () => single(props.water_gallon), bag: () => single(props.delivery_bag, (m) => { const c = m.clone(); if (c.color.g > c.color.r * 1.5) c.color.set('#f07a13'); return c; }) };
 }

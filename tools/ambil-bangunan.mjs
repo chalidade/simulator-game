@@ -11,6 +11,7 @@ import { buka, ringkas, tulis } from './glb-ringan.mjs';
 
 // dekat, jauh: penyimpangan bentuk yang boleh, dalam meter. gambarJauh: bahan yang gambarnya tetap dibawa di versi jauh.
 // utuh: bahan yang tidak disederhanakan, karena lembarnya terlalu tipis dan akan hilang.
+// dari: memakai aset lain, misalnya tanpa papan namanya karena pemain memberi nama sendiri.
 // masuk: pintunya dibuka supaya pemain bisa masuk, dan kursinya ikut dicatat.
 const TIPIS = /^(Zinc|Tarp|Terpal|Leaves)/, ATAS = /^(Zinc|ZincOld|Leaves)$/;      // terpal dibiarkan utuh; seng dan daun yang berkulit dua cukup kulit atasnya
 export const DAFTAR = {
@@ -45,6 +46,8 @@ export const DAFTAR = {
   // jajanan, warung, dan jasa pinggir jalan
   'tenda-pecel-lele': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'warkop-kayu': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'barbershop': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'warung-kelontong': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'warung-madura': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'angkringan-jogja': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'kios-duplikat-kunci': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'tambal-ban-pohon': { utuh: TIPIS, kulit: ATAS, dekat: .008, jauh: .07 }, 'cuci-motor-steam': { utuh: TIPIS, kulit: /^ZincOld$/, dekat: .005, jauh: .07 }, 'pangkas-rambut-pohon': { utuh: TIPIS, kulit: ATAS, dekat: .008, jauh: .07 }, 'gerobak-gorengan': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'gerobak-sate-madura': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'gerobak-bakso-mie': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 }, 'sepeda-kopi': { utuh: TIPIS, kulit: ATAS, dekat: .005, jauh: .07 },
   'gapura-makam': { masuk: true, dekat: .006, jauh: .05 },
+  // usaha pemain (src/usaha-rupa.js): hanya diunduh kalau pemain punya usahanya. Teras samping kafe dibuang supaya muat di antara dua ruko
+  'gerobak-warkop': { hanyaDekat: true, dekat: .005 }, 'kios-es': { dari: 'stand-kontainer', hanyaDekat: true, utuh: TIPIS, dekat: .006, buang: (x, y, z, bahan) => /Papan kopi/.test(bahan) }, 'kios-gorengan': { dari: 'booth-risol', hanyaDekat: true, dekat: .005, buang: (x, y, z, bahan) => bahan !== 'Roof' && y > 2.56 || /^(Letter|White|Orange)$/.test(bahan) && z > .75 && y < 1 }, 'kafe-ruko': { hanyaDekat: true, dekat: .012, buang: (x) => Math.abs(x) > 3.02 },
   // hanya untuk video pembuka: dilihat dari luar. Isi ruang tamunya dibuang karena dapur dan perabotnya sudah ada di panggung.js
   'rumah-ibu': { masuk: true, hanyaDekat: true, dekat: .006, buang: (x, y, z) => y > .3 && y < 3.12 && x > -3.42 && x < 5.62 && z > -5.52 && z < (x > 3.5 ? -2.46 : -.16) || y > 3 && y < 3.2 && z < -.2 && z > -5.5 && x > -3.4 && x < 3.4 || z < -5.7 && y < 3 },
   // yang dibawa hanya perabotnya, untuk lantai 3 di misi bongkar markas
@@ -77,7 +80,7 @@ function lembar(pos, nor, war) {
 const blok = {}, lantai = {}, kursi = {}, [, , asal, hanya] = process.argv, tujuan = new URL('../gedung/', import.meta.url);
 await mkdir(tujuan, { recursive: true });
 for (const [nama, aturan] of Object.entries(DAFTAR)) {
-  if (hanya && nama !== hanya) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${nama}.glb`)), rataan = new Map(), info = j.nodes[j.scenes[0].nodes[0]].extras;
+  if (hanya && nama !== hanya) continue; const { j, baca, gambar, mime } = buka(await readFile(`${asal}/${aturan.dari ?? nama}.glb`)), rataan = new Map(), info = j.nodes[j.scenes[0].nodes[0]].extras;
   const pintu = [info.shut ?? []].flat(info.shut?.[0]?.length ? 1 : 0).filter((b) => b.length); blok[nama] = [...info.blocks, ...(aturan.masuk ? [] : pintu)].filter((b) => !(b[5] > 1.6)).map((b) => b.slice(0, 5).map((v) => +v.toFixed(2)));      // [x0, x1, z0, z1, tinggi]
   lantai[nama] = (info.floors ?? []).filter((b) => b[4] > .02 && b[5] === undefined).map((b) => b.map((v) => +v.toFixed(2)));
   if (aturan.masuk || nama === 'warung-bu-tini') kursi[nama] = info.seats.map((b) => b.map((v) => +v.toFixed(2)));
