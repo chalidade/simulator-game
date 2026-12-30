@@ -32,19 +32,25 @@ function tulis(g, [x0, y0, x1, y1], t, teks, besar, warna) { const w = x1 - x0; 
 
 /** Lemari baju untuk satu orang. Mengembalikan pakai(s.baju). */
 export function buatLemari(orang) {
-  let kain; const manset = []; orang.object.traverse((m) => { if (!m.isMesh || Array.isArray(m.material)) return; if (m.material.name === 'Clothes') kain = m.material; if (m.material.name === 'Cuffs') manset.push(m); });
-  const asli = kain.map, N = 1024; let kini = '', baru = null; for (const m of manset) m.material = m.material.clone();
-  return (b) => {
-    const kotor = b.kotor.includes(b.pakai), kunci = `${b.pakai}|${kotor}|${b.teks}`; if (kunci === kini) return; kini = kunci; const B = BAJU[b.pakai] ?? BAJU.hitam; for (const m of manset) m.material.color.set(B.manset); baru?.dispose(); baru = null; if (!B.warna && !kotor) { kain.map = asli; return; }
+  const setelan = []; let kini = '', terakhir = null;      // satu untuk badan biasa, satu lagi untuk badan rinci, lihat rinci-pemain.js
+  const catat = (kain, manset, N, kancing) => setelan.push({ kain, manset, N, asli: kain.map, kancing, warnaKancing: kancing?.color.clone(), baru: null });
+  { let kain; const manset = []; orang.object.traverse((m) => { if (!m.isMesh || Array.isArray(m.material)) return; if (m.material.name === 'Clothes') kain = m.material; if (m.material.name === 'Cuffs') manset.push(m); }); catat(kain, manset.map((m) => (m.material = m.material.clone())), 1024); }
+  function lukis(S, b) {
+    const { kain, asli, N } = S, kotor = b.kotor.includes(b.pakai), B = BAJU[b.pakai] ?? BAJU.hitam; for (const m of S.manset) m.color.set(B.manset); if (S.kancing) { S.kancing.color.copy(S.warnaKancing); if (B.warna) S.kancing.color.set(B.warna).multiplyScalar(.7); }
+    S.baru?.dispose(); S.baru = null; if (!B.warna && !kotor) { kain.map = asli; return; }
     const [c, g] = makeCanvas(N), [lapis, q] = makeCanvas(N), k = N / 512; q.drawImage(asli.image, 0, 0, N, N);
     if (B.warna) { // kerutan dan jahitannya tetap: gambar aslinya diterangkan lalu dikalikan
       g.fillStyle = B.warna; g.fillRect(0, 0, N, N); g.save(); g.scale(k, k); HIAS[b.pakai]?.(g, b); g.restore();
       const d = q.getImageData(0, 0, N, N), a = d.data; for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = Math.min(255, Math.max(0, 238 + (a[i + 1] - 60) * 3.2)); q.putImageData(d, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(lapis, 0, 0); g.globalCompositeOperation = 'source-over';
     } else g.drawImage(lapis, 0, 0);
-    if (kotor) for (let i = 0; i < 34; i++) { const x = (i * 197.3) % N, y = (i * 331.7 + 211) % N, r = 26 + (i * 37) % 70, l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, B.warna ? 'rgba(92,70,40,.5)' : 'rgba(150,126,88,.4)'); l.addColorStop(1, 'rgba(92,70,40,0)'); g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    if (kotor) { const u = N / 1024; for (let i = 0; i < 34; i++) { const x = (i * 197.3) % 1024 * u, y = (i * 331.7 + 211) % 1024 * u, r = (26 + (i * 37) % 70) * u, l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, B.warna ? 'rgba(92,70,40,.5)' : 'rgba(150,126,88,.4)'); l.addColorStop(1, 'rgba(92,70,40,0)'); g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2); } }
     if (B.warna) { g.save(); g.scale(k, k); g.beginPath(); for (const p of CELANA) p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.clip(); g.drawImage(asli.image, 0, 0, 512, 512); g.restore(); }
-    baru = texture(c); baru.flipY = asli.flipY; baru.wrapS = asli.wrapS; baru.wrapT = asli.wrapT; baru.channel = asli.channel; kain.map = baru;
-  };
+    const baru = S.baru = texture(c); baru.flipY = asli.flipY; baru.wrapS = asli.wrapS; baru.wrapT = asli.wrapT; baru.channel = asli.channel; kain.map = baru;
+  }
+  const pakai = (b) => { terakhir = b; const kunci = `${b.pakai}|${b.kotor.includes(b.pakai)}|${b.teks}`; if (kunci === kini) return; kini = kunci; for (const S of setelan) lukis(S, b); };
+  /** Badan lain dari orang yang sama, dengan letak kain yang sama di gambarnya. */
+  pakai.tambah = (kain, manset, kancing) => { catat(kain, manset, 2048, kancing); if (terakhir) lukis(setelan.at(-1), terakhir); };
+  return pakai;
 }
 
 // ---- percakapan ----

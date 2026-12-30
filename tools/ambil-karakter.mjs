@@ -23,6 +23,7 @@ try {
   for (const f of readdirSync(join(akar, 'karakter'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(akar, 'karakter', f), f, 3e6);
   for (const f of readdirSync(join(akar, 'perabot'))) ambil(join(dir, f.endsWith('.glb') ? 'assets' : '.', f), join(akar, 'perabot', f), f, 3e6);
   for (const f of readdirSync(join(akar, 'pemeran'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/film' : '.', f), join(akar, 'pemeran', f), f, 4e6);
+  for (const f of readdirSync(join(akar, 'pemain'))) ambil(join(dir, f.endsWith('.glb') ? 'assets' : '.', f), join(akar, 'pemain', f), f, 12e6);      // pemain dilihat dari dekat, lihat rinci-pemain.js
   for (const f of readdirSync(join(akar, 'angker'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(akar, 'angker', f), f, 3e6);
   // salinan halus untuk Ultra: dibuat ulang dari karakter utuhnya kalau berubah
   const catatanHalus = join(akar, 'karakter-halus/asal.json'), halus = JSON.parse(readFileSync(catatanHalus)), basi = Object.keys(halus).filter((n) => execFileSync('git', ['-C', dir, 'hash-object', `assets/${n}.glb`]).toString().trim() !== halus[n]);
