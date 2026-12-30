@@ -73,7 +73,9 @@ export class Hari extends EventTarget {
     if (s.motor.misi) Object.assign(s.motor, { ada: false, misi: false });      // game ditutup di tengah misi: motor titipannya sudah dijemput
     pindahCicilan(s); }
 
-  #umum(jenis, isi) { this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
+  /** senyap: hari yang dilewati dihitung tanpa memberi tahu layar, lihat lompat.js. */
+  senyap = false; melompat = null;
+  #umum(jenis, isi) { if (!this.senyap) this.dispatchEvent(Object.assign(new Event(jenis), isi)); }
   kabar(teks, nada = 'biasa') { this.#umum('kabar', { teks, nada }); }
 
   /** Peluang; diganti di tes supaya hasilnya pasti. */
@@ -386,7 +388,7 @@ export class Hari extends EventTarget {
   // ---- ponsel ----
   #pesanMasuk() {
     const s = this.s, j = this.jam(); if (s.sewa.status === 'belum') return;
-    for (const p of PESAN) { if (p.suara || j < p.jam || (p.hari !== null ? p.hari !== s.hari : j > p.jam + 6) || s.pesan.some((m) => m.id === p.id) || p.syarat && !p.syarat(s)) continue; s.pesan.push({ id: p.id, hari: s.hari, menit: s.menit, balas: null, baca: false }); this.#umum('pesan', { pesan: p }); }
+    if (!this.melompat) for (const p of PESAN) { if (p.suara || j < p.jam || (p.hari !== null ? p.hari !== s.hari : j > p.jam + 6) || s.pesan.some((m) => m.id === p.id) || p.syarat && !p.syarat(s)) continue; s.pesan.push({ id: p.id, hari: s.hari, menit: s.menit, balas: null, baca: false }); this.#umum('pesan', { pesan: p }); }
     this.#suaraMasuk(j); gajian(this); for (const m of s.kantor.surat.filter((q) => q.hari < s.hari || q.hari === s.hari && q.jam <= j)) { s.kantor.surat.splice(s.kantor.surat.indexOf(m), 1); s.pesan.push({ id: `${m.dari}#${++s.kantor.nomor}`, teks: m.teks, hari: s.hari, menit: s.menit, balas: -1, baca: false }); suratSampai(this, m.aksi); this.#umum('pesan', { pesan: { dari: m.dari } }); }
   }
   /** Pesan suara Ibu tidak pernah hilang: kalau harinya sudah lewat (tidur cepat, atau simpanan lama), datangnya menyusul di tanggal aslinya. */

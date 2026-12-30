@@ -1,3 +1,4 @@
+import { dimainkan } from '../src/hari-main.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ADEGAN, ATUR, DIALOG, ORANG } from '../src/data.js';
@@ -14,7 +15,7 @@ const hari = (h, peluang = .99) => { const g = new Hari(); g.acak = () => peluan
 const jam = (g, j) => g.lewat(j * 60 - g.s.menit), opsi = (n, t) => n.pilihan.filter(Boolean).find((p) => p.t.includes(t)), bos = (g, id = 'bos') => titikCerita(g).find((t) => t.id === id);
 const periksa = (n) => { for (const [id, t] of n.baris) { assert.ok(ORANG[id], id); assert.ok(t && !/undefined|NaN/.test(t), t); } };
 
-test('mulai hari ke-8 setiap hari punya cerita, kecuali hari ke-27 yang memang menagih', () => { for (let h = 8; h <= 31; h++) assert.equal(QUEST.filter((k) => k.hari === h).length, h === 27 ? 0 : 1, `hari ${h}`); });
+test('tiap hari main mulai hari ke-10 punya cerita, dan yang dilewati paling banyak satu', () => { for (let h = 8; h <= 31; h++) { const n = QUEST.filter((k) => k.hari === h).length; if (dimainkan(h)) assert.ok(n >= 1 && n <= 2, `hari ${h}`); else assert.ok(n <= 1, `hari ${h}`); } });
 
 test('sepuluh hari baru: ada jalan warga, jalan gelap, dan tengah; semua pilihan jalan di dua nasib', () => {
   assert.equal(QUEST_JALAN.length, 10);

@@ -1,7 +1,7 @@
 import { rp } from './data.js';
 import { TEMPAT } from './peta.js';
 
-// Dua jalan hidup di Season 1: jalan warga dan jalan gelap. Isinya cerita untuk hari-hari yang tadinya kosong, arahan di menu Diriku,
+// Dua jalan hidup di Season 1: jalan warga dan jalan gelap. Isinya cerita tambahan di antara cerita utama, arahan di menu Diriku,
 // penghasilan tetap dari kedua jalan, dan bos preman yang melirik pemain sesudah dia menang berkelahi. Uang dalam ribuan rupiah.
 // Keadaannya di s.cerita: q (jawaban), arah (kejadian di jalan), tetap: { katering, setoran, belanja, terminal } hari mulainya, bos: { tahap, hari, ... }, menang.
 export const JALAN = {
@@ -23,7 +23,8 @@ const ARAH = {
 export const NAMA_JALAN = { baik: 'Jalan warga', gelap: 'Jalan gelap' };
 /** Dipanggil tiap kali cerita dijawab, supaya pemain tahu dia sedang berjalan ke mana. */
 export function kabarArah(g, id, jawab) { const n = ARAH[id]?.[jawab]; if (n) g.kabar(n > 0 ? 'Kamu makin dekat ke jalan warga' : 'Kamu makin dekat ke jalan gelap', n > 0 ? 'baik' : 'buruk'); }
-const pilih = (g, id, jawab) => { q(g)[id] = jawab; kabarArah(g, id, jawab); };
+/** Jawabannya, dan hari berapa dijawab: judul dan catatan akhir hari mengikuti harinya. */
+export const pilih = (g, id, jawab) => { q(g)[id] = jawab; (g.s.cerita.kapan ??= {})[id] = g.s.hari; kabarArah(g, id, jawab); };
 /** Seberapa jauh di tiap jalan. Kejadian di jalan dihitung setengah. */
 export function jalan(g) {
   const a = g.s.cerita.arah ?? {}, l = Object.entries(q(g)).map(([id, j]) => ARAH[id]?.[j] ?? 0), baik = l.filter((n) => n > 0).length + Math.floor((a.baik ?? 0) / 2), gelap = l.filter((n) => n < 0).length + Math.floor((a.gelap ?? 0) / 2);
@@ -130,6 +131,7 @@ export const QUEST_JALAN = [
   { id: 'tas', hari: 26, node: tasTitipan, titik: titik('Titipan Bang Rompal', [-.4, 2.6], [16, 21], [], 2.2), siapa: 'rompal', tujuan: 'Bang Rompal mau menitipkan sesuatu. Dia di mulut gang, jam 16.00 sampai 21.00', diam: (g) => pilih(g, 'tas', 'lewat') },
 ];
 export const PAGI_JALAN = {
+  // Hari ke-8 sampai ke-22 di sini cuma untuk simpanan lama yang berhenti di hari yang sekarang dilewati.
   8: [layar('Hari ke-8. Bu Tini dan Bang Rompal sama-sama menunggumu di warung. Mereka mau menawarimu kerja.')],
   11: [layar('Hari ke-11. Ada spanduk baru di mulut gang: “Hari ini pembagian bantuan untuk warga.”')],
   15: [layar('Hari ke-15. Sudah setengah bulan kamu di sini.')],
@@ -147,7 +149,7 @@ export const JUDUL_JALAN = {
   17: { lapor: ['Motor kembali', 'Seorang anak bisa diantar sekolah naik motor lagi.'], jual: ['Menjual motor curian', 'Kamu dapat uang dari motor milik orang lain.'], pergi: ['Tidak melapor', 'Kamu melihat motor curian, dan memilih pergi.'] },
   18: { bareng: ['Belanja bersama', 'Warga dapat beras murah, dan percaya padamu.'], kurangi: ['Sembilan ons', 'Kamu membantu Bang Udin menipu pembeli beras.'], biasa: ['Beras mahal', 'Harga beras naik, dan kamu tetap membelinya.'] },
   22: { jujur: ['Saksi yang jujur', 'Mas Yanto selamat dari tuduhan karena kamu berkata jujur.'], bayaran: ['Saksi bayaran', 'Kamu dibayar untuk berbohong, dan Mas Yanto yang menanggung.'], kabur: ['Pura-pura tidak lihat', 'Kamu tidak membela Mas Yanto, padahal kamu melihatnya.'] },
-  26: { foto: ['Bukti baru', 'Kamu punya foto kuitansi kosong milik Bang Rompal.'], simpan: ['Menyimpan tas', 'Kamu membantu Bang Rompal menyembunyikan tasnya.'], tolak: ['Menolak titipan', 'Kamu menolak Bang Rompal. Lima hari lagi dia menagih semua utang.'], lewat: ['Tidak datang', 'Bang Rompal menunggumu, tapi kamu tidak datang.'] },
+  26: { foto: ['Bukti baru', 'Kamu punya foto kuitansi kosong milik Bang Rompal.'], simpan: ['Menyimpan tas', 'Kamu membantu Bang Rompal menyembunyikan tasnya.'], tolak: ['Menolak titipan', 'Kamu menolak Bang Rompal. Tanggal 31 dia menagih semua utang.'], lewat: ['Tidak datang', 'Bang Rompal menunggumu, tapi kamu tidak datang.'] },
 };
 
 // ---- penghasilan tetap ----------------------------------------------------------------------------------
@@ -172,7 +174,8 @@ export function bosKalah(g) {
   if (bersih) { g.dapat(J.bos.sayembara, 'Sayembara pedagang terminal'); g.namaBaik(2); g.kabar('Om Gun pindah kota. Pedagang terminal patungan untukmu.', 'baik'); } else g.kabar('Anak buah Om Gun berhenti mencarimu.');
 }
 /** Pagi: masih mencarimu? Sesudah beberapa kali gagal mereka bosan. */
-export const bosMencari = (g) => { const b = g.s.cerita.bos; if (!b || b.tahap !== 'lawan' && b.tahap !== 'dikejar') return false; if (++b.coba > J.bos.coba) { b.tahap = 'usai'; b.hasil = 'bosan'; return false; } return true; };
+export const bosMencari = (g) => { const b = g.s.cerita.bos; if (!b || b.tahap !== 'lawan' && b.tahap !== 'dikejar') return false; if (g.melompat) return true;      // hari yang dilewati tidak dihitung sebagai pertemuan
+  if (++b.coba > J.bos.coba) { b.tahap = 'usai'; b.hasil = 'bosan'; return false; } return true; };
 
 const undangan = (g) => ({
   adegan: 'gun-undang',
@@ -210,7 +213,7 @@ export function tutupBos(g) { const b = g.s.cerita.bos; if (b?.tahap === 'antar'
 
 /** Yang diingat di layar akhir hari. */
 export function ingatJalan(g) {
-  const s = g.s, a = q(g), h = s.hari, b = s.cerita.bos, c = jalan(g), jawab = (hari, id, isi) => h === hari && isi[a[id]];
+  const s = g.s, a = q(g), h = s.hari, b = s.cerita.bos, c = jalan(g), jawab = (hari, id, isi) => h === (s.cerita.kapan?.[id] ?? hari) && isi[a[id]];
   return [
     s.tanda.bolos && 'Kamu tidur untuk melewati hari ini, jadi kamu tidak dapat penghasilan.',
     s.tanda.raziaSetoran && 'Kamu tertangkap razia waktu mengantar uang tagihan, dan harus membayar denda.',

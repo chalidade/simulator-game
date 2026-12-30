@@ -43,7 +43,7 @@ export const menangBalap = (g, usai) => ({
       catat(g, 'stnk'); g.dekat('yanto', 2); g.s.preman.dendam ??= g.s.menit + 200; return { baris: [['preman', '(tertawa) Sama siapa? Kamu sendirian, Mas.'], layar('Belum ada warga yang membelamu. Tapi STNK-nya tetap dikembalikan, karena kamu menang.'), ['yanto', 'Belum bisa, Mas. Kalau nama baik Mas sudah tinggi, warga pasti ikut membela.']], selesai: () => usai('STNK kembali. Setorannya belum hilang') }; } },
   ],
 });
-/** Sesudah kalah atau berhenti: taruhannya melayang, boleh dicoba lagi besok malam. */
+/** Sesudah kalah atau berhenti: taruhannya melayang, boleh dicoba lagi lain malam. */
 export function kalahBalap(g, berhenti) {
   const n = Math.min(g.s.uang, BALAP.taruhan); if (n) g.bayar(n, 'Kalah balapan'); q(g).balapLagi = g.s.hari + BALAP.kalahLagi; q(g).gagal++;
   return { baris: [['preman', berhenti ? 'Lho, kok jalan kaki? Balapannya pakai motor, Mas.' : 'Kalah, kan? Mana uang taruhannya?'], n ? layar(`Taruhannya ${rp(n)}. Uang itu diambil karena kamu kalah.`) : layar('Mereka menagih uang taruhan, tapi kamu tidak punya uang. Mereka pergi.'), ['yanto', 'Enggak apa-apa, Mas. Besok malam mereka di sini lagi. Kita coba lagi.']] };

@@ -29,8 +29,8 @@ test('tidak diurus: diperingatkan dua kali, lalu bangkrut; dibuka lagi: selamat'
   const h = punya(1); h.s.usaha.sejak = 2; besok(h); besok(h); h.titipGerobak(1); besok(h); assert.equal(h.s.usaha.abai, 0); assert.equal(h.s.usaha.jenis, 'kopi');
 });
 test('hari yang dilewati: yang diurus jalan terus, yang ditinggal tidak bertambah parah', () => {
-  const g = punya(2); g.titipGerobak(1); besok(g); const b = g.s.usaha.bahan, l = g.s.usaha.langganan; g.melompat = true; for (let i = 0; i < 4; i++) { urusUsaha(g); besok(g); } assert.equal(g.s.usaha.bahan, b); assert.ok(g.s.usaha.langganan > l); assert.equal(Object.keys(g.s.usaha.buku).length, 5);
-  const h = punya(1); h.s.usaha.sejak = 2; besok(h); h.melompat = true; for (let i = 0; i < 6; i++) { urusUsaha(h); besok(h); } assert.equal(h.s.usaha.abai, 1); assert.equal(h.s.usaha.jenis, 'kopi');
+  const g = punya(2); g.titipGerobak(1); besok(g); const b = g.s.usaha.bahan, l = g.s.usaha.langganan; g.melompat = {}; for (let i = 0; i < 4; i++) { urusUsaha(g); besok(g); } assert.equal(g.s.usaha.bahan, b); assert.ok(g.s.usaha.langganan > l); assert.equal(Object.keys(g.s.usaha.buku).length, 5);
+  const h = punya(1); h.s.usaha.sejak = 2; besok(h); h.melompat = {}; for (let i = 0; i < 6; i++) { urusUsaha(h); besok(h); } assert.equal(h.s.usaha.abai, 1); assert.equal(h.s.usaha.jenis, 'kopi');
 });
 test('pegawai tetap membuka sendiri sampai bahannya habis', () => {
   const g = punya(2); g.s.usaha.sejak = 3; opsi(opsi(gerobakku(g), 'Angkat pegawai').aksi(), 'Wawan').aksi(); assert.equal(g.s.usaha.buka, 'titip'); for (let i = 0; i < 4; i++) besok(g); assert.equal(g.s.usaha.bahan, 0); assert.equal(g.s.usaha.buka, false); assert.match(targetTerdekat(g).ket, /bahan habis/); g.s.usaha.ganggu = Object.fromEntries(GANGGU.map((q) => [q.id, [0, 1]])); const n = gerobakku(g); assert.ok(opsi(n, 'Jualan sendiri').kunci); opsi(n, 'Belanja bahan').aksi(); besok(g); assert.equal(g.s.usaha.buka, 'titip');
@@ -48,9 +48,9 @@ test('angka: gerobak hari ketiga sampai kios sekitar hari 10, dan ruko sesudahny
   for (let k = 0; k < 200; k++) {
     const g = mulai(3); g.acak = () => (r = (r * 16807) % 2147483647) / 2147483647; let usaha = 0, hk = 99, hr = 99; g.beliGerobak('kopi', 150); usaha = -150;
     for (let h = 3; h <= 31; h++) { const main = MAIN.includes(h), u = g.s.usaha; if (main) { g.s.uang = 5000; const punya = DASAR[h] + usaha; const T = TINGKAT[u.tingkat + 1]; if (T && !u.cicil && u.langganan >= T.langganan && punya >= (T.muka ?? T.harga) + 100) { const a = g.s.uang; u.tingkat++; usaha -= T.muka ?? T.harga; Object.assign(u, { bahan: 4, sejak: h, cicil: T.muka ? 990 : 0, cicilSejak: h }); if (u.tingkat === 2) hk = h; else hr = h; g.s.uang = a; } if (u.tingkat > 1 && u.bahan < 2) { usaha -= TINGKAT[u.tingkat].bahan; u.bahan += 4; } }
-      g.melompat = !main; const a = (g.s.uang = 5000); if (main) g.titipGerobak(1); else urusUsaha(g); const n0 = u.buku[h] ?? 0; g.s.catatan.length = 0; g.tamat(); usaha += g.s.catatan.filter(([, k2]) => /Hasil usaha|Rugi gerobak|Upah penjaga|Tabung/.test(k2)).reduce((x, [, , n]) => x + n, 0); if (h < 31) { g.s.sewa.status = 'lunas'; g.s.utang = []; g.s.sehat = 8; g.besok(); } }
+      g.melompat = main ? null : {}; const a = (g.s.uang = 5000); if (main) g.titipGerobak(1); else urusUsaha(g); const n0 = u.buku[h] ?? 0; g.s.catatan.length = 0; g.tamat(); usaha += g.s.catatan.filter(([, k2]) => /Hasil usaha|Rugi gerobak|Upah penjaga|Tabung/.test(k2)).reduce((x, [, , n]) => x + n, 0); if (h < 31) { g.s.sewa.status = 'lunas'; g.s.utang = []; g.s.sehat = 8; g.besok(); } }
     kios.push(hk); ruko.push(hr); tambah.push(usaha); assert.ok(g.s.usaha.jenis);
   }
-  const m = (l, p = .5) => l.sort((a, b) => a - b)[Math.floor(l.length * p)]; console.log('kios', m(kios, .1), m(kios), m(kios, .9), 'ruko', m(ruko, .1), m(ruko), m(ruko, .9), 'tambahan akhir', m(tambah, .1), m(tambah), m(tambah, .9));
+  const m = (l, p = .5) => l.sort((a, b) => a - b)[Math.floor(l.length * p)];
   assert.ok(m(kios) >= 7 && m(kios) <= 13); assert.ok(m(ruko) >= 16 && m(ruko) <= 25);
 });

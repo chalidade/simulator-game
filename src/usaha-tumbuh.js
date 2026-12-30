@@ -65,10 +65,10 @@ const NOMOR = { wawan: 1, dodi: 2, rini: 3 };
 export function usahaPagi(g) { const u = g.s.usaha; if (u.jenis && u.pegawai && u.bahan > 0) { u.buka = 'titip'; u.upah = NOMOR[u.pegawai]; } if (u.saingSampai && g.s.hari > u.saingSampai) u.saing = u.saingSampai = null; }
 /**
  * Hari yang dilewati tanpa dimainkan: usaha yang diurus di hari main terakhir tetap ada yang menjaga. Dipanggil siang hari, sebelum tamat().
- * Selama itu g.melompat harus true, supaya bahan tidak berkurang dan hari tutupnya tidak dihitung.
+ * Selama itu g.melompat berisi catatan lompatannya, supaya bahan tidak berkurang dan hari tutupnya tidak dihitung.
  */
 export function urusUsaha(g) {
-  const s = g.s, u = s.usaha, p = s.lapak; if (u.jenis && !u.abai && !u.buka) g.titipGerobak(u.upah || 1); if (p.jenis && !p.abai && !p.buka) g.titipLapak(p.upah ?? 1);
+  const s = g.s, u = s.usaha, p = s.lapak; if (u.jenis && !u.abai && !u.buka) g.titipGerobak(u.upah ?? 1); if (p.jenis && !p.abai && !p.buka) g.titipLapak(p.upah ?? 1);
 }
 /** Malam: berapa hari usahanya ditinggal. Dipanggil sesudah hasil titipan disetor. */
 export function usahaTutup(g) {
