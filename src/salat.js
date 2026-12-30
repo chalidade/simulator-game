@@ -49,7 +49,7 @@ export function buatSalat({ scene, hero, warga, orangLain, ramai, salin, buang, 
     const orang = [], grup = new THREE.Group(), tampak = hero.object.visible, asal = hero.position.clone(), arahAsal = hero.heading, sembunyi = ramai.orang.filter((o) => o.gedung === M && !o.peran), hadap = PI; scene.add(grup);
     const ambil = (id) => [orangLain[id], warga[id]].find((p) => p?.clips && !p.anak), tambah = (p, kanan, maju, telat) => { if (!p) return; const q = salin(p); grup.add(q.object); orang.push({ p: q, di: di(kanan, maju, LANTAI), telat }); return q; };
     const aku = tambah(hero, jamaah ? .85 : .4, -4.2, .22); if (jamaah) { tambah(ambil('slamet'), 0, -6.9, 0); const isi = HP ? [[-.35, -5.6], [.4, -5.6], [.1, -4.2]] : [[-1.1, -5.6], [-.35, -5.6], [.4, -5.6], [1.1, -5.6], [-.7, -4.2], [.1, -4.2]]; isi.forEach(([a, b], i) => tambah(ambil(['raka', 'slamet'][i % 2]), a, b, .12 + (i * 37 % 10) / 40)); }
-    const air = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, .75, 8), new THREE.MeshStandardMaterial({ color: '#cfe6ee', roughness: .1, transparent: true, opacity: .75 })), keran = di(7.47, -1.95, .2); air.position.set(keran[0], .2 + .62, keran[2]); air.visible = false; grup.add(air);
+    const air = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, .75, 8), new THREE.MeshStandardMaterial({ color: '#cfe6ee', roughness: .1, transparent: true, opacity: .75 })), keran = di(7.47, -1.95, .2); air.position.set(keran[0], .2 + .62, keran[2]); air.visible = false; grup.add(air); const pipa = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .16, 12).rotateX(PI / 2), new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: .8, roughness: .3 })), putaran = new THREE.Mesh(new THREE.BoxGeometry(.09, .018, .022), pipa.material); pipa.position.set(keran[0], 1.2, keran[2] - .06); putaran.position.set(0, .045, .02); pipa.add(putaran); grup.add(pipa);
     /** urut: [detik, sikap]...; tiap sikap dicapai dalam .85 detik sejak detiknya. */
     const gerak = (urut, toleh = () => 0) => (t, dt) => {
       hero.object.visible = false; for (const o of orang) { o.p.object.visible = true; o.p.move(0, 0); o.p.update(dt); const w = t - o.telat; let i = 0; while (i + 1 < urut.length && w >= urut[i + 1][0]) i++; const b = SIKAP[urut[i][1]], a = SIKAP[urut[max(0, i - 1)][1]]; bersikap(o.p, a, b, i ? lunak(w, urut[i][0], urut[i][0] + .85) : 1, o.di, hadap, toleh(w)); }
@@ -59,7 +59,7 @@ export function buatSalat({ scene, hero, warga, orangLain, ramai, salin, buang, 
     const wudu = (t, dt) => { hero.object.visible = false; for (const o of orang) o.p.object.visible = o.p === aku; aku.move(0, 0); aku.update(dt); const k = lunak(t, 1.1, 1.6) - lunak(t, 2.3, 2.7); bersikap(aku, TADAH, USAP, k, [keran[0], .2, keran[2] + .5], hadap); air.visible = true; if (Math.floor(t * 3) !== Math.floor((t - dt) * 3)) gemercik?.(); };
     const [ax, , az] = orang[0].di, pada = (kanan, maju, y) => [ax + kanan, LANTAI + y, az + maju], selesaiWudu = () => { air.visible = false; };
     const l = [
-      ...lagi ? [] : [{ lama: 3.2, hitam: .3, lagu: .5, teks: ['layar', 'Kamu mengambil wudu.'], dari: [keran[0] - 1.35, 1.7, keran[2] + 1.5], ke: [keran[0] - 1.15, 1.65, keran[2] + 1.25], lihat: [keran[0], 1.3, keran[2] + .35], fov: [44, 40], tiap: wudu, akhir: selesaiWudu }],
+      ...lagi ? [] : [{ lama: 3.2, hitam: .3, lagu: .5, teks: ['layar', 'Kamu mengambil wudu.'], dari: [keran[0] - 1.95, 1.85, keran[2] + .75], ke: [keran[0] - 1.7, 1.8, keran[2] + .7], lihat: [keran[0], 1.36, keran[2] + .34], fov: [44, 40], tiap: wudu, akhir: selesaiWudu }],
       { lama: 3.6, hitam: .25, lagu: .5, teks: ['layar', jamaah ? `Salat ${nama} berjamaah dimulai.` : `Kamu salat ${nama} sendirian. Masjidnya sepi.`], dari: pada(2.3, 2.1, 1.75), ke: pada(1.9, 1.75, 1.65), lihat: pada(-.35, -.8, 1.12), fov: [48, 45], tiap: gerak([[0, 'tegak'], [.3, 'takbir'], [1.7, 'sedekap']]) },
       ...lagi ? [] : [{ lama: 3, lagu: .5, dari: pada(1.75, .55, 1.2), ke: pada(1.65, .3, 1.15), lihat: pada(-.1, -.4, .85), fov: [48, 46], tiap: gerak([[0, 'sedekap'], [.35, 'rukuk']]) }],
       { lama: 3.2, lagu: .5, dari: pada(2.35, .75, 1.35), ke: pada(2.15, .6, 1.2), lihat: pada(-.15, -.35, .25), fov: [44, 41], tiap: gerak([[-.1, 'sedekap'], [0, 'sujud']]) },
@@ -68,7 +68,7 @@ export function buatSalat({ scene, hero, warga, orangLain, ramai, salin, buang, 
     ];
     for (const o of sembunyi) o.peran = true;
     try { await Promise.race([hangatkan([grup]), new Promise((r) => { setTimeout(r, 900); })]); await putar(l); } finally {
-      for (const o of sembunyi) delete o.peran; for (const { p } of orang) buang(p); grup.removeFromParent(); air.geometry.dispose(); air.material.dispose(); hero.object.visible = tampak; hero.position.copy(asal); hero.heading = arahAsal;
+      for (const o of sembunyi) delete o.peran; for (const { p } of orang) buang(p); grup.removeFromParent(); for (const o of [pipa, putaran]) o.geometry.dispose(); pipa.material.dispose(); air.geometry.dispose(); air.material.dispose(); hero.object.visible = tampak; hero.position.copy(asal); hero.heading = arahAsal;
       if (jamaah || hypot(asal.x - T0[0], asal.z - T0[1]) < 12) { const [x, , z] = di(0, 3.1); hero.position.set(x, teras(x, z, 1) ?? 0, z); hero.heading = 0; }
     }
   }

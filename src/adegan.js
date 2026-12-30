@@ -9,7 +9,7 @@ const $ = (q) => document.querySelector(q), halus = (k) => k * k * (3 - 2 * k);
 
 /**
  * Satu potongan:
- * { lama, dari, ke, lihat, lihatKe, teks: [siapa, kalimat], mulai(), tiap(t, dt), akhir(), pusat }  dari, ke, lihat, lihatKe: [x, y, z] atau fungsi yang mengembalikannya
+ * { lama, dari, ke, lihat, lihatKe, teks: [siapa, kalimat], mulai(), tiap(t, dt), terlihat() sesudah kameranya di tempat, akhir(), pusat }  dari, ke, lihat, lihatKe: [x, y, z] atau fungsi yang mengembalikannya
  * wajah: [orang, [samping, atas, jauh], [samping, atas, jauh] di akhir]   kamera dekat dari depan wajahnya, pengganti dari/ke/lihat
  * rasa(): [[orang, perasaan, kuat, tatap]]   perasaan dari peran.js; tatap: titik, orang lain, atau null
  * saat: [[detik, fungsi]]   terjadi sekali
@@ -77,7 +77,7 @@ export function buatAdegan({ camera, pandang, orang = () => null }) {
       p.tiap?.(t, dt); p.latar?.update(dt); for (const o of pemeran) if (o.object.visible) mainkan(o, dt); p.latar?.sesudah(dt); p.sesudah?.(t, dt);
       tirai.style.opacity = Math.max(p.hitam ? 1 - t / p.hitam : 0, p.pudar ? 1 - (lama - t) / p.pudar : 0, 0);
       if (p.lagu && dt) { langkah += dt; const n = Math.floor(langkah / .5); if (Math.floor((langkah - dt) / .5) !== n) { petik(n, p.lagu); if (n % 8 === 0) alunan(n / 8, p.lagu); } }
-      kamera(p, halus(Math.min(1, t / lama))); return true;
+      kamera(p, halus(Math.min(1, t / lama))); p.terlihat?.(); return true;
     },
   };
 }
