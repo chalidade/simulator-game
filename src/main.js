@@ -1124,7 +1124,7 @@ async function start(panas) {
     hero.heading = motor.h; hero.speed = 0; g.jalanMotor(Math.abs(motor.v) * dt); const roda = motor.model.jenis; mesin(!g.dikayuh() && g.tangki().bensin > 0 ? Math.abs(motor.v) : null);
     const o = g.s.ojek, p = g.pesananOjek();
     if (b > ATUR.jatuh.keras && bisaJatuh()) { tersenggol = null; return jatuhMotor(); }
-    if (b > 3.2 && jedaBentur <= 0) { jedaBentur = 2; play.bentur(); kejut = .5; g.lelah(2); if (motor === motorSewa && roda === 'mobil') g.penyok(); if (g.goyang() && p.siapa) celetuk(p.siapa, 'Mas! Itu tembok, bukan jalan!'); else if (tersenggol) kabar('Senggolan. Untung cuma spion yang kaget.', 'buruk'); }
+    if (b > 3.2 && jedaBentur <= 0) { jedaBentur = 2; play.bentur(); kejut = .5; g.lelah(2); if (motor === motorSewa && roda === 'mobil') g.penyok(); if (g.goyang() && p.siapa) omelan.guncang(p.siapa, 'tembok'); else if (tersenggol) kabar('Senggolan. Untung cuma spion yang kaget.', 'buruk'); }
     if (Math.abs(motor.v) > 1.5 && jedaBentur <= 0) for (const [lx, lz, r] of LUBANG) if (Math.hypot(motor.x - lx, motor.z - lz) < r + .35) { if (Math.abs(motor.v) <= 5) { jedaBentur = .8; kejut = Math.max(kejut, .3); motor.sentak(.5); break; } jedaBentur = 1.6; play.bentur(); kejut = .9; motor.sentak(1.6); motor.v *= tingkatMahir(g.s, 'setir') > 3 ? .85 : .6; if (g.goyang() && p.siapa) omelan.guncang(p.siapa, 'lubang'); else kabar('Kena lubang. Pelan-pelan di jalan jelek.', 'buruk'); break; }
     tersenggol = null; jedaBentur -= dt;
     if (roda === 'becak' && waktu) { // becak dilarang lewat Jalan Raya; menyeberang boleh
