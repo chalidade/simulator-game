@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buahCatur, pagarPendek, tasIbu } from './benda-kejadian.js';
 import { ATUR } from './data.js';
 import { MOMEN, TINGKAT, alatBentuk, cariMomen } from './momen.js';
 import { KEJADIAN_JALAN } from './kejadian-jalan.js';
@@ -18,7 +19,7 @@ export const KEJADIAN_ACAK = [
   { id: 'mogok', nama: 'Motor mogok', tempat: 'Jalan Melati', jam: [7, 19], orang: [[2, 0, 0]], benda: 'motor', buka: 'Seorang bapak mendorong motor. Anaknya duduk di jok, menikmati.', pilih: [
     { t: 'Bantu dorong ke SPBU', akibat: { menit: 25, lelah: 10, baik: 1 }, jawab: 'Terima kasih banyak, Mas. (ke anaknya) Bilang makasih sama Masnya.', sebut: 'Bapak yang motornya mogok menyimpan nomormu dengan nama “Mas Dorong”.' },
     { t: 'Beri uang bensin', akibat: { uang: -10, baik: 1 }, jawab: 'Sepuluh ribu? Ini cukup sampai rumah. Kalau turunannya banyak.', sebut: 'Bapak yang motornya mogok sampai rumah berkat uang bensinmu.' }] },
-  { id: 'copet', nama: 'Tangan di tas orang', tempat: 'halte', jam: [7, 20], orang: [[1, -.5, 0], [3, .5, 0]], buka: 'Tangan seorang pemuda masuk ke tas ibu di depanmu.', pilih: [
+  { id: 'copet', nama: 'Tangan di tas orang', tempat: 'halte', jam: [7, 20], orang: [[1, -.5, 0], [3, .5, 0]], bangun: tasIbu, buka: 'Tangan seorang pemuda masuk ke tas ibu di depanmu.', pilih: [
     { t: 'Teriak', akibat: { baik: 1 }, jawab: 'Copet! Mana copet? (semua orang memegang dompetnya sendiri) Dia lari!', sebut: 'Seorang copet sekarang hafal wajahmu.' },
     { t: 'Senggol ibunya pelan', akibat: { baik: 1 }, jawab: '(ibunya menarik tasnya) Eh, maaf, Mas. Saya yang salah berdiri.', sebut: 'Tas seorang ibu selamat dari copet, dan dia tidak sadar kamu yang menolong.' }],
     lewat: 'Dompet ibu itu hilang dicopet. Kamu tadi melihatnya, tapi diam saja.' },
@@ -36,13 +37,13 @@ export const KEJADIAN_ACAK = [
     { t: 'Antar ke alamat di KTP', akibat: { menit: 35, lelah: 4, uang: 20, baik: 1 }, jawab: 'Pemiliknya menghitung kartu diskonnya dulu. Lengkap. Kamu diberi dua puluh ribu.', sebut: 'Kamu mengembalikan dompet orang, dan dia berterima kasih.' },
     { t: 'Ambil uangnya', akibat: { uang: 180, jejak: 1 }, jawab: 'Uangnya kamu ambil. Dompet dan kartunya kamu tinggal di trotoar.', sebut: 'Pemilik dompet itu mencari uangnya di warung. Kamu duduk di sebelahnya.' },
     { t: 'Titip ke pos ronda', akibat: { menit: 10 }, jawab: 'Dompetnya kamu titipkan ke hansip. Dia berjanji mencari pemiliknya.', sebut: 'Dompet itu sampai ke pemiliknya, tapi uangnya tinggal separuh. Hansip pura-pura tidak tahu.' }] },
-  { id: 'jatuh', nama: 'Kakek tersandung', tempat: 'puskesmas', jam: [8, 12], orang: [[2, 0, 0]], buka: 'Seorang kakek jatuh di depan puskesmas. Dia berpegangan pada pagar sambil menahan sakit lututnya.', pilih: [
+  { id: 'jatuh', nama: 'Kakek tersandung', tempat: 'puskesmas', jam: [8, 12], orang: [[2, 0, 0]], bangun: pagarPendek, buka: 'Seorang kakek jatuh di depan puskesmas. Dia berpegangan pada pagar sambil menahan sakit lututnya.', pilih: [
     { t: 'Antar masuk', akibat: { menit: 20, baik: 1 }, jawab: 'Saya enggak jatuh, ya. Saya duduknya mendadak.', sebut: 'Kakek yang jatuh sudah diobati, dan menanyakan namamu.' },
     { t: 'Panggil petugas', akibat: { menit: 5 }, jawab: 'Petugasnya datang. Setelah istirahat. Kakeknya sudah di dalam sendiri.' }] },
   { id: 'sales', nama: 'Sales alat pijat', tempat: 'terminal', jam: [10, 20], orang: [[3, 0, 0]], benda: 'meja', buka: '“Coba dulu, Mas. Gratis.” Tanganmu sudah dipegang.', pilih: [
     { t: 'Coba', akibat: { menit: 15, sehat: 1, uang: -35 }, jawab: 'Enak, kan? Pijatnya gratis. Yang bayar berhentinya, tiga puluh lima ribu.' },
     { t: 'Lari', akibat: { lelah: 5 }, jawab: 'Mas! Mas! Garansinya seumur hidup, Mas! Seumur hidup alatnya!', sebut: 'Seorang sales masih ingat wajahmu.' }] },
-  { id: 'taruhan', nama: 'Catur hansip', tempat: 'gang', jam: [20, 23.5], orang: [['hansip', -.7, 1.57], ['hansip', .7, -1.57]], siapa: 'hansip', benda: 'papan', buka: 'Dua hansip bermain catur. Yang kalah keliling.', pilih: [
+  { id: 'taruhan', nama: 'Catur hansip', tempat: 'gang', jam: [20, 23.5], orang: [['hansip', -.7, 1.57], ['hansip', .7, -1.57]], siapa: 'hansip', benda: 'papan', bangun: buahCatur, buka: 'Dua hansip bermain catur. Yang kalah keliling.', pilih: [
     { t: 'Main, taruhan sepuluh ribu', akibat: { menit: 30, uang: -10, untung: [.45, 20], hansip: true }, jawab: 'Menang kalah biasa. Yang penting ada yang keliling, dan bukan saya.', sebut: 'Hansip menyapamu dengan nama.' },
     { t: 'Menonton', akibat: { menit: 20 }, jawab: 'Bang Rompal selalu lewat jam segini. Buku utangnya dia setor ke bosnya sebelum jam dua belas malam. Eh, kudanya mana?', sebut: 'Kata hansip, Bang Rompal menyetor buku utangnya ke bosnya sebelum tengah malam.' }] },
   { id: 'hujan', nama: 'Hujan, neduh dulu', tempat: 'Jalan Raya', jam: [12, 20], orang: [[0, -1, 0], [2, .1, .2], [3, 1.1, -.2]], benda: 'terpal', buka: 'Hujan. Semua orang berteduh di satu terpal, termasuk yang punya payung.', pilih: [
@@ -72,8 +73,9 @@ export function titikKejadian(k, hero, bebas, acak) {
   const jalan = !k.di && [...DATAR.map((d) => ({ ...d, tegak: false })), ...TEGAK.map((d) => ({ ...d, tegak: true }))].find((j) => j.nama === k.tempat); let tegak, garis, e, s;
   if (jalan) { const maju = (acak() < .5 ? -1 : 1) * (32 + acak() * 24); tegak = jalan.tegak; e = k.luas ? -1 : acak() < .5 ? -1 : 1; garis = jalan;      // luas: butuh tempat lapang di sisi yang kena matahari
     s = tegak ? Math.max(-100, Math.min(78, hero[1] + maju)) : Math.max(-134, Math.min(134, hero[0] + maju)); }
-  else { const p = k.di ?? lokasi(k.tempat).di, j = keJalan(p); tegak = j.tegak; garis = (tegak ? TEGAK : DATAR)[j.i]; e = Math.sign(p[tegak ? 0 : 1] - garis.p) || 1; s = p[tegak ? 1 : 0] + 5; }
-  for (let i = 0; i < 16; i++) { const a = s + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 1.6, t = garis.p + e * (garis.l / 2 + 1.5), [x, z] = tegak ? [t, a] : [a, t], [dx, dz] = tegak ? [0, 1.3] : [1.3, 0]; if ((tegak ? DATAR : TEGAK).some((q) => Math.abs(q.p - a) < q.l / 2 + 4)) continue; if (bebas(x, z) && bebas(x + dx, z + dz) && bebas(x - dx, z - dz) && (!k.luas || [-1, -.75, -.5, -.25, .25, .5, .75, 1].every((q) => [0, .9, 1.6].every((m) => bebas(tegak ? x - e * m : x + q * k.luas, tegak ? z + q * k.luas : z - e * m))))) return { x, z, h: tegak ? -e * Math.PI / 2 : e > 0 ? Math.PI : 0 }; }
+  else { const p = k.di ?? lokasi(k.tempat).di, j = keJalan(p); tegak = j.tegak; garis = (tegak ? TEGAK : DATAR)[j.i]; e = Math.sign(p[tegak ? 0 : 1] - garis.p) || 1; s = p[tegak ? 1 : 0] + (k.tempat === 'halte' ? -5 : 5); }      // halte: trotoar tepat di sebelah baratnya
+  // putaran pertama mencari tempat yang bebas tiang sampai tepi trotoar, supaya tiangnya tidak berdiri di tengah adegan
+  for (const lapang of k.tempat === 'halte' ? [false] : [true, false]) for (let i = 0; i < (jalan && lapang ? 30 : 16); i++) { const a = s + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 1.6, t = garis.p + e * (garis.l / 2 + 1.5), [x, z] = tegak ? [t, a] : [a, t], [dx, dz] = tegak ? [0, 1.3] : [1.3, 0]; if ((tegak ? DATAR : TEGAK).some((q) => Math.abs(q.p - a) < q.l / 2 + 4)) continue; if (bebas(x, z) && bebas(x + dx, z + dz) && bebas(x - dx, z - dz) && (!lapang || [-1.8, -1.2, -.6, 0, .6, 1.2, 1.8].every((q) => bebas(tegak ? x - e * .95 : x + q, tegak ? z + q : z - e * .95))) && (!k.luas || [-1, -.75, -.5, -.25, .25, .5, .75, 1].every((q) => [0, .9, 1.6].every((m) => bebas(tegak ? x - e * m : x + q * k.luas, tegak ? z + q * k.luas : z - e * m))))) return { x, z, h: tegak ? -e * Math.PI / 2 : e > 0 ? Math.PI : 0 }; }
   return null;
 }
 

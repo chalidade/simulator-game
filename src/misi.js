@@ -70,6 +70,8 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   const H = hero.position, muka = (p, y = 1.42) => () => [p.position.x, y, p.position.z];
   /** Titik di sekitar p: maju dan ke kiri menurut arah hadapnya. */
   const sekitar = (p, maju, kiri, y) => () => [p.position.x + sin(p.heading) * maju + cos(p.heading) * kiri, y, p.position.z + cos(p.heading) * maju - sin(p.heading) * kiri];
+  /** Sisi kamera yang tidak terhalang tiang atau tembok: 1 seperti yang diminta, -1 dicerminkan. */
+  const sisiLega = (p, maju, kiri) => { const halangan = (s) => { let n = 0; for (let k = .25; k <= 1; k += .125) { const [x, , z] = sekitar(p, maju * k, kiri * k * s, 0)(); if (ramai.tembok(x, z)) n++; } return n; }; return halangan(-1) < halangan(1) ? -1 : 1; };
   const bicaralah = (p, lama = 2) => { p.talk(lama); };
   /** Arah yang paling lapang dari pemain. */
   function lapang(r) { let s = 0, d = 0; for (let k = 0; k < 16; k++) { const a = k / 16 * PI * 2, n = pandang({ x: H.x, y: 1.2, z: H.z }, { x: sin(a), y: 0, z: cos(a) }, r); if (n > d + .1) { d = n; s = a; } } return s; }
@@ -115,7 +117,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
       kamu(T[2], 'haru'),
     ];
     if (cara === 'serah') return [
-      { lama: 3.4, teks: T[0], dari: jauh(4.6, 1.5, 1.6), ke: jauh(5.4, 2.7, -.8), lihat: [H.x, 1.2, H.z], mulai() { a = panggil('polisi', ...di(1.5, 1), s); c.position.set(...jauh(1.4, 0, .1)); c.heading = s; }, tiap(t, dt) { menonton(); gerak(a, ...di(9, 1.2), .3, dt); gerak(c, ...di(9, .1), .3, dt); } },
+      { lama: 3.4, teks: T[0], dari: jauh(7, 1.6, 2.2), ke: jauh(6.8, 1.9, 1.2), lihat: jauh(1.8, 1.1, .4), mulai() { a = panggil('polisi', ...di(1.5, 1), s); c.position.set(...jauh(1.4, 0, .1)); c.heading = s; }, tiap(t, dt) { menonton(); gerak(a, ...di(4.3, 1.2), .3, dt); gerak(c, ...di(4.3, .1), .3, dt); } },
       { lama: 3.4, teks: T[1], hening: 1, lagu: .6, dari: () => sekitar(c, 1.5, .45, 1.5)(), ke: () => sekitar(c, 1.25, .35, 1.48)(), lihat: () => muka(c, 1.46)(), fov: [34, 32], buka: .01, rasa: () => [[c, 'memohon', 1, a]], saat: [[2.2, () => { rasakan(c, 'sedih'); tatap(c, null); }]], tiap(t, dt) { gerak(a, 0, 0, 0, dt); gerak(c, 0, 0, 0, dt); }, akhir() { sembunyikan('copet'); sembunyikan('polisi'); } },
       bicaraWati({ lama: 4, teks: T[2], hitam: .5, mulai: datang, rasa: () => [[w, 'sedih', .9, hero]] }),
       kamu(T[3], 'kecut'),
@@ -142,13 +144,13 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   function lepasTali() {
     const d = m?.dodi; if (!d) return; const tali = new THREE.Group(), bahan = new THREE.MeshStandardMaterial({ color: '#d8436f', roughness: .55 }), lilit = [0, 1, 2, 3].map((i) => { const l = new THREE.Mesh(new THREE.TorusGeometry(.215, .008, 6, 40).rotateX(PI / 2), bahan); l.scale.x = 1.16; l.position.y = i * .02; l.rotation.set((i % 2 - .5) * .1, 0, (i - 1.5) * .06); tali.add(l); return l; });
     const simpul = new THREE.Mesh(new THREE.TorusKnotGeometry(.022, .008, 48, 6), bahan), ekor = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(.005, .004, .13, 6), bahan); e.position.set(s * .04, -.03, .235); e.rotation.set(-.5, 0, s * .7); return e; }); simpul.position.set(0, .03, .222); tali.add(simpul, ...ekor); scene.add(tali);
-    const kaki = new THREE.Vector3(), satu = new THREE.Vector3(); let T = 0, lepas = 0, k = 0; const mata = () => { d.object.updateMatrixWorld(true); d.bones.LeftFoot.getWorldPosition(kaki); d.bones.RightFoot.getWorldPosition(satu); return kaki.add(satu).multiplyScalar(.5); };
+    let arahnya = 0; const sisi = () => (arahnya ||= sisiLega(d, 2.3, 1.5)); const kaki = new THREE.Vector3(), satu = new THREE.Vector3(); let T = 0, lepas = 0, k = 0; const mata = () => { d.object.updateMatrixWorld(true); d.bones.LeftFoot.getWorldPosition(kaki); d.bones.RightFoot.getWorldPosition(satu); return kaki.add(satu).multiplyScalar(.5); };
     const jalan = (turun) => (t, dt) => { T += dt; d.update(dt); hero.move(0, 0); k = jepit(k + (turun ? dt : -dt) * 1.7, 0, 1); const s = k * k * (3 - 2 * k), g = sin(T * 13) * .035 * (lepas ? 0 : 1); bungkuk(d, min(1, s * (.97 + g))); pose(d, 'ikatan', s);
       if (!lepas) { const a = mata(); tali.position.set(a.x, a.y + .13, a.z); tali.rotation.set(g * 1.4, d.heading, g * 2); simpul.scale.setScalar(1 + abs(g) * 9); } else { lepas = min(1, lepas + dt * 2.4); const u = lepas * lepas; tali.position.y = kaki.y + .13 - (kaki.y + .12) * u; lilit.forEach((l, i) => { l.scale.set(1.16 + u * (.12 + i * .07), 1, 1 + u * (.12 + i * .09)); l.position.y = i * .02 * (1 - u * .7); l.position.x = u * (i - 1.5) * .03; }); simpul.visible = false; ekor.forEach((e, i) => { e.rotation.x = -.5 - u; e.position.y = -.03 * (1 - u); e.position.x = (i ? 1 : -1) * (.03 + u * .1); }); } };
     d.update(0); pose(d, 'ikatan', .001); mata();
     return adegan([
-      { lama: 3.4, teks: TALI[0], cahaya: 4, hitam: .3, dari: sekitar(d, 2.0, 1.0, .8), ke: sekitar(d, 1.8, .9, .72), lihat: () => [kaki.x, .42, kaki.z], fov: [42, 39], tiap: jalan(true), saat: [[2.7, () => { lepas = .01; }]] },
-      { lama: 3, teks: TALI[1], cahaya: 4, dari: sekitar(d, 2.3, 1.5, 1.2), ke: sekitar(d, 2.1, 1.3, 1.45), lihat: () => [d.position.x, 1.0 + .2 * (1 - k), d.position.z], fov: [48, 42], rasa: () => [[d, 'senyum', .8, hero]], tiap: jalan(false), saat: [[.9, () => d.stand()]] },
+      { lama: 3.4, teks: TALI[0], cahaya: 4, hitam: .3, dari: () => sekitar(d, 2.0, 1.0 * sisi(), .8)(), ke: () => sekitar(d, 1.8, .9 * sisi(), .72)(), lihat: () => [kaki.x, .42, kaki.z], fov: [42, 39], tiap: jalan(true), saat: [[2.7, () => { lepas = .01; }]] },
+      { lama: 3, teks: TALI[1], cahaya: 4, dari: () => sekitar(d, 2.3, 1.5 * sisi(), 1.2)(), ke: () => sekitar(d, 2.1, 1.3 * sisi(), 1.45)(), lihat: () => [d.position.x, 1.0 + .2 * (1 - k), d.position.z], fov: [48, 42], rasa: () => [[d, 'senyum', .8, hero]], tiap: jalan(false), saat: [[.9, () => d.stand()]] },
     ]).then(() => { scene.remove(tali); for (const o of [...lilit, simpul, ...ekor]) o.geometry.dispose(); bahan.dispose(); bungkuk(d, 0); d.stand(); });
   }
   /** Om Gun di terminal: sebelum tawarannya, dan sesudah jawabanmu. */

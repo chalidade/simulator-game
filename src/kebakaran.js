@@ -117,7 +117,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
     const T = ADEGAN.buka, y = W('yanto'); let b = null, pukul = 0, T0 = 0; const buang = () => { if (b) { b.removeFromParent(); b.geometry.dispose(); b = null; } };
     return [
       { lama: 3.6, teks: T[0], cahaya: 2.1, hitam: .5, dari: [.5, 1.7, 4.2], ke: [.25, 1.65, 2.2], lihat: [.1, 1.8, -12], fov: [50, 46], mulai() { H.set(.1, 0, -.4); hero.heading = PI; tempatkan(); warga.kakek.object.visible = false; for (const id of BARIS) warga[id].object.visible = false; } },
-      { lama: 4, teks: T[1], cahaya: 1.6, dari: [-1.25, 1.5, -6.6], ke: [-1.3, 1.7, -7.7], lihat: [1.7, 2.3, -11.3], lihatKe: [1.9, 3.3, -11.3], fov: [56, 60] },
+      { lama: 4, teks: T[1], cahaya: 1.6, dari: [-.75, 1.5, -5.4], ke: [-.7, 1.6, -6.3], lihat: [.7, 1.9, -10.4], lihatKe: [.75, 2.4, -10.8], fov: [56, 60] },
       { lama: 4.6, teks: T[2], cahaya: 2.6, pusat: [TIANG[0], 0, TIANG[1]], dari: [TIANG[0] + .1, 1.5, TIANG[1] + 2.9], ke: [TIANG[0] + .2, 1.5, TIANG[1] + 2.3], lihat: [TIANG[0] + .35, 1.32, TIANG[1]], fov: [44, 40], rasa: () => [[y(), 'cemas', 1, null]], mulai() { b = batu(); const p = taruh('yanto', TIANG[0] + .52, TIANG[1], -PI / 2); p.update(0); T0 = 0; pukul = 0; },
         tiap(t, dt) { gerak(y(), 0, 0, 0, dt); T0 += dt; const n = floor(T0 / .62 + .35); if (n > pukul) { pukul = n; play.tiang(); } }, sesudah() { const p = y(), u = (T0 / .62 + .35) % 1, k = u < .55 ? 1 - u / .55 * .0 - (1 - (1 - u / .55) ** 2) : ((u - .55) / .45) ** 3; raih(p, 'Right', [-.16 - .1 * (1 - k), 1.42 + .1 * (1 - k), .3 + .1 * k], [-1, -.6, -.1]); genggam(p, 'Right', [.1, .5, 1], [1, 0, 0], [.9, 1.1, .7, .5]); if (b) p.bones.RightHandMiddle1.getWorldPosition(b.position); }, akhir() { buang(); } },
     ];
@@ -142,7 +142,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
       : id === 'tini' ? { lama: 4.4, teks: L.tini, cahaya: 2.6, lagu: .6, dari: [-1.3, 1.6, -1.9], ke: [-1.3, 1.6, -2.4], lihat: [1.7, 1.6, -4.9], fov: [54, 50], mulai() { sembunyi('kakek', 'sum'); diSini('tini', .35, -3.4, atan2(1.3, -1.5)); }, tiap: tenang('tini') }
       : id === 'usaha' ? { lama: 4.2, teks: L.usaha, cahaya: 2.2, lagu: .6, pusat: [13, 0, 2], dari: [11.4, 1.7, 5.8], ke: [11.8, 1.7, 5.3], lihat: [13.3, 1.6, 1.8], fov: [48, 44], mulai() { H.set(12.6, 0, 3.8); hero.heading = PI * .9; } }
       : { lama: 4.2, teks: L.koper, cahaya: 2.6, lagu: .6, dari: [.9, 1.6, -22.6], ke: [.7, 1.6, -23.2], lihat: [-1.9, 1.2, -25.3], fov: [48, 44], mulai() { H.set(-.8, 0, -24.9); hero.heading = -PI / 2; } });
-    daftar.push({ lama: 5, teks: A.akhir, cahaya: 2.5, lagu: .8, pudar: 1, dari: [-1.3, 1.9, -7.0], ke: [-1.2, 2.6, -5.6], lihat: [1.2, 2.3, -11.3], fov: [60, 60], mulai() { sembunyi('kakek', 'tini', 'sum'); diSini('wati', -.6, -9.7, atan2(2.3, -1.6)); diSini('rt', -1.1, -9.0, atan2(2.8, -2.3)); H.set(.3, 0, -.6); hero.heading = PI; }, tiap: tenang('wati', 'rt') });
+    daftar.push({ lama: 5, teks: A.akhir, cahaya: 2.5, lagu: .8, pudar: 1, dari: [-.7, 1.65, -7.0], ke: [-.6, 1.8, -5.6], lihat: [1.2, 2.3, -11.3], fov: [60, 60], mulai() { sembunyi('kakek', 'tini', 'sum'); diSini('wati', -.6, -9.7, atan2(2.3, -1.6)); diSini('rt', -1.1, -9.0, atan2(2.8, -2.3)); H.set(.3, 0, -.6); hero.heading = PI; }, tiap: tenang('wati', 'rt') });
     return daftar;
   }
   /** Memaku papan di dinding depan rumah Bu Wati. */

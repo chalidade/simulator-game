@@ -150,7 +150,7 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
   }
 
   return {
-    dekat, panggil, tempel,
+    dekat, panggil, tempel, coba: { naikAngkot, turunAngkot, bayarAngkot, naikBecak, turunBecak, bayarBecak },
     aksi: (c) => ({ aksi: `Panggil ${nama(c)} ini`, langsung: () => panggil(c) }),
     /** Tombol selama duduk di dalamnya. */
     pilihan() {
