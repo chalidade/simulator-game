@@ -32,7 +32,7 @@ export function buatTangkas({ kotak }) {
     /** Biarkan geraknya jalan sekian detik. */
     jeda: (lama, judul) => mulai({ lama, judul, bisa: false }),
     /** Permainan dengan papannya sendiri, misalnya gembok.js. Selesai dengan hasil papannya, atau null kalau pemain berhenti. */
-    async papan(p, { judul, titik }) { bar.hidden = true; T.hasil(Array(titik).fill(null)); p.mulai(); try { return await mulai({ judul, bisa: false, lama: Infinity, papan: p, titik }); } finally { p.tutup(); } },
+    async papan(p, { judul, titik, sudah = 0 }) { bar.hidden = true; T.hasil(Array.from({ length: titik }, (_, i) => (i < sudah ? true : null))); p.mulai(undefined, sudah); try { return await mulai({ judul, bisa: false, lama: Infinity, papan: p, titik }); } finally { p.tutup(); } },
     /** Titik hasil: true berhasil, false gagal, null belum. */
     hasil(l) { nilai.replaceChildren(...l.map((v) => { const i = document.createElement('i'); i.className = v === null ? '' : v ? 'ya' : 'tidak'; return i; })); },
     update(dt) { if (!main) return; T.tiap?.(dt); if (!kini) return; kini.t += dt; if (kini.papan) { const o = kini.papan.update(dt); if (o.judul) judul.textContent = o.judul; if (o.titik) T.hasil(Array.from({ length: kini.titik }, (_, i) => (i < o.titik ? true : null))); if (o.hasil !== undefined) selesaikan(o.hasil); return; } if (kini.laju) jarum.style.left = `${letakJarum(kini.t, kini.laju) * 100}%`; if (kini.t >= kini.lama) selesaikan(null); },

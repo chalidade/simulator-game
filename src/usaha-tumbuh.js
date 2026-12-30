@@ -1,3 +1,5 @@
+import { targetBeban } from './beban.js';
+import { targetGelap } from './gelap.js';
 // Usaha pemain yang membesar: gerobak, lalu kios, lalu ruko. Keadaannya di s.usaha, menyambung gerobak di usaha.js.
 // Langganan bertambah kalau usahanya dibuka dan pergi kalau ditinggal. Tiga hari main tidak diurus: bangkrut. Tidak tahu apa-apa soal tampilan.
 import { ATUR, rp } from './data.js';
@@ -106,7 +108,7 @@ export function targetUsaha(g) {
 /** Target kerja ojek yang bisa dihitung, dengan kalimat pendek supaya muat di layar. Yang cuma satu langkah tidak ditampilkan. */
 function targetOjek(g) { const t = targetKarier(g); if (!t || t.dari < 2) return null; const n = t.dari - t.maju; return { ...t, ket: t.dari >= 1000 ? n > 0 ? `kurang ${rp(n)}` : 'uangnya cukup' : `${n} pesanan lagi` }; }
 /** Peringatan dan target usaha didahulukan. Yang belum punya usaha melihat target kerjanya. */
-export const targetTerdekat = (g) => targetUsaha(g) ?? targetOjek(g);
+export const targetTerdekat = (g) => { const u = targetUsaha(g); const h0 = targetGelap(g), h = h0?.awas ? h0 : targetBeban(g) ?? h0; return h?.awas ? h : u?.awas ? u : h ?? u ?? targetOjek(g); };
 
 // ---- gangguan: tiap kejadian sekali saja, dan yang berikutnya mengingat jawaban sebelumnya ----
 const senyum = (u) => ({ kopi: 'Kopi Senyum', es: 'Es Senyum', gorengan: 'Gorengan Senyum' })[u.jenis];

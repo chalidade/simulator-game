@@ -41,7 +41,7 @@ export function buatGembok(wadah, bunyi) {
   wadah.addEventListener('wheel', (e) => { e.preventDefault(); s?.putar(Math.sign(e.deltaY)); }, { passive: false });
   return {
     get s() { return s; },
-    mulai(acak) { s = buatPutaran(acak); jari = null; tekan = {}; guncang = sisa = 0; wadah.hidden = false; wadah.classList.remove('terbuka'); lengkung.style.transform = ''; },
+    mulai(acak, sudah = 0) { s = buatPutaran(acak); s.kena = sudah; jari = null; tekan = {}; guncang = sisa = 0; wadah.hidden = false; wadah.classList.remove('terbuka'); lengkung.style.transform = ''; },
     tutup() { wadah.hidden = true; s = null; tekan = {}; },
     tombol(kode, ya) { const a = { KeyA: 1, ArrowLeft: 1, KeyD: -1, ArrowRight: -1 }[kode]; if (a) tekan[kode] = ya ? a : 0; return !!a; },
     /** Mengembalikan { hasil, judul, titik }: hasil true terbuka, false ketahuan, undefined belum selesai. */

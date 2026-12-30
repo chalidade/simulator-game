@@ -1,3 +1,4 @@
+import { kaliPenadah } from './gelap.js';
 // Masuk ke rumah orang diam-diam: barang yang bisa diambil, denahnya, dan akibatnya sesudah itu. Tidak tahu apa-apa soal tampilan.
 // Korbannya selalu orang yang bisa ditemui lagi di pintu yang sama, dan yang hilang selalu ada artinya bagi mereka. Tidak ada anak-anak di dalam rumah.
 import { rp } from './data.js';
@@ -62,7 +63,7 @@ export function tertangkapDiRumah(g, i, ambil, keluar) {
 
 // ---- menjual barangnya ----
 export function jualBarang(g, tempat) {
-  const c = catatanMaling(g), kali = tempat === 'gadai' ? .6 : 1, n = hargaBarang(g, kali), nama = [...new Set(c.barang.map((b) => LOOT[b.id].nama))].join(', '), siapa = tempat === 'gadai' ? 'penjagatoko' : 'penadah';
+  const c = catatanMaling(g), kali = tempat === 'gadai' ? .6 : kaliPenadah(g), n = hargaBarang(g, kali), nama = [...new Set(c.barang.map((b) => LOOT[b.id].nama))].join(', '), siapa = tempat === 'gadai' ? 'penjagatoko' : 'penadah';
   return { baris: [[siapa, tempat === 'gadai' ? `Ada kotak dan kuitansinya? Tidak ada? Kalau begitu ${rp(n)}, dan saya tidak pernah melihat kamu.` : `${nama[0].toUpperCase()}${nama.slice(1)}. Ini punya kamu? Bagus. Saya juga tidak tanya. ${rp(n)}.`]], pilihan: [
     { t: `Jual semuanya, ${rp(n)}`, jalur: 'gelap', aksi: () => { const l = c.barang.splice(0); g.dapat(n, 'Jual barang curian'); g.s.maling.hasil += n; g.s.maling.dijual++; g.s.jejakKotor++; const korban = [...new Set(l.map((b) => b.i))];
       if (g.acak() < (tempat === 'gadai' ? .4 : .15)) { const i = korban[0]; c.rumah[i].dilihat = true; (g.s.tetangga ??= {})[i] = { ...g.s.tetangga?.[i], kenal: 1, hari: 0, jasa: 0, marah: true }; if (!g.s.buron && g.s.buronPada === null) { g.s.buronPada = g.s.menit + 180; g.s.buronKarena = 'Pemiliknya menemukan barangnya dijual. Penjualnya menunjukkan fotomu. Kamu buronan.'; } return { baris: [[siapa, 'Senang berbisnis denganmu.'], layar('Waktu kamu keluar, ada yang berhenti di depan etalase dan menatap barang itu lama sekali. Dia pemiliknya.')] }; }

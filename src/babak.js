@@ -1,3 +1,5 @@
+import { ambilAlih, bisaAmbilAlih, ibuTiada, koperGelap, orangRompal } from './gelap.js';
+import { akhirBeban, bebanKoper, ibuSembuh } from './beban.js';
 import { akhirSuara } from './pesan-suara.js';
 import { nilaiUsaha } from './usaha-besar.js';
 import { nilaiToko } from './toko-sendiri.js';
@@ -18,7 +20,7 @@ export const BABAK = {
   ending: { terusir: 1250, sisa: 200, nama: 2, utang: 500, naik: 500, sehat: 3 }, koper: { sehat: 4, utang: 2000, uang: 1500 },
 };
 const B = BABAK, layar = (t) => ['layar', t], q = (g) => (g.s.cerita.q ??= {});
-export const BUKTI = { kuitansi: 'Kuitansi seragam dari ruko', dodi: 'Catatan Dodi: nama, jam, dan nomor penagih', buku: 'Foto semua halaman buku kecil Bang Rompal', suara: 'Rekaman suara dari dalam mobil', warga: 'Kuitansi warga yang ditagih dua kali', data: 'Salinan data penagihan SenyumCash dari lantai 3', tas: 'Foto kuitansi kosong dari tas Bang Rompal', gun: 'Daftar lapak Om Gun, dengan nama Bang Rompal' };
+export const BUKTI = { kuitansi: 'Kuitansi seragam dari ruko', dodi: 'Catatan Dodi: nama, jam, dan nomor penagih', buku: 'Foto semua halaman buku kecil Bang Rompal', suara: 'Rekaman suara dari dalam mobil', warga: 'Kuitansi warga yang ditagih dua kali', data: 'Salinan data penagihan SenyumCash dari lantai 3', tas: 'Foto kuitansi kosong dari tas Bang Rompal', gun: 'Daftar lapak Om Gun, dengan nama Bang Rompal', dalam: 'Rekaman pegawai loket yang minta uang', atas: 'Daftar rumah yang mau dikosongkan Senyum Rakyat' };
 export const buktiku = (g) => [...(g.punya('kuitansi') ? ['kuitansi'] : []), ...(g.s.cerita.bukti ?? [])];
 export const dapatBukti = (g, ...id) => { const l = (g.s.cerita.bukti ??= []); for (const i of id) if (!l.includes(i)) l.push(i); g.kabar(`Bukti: ${buktiku(g).length} dari ${Object.keys(BUKTI).length}`, 'baik'); };
 const sakit = (g, n = 1) => { g.s.sehat = Math.max(1, g.s.sehat - n); g.kabar('Sehatmu turun', 'buruk'); };
@@ -170,9 +172,14 @@ const penagihan = (g) => {
     adegan: 'kisah-penagihan',
     baris: [layar('Listrik gang padam. Bang Rompal datang dengan enam anak buah dan satu gerobak kosong.'), ['rompal', 'Selamat malam, semua. Yang belum lunas utangnya, barangnya Abang ambil malam ini.'], layar('Anak buahnya mulai mengangkut barang: tabung gas Bu Tini, televisi tetangga, kasur Dodi. Pak RT cuma berdiri di depan rumahnya. Dia takut.'), ['rompal', s.musuh.rompal ? '(kepadamu) Dulu kamu pernah memukul Abang. Malam ini Abang bawa enam orang.' : '(kepadamu) Kamu orang baru di sini. Pilih: ikut Abang, atau bela mereka?']],
     pilihan: [
-      { jalur: 'baik', t: 'Bongkar kecurangannya di depan warga', kunci: q(g).rapat === 'jual' ? 'Warga tidak percaya padamu, karena kamu melaporkan rapat mereka' : n < B.bukti ? `Perlu ${B.bukti} bukti, kamu punya ${n}` : s.nama < B.nama && `Perlu nama baik ${B.nama}, namamu ${s.nama}`, aksi: () => {
+      { jalur: 'baik', t: 'Bongkar kecurangannya di depan warga', kunci: orangRompal(g) ? 'Warga tidak percaya padamu, karena kamu orangnya Bang Rompal' : q(g).rapat === 'jual' ? 'Warga tidak percaya padamu, karena kamu melaporkan rapat mereka' : n < B.bukti ? `Perlu ${B.bukti} bukti, kamu punya ${n}` : s.nama < B.nama && `Perlu nama baik ${B.nama}, namamu ${s.nama}`, aksi: () => {
         pilih(g, 'penagihan', 'bongkar'); g.dapat(T.bongkar[0], 'Uang yang dikembalikan'); const h = hapusUtang(g, T.bongkar[1]);
         return tampil('tagih-bongkar', g, [layar('Kamu naik ke bangku warung dan membacakan semua bukti. Ternyata Bang Rompal menagih utang yang sama berkali-kali.'), ['warga', 'Itu utang saya! Padahal sudah saya bayar lunas!'], ['sum', 'Saya juga.'], layar('Warga keluar dari rumah satu per satu, dan berdiri di belakangmu. Pak RT menyalakan senternya.'), ['rt', 'Saya ketua RT di sini. Saya yang akan melapor ke polisi. Sebut saja nama saya.'], layar('Bang Rompal kalah banyak. Untuk pertama kalinya dia kelihatan takut.'), ['rompal', 'Abang cuma disuruh. Bosnya bukan Abang.'], layar(`Barang-barang diturunkan dari gerobak. Uang di dalam tas dibagikan kembali, ${rp(T.bongkar[0])} untukmu.${h ? ` Utangmu ${rp(h)} juga dihapus, karena ternyata itu tagihan palsu.` : ''}`), layar('Ponsel Bang Rompal berdering terus. Yang menelepon bosnya. Dia tidak berani mengangkat.')]);
+      } },
+      bisaAmbilAlih(g) && { jalur: 'gelap', t: 'Rebut kursi Bang Rompal malam ini', aksi: () => {
+        s.jejakKotor += 3; g.namaBaik(-3); const pistol = s.gelap.pistol === 'simpan', awal = [['kamu', 'Malam ini gerobaknya saya yang bawa, Bang.'], ['rompal', '(tertawa) Kamu? Anak kemarin sore?'], ...(pistol ? [layar('Kamu membuka jaketmu sedikit. Dia melihat benda yang dulu dia titipkan. Kamu tidak perlu memegangnya.')] : [])];
+        if (ambilAlih(g)) { pilih(g, 'penagihan', 'rebut'); g.dapat(T.ikut[0], 'Uang di tas Bang Rompal'); hapusUtang(g, T.ikut[1]); return tampil('gelap-rebut', g, [...awal, layar('Satu per satu, anak buahnya pindah berdiri di belakangmu. Bang Rompal menghitung mereka, lalu melepas tasnya.'), ['rompal', 'Kursinya panas. Nanti kamu juga tahu.'], layar(s.gelap.atas?.pilih === 'jual' ? 'Besok paginya warga mulai mengosongkan rumah. Kamu yang memegang daftarnya.' : 'Warga menunggu apa yang akan kamu lakukan. Kamu menyuruh gerobaknya jalan terus.'), layar('Ponsel Bang Rompal berdering di tanganmu. Nama di layarnya cuma satu huruf. Kamu mengangkatnya.'), ['ketua', 'Akhirnya. Kita mulai lagi dari awal.']]); }
+        pilih(g, 'penagihan', 'gagal'); const n = Math.round(Math.max(0, s.uang) * .5 / 10) * 10; if (n) g.bayar(n, 'Diambil Bang Rompal'); s.sehat = Math.max(1, s.sehat - 3); s.gelap.wilayah = {}; s.gelap.anak = []; return epilog(g, [...awal, layar('Kamu menunggu orang-orangmu bergerak. Tidak ada yang bergerak. Mereka lebih takut kepada Bang Rompal daripada setia kepadamu.'), ['rompal', 'Anak buah itu dibayar, bukan diteriaki.'], layar('Mereka mengambil separuh uangmu dan meninggalkanmu di depan warung. Bu Tini membukakan pintu. Dia tidak bilang apa-apa.')]);
       } },
       { t: 'Bayar supaya kamu dilepaskan', harga: T.damai[0], aksi: () => { pilih(g, 'penagihan', 'damai'); g.bayar(T.damai[0], 'Jalan damai'); hapusUtang(g, T.damai[1]); return epilog(g, [layar('Kamu membayar Bang Rompal. Dia mencoret namamu dari daftar, dan barangmu tidak diambil.'), layar('Tapi barang tetanggamu tetap diambil. Dodi melihatmu, lalu menunduk.')]); } },
       { jalur: 'gelap', t: 'Ikut Bang Rompal', kunci: s.jejakKotor < B.jejak && 'Bang Rompal belum percaya padamu', aksi: () => { pilih(g, 'penagihan', 'ikut'); g.dapat(T.ikut[0], 'Dari Bang Rompal'); hapusUtang(g, T.ikut[1]); g.namaBaik(-3); s.jejakKotor += 2; return tampil('tagih-ikut', g, [['rompal', `Bagus. Ini ${rp(T.ikut[0])}, uang muka buat kamu. Mulai bulan depan kamu yang menagih orang-orang pasar.`], layar('Belum pernah kamu memegang uang sebanyak itu. Kamu tahu itu uang warga.'), layar('Kamu ikut mendorong gerobaknya. Bu Tini melihatmu, lalu menaruh gelas teh yang biasa kamu pakai ke dalam gerobak.'), ['tini', 'Ini gelasmu. Ambil saja sekalian. Jangan datang ke warung saya lagi.']]); } },
@@ -182,11 +189,13 @@ const penagihan = (g) => {
 
 // ---- Ending -----------------------------------------------------------------------------------------
 export const ENDING = {
+  utuh: { judul: 'Masih Lengkap', teks: 'Tabunganmu habis untuk rumah sakit. Tapi Ibu sembuh, Sari ada di sebelahmu, dan satu gang mengantarmu pergi.', nasib: 'tabunganku habis, tapi keluargaku masih lengkap', lanjut: 'Kamu akan mulai lagi dari pasar. Kali ini banyak orang yang mau membantumu.' },
   naik: { judul: 'Naik Satu Anak Tangga', teks: 'Utangmu terkendali, dan untuk pertama kalinya kamu punya uang sisa untuk ditabung.', nasib: 'akhirnya aku punya tabungan', lanjut: 'Kamu akan menyewa kamar di atas kios kerabat Bu Tini, di pasar.' },
   pas: { judul: 'Pas-pasan', teks: 'Uangmu cukup untuk hidup, tapi tidak ada sisanya. Besok kamu berangkat kerja lagi.', nasib: 'uangku pas-pasan, besok kerja lagi', lanjut: 'Kamu akan menumpang di gudang pasar sambil mengangkut karung.' },
   berutang: { judul: 'Masih Berutang', teks: 'Kamu pindah, tapi utangmu ikut. Pesan SenyumCash datang tiap pagi.', nasib: 'pindah tempat, tapi utangnya tetap ikut', lanjut: 'Kamu akan kerja malam di terminal. Penagih utang tahu jam kerjamu.' },
   terusir: { judul: 'Terusir', teks: 'Gembok kamarmu sudah diganti, dan kopermu sudah ditaruh di luar.', nasib: 'diusir dari kamar, tinggal bawa koper', lanjut: 'Kamu akan tidur di emperan terminal, tanpa alamat tetap.' },
   tangan: { judul: 'Tangan Kanan', teks: 'Kamarmu sekarang bagus, dari uang hasil menagih tetangga. Ibu menelepon. Kamu tidak berani mengangkat.', nasib: 'jadi tangan kanan penagih, dan dijauhi satu gang', lanjut: 'Kamu akan jadi penagih di pasar. Uang mukamu hampir habis untuk setoran pertama ke bos.' },
+  penguasa: { judul: 'Penguasa Wilayah', teks: 'Sekarang semua orang memanggilmu Bang. Tidak ada satu pun yang duduk di dekatmu.', nasib: 'merebut kursi penagih, dan tidak punya teman satu pun', lanjut: 'Kamu akan memegang pasar dan terminal. Tapi yang menelepon tiap malam tetap orang lain.' },
   buronan: { judul: 'Buronan', teks: 'Polisi mencarimu. Fotomu ditempel di terminal.', nasib: 'fotoku ditempel di terminal, dicari polisi', lanjut: 'Kamu akan mulai tanpa alamat tetap, dan tidak berani memakai KTP.' },
 };
 /** Uang dan gerobak, dikurangi semua utang. */
@@ -194,24 +203,35 @@ export const sisaBersih = (g) => g.s.uang + nilaiUsaha(g) + nilaiToko(g) + (g.s.
 /** Diperiksa dari atas ke bawah. */
 export function tentukan(g) {
   const s = g.s, E = B.ending, u = g.totalUtang(), bersih = sisaBersih(g);
-  if (q(g).penagihan === 'ikut') return 'tangan';
+  if (q(g).penagihan === 'rebut') return 'penguasa'; if (q(g).penagihan === 'ikut') return 'tangan';
   if (s.tanda.kabur || s.buron || s.buronPada !== null) return 'buronan';
   if (s.ditangkap >= 3 || !s.rumah.id && bersih < E.naik || u >= E.terusir && !s.rumah.milik && (s.uang < E.sisa || s.nama <= E.nama)) return 'terusir';
-  if (u >= E.utang) return 'berutang';
-  return bersih >= E.naik && s.sehat >= E.sehat && g.punya('domisili') ? 'naik' : 'pas';
+  if (u < E.utang && bersih >= E.naik && s.sehat >= E.sehat && g.punya('domisili')) return 'naik'; if (ibuSembuh(s) && !s.gelap.tahap && s.nama > E.nama) return 'utuh';
+  return u >= E.utang ? 'berutang' : 'pas';
 }
 const TUTUP = {
+  utuh: [layar('Kamu menghitung uangmu. Hampir tidak ada sisanya. Semuanya habis untuk rumah sakit.'), ['tini', 'Uang bisa dicari lagi. Kalau ibumu tidak bisa.']],
   naik: [layar('Kamu menghitung uangmu. Untuk sewa cukup, untuk makan cukup, dan masih ada sisa untuk ditabung.'), ['tini', 'Sepupu saya punya kios di pasar, dan kamar di atasnya kosong. Kamu bisa sewa di sana. Bilang saja dari saya.']],
   pas: [layar('Kamu menghitung uangmu. Cukup untuk hidup, tapi tidak ada sisanya.'), ['kamu', '(ke telepon) Baik, Bu. (diam) Iya. Beneran baik.'], layar('Besok kamu berangkat kerja lagi.')],
   berutang: [layar('Ponselmu bergetar terus. Isinya pesan tagihan utang.')],
   terusir: [layar('Gembok kamarmu sudah diganti. Kopermu ditaruh di luar, kehujanan.'), layar('Kamu menarik kopermu ke terminal. Malam ini kamu tidur di sana.')],
   tangan: [layar('Kamu pindah ke kamar yang lebih bagus. Bang Rompal datang dan memberimu rompi baru.'), ['rompal', 'Mulai sekarang kamu yang menagih di pasar. Jangan kasihan sama siapa pun.'], layar('Ibu menelepon. Kamu tidak berani mengangkatnya.')],
+  penguasa: [layar('Kamu duduk di kursi Bang Rompal. Buku kecilnya sekarang ada di tanganmu, dan namamu masih tertulis di halaman pertama.'), layar('Orang menyetor, menunduk, lalu cepat-cepat pergi.'), ['ibu', '(pesan suara) Nak, Ibu tanya kabarmu ke orang yang baru pulang dari sana. Begitu Ibu sebut namamu, mereka semua diam.']],
   buronan: [layar('Kamu mengemas koper diam-diam, supaya tidak ada yang melihat. Polisi mencarimu, dan fotomu sudah ditempel di terminal.')],
 };
+/** Kalimat penutup yang menyebut Ibu diganti kalau Ibu sudah tidak ada. */
+const SEPI = {
+  pas: [layar('Kamu menghitung uangmu. Cukup untuk hidup, tapi tidak ada sisanya.'), layar('Biasanya jam segini Ibu menelepon. Kamu tetap menaruh ponselmu di dekat piring.'), layar('Besok kamu berangkat kerja lagi.')],
+  tangan: [layar('Kamu pindah ke kamar yang lebih bagus. Bang Rompal datang dan memberimu rompi baru.'), ['rompal', 'Mulai sekarang kamu yang menagih di pasar. Jangan kasihan sama siapa pun.'], layar('Uangmu sekarang cukup untuk memperbaiki atap rumah Ibu. Tapi rumah itu sudah kosong.')],
+  penguasa: [layar('Kamu duduk di kursi Bang Rompal. Buku kecilnya sekarang ada di tanganmu, dan namamu masih tertulis di halaman pertama.'), layar('Orang menyetor, menunduk, lalu cepat-cepat pergi.'), layar('Kamu punya semua yang dulu mau kamu belikan untuk Ibu. Tidak ada lagi yang bisa kamu belikan.')],
+};
+const tutupnya = (g, e) => (ibuTiada(g.s) && SEPI[e]) || TUTUP[e];
+/** Kalimat di layar tamat. */
+export const teksEnding = (s) => (ibuTiada(s) ? { tangan: 'Kamarmu sekarang bagus, dari uang hasil menagih tetangga. Nomor Ibu masih kamu simpan. Tidak ada yang mengangkat.', penguasa: 'Sekarang semua orang memanggilmu Bang. Yang dulu memanggilmu Nak sudah tidak ada.' }[s.ending] : null) ?? ENDING[s.ending].teks;
 function epilog(g, awal) {
   const s = g.s, a = q(g), pergi = a.penagihan === 'bongkar', e = (s.ending = tentukan(g)), barang = ['Foto keluarga', g.punya('domisili') && 'surat domisili', a.iuran === 'bayar' && 'kartu Iuran Sehat', buktiku(g).length && `${buktiku(g).length} bukti`, g.totalUtang() > 0 && 'surat tagihan'].filter(Boolean);
-  return { baris: awal, pilihan: [{ t: 'Pagi berikutnya', aksi: () => ({
-    baris: [...(pergi ? [layar('Bang Rompal pergi dari gang ini. Warga berkumpul di warung dan tertawa keras. Tidak ada lagi yang takut ditagih.'), ...(a.slot === 'temani' && a.dodi !== 'biar' ? [layar('Dodi sudah berhenti main slot. Sekarang dia bekerja di warung Bu Tini.')] : [])] : [layar('Gang sepi. Bang Rompal masih menagih warga seperti biasa. Kamar Dodi sudah kosong. Dia pergi karena barangnya habis diambil.')]), ...TUTUP[e], ...(s.rumah.milik ? [layar(`Rumahmu kamu kunci, dan kuncinya kamu titipkan ke Pak RT. ${s.rumah.milik.sisa ? 'Cicilannya belum lunas, tapi rumah itu' : 'Rumah itu'} tetap milikmu.`)] : []),
+  return { baris: awal, pilihan: [{ t: 'Pagi berikutnya', aksi: () => ({ adegan: ['naik', 'utuh', 'pas', 'berutang'].includes(e) && akhirBeban(g) ? 'kisah-beban-datang' : undefined,
+    baris: [...(pergi ? [layar('Bang Rompal pergi dari gang ini. Warga berkumpul di warung dan tertawa keras. Tidak ada lagi yang takut ditagih.'), ...(a.slot === 'temani' && a.dodi !== 'biar' ? [layar('Dodi sudah berhenti main slot. Sekarang dia bekerja di warung Bu Tini.')] : [])] : [layar('Gang sepi. Bang Rompal masih menagih warga seperti biasa. Kamar Dodi sudah kosong. Dia pergi karena barangnya habis diambil.')]), ...tutupnya(g, e), ...(s.rumah.milik ? [layar(`Rumahmu kamu kunci, dan kuncinya kamu titipkan ke Pak RT. ${s.rumah.milik.sisa ? 'Cicilannya belum lunas, tapi rumah itu' : 'Rumah itu'} tetap milikmu.`)] : []),
       ...(e === 'pas' && sisaBersih(g) >= B.ending.naik && !g.punya('domisili') ? [layar('Uangmu sebenarnya cukup untuk pindah ke tempat yang lebih baik. Tapi kamu tidak bisa, karena belum punya surat domisili.')] : []), ...akhirSuara(g, e)],
     pilihan: [{ t: 'Kemasi koper', aksi: () => ({
       baris: [layar(`Isi kopermu: ${barang.join(', ')}, baju, dan uang ${rp(s.uang)}.`), ...(pergi ? [layar('Roda kopermu yang rusak sudah diperbaiki warga, sebagai tanda terima kasih.')] : []), layar('Di mulut gang, petugas menempel pengumuman baru: “Semua warga wajib punya Kartu Warga Tertib. Syarat membuatnya: punya Kartu Warga Tertib.” Aturannya aneh lagi.'), layar('Kamu berjalan ke jalan raya, meninggalkan Gang Sempit.'), ...akhirBapak(g), layar('Season 1 tamat. Uang, barang, dan keputusanmu disimpan untuk Season 2.')],
@@ -224,7 +244,7 @@ export const malamPenagihan = (g) => g.s.hari === 31 && g.jam() >= 19 && !q(g).p
 /** Koper: data yang dibawa ke season berikutnya. Yang terburuk pun tetap bisa dimainkan. */
 export function isiKoper(g) {
   const s = g.s, K = B.koper, u = g.totalUtang(); return { jenis: 'koper-gang-sempit', versi: 1, season: 1, asal: s.asal, ending: s.ending, judul: ENDING[s.ending].judul, rompalPergi: q(g).penagihan === 'bongkar', hari: s.hari,
-    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), jejakBapak: jejakku(g), teori: s.cerita.teori ?? null, keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, usahaTingkat: s.usaha.jenis ? s.usaha.tingkat : 0, usahaMerek: s.usaha.merek, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id, rumahMilik: s.rumah.milik };
+    status: { uang: Math.min(K.uang, s.uang), utang: Math.min(K.utang, u), sehat: Math.max(K.sehat, s.sehat), nama: s.nama, jejakKotor: s.jejakKotor }, barang: s.koper, baju: s.baju.pakai, bukti: buktiku(g), jejakBapak: jejakku(g), teori: s.cerita.teori ?? null, keputusan: { ...s.cerita.q, surat: s.cerita.surat ?? null, kerja: s.cerita.kerja ?? null, upah: s.cerita.upah ?? null, ibu: s.ibu }, dekat: s.dekat, musuh: Object.keys(s.musuh), usaha: s.usaha.jenis, usahaTingkat: s.usaha.jenis ? s.usaha.tingkat : 0, usahaMerek: s.usaha.merek, lapak: s.lapak.jenis, motorKredit: !!s.kredit.ada, kantor: s.kantor.kerja?.id ?? null, rumah: s.rumah.id, rumahMilik: s.rumah.milik, gelap: koperGelap(g), beban: bebanKoper(g) };
 }
 
 // ---- Kalender -----------------------------------------------------------------------------------------

@@ -8,16 +8,20 @@ const { sin, cos, PI, max, min, floor } = Math, V = (x = 0, y = 0, z = 0) => new
 /** Kalimatnya tulisan saja, tanpa suara: satu untuk tiap potongan. */
 export const KATA_AKHIR = {
   naik: ['Kamar barumu ada di atas kios. Jendelanya bisa dibuka.', 'Semua tagihan sudah dibayar, dan uangnya masih ada.', 'Kamu meninggalkan Gang Sempit dengan uang tabungan.'],
+  utuh: ['Uangmu hampir habis. Semuanya dipakai untuk mengobati Ibu.', 'Ibu mengirim foto. Dia dan Sari sedang makan bersama.', 'Kamu meninggalkan Gang Sempit, dan semua orang mengantarmu.'],
   pas: ['Uangnya kamu hitung dua kali. Jumlahnya tetap sama.', 'Cukup untuk makan dan sewa. Tidak ada yang bisa ditabung.', 'Kamu meninggalkan Gang Sempit. Besok kamu kerja lagi.'],
   berutang: ['Kamu sudah pindah, tapi pesan tagihan tetap datang.', 'Penagihnya sudah tahu nomor barumu.', 'Kamu meninggalkan Gang Sempit. Utangmu ikut pindah.'],
   terusir: ['Kamarmu sudah dikunci dari luar.', 'Malam ini kamu tidur di bangku terminal.', 'Isi kopermu tinggal baju dan satu foto keluarga.'],
   tangan: ['Kamar ini dibayar dari uang tetangga yang kamu tagih.', 'Ibu menelepon. Kamu tidak berani mengangkat.', 'Waktu kamu lewat, warga gang tidak ada yang menyapa.'],
   buronan: ['Kamu tidak berani menyalakan lampu kamar.', 'Tiap ada langkah di luar, kamu berhenti bernapas.', 'Kamu pergi sebelum ada yang bangun.'],
   kabur: ['Kamu naik bus malam. Tidak ada yang mengantarmu.', 'Ibu menelepon. Kamu mematikan ponselnya, supaya tidak dilacak.', 'Uangmu banyak, tapi kamu tidak bisa pulang.'],
+  'tangan-sepi': ['Kamar ini dibayar dari uang tetangga yang kamu tagih.', 'Nomor Ibu masih kamu simpan. Tidak ada yang mengangkat.', 'Waktu kamu lewat, warga gang tidak ada yang menyapa.'],
+  'kabur-sepi': ['Kamu naik bus malam. Tidak ada yang mengantarmu.', 'Biasanya Ibu menelepon jam segini.', 'Uangmu banyak, tapi tidak ada lagi rumah untuk pulang.'],
+  penguasa: ['Sekarang kursi dan buku kecil itu milikmu.', 'Semua orang menunduk waktu kamu lewat.', 'Kamu berjalan sendirian. Tidak ada yang berani di sebelahmu.'],
   sel: ['Malam ini kamu tidur di sel polisi.', 'Kamu punya waktu semalam untuk memikirkan semuanya.'],
 };
 /** Adegan mana yang diputar waktu hari berakhir, atau null. */
-export const adeganAkhir = (s) => (s.tanda.kabur ? 'kabur' : s.ending ?? (s.tanda.sel || s.tanda.serah ? 'sel' : null));
+export const adeganAkhir = (s) => { const id = s.tanda.kabur ? 'kabur' : s.ending ?? (s.tanda.sel || s.tanda.serah ? 'sel' : null); return s.gelap?.ibu?.tahap === 'tiada' && KATA_AKHIR[`${id}-sepi`] ? `${id}-sepi` : id; };
 
 export function buatAkhir({ L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }) {
   const layarHp = () => new THREE.MeshBasicMaterial({ color: '#cfe4ff' }), ponsel = (nyala) => { const g = new THREE.Group(); kotak(g, .072, .15, .009, cat('#15171c', { roughness: .3 }), 0, 0, 0); const l = new THREE.Mesh(new THREE.PlaneGeometry(.064, .135), nyala); l.position.z = .006; g.add(l); return g; };
@@ -57,11 +61,14 @@ export function buatAkhir({ L, salin, letak, duduk, ruang, lapangan, taruh, kota
   const K = KATA_AKHIR, pagi = 6.3;
   return {
     'akhir-naik': () => [...diKamar(K.naik, { dinding: '#d9d2bd', jam: 8.5, rasa: 'senyum', lalu: 'haru', benda: 'uang' }), ...pergi(K.naik[2], pagi, 'senyum')],
+    'akhir-utuh': () => [...diKamar(K.utuh, { dinding: '#d3c9a6', jam: 8, rasa: 'biasa', lalu: 'haru' }), ...pergi(K.utuh[2], pagi, 'haru', true)],
     'akhir-pas': () => [...diKamar(K.pas, { dinding: '#b9c4b4', jam: 20, rasa: 'biasa', lalu: 'tahan', benda: 'uang' }), ...pergi(K.pas[2], pagi, 'biasa')],
     'akhir-berutang': () => [...diKamar(K.berutang, { dinding: '#a9b0b8', jam: 23, rasa: 'cemas', lalu: 'tahan', gelap: true }), ...pergi(K.berutang[2], pagi, 'cemas')],
     'akhir-terusir': () => [...pergi(K.terusir[0], 18.2, 'sedih'), ...tidurDiBangku().map((q, i) => ({ ...q, lama: 4, teks: [null, K.terusir[i + 1]], pudar: i ? 1 : 0 }))],
     'akhir-tangan': () => [...diKamar(K.tangan, { dinding: '#cbb58a', lantai: '#8d5c3a', jam: 21, rasa: 'kecut', lalu: 'sedih', sprei: '#7a1f2c', penuh: true }), ...pergi(K.tangan[2], pagi, 'tahan', true)],
     'akhir-buronan': () => [...diKamar(K.buronan, { dinding: '#8f9a9a', jam: 3.5, rasa: 'cemas', lalu: 'kaget', gelap: true }), ...pergi(K.buronan[2], 4.8, 'cemas')],
-    'akhir-kabur': () => diBus(K.kabur), 'akhir-sel': () => diSel(K.sel),
+    'akhir-tangan-sepi': () => [...diKamar(K['tangan-sepi'], { dinding: '#cbb58a', lantai: '#8d5c3a', jam: 21, rasa: 'kecut', lalu: 'sedih', sprei: '#7a1f2c', penuh: true }), ...pergi(K['tangan-sepi'][2], pagi, 'tahan', true)],
+    'akhir-penguasa': () => [...diKamar(K.penguasa, { dinding: '#5d3a34', lantai: '#5a3a28', jam: 22, rasa: 'kecut', lalu: 'tahan', sprei: '#23262b', benda: 'uang', penuh: true, gelap: true }), ...pergi(K.penguasa[2], 18.4, 'tahan', true)],
+    'akhir-kabur-sepi': () => diBus(K['kabur-sepi']), 'akhir-kabur': () => diBus(K.kabur), 'akhir-sel': () => diSel(K.sel),
   };
 }

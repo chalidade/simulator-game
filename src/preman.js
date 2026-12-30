@@ -1,5 +1,6 @@
 import { ADEGAN, ATUR, DIALOG } from './data.js';
-import { lokasi, tinggi } from './peta.js';
+import { diGang, lokasi, tinggi } from './peta.js';
+import { dibelaWarga } from './gelap.js';
 
 /**
  * Preman yang memalak warga, dan yang datang membalas. Melawan mereka tidak dianggap jahat.
@@ -24,6 +25,8 @@ export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, aj
   }
   /** Teman-temannya datang mencari pemain, dari arah yang tidak terhalang tembok. */
   function balas() {
+    // jalan warga: di dalam gang, tetangga yang keluar duluan
+    if (diGang([hero.position.x, hero.position.z]) && dibelaWarga(hari())) { hari().balasDatang(); celetuk('warga', 'Cari siapa? Dia warga sini. Kalau ada urusan, urusannya sama kami semua.'); kabar('Dua orang yang mencarimu pergi. Tetanggamu berdiri di depan pintu masing-masing', 'baik'); return; }
     for (let k = 0; k < 16; k++) {
       const s = k / 16 * Math.PI * 2, d = { x: Math.sin(s), y: 0, z: Math.cos(s) }, r = 13; if (pandang({ x: hero.position.x, y: 1.2, z: hero.position.z }, d, r) < r) continue;
       kini = { a: null, ids: [...SEMUA], korban: null, fase: 'lawan', t: 0 }; SEMUA.forEach((id, i) => { taruh(id, hero.position.x + d.x * r + d.z * (i - .5) * 1.4, hero.position.z + d.z * r - d.x * (i - .5) * 1.4, s + Math.PI); laga.tantang(id); });
