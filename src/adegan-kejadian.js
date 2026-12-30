@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { taruhBawaan } from './bawaan.js';
-import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
+import { condongkan, genggam as putarTangan, pegangPipih, pose, raih } from './people.js';
 import { lupakan, mainkan, pulihkan, rasakan, tatap } from './peran.js';
 import { HP } from './perangkat.js';
 import { MENYUSUL } from './pemeran.js';
@@ -49,6 +49,11 @@ for (const [n, [l, t, w]] of Object.entries(PIPIH)) BARANG[n] = () => isi([K(l, 
  * Kesibukan orangnya, dipasang sesudah animasi dan aktingnya. b: orangnya, t: detiknya, f: tinggi badannya dibanding orang dewasa, pegang(nama): barangnya.
  * Titik tangan di ruang orangnya: +x ke kirinya, +z ke depan. `badan`: seberapa condong, dihitung sebelum tangannya ditempatkan.
  */
+/** Seperti `genggam`, tapi pergelangannya tidak menekuk lebih dari yang bisa dilakukan orang: jari yang terlalu menyimpang ditarik mendekati arah lengan bawahnya. */
+const TEKUK = 1.0, genggam = (b, sisi, jari, telapak, lentur, rapat, batas = TEKUK) => {
+  b.object.updateMatrixWorld(true); const di = (n) => b.object.worldToLocal(b.bones[sisi + n].getWorldPosition(V())), lengan = di('Hand').sub(di('ForeArm')).normalize(), j = V(...jari).normalize(), a = lengan.angleTo(j);
+  if (a > batas) j.applyAxisAngle(V().crossVectors(j, lengan).normalize(), a - batas); putarTangan(b, sisi, j.toArray(), telapak, lentur, rapat);
+};
 const R = 'Right', L = 'Left', ayun = (t, v, a = 0) => sin(t * v + a), tangan = (b, sisi, x, y, z, f, siku) => { const u = min(1, f); raih(b, sisi, [(sisi === R ? -x : x) * u, y * f, z * u], siku); };      // lengan anak lebih pendek, jadi jangkauannya ikut dikecilkan
 const kepal = (b, sisi, jari, telapak) => genggam(b, sisi, jari, telapak, [.75, .95, .6, .4]), tadah = (b, sisi) => genggam(b, sisi, [sisi === R ? .25 : -.25, .08, 1], [0, 1, .1], [.3, .35, .25, .15]);
 const kadang = (t, tiap, lama) => { const k = t % tiap; return k < lama ? sin(k / lama * PI) : 0; };
@@ -63,7 +68,7 @@ export const GERAK = {
   pinggang(b, t, f) { tangan(b, R, .2, .98, .04, f, [-1, -.1, -.5]); if (ayun(t, .35) > -.3) tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
   tunjuk(b, t, f) { tangan(b, R, .26, 1.3 + .04 * ayun(t, 3), .5 + .03 * ayun(t, 2.2), f); genggam(b, R, [-.1, .05, 1], [0, -1, 0], [.1, .1, .1, .5]); tangan(b, L, .2, .98, .04, f, [1, -.1, -.5]); },
   /** Menggaris di tembok, di atas kepala orang yang bersandar di depannya. Temboknya di sebelah kanan. */
-  garis(b, t, f, pegang) { const g = .07 * ayun(t, 1.5); raih(b, R, [-.2 - .02 * f, b.garisY ?? 1.38, .36 * min(1, f + .1) + g * .6], [-.6, -1, -.1]); genggam(b, R, [-.45, .35, 1], [-.2, -1, .3], [.8, 1, .7, .4]); const k = pegang('kapur'); genggaman(b, R, k); k.rotation.set(0, 0, 1.2); tangan(b, L, .17, .92, .22, f); },
+  garis(b, t, f, pegang) { const g = .07 * ayun(t, 1.5); raih(b, R, [-.2 - .02 * f, b.garisY ?? 1.38, .36 * min(1, f + .1) + g * .6], [-.6, -1, -.1]); genggam(b, R, [-.45, .35, 1], [0, 0, 1], [.35, .5, .4, 0], 0, .2); const k = pegang('kapur'); genggaman(b, R, k); k.rotation.set(0, 0, 1.2); tangan(b, L, .17, .92, .22, f); },
   stop(b, t, f) { tangan(b, R, .28, 1.42 + .03 * ayun(t, 2), .4, f); genggam(b, R, [0, 1, .1], [0, -.1, 1], [.04, .04, .04, .1]); tangan(b, L, .42, 1.12, .3 + .05 * ayun(t, 2.4), f); },
   tepuk(b, t, f) { const d = .035 + .075 * abs(ayun(t, 7)); tangan(b, R, d, 1.16, .32, f); tangan(b, L, d, 1.16, .32, f); genggam(b, R, [0, .8, .7], [1, 0, 0], [.05, .1, .1, .1]); genggam(b, L, [0, .8, .7], [-1, 0, 0], [.05, .1, .1, .1]); },
   lambai(b, t, f) { tangan(b, R, .34 + .09 * ayun(t, 6), 1.62, .18, f); genggam(b, R, [.15 * ayun(t, 6), 1, 0], [0, 0, 1], [.05, .05, .05, .1]); },
