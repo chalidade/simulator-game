@@ -52,6 +52,7 @@ export function buatPreman({ hero, warga, laga, hari, tembok, pandang, bebas, aj
     kini.t += dt; const k = kini, d = Math.min(...k.ids.map(jarak));
     if (k.fase === 'palak') {
       if (!bebas(k.korban) || d > 60 || g.jam() > k.a.jam[1] + .5) return bubar();
+      if (k.ids.some((id) => !warga[id].object.visible && !warga[id].laga)) { warga[k.korban].handsUp(false); k.fase = 'usai'; k.t = 0; return; }      // premannya dipakai adegan lain: korbannya tidak boleh berdiri angkat tangan sendirian
       warga[k.korban].handsUp(); if (!k.tegur && d < 13) { k.tegur = true; celetuk('preman', k.a.kata); }
     } else if (k.fase === 'lawan') {
       if (!k.ids.some((id) => warga[id].laga)) { if (k.a) g.s.preman.selesai[k.a.id] = 'lari'; else kabar('Mereka berhenti mengejar. Hari ini.'); k.ids.forEach((id) => { warga[id].object.visible = false; }); k.fase = 'usai'; k.t = 0; }

@@ -3,14 +3,14 @@ import { ADEGAN, API, TERIAK, TOLONG, bekasKebakaran, catatKebakaran, daftarTolo
 import { BARANG, buatApi, buatBekas } from './api.js';
 import { FONT, board } from './bahan.js';
 import { ambilGlb } from './loader.js';
-import { genggam, pose, raih } from './people.js';
+import { condongkan, genggam, pose, raih } from './people.js';
 import { mulaiBatuk, rasakan, tatap } from './peran.js';
 import { HP } from './perangkat.js';
 import { diGang } from './peta.js';
 import { gemuruh } from './sound.js';
 
-const { hypot, atan2, sin, cos, min, max, floor, PI } = Math, jepit = (x, a, b) => min(b, max(a, x));
-const [AX, AZ] = API.aman, BARIS = HP ? ['yanto', 'heru', 'lastri'] : ['yanto', 'gino', 'udin', 'heru', 'lastri'], BARIS_Z = -9.3, SELA = 1.55, TIANG = [-9.2, 2.7];
+const { hypot, atan2, sin, cos, min, max, floor, PI } = Math, jepit = (x, a, b) => min(b, max(a, x)), { lerp } = THREE.MathUtils, halus = (x) => x * x * (3 - 2 * x);
+const [AX, AZ] = API.aman, BARIS = HP ? ['yanto', 'heru', 'lastri'] : ['yanto', 'gino', 'udin', 'heru', 'lastri'], BARIS_X = -1.22, BARIS_Z = -9.3, SELA = 1.3, TIANG = [-9.2, 2.7];
 const PANAS = [0, .75, 1.3, 1.8];      // jarak yang terasa panas dari muka rumahnya, menurut besarnya api
 const WARGA = ['rt', 'sum', 'kakek', 'tini', 'wati', 'satpam', 'hansip', ...BARIS];
 
@@ -25,7 +25,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
   // ---- barang yang diangkut -------------------------------------------------------------------------------
   function siapkanBarang() {
     if (barang.ada) return; barang.ada = true; for (const [id, T] of Object.entries(TOLONG)) if (T.bawa) barang[id] = Array.from({ length: T.kali }, () => { const o = BARANG[T.bawa](); o.visible = false; scene.add(o); return o; });
-    for (let i = 0; i < BARIS.length; i++) { const o = BARANG.ember(); o.visible = false; scene.add(o); ember.push(o); } hangatkan([...Object.values(barang).flat().filter((o) => o.isObject3D), ...ember]).catch(() => {});
+    siapkanTong(); for (let i = 0; i <= BARIS.length; i++) { const o = BARANG.ember(); o.visible = false; scene.add(o); ember.push(o); } hangatkan([...Object.values(barang).flat().filter((o) => o.isObject3D), ...ember, tong, tumpukan]).catch(() => {});
   }
   const letakAsal = (id, i) => { const [x, z] = TOLONG[id].di; return [x + (i ? .05 : 0), 0, z + (i ? .42 : 0)]; }, letakAman = (n) => [AX - 1.15 + (n % 4) * .52, 0, AZ - .1 + floor(n / 4) * .5];
   function kembalikanBarang(id) { barang[id].forEach((o, i) => { scene.add(o); o.position.set(...letakAsal(id, i)); o.rotation.set(0, i * .6, 0); o.scale.setScalar(1); }); }
@@ -38,11 +38,41 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
   }
 
   // ---- warga: barisan ember, penonton, pemadam --------------------------------------------------------------
-  /** Embernya berpindah dari orang ke orang, dan yang paling depan menyiramkannya. k: cepatnya */
+  /**
+   * Embernya berpindah dari tangan ke tangan, dan tidak pernah lepas dari tangan. Tiap orang bergantian menghadap ke belakang untuk menerima, lalu ke depan untuk memberi;
+   * tetangganya selalu berlawanan arah, jadi mereka bertemu muka. Yang paling belakang menciduk dari tong, yang paling depan menyiram lalu menaruh embernya di tumpukan.
+   */
   function barisan(m, dt, k = 1) {
-    m.oper = (m.oper ?? 0) + dt * k * .8; const n = BARIS.length, P = partikel(); BARIS.forEach((id, i) => { const p = warga[id]; if (!p.misi) return; gerak(p, 0, 0, 0, dt); p.position.set(-1.22, 0, BARIS_Z + i * SELA); const u = sin((m.oper - i * .5) * PI * 2 / 1.6); p.heading = PI / 2 + u * .45 + (i ? 0 : .35); pose(p, 'bawa', 1); });
-    ember.forEach((o, i) => { const u = (m.oper / 1.6 + i / ember.length * 1) % 1 * (n + .25), a = floor(u), f = u - a, z = BARIS_Z + (n - 1 - u) * SELA; o.visible = true; o.position.set(-.86 + .06 * sin(f * PI), .86 + .1 * sin(f * PI), min(BARIS_Z + (n - 1) * SELA, z)); if (u > n - 1) { const g = u - (n - 1); o.rotation.z = -min(1.5, g * 3); o.position.x = -.8 + g * .25; o.position.z = BARIS_Z - .3; if (!o.siram) { o.siram = true; if (kamera().distanceTo(o.position) < 26) { play.siram(); for (let j = 0; j < (HP ? 8 : 18); j++) P.tambah('semprot', o.position.x + .1, 1.1, o.position.z, 2.6 + Math.random() * 1.2, 1.6 + Math.random() * 1.4, -1.6 - Math.random() * 1.4); } } } else { o.siram = false; o.rotation.z = 0; } });
+    siapkanTong(); m.oper = (m.oper ?? 0) + dt * k / 1.05; const orang = [...BARIS.map((id) => warga[id]), ...(m.ikut ? [hero] : [])], n = orang.length, c = floor(m.oper), f = m.oper - c, u = halus(jepit((f - .14) / .72, 0, 1)), P = partikel(), ada = new Set();
+    tong.visible = tumpukan.visible = true; tong.position.set(BARIS_X, 0, BARIS_Z + (n - 1) * SELA + .72); tumpukan.position.set(BARIS_X + .52, 0, BARIS_Z + .12); for (const o of ember) o.visible = false;
+    orang.forEach((p, i) => {
+      if (p !== hero && !p.misi) return; const isi = (i + c) % 2 !== 0, s = isi ? 1 - 2 * u : 2 * u - 1, depan = i === 0, x = BARIS_X, z = BARIS_Z + i * SELA; if (p !== hero) gerak(p, 0, 0, 0, dt); p.position.set(x, 0, z);
+      // s 1: menghadap ke belakang, -1: menghadap ke depan. Yang paling depan menyiram ke arah rumah Bu Wati
+      p.heading = depan ? PI / 2 - s * PI / 2 - (s < 0 ? s : 0) * -.55 : PI / 2 - s * PI / 2; const o = ember[i], skala = p.object.scale.y || 1, ujung = Math.abs(s), siram = depan && isi ? halus(jepit((f - .74) / .22, 0, 1)) : depan ? 1 - halus(jepit(f / .2, 0, 1)) : 0;
+      let maju = .4 + .25 * ujung ** 3, y = 1 + .03 * ujung, miring = 0, condong = .04 + .13 * ujung ** 3, pegang = isi;
+      if (i === n - 1 && isi && f < .4) { const d = 1 - halus(f / .4); y = lerp(1, .5, d); maju = lerp(.4, .66, d); condong = lerp(.05, .5, d); }      // menciduk dari tong
+      if (i === n - 1 && !isi && f > .7) { const d = halus((f - .7) / .3); condong = lerp(.05, .5, d); y = lerp(1, .66, d); maju = lerp(.4, .6, d); }
+      if (depan && siram) { maju = lerp(.4, .56, siram); y = lerp(1.02, 1.22, siram); miring = 1.45 * siram; condong = .1 * siram; }
+      if (depan && !isi) { const d = halus(jepit((f - .12) / .4, 0, 1)) * (1 - halus(jepit((f - .56) / .24, 0, 1))); if (f > .12) { y = lerp(y, .5, d); maju = lerp(maju, .52, d); condong = lerp(condong, .55, d); } pegang = f < .56; }      // yang kosong ditaruh di tumpukan
+      const arah = V3.set(sin(p.heading), 0, cos(p.heading)); condongkan(p, condong);
+      if (pegang) { ada.add(i); o.visible = true; o.children[1].visible = !depan || isi && siram < .6; o.position.set(x, y - .15, z).addScaledVector(arah, maju); o.rotation.set(miring, p.heading, 0, 'YXZ'); }
+      // tangan kiri dan kanan di dinding ember; yang memberi di bibirnya, yang menerima lebih rendah. Waktu menyiram, tangan kanan pindah ke dasarnya
+      for (const [sisi, e] of [['Right', -1], ['Left', 1]]) {
+        const kosong = !pegang, lebar = kosong ? lerp(.2, .16, ujung ** 3) : .155, naik = (isi || depan ? .03 : -.05) + (miring ? (sisi === 'Right' ? -.1 : .07) * siram : 0); if (kosong && ujung < .75) { TANGAN.set(e * .19, .96, .3); } else if (miring) TANGAN.set(e * lebar, naik, -.02).applyAxisAngle(SUMBU, miring).add(V4.set(0, y, maju)); else TANGAN.set(e * lebar, y + naik, maju - .02);
+        raih(p, sisi, [TANGAN.x / skala, TANGAN.y / skala, (TANGAN.z - .05) / skala], [-e * -.8, -.8, -.4]); genggam(p, sisi, [0, .05, 1], [-e, 0, .1], [.2, .25, .25, .25]);
+      }
+      if (depan) { if (isi && siram > .55 && !m.disiram) { m.disiram = true; if (kamera().distanceTo(o.position) < 26) { play.siram(); for (let j = 0; j < (HP ? 9 : 22); j++) P.tambah('semprot', o.position.x + arah.x * .22, o.position.y + .16, o.position.z + arah.z * .22, arah.x * (3 + Math.random() * 1.6), 1.6 + Math.random() * 1.5, arah.z * (3 + Math.random() * 1.6)); } } else if (!isi) m.disiram = false; }
+    });
   }
+  const V3 = new THREE.Vector3(), V4 = new THREE.Vector3(), TANGAN = new THREE.Vector3(), SUMBU = new THREE.Vector3(1, 0, 0);
+  /** Tong air di ujung belakang barisan, dan tumpukan ember kosong di samping yang paling depan. */
+  const tong = new THREE.Group(), tumpukan = new THREE.Group(); tong.visible = tumpukan.visible = false; scene.add(tong, tumpukan);
+  function siapkanTong() {
+    if (tong.children.length) return; const biru = new THREE.MeshStandardMaterial({ color: '#2b5f9e', roughness: .5, side: THREE.DoubleSide }), badan = new THREE.Mesh(new THREE.LatheGeometry([[0, .01], [.27, .01], [.3, .2], [.305, .22], [.31, .4], [.315, .42], [.32, .6], [.335, .62], [.33, .635], [.305, .62]].map(([a, b]) => new THREE.Vector2(a, b)), 32), biru), air = new THREE.Mesh(new THREE.CircleGeometry(.31, 32).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: '#5d7f8d', roughness: .08 })); air.position.y = .54; badan.castShadow = badan.receiveShadow = true; tong.add(badan, air);
+    for (let i = 0; i < 4; i++) { const o = BARANG.ember(); o.children[1].visible = false; o.position.y = i * .065; o.rotation.y = i; tumpukan.add(o); }
+  }
+  /** Embernya dibereskan, tong dan tumpukannya juga. */
+  function simpanEmber() { for (const o of [...ember, tong, tumpukan]) o.visible = false; }
   function kumpulkanPenonton() {
     const contoh = ramai.orang.filter((o) => !o.nama && !o.diam && !o.aman && o.rupa !== undefined && o.v); if (!contoh.length || penonton.length) return;
     for (let i = 0; i < (HP ? 5 : 9); i++) { const c = contoh[i * 7 % contoh.length], x = [-3.1, 2.6, -4, 3.5, -2.4, 4.4, -5, 5.3, 3.0][i], z = [3.3, 3.2, 2.7, 3.7, 4.0, 3.1, 3.5, 3.8, 4.2][i]; penonton.push({ diam: true, tetap: true, gaya: 8, x, z, h: atan2(-x, -11 - z), rupa: c.rupa, baju: c.baju, skala: c.skala ?? 1, fase: 0, rekam: i % 3 === 1 ? 1e6 : 0 }); } ramai.orang.push(...penonton);
@@ -71,7 +101,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
     tempatkan(); for (const id of ['wati', 'satpam', 'hansip']) if (warga[id]) warga[id].object.visible = false; warga.kakek.object.visible = true; kumpulkanPenonton(); g.s.tenaga = max(g.s.tenaga, 60);
     if (!pertama) return void akhiri(m, false); spanduk(API.nama, pertama === 'usaha' || pertama === 'koper' ? 'Selamatkan punyamu, lalu tolong yang lain' : `Tolong ${TOLONG[pertama].nama} duluan`, true); play.masuk(); return uji && m;
   }
-  function tempatkan() { taruh('rt', 1.35, .5, PI + .3); taruh('sum', -.95, -15.4, .7); const K = TOLONG.kakek.di; taruh('kakek', ...K, -PI / 2); taruh('tini', .35, -2.3, -PI * .8); BARIS.forEach((id, i) => taruh(id, -1.22, BARIS_Z + i * SELA, PI / 2)); }
+  function tempatkan() { taruh('rt', 1.35, .5, PI + .3); taruh('sum', -.95, -15.4, .7); const K = TOLONG.kakek.di; taruh('kakek', ...K, -PI / 2); taruh('tini', .35, -2.3, -PI * .8); BARIS.forEach((id, i) => taruh(id, BARIS_X, BARIS_Z + i * SELA, PI / 2)); }
   const tingkatnya = (m) => (m.t < 16 ? 1 : m.t < 44 ? 2 : 3);
   function kenaPanas(m, dt) {
     const r = PANAS[tingkatnya(m)], d = kePanas(); m.panas = jepit(m.panas + (d < r ? dt * (1.1 - .5 * d / r) : -dt * .7), 0, 1.01); if (m.panas > .35 && !m.diingatkan) { m.diingatkan = true; kabar(TERIAK.panas, 'buruk'); }
@@ -96,14 +126,14 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
   }
   function penutup(m, h, menolong) {
     const A = ADEGAN, kakek = W('kakek'), diSini = (id, x, z, a) => { const p = taruh(id, x, z, a); p.move(0, 0); p.update(0); return p; }, tenang = (...ids) => (t, dt) => { for (const id of ids) if (warga[id].object.visible) gerak(warga[id], 0, 0, 0, dt); }, sembunyi = (...ids) => { for (const id of ids) if (warga[id]) warga[id].object.visible = false; };
-    const oper = (t, dt) => { barisan(m, dt, 1.25); hero.move(0, 0); }, padamkan = () => { m.tingkat = 1; m.bara = true; m.redup = .06; m.lain = []; for (const o of ember) o.visible = false; sembunyi(...BARIS, 'satpam', 'hansip'); if (truk) truk.visible = truk.selang.visible = false; for (const id of ['satpam', 'hansip']) if (warga[id]?.helm) warga[id].helm.visible = false; };
+    const oper = (t, dt) => { barisan(m, dt, 1.25); hero.move(0, 0); }, padamkan = () => { m.tingkat = 1; m.bara = true; m.redup = .06; m.lain = []; m.ikut = false; simpanEmber(); sembunyi(...BARIS, 'satpam', 'hansip'); if (truk) truk.visible = truk.selang.visible = false; for (const id of ['satpam', 'hansip']) if (warga[id]?.helm) warga[id].helm.visible = false; };
     const T = menolong ? A.ember : A.nonton, daftar = [
-      { lama: 4.2, teks: T[0], cahaya: 1.7, hitam: .5, dari: [.95, 1.55, -1.9], ke: [.8, 1.6, -3.4], lihat: [-.55, 1.25, -9.4], fov: [52, 48], mulai() { sembunyi('rt', 'tini', 'sum', 'kakek'); if (menolong) { H.set(-1.2, 0, BARIS_Z + BARIS.length * SELA); hero.heading = PI / 2; } }, tiap: oper, sesudah() { if (menolong) pose(hero, 'bawa', 1); } },
-      menolong ? { lama: 4.2, teks: T[1], cahaya: 1.6, dari: [.35, 1.35, -6.9], ke: [.2, 1.45, -7.5], lihat: [-.3, 1.4, -10.2], lihatKe: [.9, 1.9, -11], fov: [56, 58], rasa: () => [[warga[BARIS[0]], 'sedih', 1.3, null]], tiap: oper } : wajah(() => hero, 4, T[1], () => [[hero, 'cemas', 1, null]], { mulai() { H.set(.5, 0, 3); hero.heading = PI; }, tiap: oper }),
+      { lama: 4.2, teks: T[0], cahaya: 1.7, hitam: .5, dari: [.95, 1.55, -1.9], ke: [.8, 1.6, -3.4], lihat: [-.55, 1.25, -9.4], fov: [52, 48], mulai() { sembunyi('rt', 'tini', 'sum', 'kakek'); if (menolong) { m.ikut = true; } }, tiap: oper, sesudah: () => barisan(m, 0) },
+      menolong ? { lama: 4.2, teks: T[1], cahaya: 1.6, dari: [.35, 1.35, -6.9], ke: [.2, 1.45, -7.5], lihat: [-.3, 1.4, -10.2], lihatKe: [.9, 1.9, -11], fov: [56, 58], rasa: () => [[warga[BARIS[0]], 'sedih', 1.3, null]], tiap: oper, sesudah: () => barisan(m, 0) } : wajah(() => hero, 4, T[1], () => [[hero, 'cemas', 1, null]], { mulai() { H.set(.5, 0, 3); hero.heading = PI; }, tiap: oper }),
     ];
     if (truk) daftar.push(
       { lama: 4.8, teks: A.damkar[0], cahaya: 1.8, pusat: [0, 0, 4], hitam: .4, dari: [6.6, 1.9, 9.6], ke: [5.2, 2.0, 9.2], lihat: [-.2, 1.35, 4.6], fov: [50, 48], mulai() { H.set(-2.2, 0, 3.0); hero.heading = 2.2; truk.visible = true; for (const id of ['satpam', 'hansip']) if (warga[id]) { helm(warga[id]); warga[id].object.visible = true; } play.sirene(); diSini('satpam', -.9, 3.5, PI * .95); diSini('hansip', 1.1, 3.9, PI * 1.05); truk.selang.visible = true; }, tiap(t, dt) { gerak(warga.satpam, -.2, -6, .33, dt); gerak(warga.hansip, .4, -5, .33, dt); barisan(m, dt); }, sesudah() { for (const id of ['satpam', 'hansip']) { if (id === 'satpam') pose(warga[id], 'bawa', 1); pakaiHelm(warga[id]); } } },
-      { lama: 5, teks: A.damkar[1], cahaya: 1.7, dari: [-1.2, 1.75, -4.4], ke: [-1.15, 1.85, -5.0], lihat: [.8, 1.8, -10], fov: [58, 56], mulai() { sembunyi(...BARIS); for (const o of ember) o.visible = false; diSini('satpam', .1, -7.2, 2.72); diSini('hansip', -.55, -6.2, 2.8); m.redup = 1; }, tiap(t, dt) { tenang('satpam', 'hansip')(t, dt); m.redup = max(.12, 1 - t / 4.6); if (floor(t * 5) !== floor((t - dt) * 5)) play.siram(); const P = partikel(); for (let i = 0; i < (HP ? 1 : 3); i++) { const u = Math.random() * .4; P.tambah('semprot', .45, 1.25, -8.1, 3 + u, 4.2 + u * 2, -5.6 - u * 2); } if (Math.random() < .3) P.tambah('sisa', 1.4, 2.8, -11 + Math.random(), -.3, 0, .2); }, sesudah() { for (const id of ['satpam', 'hansip']) { pose(warga[id], 'bawa', 1); pakaiHelm(warga[id]); } } });
+      { lama: 5, teks: A.damkar[1], cahaya: 1.7, dari: [-1.2, 1.75, -4.4], ke: [-1.15, 1.85, -5.0], lihat: [.8, 1.8, -10], fov: [58, 56], mulai() { sembunyi(...BARIS); simpanEmber(); diSini('satpam', .1, -7.2, 2.72); diSini('hansip', -.55, -6.2, 2.8); m.redup = 1; }, tiap(t, dt) { tenang('satpam', 'hansip')(t, dt); m.redup = max(.12, 1 - t / 4.6); if (floor(t * 5) !== floor((t - dt) * 5)) play.siram(); const P = partikel(); for (let i = 0; i < (HP ? 1 : 3); i++) { const u = Math.random() * .4; P.tambah('semprot', .45, 1.25, -8.1, 3 + u, 4.2 + u * 2, -5.6 - u * 2); } if (Math.random() < .3) P.tambah('sisa', 1.4, 2.8, -11 + Math.random(), -.3, 0, .2); }, sesudah() { for (const id of ['satpam', 'hansip']) { pose(warga[id], 'bawa', 1); pakaiHelm(warga[id]); } } });
     daftar.push(
       { lama: 4.4, teks: A.wati[0], cahaya: 3, lagu: .8, hitam: .7, dari: [-1.3, 1.6, -7.2], ke: [-1.35, 1.65, -7.8], lihat: [1.2, 1.95, -11.2], fov: [62, 58], mulai() { padamkan(); diSini('wati', -.55, -10.1, atan2(2.25, -1.2)); H.set(-.4, 0, 3); }, tiap: tenang('wati') },
       wajah(W('wati'), 4.6, A.wati[1], (p) => [[p, 'sedih', 1, new THREE.Vector3(1.7, 1.9, -11.3)]], { lagu: .8, tiap: tenang('wati'), saat: [[2.8, () => rasakan(warga.wati, 'tahan')]] }));
@@ -179,7 +209,7 @@ export function buatKebakaran({ scene, adegan, sekitar, kini, mulai, bubar, usai
     },
     get bawa() { const m = kini(); return m?.id === 'kebakaran' && !!m.bawa; },
     selesai(m) {
-      if (m.benda) scene.add(m.benda); for (const l of Object.values(barang)) if (Array.isArray(l)) for (const o of l) o.visible = false; for (const o of ember) o.visible = false; if (truk) truk.visible = truk.selang.visible = false; for (const id of ['satpam', 'hansip']) if (warga[id]?.helm) warga[id].helm.visible = false;
+      if (m.benda) scene.add(m.benda); for (const l of Object.values(barang)) if (Array.isArray(l)) for (const o of l) o.visible = false; simpanEmber(); if (truk) truk.visible = truk.selang.visible = false; for (const id of ['satpam', 'hansip']) if (warga[id]?.helm) warga[id].helm.visible = false;
       for (const o of penonton) { const i = ramai.orang.indexOf(o); if (i >= 0) ramai.orang.splice(i, 1); } penonton.length = 0; for (const id of dipinjam) pinjam(id, false); dipinjam.length = 0;
     },
   };
