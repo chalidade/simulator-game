@@ -1,3 +1,4 @@
+import { hariMainMulai } from './hari-main.js';
 import { TEMPAT } from './peta.js';
 import { rp } from './data.js';
 import { BALASAN, KANTOR, KEJADIAN_KANTOR, LOWONGAN, PERTANYAAN, SP } from './kantor-data.js';
@@ -27,7 +28,7 @@ export function lamar(g, id) {
   if (id === 'senyum') { K.lamar[id] = { hari: s.hari, status: 'palsu' }; return true; }
   const lama = KANTOR.balasHari, d = lama[0] + Math.floor(g.acak() * (lama[1] - lama[0] + 1)), l = K.lamar[id] = { hari: s.hari, status: 'kirim' };
   if (g.acak() < L.panggil + (g.punya('legalisir') ? EFEK.legalisir : 0)) {
-    const pada = kerjaBerikut(s.hari + d), terisi = Object.values(K.lamar).filter((q) => q.pada === pada).map((q) => q.jam), jam = [9, 11, 13, 15, 10, 14].find((j) => !terisi.includes(j)), besok = pada - 1 > s.hari;
+    const pada = hariMainMulai(s.hari + d, hariKerja) ?? kerjaBerikut(s.hari + d), terisi = Object.values(K.lamar).filter((q) => q.pada === pada).map((q) => q.jam), jam = [9, 11, 13, 15, 10, 14].find((j) => !terisi.includes(j)), besok = pada - 1 > s.hari;
     l.janji = [pada, jam]; kirim(s, 'hrd', pada - 1, besok ? 10 : Math.min(20, g.jam() + 1), `${L.perusahaan}: ${isi(acakDari(g, BALASAN.panggil), pada, jam)}`, { panggil: id });
   } else if (g.acak() < .5) kirim(s, 'hrd', s.hari + d, 10, `${L.perusahaan}: ${acakDari(g, BALASAN.tolak)}`, { tolak: id }); else l.diam = true;
   return true;
@@ -86,6 +87,10 @@ function masuk(g) {
     const n = rangkai(g, menit, [kejadian(dua[0]), MAKAN, kejadian(dua[1])].map((f) => (lanjut) => f(g, k, lanjut)), () => pulang(g, k)); return { ...n, baris: [...awal, ...n.baris] };
   };
   return { baris: [['layar', pertama ? `Hari pertama di ${L.perusahaan}. Kali ini kantornya sungguhan, bukan penipuan.` : `${L.perusahaan}. Waktunya bekerja.`], ...(pertama && L.id === 'kontrak' ? [['hrd', 'Ijazah aslinya kami simpan dulu, ya. Dikembalikan kalau kontrakmu selesai.']] : [])], pilihan: [{ t: `Absen dan kerja sampai jam ${KANTOR.jam[1]}.00`, kunci: tolakMasuk(g), aksi: mulai }, { t: 'Belum' }] };
+}
+/** Sehari kerja yang tidak dimainkan, untuk hari yang dilewati: gajinya terkumpul seperti biasa. */
+export function masukRingkas(g) {
+  const k = g.s.kantor.kerja, komisi = k.id === 'sales' ? acakDari(g, [0, 0, 50, 100, 250]) : 0; k.masuk = g.s.hari; k.kali++; k.tunggak += k.gaji + komisi; k.bersih++; if (k.bersih >= KANTOR.sp.hangusHariKerja && k.sp) k.sp = 0;
 }
 function pulang(g, k) {
   const s = g.s, K = KANTOR.kinerja, kerja = k.kerja, L = lowongan(kerja.id), komisi = L.id === 'sales' ? acakDari(g, [0, 0, 50, 100, 250]) : 0, baris = []; if (k.lembur) g.lewat(k.lembur); g.lelah(22); kerja.tunggak += kerja.gaji + komisi; kerja.bersih++;

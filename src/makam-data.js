@@ -53,7 +53,7 @@ export const ketemuJumadi = (g, usai, dikejar) => ({
     { t: `Bantu jual besinya, bagianmu ${rp(MAKAM.jual)}`, kegiatan: null, aksi: () => { catat(g, 'jual'); g.dapat(MAKAM.jual, 'Bagian dari besi pagar makam'); g.s.jejakKotor += 2; g.namaBaik(-2); g.dekat('slamet', -2); g.lewat(50); return { baris: [['jumadi', 'Serius, Bang? Ya sudah. Angkat ujung yang sana.'], layar('Tukang besi tua membayar tanpa bertanya. Dia sudah hafal bentuk pagar itu.')], selesai: () => usai('Pak Slamet harus mengganti pagarnya') }; } },
   ],
 });
-/** Pencurinya lolos: boleh dicoba lagi besok malam. */
+/** Pencurinya lolos: boleh dicoba lagi lain malam. */
 export function lolosJumadi(g) { q(g).makamLagi = g.s.hari + 1; q(g).gagal++; return { baris: [['slamet', 'Dia lolos, ya? Tidak apa-apa, Nak. Yang penting kamu tidak luka.'], ['slamet', 'Pagarnya hilang sepotong lagi. Besok malam pasti dia balik. Kamu datang lagi, ya.']] }; }
 export const ingatMakam = (g) => q(g).hari?.makam === g.s.hari && { serah: 'Pencuri pagar makam ditahan. Anaknya malam ini tidur di rumah tetangga.', lepas: 'Pencuri pagar makam berjanji memasang lagi semua besinya.', upah: 'Besok Pak RT memanggil mandor yang tidak membayar upah Jumadi.', jual: 'Kamu ikut menjual pagar makam. Pak Slamet yang harus menggantinya.', tolak: 'Pagar pemakaman dicuri lagi, dan Pak Slamet menjaganya sendirian.' }[q(g).makam];
 /** Ruas pagar yang hilang di belakang dan di depan, menurut nasib misinya. */

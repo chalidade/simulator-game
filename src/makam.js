@@ -45,7 +45,7 @@ export function buatMakam({ scene, adegan, sekitar, kini, mulai, bubar, usai, ta
   function tataAkhir(hasil) {
     aturPagar(ruasHilang(hari())); const jual = hasil === 'jual', S = taruh('slamet', jual ? 110.6 : 111.2, jual ? -80.2 : -106.9, jual ? 0 : PI / 2), J = taruh('jumadi', 112.75, -106.9, -PI / 2); J.object.visible = !jual; alat.visible = false; H.set(jual ? 104 : 112, 0, jual ? -108.6 : -108.3); hero.heading = 0; arahKamera(PI); S.update(0); J.update(0);
   }
-  function gagal(m) { m.tahap = 'bicara'; play.keluar?.(); gelap('', 500, () => { alat.visible = false; aturPagar(ruasHilang(hari()) + 1); warga.jumadi.object.visible = false; H.set(112, 0, -108.3); hero.heading = -PI * .35; arahKamera(PI * .65); }).then(() => { if (kini() === m) ajakMisi(lolosJumadi(hari()), 'slamet', () => { bubar(); spanduk('Pencurinya lolos', 'Pak Slamet menunggu lagi besok malam', false); }); }); }
+  function gagal(m) { m.tahap = 'bicara'; play.keluar?.(); gelap('', 500, () => { alat.visible = false; aturPagar(ruasHilang(hari()) + 1); warga.jumadi.object.visible = false; H.set(112, 0, -108.3); hero.heading = -PI * .35; arahKamera(PI * .65); }).then(() => { if (kini() === m) ajakMisi(lolosJumadi(hari()), 'slamet', () => { bubar(); spanduk('Pencurinya lolos', 'Pak Slamet menunggu lagi lain malam', false); }); }); }
 
   // ---- adegan ------------------------------------------------------------------------------------------------
   const S = () => warga.slamet, J = () => warga.jumadi, V = (x, y, z) => new THREE.Vector3(x, y, z), wajah = (p, teks, lama, rasa, lain) => ({ cahaya: 2.2, lama, teks, lagu: .6, get wajah() { return [p(), [.34, .02, 1.05], [.25, .02, .82]]; }, rasa: () => rasa(p()), ...lain });
@@ -106,7 +106,7 @@ export function buatMakam({ scene, adegan, sekitar, kini, mulai, bubar, usai, ta
     coba: { buka: () => adegan(buka()), putih: () => adegan(putih()), bungkus: () => adegan(bungkus()), penutup: (h) => { tataAkhir(h); return adegan(penutup(h)); } },
     update(m, dt) {
       const p = warga.jumadi, s = warga.slamet; if (hypot(s.position.x - H.x, s.position.z - H.z) < 30) gerak(s, 0, 0, 0, dt); if (m.tahap === 'bicara') { p.move(0, 0); p.update(dt); return; }
-      if (hypot(H.x - 112, H.z + 92) > 95) { bubar(); kabar('Kamu meninggalkan pemakaman. Pak Slamet menunggu lagi besok malam', 'buruk'); hari().s.misi.makamLagi = hari().s.hari + 1; return; }
+      if (hypot(H.x - 112, H.z + 92) > 95) { bubar(); kabar('Kamu meninggalkan pemakaman. Pak Slamet menunggu lagi lain malam', 'buruk'); hari().s.misi.makamLagi = hari().s.hari + 1; return; }
       if (m.tahap === 'keliling') {
         const [x, z] = MAKAM.keliling[m.n]; if (hypot(H.x - x, H.z - z) > 2.4 || m.jeda) return; const g = hari(), lanjut = () => { m.jeda = false; if (++m.n >= MAKAM.keliling.length) { m.tahap = 'susup'; m.t = 0; p.object.visible = alat.visible = true; } };
         if (!m.n) { kabar('Sisi barat aman. Sekarang sisi timur', 'baik'); return lanjut(); } m.jeda = true; adegan([...g.s.hantu ? [...putih(), ...bungkus()] : sepi()]).then(() => { if (kini() === m) lanjut(); }); return;

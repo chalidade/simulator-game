@@ -24,7 +24,7 @@ const $ = (q) => document.querySelector(q), halus = (k) => k * k * (3 - 2 * k);
  */
 export function buatAdegan({ camera, pandang, orang = () => null }) {
   const kotak = $('#adegan'), tulisan = kotak.querySelector('p'), tirai = kotak.querySelector('i'), titik = (p) => (typeof p === 'function' ? p() : p), V = () => new THREE.Vector3(), A = V(), B = V(), arah = V(), W = V(), pemeran = new Set();
-  let kini = null, fokus = 3, langkah = 0, goyang = 0;      // kini: { daftar, n, t, lama, selesai, fov }
+  let kini = null, dilewati = false, fokus = 3, langkah = 0, goyang = 0;      // kini: { daftar, n, t, lama, selesai, fov }
   const main = (p) => { if (p?.faces && !pemeran.has(p)) pemeran.add(p); return p; };
   function potong() {
     const p = kini.daftar[kini.n]; kini.t = 0; kini.baru = true; kini.saat = 0; p.mulai?.(); const [penutur0, kalimat] = p.teks ?? [], siapa = penutur0 === 'layar' ? null : penutur0;      // 'layar': narasi tanpa nama
@@ -37,7 +37,7 @@ export function buatAdegan({ camera, pandang, orang = () => null }) {
   }
   function bersih() { for (const p of pemeran) { lupakan(p); p.talk(0); } pemeran.clear(); }
   function tamat() { const { selesai, daftar, n, fov } = kini; for (const p of daftar.slice(n)) p.akhir?.(); kini = null; bersih(); camera.fov = fov; camera.updateProjectionMatrix(); tirai.style.opacity = 0; kotak.hidden = true; document.body.classList.remove('beradegan'); diamkan(); selesai(); }
-  kotak.querySelector('button').onclick = () => { if (kini) tamat(); };
+  const lewati = () => { if (!kini) return; dilewati = true; tamat(); }; kotak.querySelector('button').onclick = lewati;
   /** Kamera di depan wajah p, sejauh j[2] menurut arah hadapnya. */
   function depan(p, j) { const s = Math.sin(p.heading), c = Math.cos(p.heading); A.set(W.x + s * j[2] + c * j[0], W.y + j[1], W.z + c * j[2] - s * j[0]); arah.set(W.x - c * j[0] * .12, W.y - .035, W.z + s * j[0] * .12); }
   function kamera(p, k) {
@@ -61,8 +61,10 @@ export function buatAdegan({ camera, pandang, orang = () => null }) {
     get cahaya() { return kini?.daftar[kini.n].cahaya ?? null; },
     get lensa() { const p = kini?.daftar[kini.n]; return p ? { fokus, buka: p.buka ?? (p.wajah ? .012 : .004), ...p.latar && { malam: p.latar.malam, basah: 0, hujan: 0 } } : null; },
     /** Mainkan, lalu selesai waktu potongan terakhir habis atau pemain melewatinya. */
-    putar: (daftar) => new Promise((selesai) => { if (kini) tamat(); if (!daftar.length) return void selesai(); kini = { daftar, n: 0, t: 0, lama: 0, selesai, fov: camera.fov }; kotak.hidden = false; document.body.classList.add('beradegan'); potong(); }),
-    lewati() { if (kini) tamat(); },
+    putar: (daftar) => new Promise((selesai) => { if (kini) tamat(); if (!daftar.length) return void selesai(); dilewati = false; kini = { daftar, n: 0, t: 0, lama: 0, selesai, fov: camera.fov }; kotak.hidden = false; document.body.classList.add('beradegan'); potong(); }),
+    lewati,
+    /** Adegan terakhir dilewati pemain, bukan habis sendiri. */
+    get dilewati() { return dilewati; },
     /** [potongan ke berapa, detiknya, lamanya], untuk uji. */
     get shot() { return kini && [kini.n, kini.t, kini.lama]; },
     /** Dipanggil di awal tiap gambar, sebelum ada orang yang digerakkan. */

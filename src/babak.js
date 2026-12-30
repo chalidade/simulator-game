@@ -6,7 +6,8 @@ import { ATUR, rp } from './data.js';
 import { TEMPAT } from './peta.js';
 import { rumahku } from './rumah.js';
 import { akhirBapak, jejakku } from './bapak.js';
-import { JUDUL_JALAN, PAGI_JALAN, QUEST_JALAN, ingatJalan, kabarArah, tutupBos } from './jalan.js';
+import { PINDAH, dimainkan } from './hari-main.js';
+import { JUDUL_JALAN, PAGI_JALAN, QUEST_JALAN, ingatJalan, pilih, tutupBos } from './jalan.js';
 
 // Babak 2 (Terjepit) dan Babak 3 (Penagihan), dari Naskah Season 1. Uang dalam ribuan rupiah.
 // Keputusannya disimpan di s.cerita.q: id ke jawaban, dan s.cerita.bukti: bukti selain kuitansi seragam yang ada di koper.
@@ -21,7 +22,6 @@ export const BUKTI = { kuitansi: 'Kuitansi seragam dari ruko', dodi: 'Catatan Do
 export const buktiku = (g) => [...(g.punya('kuitansi') ? ['kuitansi'] : []), ...(g.s.cerita.bukti ?? [])];
 export const dapatBukti = (g, ...id) => { const l = (g.s.cerita.bukti ??= []); for (const i of id) if (!l.includes(i)) l.push(i); g.kabar(`Bukti: ${buktiku(g).length} dari ${Object.keys(BUKTI).length}`, 'baik'); };
 const sakit = (g, n = 1) => { g.s.sehat = Math.max(1, g.s.sehat - n); g.kabar('Sehatmu turun', 'buruk'); };
-const pilih = (g, id, jawab) => { q(g)[id] = jawab; kabarArah(g, id, jawab); };
 const diGang = (g) => g.s.rumah.id === 1;
 
 /** Sambung satu percakapan dengan percakapan berikutnya. */
@@ -130,7 +130,7 @@ const iuranSehat = (g) => ({
 // ---- Babak 3: Penagihan --------------------------------------------------------------------------
 /** Tanggal 27: yang lama mulai menagih. Hanya yang sesuai pilihanmu. */
 function menagih(g) {
-  const a = q(g), s = g.s, baris = [layar('Tanggal 27. Akibat dari keputusanmu yang dulu mulai terasa.')]; if (a.tagih) return { baris }; pilih(g, 'tagih', true);
+  const a = q(g), s = g.s, baris = [layar(`Tanggal ${s.hari}. Akibat dari keputusanmu yang dulu mulai terasa.`)]; if (a.tagih) return { baris }; pilih(g, 'tagih', true);
   if (a.atap === 'pinjol' && g.pinjaman()) { g.namaBaik(-2); baris.push(layar('Semua kontakmu menerima pesan: “Anda kenal orang ini? Dia belum membayar utangnya ke SenyumCash.”'), layar('Bu Tini juga menerimanya. Kamu malu sekali.')); }
   if (a.slot === 'main') { const n = Math.min(s.uang, B.slot.kalah); if (n) g.bayar(n, 'Kalah slot'); g.utang(B.slot.utang, 'Aplikasi slot'); baris.push(layar('Semalam kamu main slot lagi di ponsel. Awalnya cuma mau lihat-lihat.'), layar(`${n ? `Kamu kalah ${rp(n)}` : 'Kamu tidak punya uang lagi'}, dan sekarang kamu berutang ${rp(B.slot.utang)} ke aplikasinya. Waktu kamu berhenti, hari sudah subuh.`)); }
   if (a.slot === 'temani' && a.dodi !== 'biar') { dapatBukti(g, 'dodi'); baris.push(layar('Dodi mengetuk pintumu pagi-pagi. Dia mau membalas kebaikanmu.'), ['dodi', 'Gue catat semua orang yang menagih gue. Ada nama, jam, dan nomor teleponnya. Ini buat lu, bisa jadi bukti.']); }
@@ -229,7 +229,8 @@ export function isiKoper(g) {
 
 // ---- Kalender -----------------------------------------------------------------------------------------
 const WARUNG = [2.3, -3.3];
-/** titik: didatangi di jam itu. malam: dimainkan sebelum tidur kalau belum terjadi. diam: akibat kalau harinya lewat begitu saja. */
+/** titik: didatangi di jam itu. malam: dimainkan sebelum tidur kalau belum terjadi. diam: akibat kalau harinya lewat begitu saja.
+ *  Satu hari main bisa berisi dua cerita, siang dan malam. Yang harinya tidak ada di HARI_MAIN tampil di ringkasan hari yang dilewati. dulu: hari aslinya, untuk simpanan lama. */
 export const QUEST = [
   ...QUEST_JALAN,
   { id: 'aman', hari: 10, node: uangAman, malam: true, diam: (g) => pilih(g, 'aman', 'tolak') },
@@ -245,43 +246,45 @@ export const QUEST = [
   { id: 'jatah', hari: 29, node: jatahWarung, titik: { nama: 'Warung Bu Tini', di: WARUNG, r: 1.6, jam: [6, 20] }, siapa: 'rompal', tujuan: 'Bang Rompal minta uang ke Bu Tini. Datang ke warung', diam: lihatWarung },
   { id: 'rapat', hari: 30, node: rapatWarga, malam: true, titik: { nama: 'Rapat warga', di: [-.3, -18.6], r: 1.8, jam: [19, 24] }, siapa: 'rt', tujuan: 'Warga rapat diam-diam di rumah Pak RT, mulai jam 19.00', diam: (g) => pilih(g, 'rapat', 'simpan') },
   { id: 'penagihan', hari: 31, node: penagihan, malam: true, titik: { nama: 'Bang Rompal datang', di: [0, -3.2], r: 2.4, jam: [19, 24] }, siapa: 'rompal', tujuan: 'Malam ini jam 19.00 Bang Rompal datang mengambil barang warga. Tunggu di gang', diam: (g) => { pilih(g, 'penagihan', 'absen'); g.namaBaik(-2); } },
-];
-const hariIni = (g) => QUEST.find((k) => k.hari === g.s.hari && !q(g)[k.id]);
+].map((k) => (PINDAH[k.id] ? { ...k, dulu: k.hari, hari: PINDAH[k.id] } : k));
+/** Cerita hari ini yang belum dijawab. Selama hari-hari dilewati, cerita yang sudah pindah menunggu harinya yang baru. */
+export const ceritaHari = (g) => QUEST.filter((k) => (k.hari === g.s.hari || k.dulu === g.s.hari && !g.melompat) && !q(g)[k.id]);
 export function titikBabak(g) {
-  const s = g.s, k = hariIni(g), j = g.jam();
+  const s = g.s, j = g.jam();
   if (s.hari === 21 && q(g).dodi === 'cari' && j < 22) return [{ id: 'babak', nama: 'Dodi', di: [104.8, 79], r: 2.2, siapa: 'dodi', node: dodiKetemu, wajib: true, tujuan: 'Cari Dodi di bangku terminal. Bisa naik bis' }];
-  const t = k?.titik; return t && j >= t.jam[0] && j < t.jam[1] ? [{ id: 'babak', nama: t.nama, di: t.di, r: t.r, siapa: k.siapa, node: k.node, wajib: true, tujuan: k.tujuan, orang: t.orang, hadir: t.hadir }] : [];
+  return ceritaHari(g).filter(({ titik: t }) => t && j >= t.jam[0] && j < t.jam[1]).sort((a, b) => a.titik.jam[1] - b.titik.jam[1]).map((k) => { const t = k.titik; return { id: 'babak', nama: t.nama, di: t.di, r: t.r, siapa: k.siapa, node: k.node, wajib: true, tujuan: k.tujuan, orang: t.orang, hadir: t.hadir }; });
 }
-/** Cerita terdekat sesudah hari ini. */
-export const ceritaBerikut = (hari) => QUEST.filter((k) => k.hari > hari).sort((a, b) => a.hari - b.hari)[0];
+/** Cerita terdekat sesudah hari ini, di hari yang dimainkan. */
+export const ceritaBerikut = (hari) => QUEST.filter((k) => k.hari > hari && dimainkan(k.hari)).sort((a, b) => a.hari - b.hari)[0];
 /** Tujuan sebelum jamnya mulai. */
-export const menungguBabak = (g) => { const k = hariIni(g); return k?.titik && g.jam() < k.titik.jam[0] ? k.tujuan : null; };
+export const menungguBabak = (g) => ceritaHari(g).filter((k) => k.titik && g.jam() < k.titik.jam[0]).sort((a, b) => a.titik.jam[0] - b.titik.jam[0])[0]?.tujuan ?? null;
 /** Percakapan malam ini, atau null. */
-export const malamBabak = (g) => { const k = hariIni(g); return k?.malam ? k.node(g) : null; };
+export const malamBabak = (g) => ceritaHari(g).find((k) => k.malam)?.node(g) ?? null;
 /** Hari ditutup: yang tidak dijawab juga jawaban. */
-export function tutupBabak(g) { const s = g.s, k = hariIni(g); tutupBos(g); if (k) k.diam(g); if (s.hari === 21 && q(g).dodi === 'cari') biarkanDodi(g); }
+export function tutupBabak(g) { const s = g.s; tutupBos(g); for (const k of ceritaHari(g)) k.diam(g); if (s.hari === 21 && q(g).dodi === 'cari') biarkanDodi(g); }
 
+const belum = (g, id, ...isi) => (q(g)[id] ? [] : isi);
 const PAGI = {
   ...Object.fromEntries(Object.entries(PAGI_JALAN).map(([h, l]) => [h, () => l])),
   9: () => [layar('Hari ke-9. Bang Rompal lewat di gang. Dia bilang besok, tanggal 10, dia akan datang ke pintumu.')],
-  10: () => [layar('Tanggal 10. Di grup RT ada pesan tanpa nama: “Malam ini siapkan uang aman, ya.” Semua orang tahu itu dari Bang Rompal.')],
+  10: (g) => [...belum(g, 'tawaran', layar('Tanggal 10. Bu Tini dan Bang Rompal sama-sama menunggumu di warung. Mereka mau menawarimu kerja.')), layar('Di grup RT ada pesan tanpa nama: “Malam ini siapkan uang aman, ya.” Semua orang tahu itu dari Bang Rompal.'), layar('Di tembok gang ada tulisan kapur yang baru: “Tanggal 31, semua utang lunas.”')],
   12: () => [layar('Hari ke-12. Langitnya mendung. Kakek Darmo sudah menaruh radionya di atas lemari, takut banjir.')],
   14: () => [layar('Hari ke-14. Banjir sudah surut. Warga membersihkan lumpur dari rumah masing-masing.')],
-  16: () => [layar('Hari ke-16. Dodi lewat dengan mata merah. Dia tidak tidur semalaman karena main slot di ponsel.')],
-  19: () => [layar('Tanggal 19. Harga telur naik lagi. Bu Tini mengganti harga di papan warungnya.')],
+  16: (g) => [layar('Hari ke-16. Sudah setengah bulan kamu di sini. Dodi lewat dengan mata merah. Dia tidak tidur semalaman karena main slot di ponsel.'), ...belum(g, 'borongan', ['dodi', 'Bro, Mandor Gino cari orang buat bongkar truk nanti siang. Gue ikut. Lu ikut juga, ya.'])],
+  19: () => [layar('Tanggal 19. Harga beras dan telur naik lagi. Nasi bungkus Bu Tini sekarang cuma pakai telur separuh.')],
   20: () => [layar('Tanggal 20. Malam ini Bang Rompal menagih uang aman lagi.')],
   21: () => [['tini', '(dari ujung gang) Ada yang lihat Dodi?']],
   23: () => [layar('Hari ke-23. Dua tetangga sedang berbisik. Waktu kamu keluar kamar, mereka langsung diam.')],
-  24: () => [layar('Tanggal 24. Tanggal tua, uang semua orang menipis. Langit mendung, malam ini mungkin hujan deras.')],
+  24: (g) => [...belum(g, 'adu', layar('Tanggal 24. Dua tetangga sedang berbisik. Waktu kamu keluar kamar, mereka langsung diam.')), layar('Sudah tanggal tua, uang semua orang menipis. Langit mendung, malam ini mungkin hujan deras.')],
   25: () => [layar('Tanggal 25. Ada pengumuman di mulut gang: “Mulai hari ini semua warga wajib membayar Iuran Sehat.”')],
   26: () => [layar('Hari ke-26. Lima hari lagi tanggal 31, hari Bang Rompal menagih semua utang.')],
-  28: () => [layar('Hari ke-28. Malam ini jam sebelas, Bang Rompal mengantar uang tagihan warga ke seseorang.')],
+  28: (g) => [...belum(g, 'saksi', layar('Di jalan raya kamu melihat mobil mewah menabrak motor Mas Yanto. Kamu satu-satunya saksi.')), layar('Malam ini jam sebelas, Bang Rompal mengantar uang tagihan warga ke seseorang.')],
   29: () => [layar('Tanggal 29. Bang Rompal sudah duduk di warung Bu Tini sejak pagi.')],
   30: (g) => [layar('Tanggal 30. Ada kertas di bawah pintumu: “Nanti malam warga rapat di rumah Pak RT. Jangan sampai Rompal tahu.”'), layar(`Buktimu ${buktiku(g).length} dari ${Object.keys(BUKTI).length}. Nama baikmu ${g.s.nama}.`)],
   31: (g) => [layar('Tanggal 31. Ada gerobak besar di mulut gang. Nanti malam Bang Rompal memakainya untuk mengambil barang warga yang belum lunas.'), layar(g.totalUtang() ? `Utangmu ${rp(g.totalUtang())}. Kalau bisa, lunasi hari ini.` : 'Kamu tidak punya utang. Barangmu aman.'), ['tini', 'Makan dulu. Nanti malam kita semua butuh tenaga.']],
 };
 /** Percakapan pagi dari Babak 2 dan 3, atau null. Banjir dimainkan di pagi hari. */
-export function pagiBabak(g) { const h = g.s.hari, k = hariIni(g); if (k?.pagi) return k.node(g); if (h === 27) return menagih(g); return PAGI[h] ? { baris: PAGI[h](g) } : null; }
+export function pagiBabak(g) { const h = g.s.hari, k = ceritaHari(g).find((c) => c.pagi); if (k) return k.node(g); const isi = PAGI[h]?.(g) ?? []; if (h === 27 || h === 28 && !q(g).tagih) { const n = menagih(g); return { ...n, baris: [...n.baris, ...isi] }; } return isi.length ? { baris: isi } : null; }
 export const JUDUL = {
   ...JUDUL_JALAN,
   10: { bayar: ['Bayar uang aman', 'Kamu tidak diganggu malam ini. Tapi tanggal 20 kamu ditagih lagi.'], tolak: ['Menolak bayar', 'Kamu berani menolak Bang Rompal. Dia mencatat namamu.'], perantara: ['Jadi penagih', 'Kamu dapat uang dengan menagih tetangga sendiri.'] },
@@ -295,15 +298,16 @@ export const JUDUL = {
   29: { bayar: ['Warung selamat', 'Kamu membayar supaya warung Bu Tini tidak dirusak.'], warga: ['Kuitansi warga', 'Ternyata banyak warga ditagih dua kali, dan kamu punya buktinya.'], lewat: ['Kaca pecah', 'Bang Rompal merusak warung Bu Tini, dan kamu tidak membantu.'] },
   30: { lawan: ['Warga bersatu', 'Besok malam warga akan membuka pintu dan mendukungmu.'], simpan: ['Rencana rahasia', 'Kamu tidak memberi tahu warga soal rencanamu.'], jual: ['Mengkhianati warga', 'Kamu melaporkan rapat warga ke Bang Rompal demi uang.'] },
 };
-const JUDUL_ID = Object.fromEntries(QUEST.map((k) => [k.hari, k.id]));
-export const judulBabak = (g) => JUDUL[g.s.hari]?.[q(g)[JUDUL_ID[g.s.hari]]] ?? null;
+const kapan = (g, k) => g.s.cerita.kapan?.[k.id] ?? k.dulu ?? k.hari, asal = (k) => k.dulu ?? k.hari;
+/** Judul hari ini dari cerita yang dijawab hari ini. Kalau ada dua, yang malam. */
+export const judulBabak = (g) => QUEST.filter((k) => kapan(g, k) === g.s.hari).sort((a, b) => !!a.malam - !!b.malam).map((k) => JUDUL[asal(k)]?.[q(g)[k.id]]).filter(Boolean).at(-1) ?? null;
 export function ingatBabak(g) {
-  const a = q(g), h = g.s.hari; return [
+  const a = q(g), h = g.s.hari, pada = (id, asli) => h === (g.s.cerita.kapan?.[id] ?? asli); return [
     ...ingatJalan(g),
-    h === 10 && { bayar: 'Tanggal 20 Bang Rompal akan menagih uang aman lagi.', tolak: 'Bang Rompal mencatat bahwa kamu menolak bayar.', perantara: 'Mbak Sum kecewa karena kamu ikut menagih.' }[a.aman],
-    h === 13 && { bantu: 'Kakek Darmo bercerita ke semua orang bahwa kamu menolongnya.', sendiri: 'Semalam ada tetangga yang minta tolong, dan kamu tidak keluar.', gerobak: 'Warga ingat kamu meminta bayaran waktu mereka kebanjiran.' }[a.banjir],
-    h === 16 && { pinjam: 'Dodi berutang padamu, dan belum tentu bisa bayar.', main: 'Aplikasi slot masih ada di ponselmu.', temani: 'Ponsel Dodi ada di kaleng beras Bu Tini.' }[a.slot],
-    h === 19 && { penuh: 'Ibu akan berobat hari Senin.', separuh: 'Ibu senang kamu jujur soal uangmu.', belum: 'Ibu masih batuk, dan belum punya uang untuk berobat.' }[a.kampung],
+    pada('aman', 10) && { bayar: 'Tanggal 20 Bang Rompal akan menagih uang aman lagi.', tolak: 'Bang Rompal mencatat bahwa kamu menolak bayar.', perantara: 'Mbak Sum kecewa karena kamu ikut menagih.' }[a.aman],
+    pada('banjir', 13) && { bantu: 'Kakek Darmo bercerita ke semua orang bahwa kamu menolongnya.', sendiri: 'Semalam ada tetangga yang minta tolong, dan kamu tidak keluar.', gerobak: 'Warga ingat kamu meminta bayaran waktu mereka kebanjiran.' }[a.banjir],
+    pada('slot', 16) && { pinjam: 'Dodi berutang padamu, dan belum tentu bisa bayar.', main: 'Aplikasi slot masih ada di ponselmu.', temani: 'Ponsel Dodi ada di kaleng beras Bu Tini.' }[a.slot],
+    pada('kampung', 19) && { penuh: 'Ibu akan berobat hari Senin.', separuh: 'Ibu senang kamu jujur soal uangmu.', belum: 'Ibu masih batuk, dan belum punya uang untuk berobat.' }[a.kampung],
     h === 21 && a.dodi === 'biar' && 'Dodi belum pulang, dan tidak ada yang mencarinya.', h === 21 && a.dodi === 'ketemu' && 'Dodi pulang dengan selamat karena kamu mencarinya.',
     h === 24 && a.atap === 'pinjol' && 'SenyumCash sekarang punya semua nomor di ponselmu.', h === 25 && (a.iuran === 'bayar' ? 'Kamu sudah punya kartu Iuran Sehat.' : 'Kamu belum membayar Iuran Sehat yang wajib.'),
     h >= 27 && h < 31 && `Buktimu ${buktiku(g).length} dari ${Object.keys(BUKTI).length}.`, h === 30 && a.rapat === 'jual' && 'Bang Rompal tahu siapa saja yang ikut rapat, karena kamu.',

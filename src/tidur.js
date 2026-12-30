@@ -1,14 +1,14 @@
 import { ATUR, DIALOG, rp } from './data.js';
-import { ceritaBerikut } from './babak.js';
+import { ceritaHari } from './babak.js';
 import { tujuanCerita } from './cerita.js';
 import { harusMasuk } from './kantor.js';
 
 /** Yang hilang kalau sisa hari ini dilewati, dari yang paling penting. */
 export function yangHilang(g) {
-  const s = g.s, k = ceritaBerikut(s.hari - 1), hariIni = k?.hari === s.hari && !s.cerita.q?.[k.id] ? k : null, c = tujuanCerita(g);
+  const s = g.s, semua = ceritaHari(g), siang = semua.find((k) => k.titik && !k.malam), malam = semua.find((k) => k.malam), c = tujuanCerita(g);
   return [
-    hariIni?.titik && !hariIni.malam ? `Cerita hari ini belum kamu jawab. ${hariIni.tujuan}. Kalau dilewati, kamu dianggap diam.` : !hariIni && c && s.hari < 8 && `Cerita hari ini belum selesai. ${c}.`,
-    hariIni?.malam && 'Nanti malam ada kejadian di kamarmu. Kamu akan terbangun.',
+    siang ? `Cerita hari ini belum kamu jawab. ${siang.tujuan}. Kalau dilewati, kamu dianggap diam.` : !malam && c && s.hari < 8 && `Cerita hari ini belum selesai. ${c}.`,
+    malam && 'Nanti malam ada kejadian di kamarmu. Kamu akan terbangun.',
     harusMasuk(s) && 'Hari ini kamu harus masuk kantor. Kalau tidak masuk, kamu dapat surat peringatan.',
     s.sewa.status === 'jalan' && (s.rumah.id === 4 ? `Cicilan rumah ${rp(g.sisaSewa())} jatuh tempo malam ini. Dua kali dilewati, rumahnya diambil.` : `Sewa ${rp(g.sisaSewa())} jatuh tempo malam ini. Kalau dilewati, jadi utang.`),
     (s.motor.ada || s.sewaan) && 'Kamu belum mengembalikan kendaraan pinjaman. Nanti kena denda.',
@@ -18,7 +18,7 @@ export function yangHilang(g) {
   ].filter(Boolean);
 }
 /** Pilihan tidur sebelum malam: hari dilewati, akibatnya disebut dulu. */
-export const tidurAwal = (g) => ({ t: 'Tidur sampai besok, lewati hari ini', kunci: g.s.sewa.status === 'belum' && 'Ada yang menunggumu di luar', aksi: () => {
+export const tidurAwal = (g) => ({ t: 'Tidur sekarang, lewati hari ini', kunci: g.s.sewa.status === 'belum' && 'Ada yang menunggumu di luar', aksi: () => {
   const s = g.s, k = g.sisaSewa(), sewa = s.sewa.status === 'jalan'; return {
     baris: yangHilang(g).map((t) => ['layar', t]), pilihan: [
       { t: 'Tidak jadi' },

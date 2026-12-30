@@ -12,6 +12,7 @@ Yang sudah jalan: kamar kos, warung Bu Tini, pangkalan ojol, warga yang bisa dia
 npm install
 npm run dev      # main sambil mengubah kode
 npm test         # aturan hari: uang, sewa, antar, utang
+node tools/simulasi.mjs 100   # main Season 1 berkali-kali tanpa gambar: ending dan kisaran uang tiap hari main
 npm run build    # siap terbit di dist/, termasuk aset kecil untuk HP di dist/hp/
 ```
 
@@ -59,6 +60,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | File | Isi |
 |---|---|
 | `src/data.js` | cerita, angka, dialog |
+| `src/jenjang.js`, `src/adegan-jenjang.js` | jenjang karier ojek (motor sendiri, Driver Andalan, mobil, tawaran Mbak Sinta) dan adegannya |
 | `src/petunjuk.js` | petunjuk tombol untuk pemain baru, versi laptop dan HP |
 | `src/hitung.js` | catatan jumlah pemain |
 | `src/state.js` | aturan hari dan ngojek, tanpa tampilan |

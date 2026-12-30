@@ -250,7 +250,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
     if (m.tahap === 'susup') {
       d.update(dt); if (jarak(d.position) < 5) d.express('surprised', 1); m.bebasJaga = m.jaga.every((j) => j.jatuh || j.mode === 'pergi');
       if (m.alarm && !m.bebasJaga && m.buta > 9) { m.alarm = false; for (const j of m.jaga) if (!j.jatuh) Object.assign(j, { mode: 'periksa', curiga: 0, jalan: lorong([j.p.position.x, j.p.position.z], j.rutin[0]).slice(0, 3), diam: 1, arah: null }); kabar('Mereka kehilangan kamu dan kembali berjaga', 'baik'); }
-      if (g.jam() > 23.4) { bubar(); kabar('Terlalu larut. Dodi masih di sana. Coba lagi besok malam.', 'buruk'); }
+      if (g.jam() > 23.4) { bubar(); kabar('Terlalu larut. Dodi masih di sana. Coba lagi lain malam.', 'buruk'); }
       return;
     }
     if (d.state !== 'riding') { if (naik() && jarak(d.position) < 3.5) m.bonceng = true; else { m.bonceng = false; if (d.state !== 'free') d.update(dt); else ikuti(d, m.ekor, jarak(d.position) > 5 ? 1.04 : .96, dt, 1.5); } } else if (!naik()) { d.leave(); m.bonceng = false; m.ekor.i = m.jejak.length - 1; }
