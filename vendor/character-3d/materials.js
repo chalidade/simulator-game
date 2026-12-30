@@ -87,6 +87,54 @@ const SCATTER = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
   // the gloss on top does not scatter: without this it blows up into red sparks past the shadow line
   .replace('reflectedLight.directSpecular += irradiance * specularBRDF', 'reflectedLight.directSpecular += dotNL * directLight.color * specularBRDF');
 
+// Skin from close by has two glosses: a broad one, and a tight one of oil on nose, forehead and lips.
+const OILED = SCATTER.replace(/reflectedLight\.directSpecular \+= dotNL \* directLight\.color \* specularBRDF([^;]*);/, `reflectedLight.directSpecular += dotNL * directLight.color * specularBRDF$1 * 0.8;
+   PhysicalMaterial oil = material; oil.roughness = max(material.roughness * 0.55, 0.12);
+   reflectedLight.directSpecular += dotNL * directLight.color * 0.35 * BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, oil);`);
+
+// Lines on forehead, brow and cheeks deepen as the face moves. They are the spare channels of the roughness picture.
+const CREASE = /* glsl */`
+  uniform vec3 crease;
+  float creaseAt(vec2 uv) {
+    vec2 h = texture2D(roughnessMap, uv).rb;
+    float between = step(uv.x, 0.2) * step(abs(uv.y - 0.5), 0.02);
+    return h.x * crease.x + h.y * mix(crease.y, crease.z, between);
+  }
+  vec3 creased(vec3 p, vec3 n) {
+    if (crease.x + crease.y + crease.z < 0.02) return n;
+    vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
+    float h = creaseAt(vMapUv);
+    vec2 dh = -0.0011 * vec2(creaseAt(vMapUv + dx) - h, creaseAt(vMapUv + dy) - h);
+    vec3 px = dFdx(p), py = dFdy(p), r1 = cross(py, n), r2 = cross(n, px);
+    float det = dot(px, r1);
+    vec3 slope = (dh.x * r1 + dh.y * r2) / (det + sign(det) * 1e-12);
+    return normalize(n - slope * min(1.0, 0.7 / max(length(slope), 1e-6)));
+  }
+`;
+
+/** Read the face as it is now, whoever moved it. */
+function feel(mesh, crease) {
+  const at = mesh.morphTargetDictionary, w = mesh.morphTargetInfluences, of = (n) => w[at[n]] ?? 0;
+  const both = (n) => of(n) + (of(`${n}L`) + of(`${n}R`)) / 2;
+  crease.value.set(both('browUp') + of('browInnerUp') * 0.45, both('smile') * 0.2 + of('mouthWide') * 0.2 + both('sneer') * 0.3 + both('squint') * 0.12, both('browDown') + of('browInnerUp') * 0.35)
+    .clampScalar(0, 1.3);
+}
+
+// The tiny hairs on cloth catch light at its edge.
+const FUZZ = THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;',
+  'vec3 irradiance = dotNL * directLight.color * (1.0 + 0.7 * pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 3.0));');
+
+// The iris lies behind the clear front of the eye: seen from the side it shifts, as through water.
+const IRIS = /* glsl */`
+  vec3 eyeN = normalize(vNormal), eyeV = normalize(vViewPosition), eyeIn = refract(-eyeV, eyeN, 0.75);
+  vec3 eyeX = dFdx(-vViewPosition), eyeY = dFdy(-vViewPosition), eyeA = cross(eyeY, eyeN), eyeB = cross(eyeN, eyeX);
+  vec2 uvX = dFdx(vMapUv), uvY = dFdy(vMapUv), eyeC = vMapUv.x > vMapUv.y ? vec2(0.7051, 0.2969) : vec2(0.2910, 0.7090);
+  float eyeD = dot(eyeX, eyeA), eyeR = distance(vMapUv, eyeC) / 0.1133;
+  vec3 eyeStep = eyeIn * 0.0016 * (1.0 - smoothstep(0.55, 1.1, eyeR)) / max(-dot(eyeIn, eyeN), 0.3);
+  vec2 eyeUv = vMapUv + vec2(dot(eyeStep, eyeA * uvX.x + eyeB * uvY.x), dot(eyeStep, eyeA * uvX.y + eyeB * uvY.y)) / (eyeD + sign(eyeD) * 1e-14);
+  vec4 sampledDiffuseColor = textureGrad(map, eyeUv, uvX, uvY);
+  diffuseColor *= sampledDiffuseColor;`;
+
 // Hair shines in bands across the strands (Kajiya-Kay): a sharp one the colour of the light and a
 // broad one tinted by the hair. Strands run along V in the model's hair texture.
 const SHINE = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
@@ -128,22 +176,38 @@ export function refineMaterials(root) {
 function refine(m) {
   if (refined.has(m)) return;
   if (m.map) m.map.anisotropy = 8;
+  const fine = Boolean(m.userData.detail); // of the close-up copy, tools/character/nyata.py
   if (m.name === 'Skin') {
+    if (fine) m.userData.crease = { value: new THREE.Vector3() }; // raised brows, smile, frown; set while drawing
+    if (fine) m.onBeforeRender = (renderer, scene, camera, geometry, mesh) => { if (mesh.morphTargetDictionary) feel(mesh, m.userData.crease); }; // on the material, so that copies of him have them too
     const pores = textures.pores ??= poreTexture();
     m.onBeforeCompile = (s) => {
-      addDetail(s, pores, 60, 0.00005, 0.025);
-      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', SCATTER);
+      // the close-up copy has its pores in its own picture; what is added is the net between them
+      if (fine) addDetail(s, pores, 90, 0.000018, 0.02); else addDetail(s, pores, 60, 0.00005, 0.025);
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', fine ? OILED : SCATTER);
+      if (fine) {
+        s.uniforms.crease = m.userData.crease;
+        s.fragmentShader = s.fragmentShader.replace('void main() {', `${CREASE}\nvoid main() {`)
+          .replace('normal = detailNormal(', 'normal = creased(-vViewPosition, normal);\n      normal = detailNormal(')
+          .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n      reflectedLight.indirectSpecular *= vColor.r * smoothstep(0.35, 0.95, vColor.r);');
+      }
     };
   } else if (m.name === 'Clothes') {
     const weave = textures.weave ??= weaveTexture();
-    m.onBeforeCompile = (s) => addDetail(s, weave, 90, 0.0003, 0.5);
+    m.onBeforeCompile = (s) => {
+      addDetail(s, weave, fine ? 130 : 90, fine ? 0.00022 : 0.0003, fine ? 0.35 : 0.5);
+      if (fine) s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', FUZZ);
+    };
+  } else if (m.name === 'Cuffs' && fine) {
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', FUZZ); };
   } else if (m.name === 'Eyes') {
-    m.envMapIntensity = m.userData.glint ? 0.7 : 2.2; // wet
+    m.envMapIntensity = fine ? 0.45 : m.userData.glint ? 0.7 : 2.2; // wet
     if (!m.userData.glint) m.onBeforeCompile = (s) => { // a window of light in each eye, wherever the camera is, as bright as the light that falls on the eye
       s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 bounce = reflect(-normalize(vViewPosition), normal);
         float lit = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.01);
         reflectedLight.directSpecular += 0.8 * min(1.4 * lit, 1.0) * smoothstep(0.984, 0.994, dot(bounce, normalize(vec3(-0.22, -0.24, 0.94)))) * vColor.r;`);
+      if (fine) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', IRIS);
     };
   } else if (m.name === 'Hair' || m.name === 'HairCap') {
     if (m.name === 'Hair') m.onBeforeCompile = addShine;
@@ -151,7 +215,7 @@ function refine(m) {
     Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor,
       blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor }); // but keep the canvas itself opaque
   } else return;
-  m.customProgramCacheKey = () => `character-${m.name}${m.userData.glint ? '-glint' : ''}`;
+  m.customProgramCacheKey = () => `character-${m.name}${m.userData.glint ? '-glint' : ''}${fine ? '-fine' : ''}`;
   refined.add(m);
   m.needsUpdate = true;
 }
