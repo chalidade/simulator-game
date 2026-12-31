@@ -4,6 +4,7 @@ import { kaliPenadah } from './gelap.js';
 // Korbannya selalu orang yang bisa ditemui lagi di pintu yang sama, dan yang hilang selalu ada artinya bagi mereka. Tidak ada anak-anak di dalam rumah.
 import { rp } from './data.js';
 import { catatRantai } from './rantai.js';
+import { RUMAH_ORANG } from './rumah-orang-data.js';
 import { huni } from './tetangga-data.js';
 const layar = (t) => ['layar', t], daftar = (l) => (l.length < 3 ? l.join(' dan ') : `${l.slice(0, -1).join(', ')}, dan ${l.at(-1)}`);
 /** harga: ribu rupiah waktu dijual ke penadah. uang: langsung jadi uang, [paling sedikit, paling banyak]. sulit: laju jarumnya. hilang: yang dikatakan pemiliknya kemudian. */
@@ -24,18 +25,19 @@ export const SECARIK = [
   ['Kalender dengan tanggal dilingkari merah: “Jatuh tempo SenyumCash”.', 'Lingkarannya ada di setiap bulan. Kalender ini untuk tahun depan.'],
   ['Poster kecil dari kelurahan: “Kampung Aman, Bebas Maling.”', 'Kamu membacanya dua kali.'],
 ];
-/** Denah di RUANG 5 dan 6. barang: [berdiri x, z, letak benda x, tinggi, z]; kamar: ruangan sebuah titik; sambung: pintu di antaranya, [ruang, ruang, titik di ruang pertama, titik di ruang kedua]; tidur: [x, tinggi, z, arah]. */
+/** Denah di RUANG 5 sampai 7. barang: [berdiri x, z, letak benda x, tinggi, z]; kamar dan sambung dari rumah-orang-data.js: ruangan sebuah titik, dan pintu di antaranya
+ *  [ruang, ruang, titik di ruang pertama, titik di ruang kedua]; tidur: [x, tinggi, z kepala, arah]; secarik: berdiri di depan kertas di dinding. */
+const denah = (id, isi) => ({ kamar: RUMAH_ORANG[id].kamar, sambung: RUMAH_ORANG[id].sambung, ...isi }), TOPLES = [4.3, 1.1, 4.1, .862, .3];
 export const DENAH = {
-  5: { kamar: (x, z) => (z > 3.9 ? 'c' : x < 3.15 ? 'a' : 'b'), sambung: [['a', 'c', [2.2, 3.3], [2.2, 4.5]], ['b', 'c', [4.65, 3.3], [4.65, 4.5]]], tidur: [.7, .58, .3, 0], bangun: [2.1, 2.5], secarik: [3.27, 4.6],
-    barang: { laptop: [2.45, 6.1, 1.75, .39, 6.1], ponsel: [4.75, 3.2, 4.9, .76, 2.6], perhiasan: [5.75, 6.1, 6.33, .49, 5.6], uang: [2.2, 1.5], toples: [5.2, 1.1, 5.15, .89, .35] } },
-  6: { kamar: (x, z) => (z > 6.5 ? 'c' : z > 3.3 ? 'b' : 'a'), sambung: [['a', 'b', [3, 2.8], [3, 3.9]], ['b', 'c', [3, 6], [3, 7.1]]], tidur: [.62, .3, 4.15, 0], bangun: [1.9, 5.0], secarik: [.75, 7.6],
-    barang: { laptop: [1.3, 7.45, 1.3, .47, 6.78], ponsel: [1.45, 8.95, 1.45, .35, 8.3], perhiasan: [.95, 2.55], uang: [1.6, 4.35], toples: [2.0, 1.1, 1.95, .89, .35] } },
+  5: denah(5, { tidur: [7.0, .54, .35, 0], bangun: [5.8, 2.7], secarik: [3.75, 6.52], barang: { laptop: [1.15, 5.2, .45, .46, 5.85], ponsel: [2.3, 6.4, 1.6, .418, 6.4], perhiasan: [5.85, .85, 5.9, .499, .24], uang: [8.0, 2.62], toples: TOPLES } }),
+  6: denah(6, { tidur: [.4, .54, 2.1, Math.PI / 2], bangun: [3.4, 3.3], secarik: [4.35, 6.3], barang: { laptop: [1.2, 7.5, .6, .46, 6.8], ponsel: [3.1, 6.17, 2.4, .386, 6.17], perhiasan: [3.5, 1.0, 3.5, .75, .24], uang: [2.6, 1.05], toples: [7.9, 7.0, 8.62, .862, 7.02] } }),
+  7: denah(7, { tidur: [7.2, .54, .35, 0], bangun: [5.8, 2.7], secarik: [3.95, 6.72], barang: { laptop: [1.1, 5.4, .45, .435, 6.17], ponsel: [1.75, 5.35, 1.65, .418, 6.25], perhiasan: [8.35, 3.5, 9.08, .739, 3.5], uang: [8.4, 2.5], toples: TOPLES } }),
 };
 /** Titik berikutnya kalau berjalan dari a ke b tanpa menembus dinding. */
 export function langkahKe(id, a, b) {
   const D = DENAH[id], dari = D.kamar(...a), ke = D.kamar(...b); if (dari === ke) return b;
   const cari = (k, lalu) => { for (const [p, q, tp, tq] of D.sambung) for (const [u, v, tu, tv] of [[p, q, tp, tq], [q, p, tq, tp]]) if (u === k && v !== lalu && (v === ke || cari(v, k))) return [tu, tv]; return null; };
-  const [sini, sana] = cari(dari, null); return Math.hypot(a[0] - sini[0], a[1] - sini[1]) > .35 && Math.abs(a[0] - sini[0]) > .3 ? sini : sana;
+  const [sini, sana] = cari(dari, null); return Math.hypot(a[0] - sini[0], a[1] - sini[1]) > .35 && Math.abs(Math.abs(sini[0] - sana[0]) > .4 ? a[1] - sini[1] : a[0] - sini[0]) > .3 ? sini : sana;
 }
 export const catatanMaling = (g) => (g.s.rampok ??= { barang: [], rumah: {}, jumlah: 0, ketahuan: 0 });      // barang: { id, i } yang belum dijual; rumah: nomor pintu ke { hari, ambil, dilihat }
 /** Rumah yang sama tidak bisa dimasuki lagi: kuncinya sudah diganti. */

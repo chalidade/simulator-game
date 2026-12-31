@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { AIR_KALI } from './kanal.js';
 import { raih, genggam } from './people.js';
 import { TENDANGAN, KATA_BOLA, sisi, tebakan, tendang } from './bola-data.js';
 import { LEMPARAN, TANGKAPAN, gigit } from './mancing-data.js';
@@ -54,7 +55,7 @@ export function buatMancing({ scene, hero, tangkas: T, putar, hangatkan, play, a
   const joran = buatJoran(), titik = new Float32Array(30), senar = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(titik, 3)), new THREE.LineBasicMaterial({ color: '#e8ecee', transparent: true, opacity: .75 })), pelampung = new THREE.Group(), riak = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 36).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#cfc7a8', transparent: true, opacity: 0, depthWrite: false })); senar.frustumCulled = false;
   { const a = new THREE.Mesh(new THREE.SphereGeometry(.075, 18, 12), merah), b = new THREE.Mesh(new THREE.SphereGeometry(.076, 18, 12, 0, PI * 2, PI / 2, PI / 2), putih); pelampung.add(a, b); pelampung.scale.setScalar(1.5); }
   const hasilnya = {}; for (const [id, t] of Object.entries(TANGKAPAN)) hasilnya[id] = bentuk(id, t); grup.add(joran, senar, pelampung, riak, ...Object.values(hasilnya)); grup.visible = false; scene.add(grup);
-  const AIR = -1.68, X = TEMPAT_MANCING[0], Zh = TEMPAT_MANCING[1], tangan = V(), ujung = V(), arah = V(), ATAS = V(0, 1, 0), F = V();
+  const AIR = AIR_KALI + .02, X = TEMPAT_MANCING[0], Zh = TEMPAT_MANCING[1], tangan = V(), ujung = V(), arah = V(), ATAS = V(0, 1, 0), F = V();
   /** Bentuk sederhana tiap tangkapan, digantung dari mulutnya. */
   function bentuk(id, t) {
     const o = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: t.warna, roughness: id === 'botol' ? .15 : .45, transparent: id === 'botol', opacity: id === 'botol' ? .6 : 1 }), tambah = (geo, y, z = 0, x = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = true; o.add(q); return q; }; o.visible = false;

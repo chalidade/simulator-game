@@ -27,5 +27,8 @@
  "sepeda-balap": "5240776c0cff09b812da0918c599a90df11b8a38",
  "motor-sport": "23c432f5aeb385d9654a5c84981fd25d87d505ac",
  "mobil-listrik-mini": "bd8d9804b867b076a6cba68c3cf3af318650c115",
- "mobil-kabin-ganda": "3d19c1e92cc249bd55b0fc8872bacf4e97a348ba"
+ "mobil-kabin-ganda": "3d19c1e92cc249bd55b0fc8872bacf4e97a348ba",
+ "mobil-ambulans": "8f2cabf01cd74f39ad0f25812a7f0657c0f2d1e5",
+ "mobil-polisi": "ce9fe613082869198e30a2317dfc05409d88791e",
+ "motor-patroli": "f6410ef1d7a074b08347b1c46e9491781304a1e9"
 }
