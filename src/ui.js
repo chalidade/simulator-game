@@ -85,7 +85,7 @@ let langkah = null;
 /** siapa: yang diajak bicara. sorot: yang sedang bicara, diikuti kamera. */
 export const bicara = { aktif: false, siapa: null, sorot: null };
 /** Play a dialogue node and everything it leads to. Resolves when the talk is over. */
-export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null, tempat = null } = {}) {
+export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null, tempat = null, tantang = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
   const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); typeof nama === 'function' ? await nama() : await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
@@ -123,8 +123,11 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat =
       $('#siapa').textContent = ORANG.kamu.nama; $('#siapa').style.color = ORANG.kamu.warna; kata.className = ''; kata.textContent = o.t.replace(/[“”]/g, ''); kartu.hidden = true; pilih.replaceChildren(); lanjut.hidden = false; lanjut.focus({ preventScroll: true });
       ucap('kamu', kataku, o.t); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
     }
-    const mulai = g.s.menit; node = o.aksi?.(g);
-    if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }
+    // pilihan yang harus dikerjakan sendiri oleh pemain: tantangan.js. Akibatnya jalan sesudah aksi, dan kegiatannya sudah kelihatan di situ
+    let coba = null; if (o.main && tantang) { box.hidden = true; coba = await tantang(o.main, o); if (coba?.batal) break; }
+    const mulai = g.s.menit; g.coba = coba; node = o.aksi?.(g); g.coba = null; coba?.akhir?.();
+    if (coba) { if (g.s.menit - mulai >= 18) await gelap(g.jamTeks(), 700); box.hidden = false; }
+    else if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }
     else if (g.s.menit - mulai >= 18) { box.hidden = true; diamkan(); if (!await lompat?.(o, mulai, g.s.menit)) await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
   tempat?.(null); langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();

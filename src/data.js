@@ -630,7 +630,7 @@ export const DIALOG = {
     pilihan: [{ t: 'Angkat galonnya', aksi: () => { g.s.tanda.galon = 'bawa'; g.ambil('galon'); return { baris: [['tini', 'Pelan-pelan. Jangan sampai jatuh, itu galon pinjaman.']] }; } }, { t: 'Nanti dulu' }],
   }),
   /** Dia yang minta tolong lebih dulu, waktu didatangi. */
-  minta: (g, id) => ({ baris: [[id, BANTU[id].minta]], pilihan: [...BANTU[id].pilih.map((p, i) => ({ t: p.t, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }),
+  minta: (g, id) => ({ baris: [[id, BANTU[id].minta]], pilihan: [...BANTU[id].pilih.map((p, i) => ({ t: p.t, main: p.main, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, aksi: () => { g.bantu(id, i, p.akibat); return { baris: [[id, p.jawab]] }; } })), { t: 'Maaf, lain kali' }] }),
   /** kerja: yang sedang dia lakukan. */
   warga: (g, id, kerja) => {
     const s = g.s, b = BANTU[id], n = s.obrolan[id] ?? 0, sudah = s.dibantu[id];
@@ -668,7 +668,7 @@ export const DIALOG = {
     if (s.tanda.galon === 'bawa') return {
       baris: [['kakek', 'Oh, galon dari Bu Tini. Taruh saja di situ, Nak. Nanti saya angkat sendiri.'], ['layar', 'Tangannya gemetar memegang tongkat.']],
       pilihan: [
-        { t: 'Angkat sampai dapur (20 menit)', kegiatan: 'galon', aksi: () => {
+        { main: 'galon', t: 'Angkat sampai dapur (20 menit)', kegiatan: 'galon', aksi: () => {
           s.tanda.galon = 'dalam'; const lagi = s.tonton?.galon; catatAntar(g); g.buang('galon'); g.lewat(20); g.lelah(7); g.dapat(ATUR.galon, 'Antar galon'); g.dekat('kakek', 1);
           if (lagi) return { baris: [['kakek', 'Makasih, ya, galonnya kamu bawa sampai dapur.']] };      // kisah gelasnya cukup sekali
           return { baris: [['layar', 'Dapurnya rapi. Di rak ada dua gelas. Yang satu berdebu, sudah lama tidak dipakai.'], ['kakek', 'Gelas yang berdebu itu punya tetangga saya dulu. Orang rantau, seperti kamu.'], ['kakek', 'Dia juga datang ke sini cuma bawa satu koper.']] };
