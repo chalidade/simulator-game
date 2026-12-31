@@ -16,7 +16,7 @@ test('setiap pilihan yang punya tantangan memakai nama yang ada, dan tidak ada t
   const dipakai = new Set([...semuaKode.matchAll(/main: '([A-Za-z]+)'(?!`)/g)].map((m) => m[1])); for (const n of dipakai) assert.ok(TANTANGAN[n], n); const yatim = nama.filter((n) => !dipakai.has(n) && !new RegExp(`['"]${n}['"]`).test(semuaKode)); assert.deepEqual(yatim, []);
 });
 
-const panggung = new Set(['luar', 'ruang'].flatMap((f) => [...fs.readFileSync(`src/tantangan-${f}.js`, 'utf8').matchAll(/^  function ([a-z]+)\(/gm)].map((m) => m[1])));
+const panggung = new Set(['luar', 'ruang', 'aksi'].flatMap((f) => [...fs.readFileSync(`src/tantangan-${f}.js`, 'utf8').matchAll(/^  function ([a-z]+)\(/gm)].map((m) => m[1])));
 
 test('setiap tantangan punya penjelasan, cara main, panggung, dan kalimat hasil', () => {
   for (const n of nama) { const T = spek(n); if (!T) continue; for (const k of ['judul', 'isi', 'menang', 'kalah']) assert.ok(T[k]?.length > 3, `${n}.${k}`); assert.ok(CARA[T.kota ?? T.jenis]?.length === 2, n); if (T.kota) assert.ok(DI_KOTA[T.kota], n); else { assert.ok(MAIN[T.jenis], n); assert.ok(PENUNJUK[T.jenis], n); assert.ok(panggung.has(T.jenis), `${n}: ${T.jenis} belum punya panggung 3D`); } }

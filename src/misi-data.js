@@ -21,7 +21,7 @@ export const MISI = {
   panci: [[-49.6, 27], [-38, 34], [-32.2, 23.5]],
 };
 const M = MISI, layar = (t) => ['layar', t];
-export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, markas: null, markasLagi: 0, balap: null, balapLagi: 0, makam: null, makamLagi: 0, angker: null, angkerLagi: 0, kebakaran: null, hari: {}, gagal: 0, tonton: {} });
+export const awalMisi = () => ({ bukan: null, kabur: null, dodi: null, markas: null, markasLagi: 0, balap: null, balapLagi: 0, makam: null, makamLagi: 0, angker: null, angkerLagi: 0, kebakaran: null, hari: {}, gagal: 0, tonton: {}, mini: {} });
 const dalam = ([a, b], j) => j >= a && j < b;
 
 /** Misi yang bisa dimulai sekarang: bukan | copet | dodi | markas | balap | kebakaran, atau null. */

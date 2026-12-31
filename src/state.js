@@ -327,7 +327,7 @@ export class Hari extends EventTarget {
   /** Bayar waktu turun. jenis: 'angkot' atau 'becak'; lebih: kembaliannya direlakan. */
   bayarNaik(jenis, n, lebih = 0) { this.bayar(n + lebih, `Ongkos ${jenis}`, 'pokok'); if (lebih) this.namaBaik(1); }
   /** Turun lalu lari tanpa bayar. */
-  lariOngkos(jenis) { this.s.jejakKotor++; this.namaBaik(-1); if (this.acak() < ATUR[jenis === 'becak' ? 'naikBecak' : 'naikAngkot'].lari) this.naikDicari(1); }
+  lariOngkos(jenis) { this.s.jejakKotor++; this.namaBaik(-1); if (this.coba ? !this.coba.menang : this.acak() < ATUR[jenis === 'becak' ? 'naikBecak' : 'naikAngkot'].lari) this.naikDicari(1); }
 
   /** Membantu warga berjadwal, sekali saja untuk selamanya. a: akibat di jadwal-data.js */
   bantu(id, n, a) {
@@ -414,7 +414,7 @@ export class Hari extends EventTarget {
   // ---- kejadian acak ----
   /** Akibat memilih nomor i. Mengembalikan { baris, kejar, ganti }; ganti: baris menggantikan jawaban biasanya. */
   kejadianAcak(k, i) {
-    const s = this.s, p = k.pilih[i], a = p.akibat, baris = [], untuk = k.nama; let kejar = false; (k.langka ? s.momen.temu : s.acak.hasil)[k.id] = i; catatRantai(this, k.id, i);
+    const s = this.s, p = k.pilih[i], a = p.gagal && this.coba && !this.coba.menang ? p.gagal.akibat ?? {} : p.akibat, baris = [], untuk = k.nama; let kejar = false; (k.langka ? s.momen.temu : s.acak.hasil)[k.id] = i; if (p.gagal && this.coba && !this.coba.menang) (s.acak.gagal ??= {})[k.id] = true; catatRantai(this, k.id, i);
     if (a.surat && s.pakaiCuri) return { baris: [['polisi', 'Nama di surat sama nama di KTP kok beda jenis kelamin?']], kejar: 'gerebek', ganti: true };
     if (a.uang > 0) this.dapat(a.uang, untuk); else if (a.uang) this.bayar(-a.uang, untuk, a.makan > 0 ? 'pokok' : 'biasa'); if (a.lelah) this.lelah(a.lelah); if (a.makan) this.makan(a.makan, 1); if (a.jejak) s.jejakKotor += a.jejak; if (a.menit) this.lewat(a.menit);
     const kering = a.basah && this.punya('jashujan'); if (kering) baris.push(['layar', 'Jas hujan dari Ibu kebesaran dan bocor di satu jahitan. Tapi bajumu tidak basah.']);
@@ -425,7 +425,7 @@ export class Hari extends EventTarget {
     if (a.hansip && s.lirik.n) this.lupakan();
     if (a.basah && !kering) this.kotori(); if (a.ketahuan && s.baju.pakai !== 'batik' && this.acak() < a.ketahuan[0]) { baris.push(['warga', 'Yang amplopnya kosong siapa, ya? Nomor tujuh belas?']); this.namaBaik(a.ketahuan[1]); }
     if (a.nama) this.namaBaik(a.nama); if (a.lamar) s.lamar = true; if (p.jalur) { const l = (s.cerita.arah ??= { baik: 0, gelap: 0 }); l[p.jalur]++; }
-    if (a.risiko && this.acak() < a.risiko[0]) { const [, r, kata] = a.risiko; baris.push(['layar', kata]); if (r.uang) this.bayar(r.uang, untuk, 'wajib'); if (r.nama) this.namaBaik(r.nama); if (r.level) { this.naikDicari(r.level); kejar = true; } }
+    if (a.risiko && (p.main && this.coba ? !this.coba.menang : this.acak() < a.risiko[0])) { const [, r, kata] = a.risiko; baris.push(['layar', kata]); if (r.uang) this.bayar(r.uang, untuk, 'wajib'); if (r.nama) this.namaBaik(r.nama); if (r.level) { this.naikDicari(r.level); kejar = true; } }
     if (a.level) { this.naikDicari(a.level); kejar = true; }
     return { baris, kejar };
   }

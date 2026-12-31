@@ -145,7 +145,7 @@ export function buatTumpangan({ ramai, pentas, scene, hero, props, warga, g, put
     await ajak({ adegan, baris: [[siapa, jenis === 'becak' ? `${sampai ? `Sudah sampai, Mas. Ini ${b.tuju.nama}.` : 'Berhenti di sini, Mas?'} ${rp(n)} saja.` : `Kiri! Hati-hati. Ongkosnya ${rp(n)}, Mas.`]], pilihan: [
       { t: 'Bayar', harga: n, pokok: true, kegiatan: null, aksi: () => { g().bayarNaik(jenis, n); return bayar(false); } },
       jenis === 'becak' && g().s.uang >= n + L && { t: 'Bayar, kembaliannya buat Abang', harga: n + L, kegiatan: null, aksi: () => { g().bayarNaik(jenis, n, L); return bayar(true); } },
-      { t: 'Lari tanpa bayar', kegiatan: null, aksi: () => { g().lariOngkos(jenis); return { baris: SAAT_LARI[jenis] }; } }] }, siapa);
+      { main: jenis === 'becak' ? undefined : 'lariOngkos', t: 'Lari tanpa bayar', kegiatan: null, aksi: () => { g().lariOngkos(jenis); return { baris: SAAT_LARI[jenis] }; } }] }, siapa);
     if (b?.c === c) { c.v0 = b.v0; b = null; } habis();
   }
 

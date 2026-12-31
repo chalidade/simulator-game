@@ -1,6 +1,6 @@
 // Aturan semua tantangan di dalam misi. Tidak tahu apa-apa soal layar, jadi bisa diuji tanpa browser. Panggung 3D-nya di tantangan-luar.js dan tantangan-ruang.js.
 // Tiap tantangan: buat(atur, acak) mengembalikan keadaannya, dengan langkah(dt, m) dan `usai` (null, atau { menang, nilai 0..1 }).
-// m: { kiri, kanan, atas, bawah, tahan, tekan, x, y, jari, ketuk: [[x, y]...], nomor }. Letaknya di papan 640 x 300.
+// m: { kiri, kanan, atas, bawah, tahan, tekan, stop, x, y, jari, ketuk: [[x, y]...], nomor }. Letaknya di papan 640 x 300.
 import { letakJarum } from './tangkas.js';
 
 export const LEBAR = 640, TINGGI = 300;
@@ -193,9 +193,75 @@ export const MAIN = {
     };
     return s;
   },
+
+  // ---- kejar-kejaran: menyetir motor atau berlari, menghindar, lalu menarik yang dikejar ----
+  // Letaknya dalam meter: m sejauh apa di jalan, x sejauh apa ke kanan dari tengahnya. dikejar: yang mengejar ada di belakang, dan pemain harus sampai ke ujung
+  buru({ kaki = false, dikejar = false, n = 3, batas = 5, sulit = 1, lempar = true }, acak) {
+    const K = kaki ? { panjang: 104, laju: 4.4, lebih: 1.25, tepi: 1.25, geser: 4.2, awal: 7, jangkau: 1.9, samping: .8, lepas: 3.6, buang: 4.6, pandang: 34, tubuh: .27, hidung: .35 } : { panjang: 258, laju: 9.2, lebih: 2.4, tepi: 4.1, geser: 6.2, awal: 12, jangkau: 3.6, samping: 1.35, lepas: 7, buang: 8.6, pandang: 74, tubuh: .36, hidung: .95 };
+    const s = { K, kaki, dikejar, n, batas, x: 0, vx: 0, m: 0, v: 0, jarak: dikejar ? K.awal * .8 : K.awal, tx: 0, tuju: 0, dapat: 0, salah: 0, benda: [], jatuhan: 0, tarik: 0, siap: false, luput: 0, goyang: 0, kebal: 0, maju: 0, t: 0, usai: null }; let ganti = 1.2, buang = 1.8, ke = 0;
+    // yang diam di jalan sudah ditaruh dari awal; mobilnya datang satu per satu. Di tiap arah selalu ada satu jalur yang kosong
+    const JALUR = kaki ? [-1, 0, 1].map((k) => k * K.tepi * .82) : [-3.4, -1.15, 1.15, 3.4], taruh = (m, x, v, rupa, l, w) => { s.benda.push({ id: ke++, m, x, v, rupa, l, w }); };
+    if (kaki) { let kosong = 1; for (let m = 11; m < K.panjang - 6; m += antara(acak, dikejar ? 5 : 6.6, dikejar ? 7.2 : 9.4) / sulit) { kosong = jepit(kosong + floor(acak() * 3) - 1, 0, 2); const isi = [0, 1, 2].filter((j) => j !== kosong), dua = acak() < .45; for (const j of dua ? isi : [isi[floor(acak() * 2)]]) taruh(m + antara(acak, -.2, .2), JALUR[j], 0, floor(acak() * 5), .35, .42); } }
+    else { for (let m = 34; m < K.panjang - 14; m += antara(acak, 26, 40) / sulit) taruh(m, JALUR[floor(acak() * 4)] + antara(acak, -.3, .3), 0, floor(acak() * 3), .5, .6); s.datang = [16, 30]; }
+    const bebas = (x, dari, sampai) => !s.benda.some((b) => !b.kena && abs(b.x - x) < b.w + .75 && b.m + b.l > dari && b.m - b.l < sampai);
+    s.langkah = (dt, m) => {
+      s.t += dt; s.kebal = max(0, s.kebal - dt); s.goyang = max(0, s.goyang - dt); s.tarik = max(0, s.tarik - dt); s.luput = max(0, s.luput - dt);
+      if (!kaki) s.datang.forEach((d, i) => { if (s.m + K.pandang < d || d > K.panjang + 10) return; const jalur = i ? 2 + floor(acak() * 2) : floor(acak() * 2); taruh(max(d, s.m + K.pandang), JALUR[jalur], i ? -6.5 : 4.6, 3 + floor(acak() * 5), 2.2, .92); s.datang[i] = max(d, s.m + K.pandang) + (i ? antara(acak, 36, 54) : antara(acak, 20, 31)) / sulit; });
+      // pemain
+      const penuh = K.laju + (dikejar ? 0 : K.lebih); s.v += (penuh - s.v) * min(1, dt * (s.kebal > .5 ? .5 : 1.7)); const mau = (m.kanan ? 1 : 0) - (m.kiri ? 1 : 0); s.vx += (mau * K.geser - s.vx) * min(1, dt * 7); s.x += s.vx * dt; if (abs(s.x) > K.tepi) { s.x = sign(s.x) * K.tepi; s.vx = 0; } const dulu = s.m; s.m += s.v * dt; s.maju = min(1, s.m / K.panjang);
+      for (const b of s.benda) { const lama = b.m; b.m += b.v * dt; if (b.kena || s.kebal) continue; if (b.m - b.l < s.m + K.hidung && lama + b.l > dulu - K.hidung && abs(b.x - s.x) < b.w + K.tubuh) { b.kena = true; s.salah++; s.kebal = 1.25; s.v *= .3; s.goyang = .6; s.bunyi = 'bentur'; } }
+      s.benda = s.benda.filter((b) => b.m > s.m - 12 && b.m < s.m + K.pandang + 40 || !b.v && b.m > s.m);
+      if (dikejar) {
+        // yang mengejar ikut menghindar, jadi cuma pelannya pemain yang membuatnya makin dekat
+        s.jarak = min(K.awal, s.jarak + (s.v - K.laju * .945) * dt); s.tx += (s.x - s.tx) * min(1, dt * 1.6); if (s.jarak < .7) return usai(s, false, s.maju * .6); if (s.salah >= batas) return usai(s, false, s.maju * .6); if (s.maju >= 1) usai(s, true, 1 - s.salah / batas); return;
+      }
+      // yang dikejar: pindah jalur, menghindari mobil, dan melempar barang ke belakang
+      const pm = s.m + s.jarak; if ((ganti -= dt) <= 0 || !bebas(s.tuju, pm, pm + (kaki ? 4 : 15))) { const l = JALUR.filter((x) => bebas(x, pm - 1, pm + (kaki ? 5 : 20))); if (l.length) s.tuju = l.sort((a, b) => abs(a - s.tx) - abs(b - s.tx))[ganti <= 0 ? min(l.length - 1, floor(acak() * 3)) : 0]; ganti = antara(acak, 1.5, 2.8); }
+      s.tx += sign(s.tuju - s.tx) * min(abs(s.tuju - s.tx), K.geser * .62 * dt); s.jarak += (K.laju - s.v) * dt; s.jarak = max(K.jangkau * .5, min(s.jarak, K.awal * 2.1));
+      if (lempar && (buang -= dt) <= 0) { if (s.jarak > K.buang && s.jarak < K.awal * 1.6) { taruh(pm - (kaki ? .6 : 1.4), s.tx, 0, 'jatuh', .35, .42); s.jatuhan++; } buang = antara(acak, 2.4, 3.8) / sulit; }
+      s.siap = s.jarak < K.jangkau && abs(s.tx - s.x) < K.samping && !s.tarik;
+      if (m.stop && !s.luput && !s.tarik) { if (s.siap) { s.dapat++; s.tarik = .55; s.bunyi = 'masuk'; if (s.dapat >= n) return usai(s, true, 1 - s.salah / batas); s.jarak += K.lepas; ganti = 0; } else { s.luput = .55; s.bunyi = 'langkah'; } }
+      if (s.salah >= batas || s.maju >= 1) usai(s, false, s.dapat / n * .6);
+    };
+    return s;
+  },
+
+  // ---- baku tembak dengan ketapel: muncul, tembak, lalu tiarap sebelum dilempar ----
+  tembak({ n = 10, batas = 4, lama = 60, saku = 5, tempat = 5, sekaligus = 2, warga = true }, acak) {
+    const s = { t: 0, lama, n, batas, batu: saku, salah: 0, dapat: 0, tiarap: 0, jeda: 0, luka: 0, x: 320, y: 150, muncul: Array(tempat).fill(null), lempar: [], batuku: [], catat: '', kotak: petak(tempat, tempat, [20, 90, 600, 120], 24), usai: null }; let lagi = .9, terakhir = -1;
+    s.langkah = (dt, m) => {
+      s.t += dt; s.jeda = max(0, s.jeda - dt); s.luka = max(0, s.luka - dt); if (s.tiarap && (s.tiarap = max(0, s.tiarap - dt)) === 0) { s.batu = saku; s.catat = ''; }
+      if (m.stop && !s.tiarap) { s.tiarap = 1.15; s.bunyi = 'langkah'; } if (m.jari) { s.x = m.x; s.y = m.y; } else { s.x = jepit(s.x + ((m.kanan ? 1 : 0) - (m.kiri ? 1 : 0)) * 420 * dt, 0, LEBAR); s.y = jepit(s.y + ((m.bawah ? 1 : 0) - (m.atas ? 1 : 0)) * 300 * dt, 0, TINGGI); }
+      const ada = s.muncul.filter((v) => v && !v.hasil), jahat = ada.filter((v) => !v.baik).length, boleh = min(sekaligus + 1, 1 + floor(s.t / 7));
+      if ((lagi -= dt) <= 0) { const l = s.muncul.flatMap((v, i) => (v || i === terakhir ? [] : [i])), i = l[floor(acak() * l.length)], baik = warga && s.t > 5 && acak() < .24 && !ada.some((v) => v.baik); if (i !== undefined && (baik || jahat < boleh)) { terakhir = i; s.muncul[i] = { baik, rupa: floor(acak() * 3), t: 0, siap: baik ? 2.3 : antara(acak, 1.35, 1.9) - .4 * s.t / lama, hasil: null, sisa: 0 }; } lagi = antara(acak, .55, 1.1); }
+      s.muncul.forEach((v, i) => { if (!v) return; v.t += dt; if (v.hasil) { if ((v.sisa -= dt) <= 0) s.muncul[i] = null; return; } if (v.t > v.siap && !v.lempar) { v.lempar = true; if (!v.baik) s.lempar.push({ i, t: .85, awal: .85 }); } if (v.t > v.siap + (v.baik ? .1 : .5)) s.muncul[i] = null; });
+      for (const l of s.lempar) if ((l.t -= dt) <= 0) { l.habis = true; if (s.tiarap) s.bunyi = 'ketuk'; else { s.salah++; s.luka = .6; s.bunyi = 'bentur'; } } s.lempar = s.lempar.filter((l) => !l.habis); s.batuku = s.batuku.filter((b) => (b.t -= dt) > 0);
+      const bidik = [...m.ketuk]; if (m.nomor && m.nomor <= tempat) { const k = s.kotak[m.nomor - 1]; bidik.push([k[0] + k[2] / 2, k[1] + k[3] / 2]); }
+      for (const p of bidik) {
+        if (s.tiarap || s.jeda) continue; if (!s.batu) { s.catat = 'Batunya habis. Tiarap untuk mengambil lagi'; s.bunyi = 'langkah'; continue; } s.batu--; s.jeda = .26; s.x = p[0]; s.y = p[1]; const i = s.kotak.findIndex((k) => di(p, k)), v = i >= 0 ? s.muncul[i] : null; s.batuku.push({ t: .22, awal: .22, x: p[0], y: p[1], i: v ? i : -1 }); s.bunyi = 'jepret';
+        if (v && !v.hasil && v.t > .12) { v.hasil = v.baik ? 'salah' : 'kena'; v.sisa = .75; if (v.baik) { s.salah++; s.catat = 'Itu warga, bukan begal!'; s.bunyi = 'bentur'; } else { s.dapat++; s.catat = ''; s.bunyi = 'pukul'; } }
+      }
+      if (s.dapat >= n) usai(s, true, 1 - s.salah / batas); else if (s.salah >= batas || s.t >= lama) usai(s, false, s.dapat / n * .6);
+    };
+    return s;
+  },
+
+  // ---- lapak tembak kaleng: kalengnya bergeser, pelurunya terbatas ----
+  kaleng({ butuh = 8, peluru = 13, lama = 40, laju = 1 }, acak) {
+    const s = { t: 0, lama, butuh, peluru, awal: peluru, dapat: 0, jeda: 0, x: 320, y: 150, kaleng: [], tembakan: [], usai: null }, KIRI = 100, KANAN = 540, L = KANAN - KIRI; for (const [r, y] of [66, 150, 234].entries()) for (let i = 0; i < 5; i++) s.kaleng.push({ r, x: KIRI + L * (i + antara(acak, .1, .5)) / 5, y, v: (r === 1 ? -1 : 1) * (46 + r * 17) * laju, rupa: floor(acak() * 4), jatuh: 0 });
+    s.langkah = (dt, m) => {
+      s.t += dt; s.jeda = max(0, s.jeda - dt); if (m.jari) { s.x = m.x; s.y = m.y; } else { s.x = jepit(s.x + ((m.kanan ? 1 : 0) - (m.kiri ? 1 : 0)) * 300 * dt, KIRI - 30, KANAN + 30); s.y = jepit(s.y + ((m.bawah ? 1 : 0) - (m.atas ? 1 : 0)) * 240 * dt, 30, 270); }
+      const cepat = 1 + s.t / lama * .5; for (const k of s.kaleng) { if (k.jatuh) { k.jatuh += dt; continue; } k.x += k.v * cepat * dt; if (k.x > KANAN) k.x -= L; else if (k.x < KIRI) k.x += L; } s.tembakan = s.tembakan.filter((b) => (b.t -= dt) > 0);
+      const l = m.tekan && !m.ketuk.length ? [[s.x, s.y]] : m.ketuk; for (const [x, y] of l) { if (s.jeda || !s.peluru) continue; s.peluru--; s.jeda = .32; s.x = x; s.y = y; const k = s.kaleng.filter((q) => !q.jatuh && abs(q.x - x) < 21 && abs(q.y - y) < 30).sort((a, b) => abs(a.x - x) - abs(b.x - x))[0]; s.tembakan.push({ t: .14, x, y, kena: !!k }); if (k) { k.jatuh = .001; s.dapat++; s.bunyi = 'tiang'; } else s.bunyi = 'pukul'; }
+      if (s.dapat >= butuh) usai(s, true, .5 + .5 * s.peluru / max(1, s.awal - butuh)); else if (s.t >= lama || !s.peluru && !s.tembakan.length || s.peluru + s.dapat < butuh && !s.tembakan.length) usai(s, false, s.dapat / butuh * .6);
+    };
+    return s;
+  },
 };
 /** Satu kalimat cara bermain: [di laptop, di HP]. */
 export const CARA = {
+  buru: ['[A] dan [D] untuk belok. Kalau sudah tepat di belakangnya, tekan [Spasi]', 'Tahan sisi kiri atau kanan layar untuk belok. Kalau sudah tepat di belakangnya, sentuh tombol merah'], dikejar: ['[A] dan [D] untuk menghindar. Tiap kali menabrak, yang mengejar makin dekat', 'Tahan sisi kiri atau kanan layar untuk menghindar. Tiap kali menabrak, yang mengejar makin dekat'],
+  tembak: ['Klik begalnya untuk menembak. [Spasi] untuk tiarap waktu dia melempar, sekalian mengambil batu', 'Sentuh begalnya untuk menembak. Tombol merah untuk tiarap waktu dia melempar, sekalian mengambil batu'], kaleng: ['Arahkan dengan mouse, lalu klik kalengnya', 'Sentuh kalengnya untuk menembak'],
   imbang: ['Tahan [A] atau [D] supaya bawaanmu tidak miring', 'Tahan sisi kiri atau kanan layar supaya bawaanmu tidak miring'], paku: ['Tekan [Spasi] waktu jarumnya di daerah hijau', 'Sentuh layar waktu jarumnya di daerah hijau'],
   tampung: ['Geser embernya dengan [A] dan [D], atau dengan mouse', 'Geser embernya dengan jari'], ingat: ['Ingat baik-baik, lalu jawab dengan [1] [2] [3] atau klik', 'Ingat baik-baik, lalu sentuh jawabannya'],
   periksa: ['Klik yang janggal', 'Sentuh yang janggal'], pasangan: ['Klik dua kertas yang isinya sama persis', 'Sentuh dua kertas yang isinya sama persis'], debat: ['Pilih jawaban paling kuat dengan [1] [2] [3] atau klik', 'Sentuh jawaban yang paling kuat'],
