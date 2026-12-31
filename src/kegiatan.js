@@ -67,7 +67,7 @@ const digeser = (semua) => (q) => {
   if (q.rasa) baru.rasa = () => q.rasa().map(([o, r, k, ke]) => [o, r, k, ke?.isVector3 ? ke.clone().add(new THREE.Vector3(...g)) : ke]); return baru;
 };
 
-export function buatKegiatan({ keluarga, lawanBicara, senjataku, scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar, truk, motorKerja, seragam, jalurKosong = () => true, milikKu, diantar = () => {} }) {
+export function buatKegiatan({ perabotku = () => [], keluarga, lawanBicara, senjataku, scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar, truk, motorKerja, seragam, jalurKosong = () => true, milikKu, diantar = () => {} }) {
   let L = null, dapurnya = null, antrean = null; const jarum = document.createElement('b'); jarum.className = 'jam'; jarum.hidden = true; document.querySelector('#adegan').append(jarum);
   const alat = (nama, s = 1) => { const g = new THREE.Group(); for (const { geometry, material } of props[nama] ?? []) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; m.userData.pinjam = true; g.add(m); } g.scale.setScalar(s); return g; };
   /** Salinan orang yang bisa digerakkan sendiri. */
@@ -230,7 +230,7 @@ export function buatKegiatan({ keluarga, lawanBicara, senjataku, scene, props, h
     ...buatDapur({ L: () => L, salin, letak, ruang, taruh, kotak, cat, hero, dapur: () => dapurnya }),
     ...buatAntre({ L: () => L, salin, letak, duduk, bawah, taruh, kotak, cat, hero, warga, lingkungan, gedung: () => antrean, lama: mengantre }),
     ...buatPapah({ L: () => L, salin, duduk, bawah, hero, warga, scene, diantar }),
-    ...buatPindah({ L: () => L, salin, letak, lurus, taruh, kotak, cat, isiGrup, hero, scene }),
+    ...buatPindah({ perabotku, L: () => L, salin, letak, lurus, taruh, kotak, cat, isiGrup, hero, scene }),
     angkat: () => angkut(() => ((/karung/.test(L.teks) || L.acak % 2) && props.goods_sack?.length ? karung() : dus()), 5),
     ...buatMakan({ L: () => L, kursi, bebas, sekitar, salin, letak, duduk, ruang, isiGrup, taruh, kotak, papan, cat, alat, tamu, hero, warga, scene, pandang }),
   };

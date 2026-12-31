@@ -24,7 +24,7 @@ export const KATA_PINDAH = {
   3: ['Semua barangmu muat dalam satu koper.', 'Ada ruang depan, kamar, dan dapur. Semuanya kamu yang sewa.', 'Besok pagi kamu bisa masak sendiri.'],
   4: ['Haji Mamat sudah menyerahkan kuncinya. Rumah ini sekarang milikmu.', 'Isinya masih kosong. Tapi tidak ada lagi yang bisa mengusirmu.', 'Kamu ingin cepat-cepat menelepon Ibu.'],
 };
-export function buatPindah({ L, salin, letak, lurus, taruh, kotak, cat, isiGrup, hero, scene }) {
+export function buatPindah({ perabotku, L, salin, letak, lurus, taruh, kotak, cat, isiGrup, hero, scene }) {
   const koper = (g) => { const k = new THREE.Group(); kotak(k, .46, .32, .17, cat('#7a4a2e', { roughness: .6 }), 0, .16, 0); for (const a of [-.13, .13]) kotak(k, .035, .325, .175, cat('#4a2b1a'), a, .16, 0); kotak(k, .13, .025, .03, cat('#2c1a10'), 0, .345, 0); g.add(k); return k; };
   function pindah(id) {
     const l = L(), R = RUANG[id], [dx, dz] = RUMAH[id].di, s = RUMAH[id].hadap, T = KATA_PINDAH[id], p = salin(hero, scene), k = koper(p.object), g = isiGrup(), q = (x, z, y = 0) => { const [a, b] = titikRuang(id, [x, z]); return [a, y, b]; };
@@ -41,8 +41,8 @@ export function buatPindah({ L, salin, letak, lurus, taruh, kotak, cat, isiGrup,
   }
   /** Tidur di ranjangnya sendiri. */
   function tidur(id) {
-    const l = L(), R = RUANG[id], [bx, by, bz] = R.ranjang, q = (x, z, y = 0) => { const [a, b] = titikRuang(id, [x, z]); return [a, y, b]; }, [x, , z] = q(bx, bz), g = isiGrup(), p = salin(hero, scene), kain = cat({ 2: '#7f9fb8', 3: '#a8463a', 4: '#4f7a86' }[id], { roughness: 1 });
-    const selimut = taruh(g, bentukSelimut(id === 4 ? 1.3 : .94), kain, x, by - .01, z + 1.125); letak(p, x, z + .9, 0); p.fall(); for (let i = 0; i < 80; i++) p.update(.05); p.position.y = by + .03; p.object.updateMatrixWorld(true); const h = p.object.getObjectByName('Head').getWorldPosition(V()); p.position.z += z - h.z; p.position.x += x - h.x; let t = 0;
+    const l = L(), R = RUANG[id], empuk = id === 4 && perabotku().includes('springbed'), [bx, by, bz] = id === 4 && !empuk ? R.kasurLantai : R.ranjang, q = (x, z, y = 0) => { const [a, b] = titikRuang(id, [x, z]); return [a, y, b]; }, [x, , z] = q(bx, bz), g = isiGrup(), p = salin(hero, scene), kain = cat({ 2: '#7f9fb8', 3: '#a8463a', 4: '#76838a' }[id], { roughness: 1 });
+    const selimut = taruh(g, bentukSelimut(empuk ? 1.3 : .94), kain, x, by - .01, z + 1.125); letak(p, x, z + .9, 0); p.fall(); for (let i = 0; i < 80; i++) p.update(.05); p.position.y = by + .03; p.object.updateMatrixWorld(true); const h = p.object.getObjectByName('Head').getWorldPosition(V()); p.position.z += z - h.z; p.position.x += x - h.x; let t = 0;
     l.gerak = (dt) => { t += dt; p.update(dt); selimut.scale.y = 1 + sin(t * 1.7) * .03; }; l.pasca = () => pose(p, 'baringSempit'); const pusat = q(R.l / 2, bz + 1.4);
     return [{ lama: 3.6, pusat, cahaya: 1, dari: q(bx + 1.45, bz + 2.0, 1.75), ke: q(bx + 1.2, bz + 1.7, 1.6), lihat: q(bx, bz + .7, by + .1), fov: [52, 48], hitam: .6, rasa: () => [[p, 'tidur', 1, null]] }, { lama: 2.6, pusat, cahaya: 1, dari: q(bx + .75, bz + .65, by + .85), ke: q(bx + .66, bz + .55, by + .78), lihat: q(bx, bz + .05, by + .12), fov: [38, 35], pudar: .6, rasa: () => [[p, 'tidur', 1, null]] }];
   }
