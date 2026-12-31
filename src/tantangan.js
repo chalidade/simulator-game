@@ -27,7 +27,7 @@ export const PENUNJUK = {
   tuang: (s, o) => ({ teks: s.jeda > 0 ? s.catat.at(-1) ? 'Pas!' : s.berat > s.target[s.i] ? 'Kelebihan' : 'Masih kurang' : `Isi ${String(s.target[s.i]).replace('.', ',')} ons`, catat: o.kata, titik: s.target.map((_, i) => s.catat[i] ?? null) }),
   cegah: (s) => ({ waktu: 1 - s.t / s.lama, nyawa: [s.batas - s.salah, s.batas] }),
   geser: (s) => ({ nyawa: [s.batas - s.salah, s.batas], maju: ['Sampai tujuan', s.maju] }),
-  parkir: (s) => ({ nyawa: [s.batas - s.salah, s.batas], teks: s.pesan ? s.pesan[0] : `Mobil ${Math.min(s.i + 1, s.n)} dari ${s.n}`, warna: s.pesan ? s.pesan[1] ? 'bagus' : 'jelek' : s.pas ? 'bagus' : '', tombol: 'Berhenti!' }),
+  parkir: (s) => ({ nyawa: [s.batas - s.salah, s.batas], teks: s.pesan ? s.pesan[0] : `Mobil ${Math.min(s.i + 1, s.n)} dari ${s.n}`, warna: s.pesan ? s.pesan[1] ? 'bagus' : 'jelek' : s.pas ? 'bagus' : '', tombol: 'Stop!' }),
   loket: (s) => ({ teks: `Pukul ${s.teks(Math.floor(s.jam))}, tutup pukul ${s.teks(s.tutup)}`, waktu: 1 - (s.jam - s.mulai) / (s.tutup - s.mulai), catat: s.catat || `Yang dicari: ${s.tujuan}`, warna: s.baik === false ? 'jelek' : '' }),
   tahan: (s) => ({ waktu: 1 - s.t / s.lama, maju: [s.lelah ? 'Kehabisan napas' : 'Napas', s.napas, null, s.lelah || s.napas < .25], teks: s.fase === 'dorong' ? 'Dia mendorong!' : '' }),
   gosok: (s) => ({ waktu: s.sisa / s.lama, teks: `Piring ${Math.min(s.i + 1, s.n)} dari ${s.n}` }),

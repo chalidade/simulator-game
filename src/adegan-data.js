@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FONT, bahanFoto, makeCanvas, texture } from './bahan.js';
-import { GAMBAR, gantung, lemariArsip } from './isi-ruang.js';
+import { GAMBAR, gantung, kursiKantor, lemariArsip } from './isi-ruang.js';
 import { jamDinding } from './isi-rumah.js';
 import { taruhPerabot } from './kamar-kos.js';
 import { condongkan, genggam, raih } from './people.js';
@@ -15,7 +15,7 @@ const SANDI = 9;
 export function mainkanData(pilihan, { L, salin, letak, duduk, ruang, taruh, kotak, cat, hero, warga, rasa, T }) {
   const [s, g] = ruang(5.4, 5.6, '#d8d4c6', '#8f8a80', -1.6, 'kantor'), kayu = bahanFoto('wood', '#6b4a30'), gelap = cat('#23262b', { roughness: .35, metalness: .3 }), abu = cat('#aeb4b9', { roughness: .3, metalness: .6 }); L().jam = 15; L().redup = .9;
   // meja pengawas, dan kaca ke lorong di depannya
-  kotak(g, 1.7, .05, .72, kayu, 0, .735, .2); for (const x of [-.8, .8]) kotak(g, .05, .71, .64, kayu, x, .355, .2); kotak(g, 1.55, .45, .03, kayu, 0, .48, .5); kotak(g, .46, .06, .44, gelap, 0, .43, -.58); kotak(g, .44, .55, .05, gelap, 0, .8, -.84); kotak(g, .06, .4, .06, gelap, 0, .2, -.58); kotak(g, .5, .04, .06, gelap, 0, .03, -.58); kotak(g, .06, .04, .5, gelap, 0, .03, -.58);
+  kotak(g, 1.7, .05, .72, kayu, 0, .735, .2); for (const x of [-.8, .8]) kotak(g, .05, .71, .64, kayu, x, .355, .2); kotak(g, 1.55, .45, .03, kayu, 0, .48, .5); kursiKantor(g, 0, -.6, 0);
   kotak(g, 5.4, .95, .06, cat('#d9d3c2'), 0, .475, 1.25); kotak(g, 5.4, .08, .08, gelap, 0, .97, 1.25); kotak(g, 5.4, .08, .08, gelap, 0, 2.2, 1.25); kotak(g, 5.4, .62, .06, cat('#d9d3c2'), 0, 2.52, 1.25); for (const x of [-1.8, 0, 1.8]) kotak(g, .05, 1.2, .06, gelap, x, 1.58, 1.25); kotak(g, 5.4, 1.2, .01, cat('#9db7c0', { transparent: true, opacity: .16, roughness: .05 }), 0, 1.58, 1.25).castShadow = false;
   for (let i = 0; i < 3; i++) { kotak(g, .7, 1.9, .5, cat('#7f8d84', { roughness: .5, metalness: .3 }), -2.3 + i * .74, .95, -2.5); for (const y of [.3, .75, 1.2, 1.62]) kotak(g, .6, .36, .02, cat('#6c7a72', { roughness: .5 }), -2.3 + i * .74, y, -2.24); }
   const kertas = (x, z, r, w = '#fbfaf4') => kotak(g, .2, .004, .28, cat(w), x, .764, z, r); kertas(-.55, .1, .2); kertas(-.52, .13, -.1, '#f3d9dc'); kertas(.56, .22, .15); taruh(g, new THREE.CylinderGeometry(.04, .034, .1, 20), cat('#a8283a', { roughness: .3 }), .5, .81, -.03);

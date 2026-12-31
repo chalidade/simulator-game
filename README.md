@@ -43,7 +43,7 @@ Yang berhenti di hari ke-3 adalah `hari-03` dikurangi `hari-04`. Game tidak meng
 
 ## Alamat
 
-Semua alamat ada di `src/laman.js`. Poster dan kartu bagikan memakai alamat yang sedang dibuka pemain. Simpanan dari `chalidade.github.io` dijemput lewat `demo/pindah.html` di repo character-3d, karena browser menyimpan per alamat.
+Semua alamat ada di `src/laman.js`. Poster dan kartu bagikan memakai alamat yang sedang dibuka pemain. Simpanan dari `chalidade.github.io` dijemput lewat `pindah.html` di repo chalidade.github.io, karena browser menyimpan per alamat.
 
 ## Layar tunggu
 
