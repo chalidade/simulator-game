@@ -67,7 +67,7 @@ const SUDUT = { jalan: [30, -55.9], mulut: [0, .3], pangkalan: [-3.9, 2.4], ruko
 /** Untuk adegan yang terjadi di dekat pemain: sudut mana yang paling dekat dengannya. */
 const DEKAT = ['jalan', 'ruko', 'trotoar', 'terminal', 'pasar', 'warteg', 'sekolah', 'spbu'], sudutDekat = (p) => DEKAT.reduce((a, b) => (Math.hypot(SUDUT[b][0] - p.x, SUDUT[b][1] - p.z) < Math.hypot(SUDUT[a][0] - p.x, SUDUT[a][1] - p.z) ? b : a));
 
-export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk, naikkan, milikKu, keluarga, lawanBicara, senjataku, potongan }) {
+export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk, naikkan, milikKu, keluarga, lawanBicara, senjataku, gedung, potongan }) {
   const K = KATA_KISAH, kayu = (w = '#8a6238') => bahanFoto('wood', w), T = (nama, i) => [null, K[nama][i]];
   /** Salinan warga bernama. Orang aslinya disembunyikan selama adegannya di kota, supaya tidak ada yang kembar. */
   const orang = (id, induk = scene) => { const w = [id].flat().map((i) => warga[i]).find((o) => o?.clips); if (!w) return null; if (induk === scene || L().geser) L().sembunyi.push(w.object); return salin(w, induk); };
@@ -280,7 +280,7 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
   const lawan = (s) => orang([lawanBicara?.(), 'pelamar', 'raka', 'gino'].filter(Boolean), s);
   /** Anak buah: laki-laki dewasa dari cetakan preman, tidak pernah warga biasa. */
   const geng = (n, s) => ['codet', 'gondrong', 'cepat', 'udin'].map((id) => orang(id, s)).filter(Boolean).slice(0, n);
-  const gelap = buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, orang, jalanan, tamu, geng, keluarga, lawan, senjataku });
+  const gelap = buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, orang, jalanan, tamu, geng, keluarga, lawan, senjataku, gedung });
   const isi = {
     'gelap-ajak': gelap.ajak, 'gelap-balok': gelap.balok, 'gelap-pistol': gelap.pistol, 'gelap-buang': gelap.buang, 'gelap-pulang': gelap.pulang, 'gelap-tagih': gelap.tagih, 'gelap-ancam': gelap.ancam, 'gelap-korban': gelap.korban, 'gelap-setoran': gelap.setoran, 'gelap-wilayah': gelap.wilayah, 'gelap-anak': gelap.anak, 'gelap-khianat': gelap.khianat, 'gelap-pasar': gelap.pasar, 'gelap-dalam': gelap.dalam, 'gelap-atas': gelap.atas, 'gelap-jual': gelap.jualGang, 'gelap-rebut': gelap.rebut,
     'gelap-sandal': gelap.sandal, 'gelap-saripulang': gelap.sariPulang, 'gelap-rumahsakit': gelap.rumahSakit, 'gelap-pusara': gelap.pusara, 'beban-kabar': gelap.kabar, 'beban-jenguk': gelap.jenguk, 'beban-tawaran': gelap.tawaran, 'beban-warga': gelap.patungan, 'beban-datang': gelap.datang,

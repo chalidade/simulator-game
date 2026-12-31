@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buatAkhir } from './adegan-akhir.js';
 import { buatKisah } from './adegan-kisah.js';
+import { RUMAH_IBU } from './adegan-gelap.js';
 import { bahanFoto, makeCanvas, papanFoto, texture, FONT } from './bahan.js';
 import { Motor } from './motor.js';
 import { buatMakan } from './adegan-makan.js';
@@ -227,7 +228,7 @@ export function buatKegiatan({ keluarga, lawanBicara, senjataku, scene, props, h
   const NASKAH = {
     tidur, emper, kantor, parkir, narik: menarik, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, lari: mengejar, mandi: memandi, duduk: () => bersila(null, 'biasa'),
     ...buatAkhir({ L: () => L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }),
-    ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk, naikkan, milikKu, keluarga, lawanBicara, senjataku, potongan: adeganKe }),
+    ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk, naikkan, milikKu, keluarga, lawanBicara, senjataku, gedung: () => antrean, potongan: adeganKe }),
     ...buatKerja({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, bawah, kursi, tamu, hero, warga, scene, props, pandang, bebas }),
     ...buatDapur({ L: () => L, salin, letak, ruang, taruh, kotak, cat, hero, dapur: () => dapurnya }),
     ...buatAntre({ L: () => L, salin, letak, duduk, bawah, taruh, kotak, cat, hero, warga, lingkungan, gedung: () => antrean, lama: mengantre }),
@@ -266,7 +267,7 @@ export function buatKegiatan({ keluarga, lawanBicara, senjataku, scene, props, h
     /** jenis dari jenisKegiatan; dari, ke: menit sejak tengah malam; kali: sudah berapa kali ditonton; tambah: potongan sendiri di akhir. */
     async putar(jenis, { dari, ke: sampai, kali = 0, teks = '', lama = 2.4, potong = null } = {}) {
       if (jenis === 'padam') dapurnya ??= await tunggu(muatDapur()); if (PAKAI_KAMAR.has(jenis)) await tunggu(muatKamar());
-      if (L || !NASKAH[jenis]) return false; if (jenis === 'surat') { const nama = gedungAntre(teks); antrean = await tunggu(muatAntre(nama)); if (L) { antrean?.buang(); antrean = null; return false; } } const p = hero.position, tampak = hero.object.visible; let tersembunyi = []; L = { jenis, teks, kali, sembunyi: [], menit: dari, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir', emper };
+      if (L || !NASKAH[jenis]) return false; if (jenis === 'surat' || RUMAH_IBU.has(jenis)) { const nama = jenis === 'surat' ? gedungAntre(teks) : 'rumah-ibu'; antrean = await tunggu(muatAntre(nama)); if (L) { antrean?.buang(); antrean = null; return false; } } const p = hero.position, tampak = hero.object.visible; let tersembunyi = []; L = { jenis, teks, kali, sembunyi: [], menit: dari, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir', emper };
       try {
         let daftar = NASKAH[jenis](); if (!daftar.length) return false; tersembunyi = [...new Set(L.sembunyi)].map((o) => [o, o.visible]); daftar = daftar.map(digeser(L.geser)); if (potong !== null) { const l = daftar.filter((q) => !q.wajah); daftar = [{ ...l[potong % l.length], lama, teks: null, hitam: .3, pudar: .3 }]; } else if (kali) daftar = [{ ...daftar.find((q) => q.ulang) ?? daftar[0], lama, pudar: daftar.length > 1 ? daftar.at(-1).pudar : daftar[0].pudar }]; const total = daftar.reduce((n, q) => n + q.lama, 0); let jalan = 0;
         const akhir = /^(akhir|kisah)-/.test(jenis), biasanya = jenis.startsWith('kisah-') ? dari / 60 : 22, latarnya = (q) => (latar && !q.luar ? latar : undefined); const tiap = (t, dt) => { hero.object.visible = false; for (const [o] of tersembunyi) o.visible = false; jalan += dt; const m = dari + (sampai - dari) * THREE.MathUtils.smoothstep(min(1, jalan / total), 0, 1); jarum.textContent = `${String(floor(m / 60) % 24).padStart(2, '0')}.${String(floor(m % 60)).padStart(2, '0')}`; if (akhir) { L.cahaya?.(L.jam ?? biasanya); jamLihat((daftar[adeganKe()]?.jam ?? L.jam ?? biasanya) * 60); } else if (L.cahaya) L.cahaya(m / 60); else jamLihat(m); L.gerak?.(dt); }, latar = L.latar;

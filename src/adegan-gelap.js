@@ -7,7 +7,7 @@ import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
 import { bentukSenjata, genggamSenjata } from './senjata.js';
 import { isiKamar, rantang } from './kamar-kos.js';
 import { bersikap, SIKAP } from './salat.js';
-import { isiKantor, isiKos, ranjang } from './isi-ruang.js';
+import { GAMBAR, gantung, isiKantor, isiKos, lemari, ranjang } from './isi-ruang.js';
 
 // Adegan jalan gelap (gelap.js) dan beban jalan baik (beban.js). Tidak ada pukulan yang mengenai orang, tidak ada darah,
 // dan yang menimpa keluarga tidak pernah diperlihatkan: cuma sandal, tas, dan ranjang rumah sakit.
@@ -42,7 +42,9 @@ export const KATA_ADEGAN_GELAP = {
   'beban-datang': ['Ada yang mengetuk pintu kamarmu.', 'Ibu sudah sembuh. Ibu datang sendiri ke kotamu.', 'Kamarmu sempit, dan malam itu penuh.'],
 };
 
-export function buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, orang, jalanan, tamu, geng, keluarga, lawan, senjataku }) {
+/** Adegan di depan rumah Ibu; modelnya diunduh dulu di kegiatan.js. */
+export const RUMAH_IBU = new Set(['kisah-gelap-sandal', 'kisah-gelap-saripulang']);
+export function buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, orang, jalanan, tamu, geng, keluarga, lawan, senjataku, gedung }) {
   const kayu = (w = '#8f6840') => bahanFoto('wood', w), rasa = (...l) => () => l.filter(([o]) => o), diam = (l, dt) => { for (const o of l) if (o) { o.move(0, 0); o.update(dt); } };
   const benda = (o, b) => { o?.object.add(b); return b; };
   const lembar = (n = 3) => { const g = new THREE.Group(); ['#6fa3c8', '#c98a8a', '#7fb08a', '#c98a8a', '#6fa3c8'].slice(0, n).forEach((w, i) => { taruh(g, new THREE.PlaneGeometry(.075, .16), cat(w, { side: THREE.DoubleSide }), i * .014 - .02, 0, i * .002).rotation.z = (1 - i) * .12; }); return g; };
@@ -152,17 +154,21 @@ export function buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat,
 
   // ---- keluarga ------------------------------------------------------------------------------------------
   /** Pintu depan rumah Ibu malam hari. */
+  /** Teras rumah Ibu yang sebenarnya di malam hari, menghadap +z. Lantai terasnya y 0, dindingnya di z -2.25, halamannya TANAH di bawahnya. */
+  const TANAH = -.32;
   function depanRumah() {
-    const [s, g] = ruang(5, 4.6, '#cdbd94', '#8d8478', -9); L().jam = 20; L().gelapkan = true; L().redup = .6; for (const o of [...g.children]) if (o.position.y > 2.8) o.visible = false; kotak(g, .95, 2.05, .05, kayu('#5e7a52'), 0, 1.02, -2.25); for (const x of [-.52, .52]) kotak(g, .08, 2.12, .1, cat('#efe6cc'), x, 1.05, -2.22); kotak(g, 1.12, .08, .1, cat('#efe6cc'), 0, 2.12, -2.22); kotak(g, 1.4, .1, .7, cat('#a39a88'), 0, .05, -1.95);
-    const l = new THREE.PointLight('#ffc37a', 5, 5, 1.4); l.position.set(.75, 2.05, -1.85); s.add(l); taruh(g, new THREE.SphereGeometry(.07, 18, 14), cat('#ffe2ad', { emissive: '#ffc37a', emissiveIntensity: 1.6 }), .75, 2.1, -2.12); return [s, g, l];
+    const [s, g] = ruang(5, 4.6, '#cdbd94', '#8d8478', -9), G = gedung?.()?.isi; L().jam = 20; L().gelapkan = true; L().redup = .6; for (const o of [...g.children]) if (G || o.position.y > 2.8) o.visible = false;
+    if (G) { G.position.set(0, TANAH, -2.25); G.updateMatrixWorld(true); s.add(G); s.background = new THREE.Color('#0d1424'); taruh(g, new THREE.PlaneGeometry(40, 30).rotateX(-PI / 2), bahanFoto('ground', '#6d6252'), 0, TANAH - .01, 6); const dalam = bahanFoto('plaster', '#c9a26a').clone(); dalam.emissive = new THREE.Color('#c98a45'); dalam.emissiveIntensity = .16; kotak(g, 6.6, 3, .1, dalam, 0, 1.45, -4.9); for (const x of [-3.3, 3.3]) kotak(g, .1, 3, 2.4, dalam, x, 1.45, -3.7); kotak(g, 6.6, .06, 2.5, bahanFoto('tile', '#b59a7c'), 0, -.04, -3.65); kotak(g, 6.6, .06, 2.5, cat('#8a7350'), 0, 2.95, -3.65); lemari(g, .95, -4.6, 0, { l: .9, t: 1.7 }); gantung(g, 'foto', .62, .46, -.35, 1.65, -4.84, 0, GAMBAR.foto); }
+    else { kotak(g, .95, 2.05, .05, kayu('#5e7a52'), 0, 1.02, -2.25); for (const x of [-.52, .52]) kotak(g, .08, 2.12, .1, cat('#efe6cc'), x, 1.05, -2.22); kotak(g, 1.12, .08, .1, cat('#efe6cc'), 0, 2.12, -2.22); kotak(g, 1.4, .1, .7, cat('#a39a88'), 0, .05, -1.95); }
+    const l = new THREE.PointLight('#ffc37a', 5, 5, 1.4); l.position.set(.75, 2.05, -1.85); s.add(l); if (!G) taruh(g, new THREE.SphereGeometry(.07, 18, 14), cat('#ffe2ad', { emissive: '#ffc37a', emissiveIntensity: 1.6 }), .75, 2.1, -2.12); return [s, g, l];
   }
   function sandal() {
-    const [, g, l] = depanRumah(), karet = cat('#d8608a'); for (const [x, z, h] of [[-.16, -1.62, .25], [.02, -1.5, -.6]]) { const a = new THREE.Group(), sol = taruh(a, new THREE.CapsuleGeometry(.042, .13, 6, 16).rotateX(PI / 2), karet); sol.scale.y = .22; for (const b of [-1, 1]) { const t = taruh(a, new THREE.CylinderGeometry(.006, .006, .085, 8), cat('#f3efe4'), b * .02, .028, .035); t.rotation.set(.9, 0, b * .5); } a.position.set(x, .112, z); a.rotation.y = h; g.add(a); }
-    const tas = new THREE.Group(), kain = cat('#2f5fa8', { roughness: .95 }); taruh(tas, new THREE.CapsuleGeometry(.12, .16, 8, 20), kain, 0, .14, 0).scale.set(1, 1, .6); taruh(tas, new THREE.BoxGeometry(.17, .11, .03), cat('#e0a21c', { roughness: .9 }), 0, .11, .07); for (const x of [-.06, .06]) taruh(tas, new THREE.TorusGeometry(.06, .009, 8, 20, PI), kain, x, .25, -.05).rotation.y = PI / 2; tas.position.set(.33, .1, -1.72); tas.rotation.set(0, -.35, .5); g.add(tas); let t = 0; L().gerak = (dt) => { t += dt; l.intensity = 5 - (sin(t * 23) > .93 ? 2.5 : 0); };
+    const [, g, l] = depanRumah(), karet = cat('#d8608a'); for (const [x, z, h] of [[-.16, -1.62, .25], [.02, -1.5, -.6]]) { const a = new THREE.Group(), sol = taruh(a, new THREE.CapsuleGeometry(.042, .13, 6, 16).rotateX(PI / 2), karet); sol.scale.y = .22; for (const b of [-1, 1]) { const t = taruh(a, new THREE.CylinderGeometry(.006, .006, .085, 8), cat('#f3efe4'), b * .02, .028, .035); t.rotation.set(.9, 0, b * .5); } a.position.set(x, gedung?.() ? .03 : .112, z); a.rotation.y = h; g.add(a); }
+    const tas = new THREE.Group(), kain = cat('#2f5fa8', { roughness: .95 }); taruh(tas, new THREE.CapsuleGeometry(.12, .16, 8, 20), kain, 0, .14, 0).scale.set(1, 1, .6); taruh(tas, new THREE.BoxGeometry(.17, .11, .03), cat('#e0a21c', { roughness: .9 }), 0, .11, .07); for (const x of [-.06, .06]) taruh(tas, new THREE.TorusGeometry(.06, .009, 8, 20, PI), kain, x, .25, -.05).rotation.y = PI / 2; tas.position.set(.33, gedung?.() ? .015 : .1, -1.72); tas.rotation.set(0, -.35, .5); g.add(tas); let t = 0; L().gerak = (dt) => { t += dt; l.intensity = 5 - (sin(t * 23) > .93 ? 2.5 : 0); };
     return [{ lama: 3.8, teks: T('gelap-sandal', 0), hitam: .8, dari: [.9, 1.6, 1.7], ke: [.7, 1.45, 1.3], lihat: [0, 1.0, -2], fov: [52, 48], cahaya: 1.3 }, { lama: 4.4, teks: T('gelap-sandal', 1), dari: [.55, .95, -.55], ke: [.3, .72, -.8], lihat: [.06, .14, -1.62], fov: [44, 36], cahaya: 1.4, pudar: 1, ulang: true }];
   }
   function sariPulang() {
-    const K = keluarga?.(); if (!K) return []; const [s] = depanRumah(), i = salin(K.ibu, s), a = salin(K.sari, s); letak(i, 0, -1.2, 0); letak(a, .05, 1.2, PI); let t = 0; L().gerak = (dt) => { t += dt; condongkan(i, 0); if (t > .6) { if (ke(a, .02, -.42, dt, .5) < .16) belokKe(a, PI, dt); } a.update(dt); if (t > 2) ke(i, .02, -.78, dt, .4); else i.move(0, 0); belokKe(i, 0, dt); i.update(dt); };
+    const K = keluarga?.(); if (!K) return []; const [s] = depanRumah(), i = salin(K.ibu, s), a = salin(K.sari, s); letak(i, 0, -1.2, 0); letak(a, .05, 1.2, PI); const naik = () => { a.position.y = gedung?.() ? TANAH + .15 * halus(.12, -.02, a.position.z) + .17 * halus(-.22, -.42, a.position.z) : 0; }; naik(); let t = 0; L().gerak = (dt) => { t += dt; condongkan(i, 0); if (t > .6) { if (ke(a, .02, -.42, dt, .5) < .16) belokKe(a, PI, dt); } a.update(dt); if (t > 2) ke(i, .02, -.78, dt, .4); else i.move(0, 0); belokKe(i, 0, dt); i.update(dt); naik(); };
     L().pasca = () => { const k = halus(3.4, 4.6, t); if (!k) return; condongkan(i, .1 * k); for (const [sisi, x] of [['Right', -1], ['Left', 1]]) { raih(i, sisi, [x * (.3 - .2 * k), 1.02, .22 + .22 * k], [x, -.7, -.2]); genggam(i, sisi, [-x * .7, 0, .7], [0, 0, -1], [.2, .2, .2, .1]); } };
     return [{ lama: 3.8, teks: T('gelap-saripulang', 0), hitam: .7, dari: [1.5, 1.5, 1.5], ke: [1.3, 1.45, 1.2], lihat: [0, 1.05, -.7], fov: [52, 48], cahaya: 1.4, rasa: rasa([i, 'haru', 1, a], [a, 'sedih', 1, null]) }, { lama: 4, teks: T('gelap-saripulang', 1), dari: [1.2, 1.4, .1], ke: [1.0, 1.36, 0], lihat: [.02, 1.2, -.62], fov: [44, 39], cahaya: 1.5, pudar: 1, ulang: true, rasa: rasa([i, 'haru', 1, null], [a, 'sedih', 1, null]) }];
   }
