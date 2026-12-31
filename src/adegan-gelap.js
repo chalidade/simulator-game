@@ -7,6 +7,7 @@ import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
 import { bentukSenjata, genggamSenjata } from './senjata.js';
 import { isiKamar, rantang } from './kamar-kos.js';
 import { bersikap, SIKAP } from './salat.js';
+import { isiKantor, isiKos, ranjang } from './isi-ruang.js';
 
 // Adegan jalan gelap (gelap.js) dan beban jalan baik (beban.js). Tidak ada pukulan yang mengenai orang, tidak ada darah,
 // dan yang menimpa keluarga tidak pernah diperlihatkan: cuma sandal, tas, dan ranjang rumah sakit.
@@ -124,7 +125,7 @@ export function buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat,
     return [{ lama: 4, cahaya: 2.4, teks: T('gelap-pasar', 0), hitam: .7, dari: [1.9, 1.7, 1.9], ke: [1.55, 1.6, 1.6], lihat: [0, .85, -.7], fov: [54, 49], ulang: true, rasa: rasa([p, 'cemas', .6, null], [o, 'jail', 1, p]) }, { lama: 3.8, cahaya: 2.4, teks: T('gelap-pasar', 1), dari: [-.9, 1.05, .1], ke: [.35, 1.0, .1], lihat: [-.55, .48, -.8], lihatKe: [.5, .48, -.7], fov: [42, 42], pudar: .7 }];
   }
   function dalam() {
-    const [s, g] = ruang(3.6, 3.4, '#cfd8d3', '#b9b6ae', 1), p = salin(hero, s), o = orang(['petugas', 'kantoran', 'pelamar'], s), m = map(); L().jam = 17.6; meja(g, 0, -.45, 1.5, .6, '#a87a4a'); kotak(g, .4, .015, .34, kayu('#8f6840'), -.18, .58, -.86); for (const [a, c, w, d] of [[0, .165, .4, .015], [0, -.165, .4, .015], [.195, 0, .015, .34], [-.195, 0, .015, .34]]) kotak(g, w, .12, d, kayu('#a87a4a'), -.18 + a, .64, -.86 + c); tulisan(g, 1.5, 'TUTUP', '#1762a8', -.75, 2.15, -1.68); for (let i = 0; i < 5; i++) kotak(g, .24, .035, .3, cat(['#d8b46a', '#c9a55a'][i % 2]), -.5, .785 + i * .036, -.5, i * .1); if (!o) return []; duduk(o, .1, -1.0, 0); kursi(g, ...bawah(o)); letak(p, .1, .45, PI); let t = 0; L().gerak = (dt) => { t += dt; p.move(0, 0); p.update(dt); o.update(dt); if (t > .8 && t - dt <= .8) o.talk(2); };
+    const [s, g] = ruang(3.6, 3.4, '#e2e6df', '#b0ada4', 1, 'kantor'), p = salin(hero, s), o = orang(['petugas', 'kantoran', 'pelamar'], s), m = map(); L().jam = 17.6; isiKantor(g, 3.6, 3.4, { tanpa: 'jam', jam: 17.6 }); meja(g, 0, -.45, 1.5, .6, '#a87a4a'); kotak(g, .4, .015, .34, kayu('#8f6840'), -.18, .58, -.86); for (const [a, c, w, d] of [[0, .165, .4, .015], [0, -.165, .4, .015], [.195, 0, .015, .34], [-.195, 0, .015, .34]]) kotak(g, w, .12, d, kayu('#a87a4a'), -.18 + a, .64, -.86 + c); tulisan(g, 1.5, 'TUTUP', '#1762a8', -.75, 2.15, -1.68); for (let i = 0; i < 5; i++) kotak(g, .24, .035, .3, cat(['#d8b46a', '#c9a55a'][i % 2]), -.5, .785 + i * .036, -.5, i * .1); if (!o) return []; duduk(o, .1, -1.0, 0); kursi(g, ...bawah(o)); letak(p, .1, .45, PI); let t = 0; L().gerak = (dt) => { t += dt; p.move(0, 0); p.update(dt); o.update(dt); if (t > .8 && t - dt <= .8) o.talk(2); };
     L().pasca = () => { const k = halus(3.8, 5.6, t); if (m.parent !== o.object) o.object.add(m); raih(o, 'Right', [-.1 - .16 * k, .84 - .1 * k, .42 - .16 * k], [-.9, -.6, -.2]); genggam(o, 'Right', [0, -.1, 1], [0, -1, 0], [.3, .4, .3, .2]); pegangPipih(o, 'Right', m, .02, .1); };
     return [{ lama: 3.6, teks: T('gelap-dalam', 0), hitam: .5, dari: [1.45, 1.7, 1.2], ke: [1.25, 1.6, 1.05], lihat: [0, 1.0, -.5], fov: [55, 50], ulang: true, rasa: rasa([o, 'jail', .8, p], [p, 'cemas', .5, o]) }, { lama: 3.4, teks: T('gelap-dalam', 1), dari: [-1.15, 1.5, -1.35], ke: [-1.0, 1.42, -1.3], lihat: [.0, .82, -.82], fov: [50, 46], pudar: .7, rasa: rasa([o, 'biasa', 1, V(-.2, .6, -.7)]) }];
   }
@@ -167,7 +168,7 @@ export function buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat,
   }
   /** Ibu di ranjang rumah sakit, berselimut sampai dada. Tangan kirinya di atas selimut, digenggam pemain yang duduk di sampingnya. */
   function rumahSakit(nama, r) {
-    const K = keluarga?.(); if (!K) return []; const [s, g] = ruang(4, 3.6, '#e3ebe4', '#c5cecb', .95); L().jam = 15;
+    const K = keluarga?.(); if (!K) return []; const [s, g] = ruang(4, 3.6, '#eef2ee', '#c5cecb', .95, 'rs'); L().jam = 15;
     const besi = cat('#e6ebec', { metalness: .4, roughness: .35 }), putih = cat('#f6f8f7', { roughness: .9 }), X = -.55, KASUR = .7, bulat = (l, t, p, m, x, y, z, r = .03) => taruh(g, new RoundedBoxGeometry(l, t, p, 4, r), m, x, y, z), pipa = (a, b, r = .012, m = besi) => { const d = V(...b).sub(V(...a)), q = taruh(g, new THREE.CylinderGeometry(r, r, d.length(), 12), m, ...V(...a).addScaledVector(d, .5).toArray()); q.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return q; };
     // dinding bawah hijau muda, dan tirai penyekat di kiri
     kotak(g, 4, 1.05, .012, cat('#a9c9bd', { roughness: .7 }), 0, .525, -1.794); kotak(g, .012, 1.05, 3.6, cat('#a9c9bd', { roughness: .7 }), -1.994, .525, 0); kotak(g, 4, .05, .02, cat('#8fb3a6'), 0, 1.07, -1.79); kotak(g, .02, .05, 3.6, cat('#8fb3a6'), -1.99, 1.07, 0);
@@ -203,7 +204,7 @@ export function buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat,
 
   // ---- beban jalan baik ------------------------------------------------------------------------------------
   function kabar() {
-    const [s, g] = ruang(3.2, 3.2, '#b9d0c4', '#cfc8ba', .6), p = salin(hero, s), hp = new THREE.Group(), u = lembar(3); L().jam = 6.5; kotak(g, 1.05, .22, 2.05, kayu(), -1.05, .11, -.5); kotak(g, 1.02, .2, 2, cat('#3f6d8f', { roughness: 1 }), -1.05, .32, -.5); kotak(g, .4, .1, .55, cat('#f0ede2'), -1.3, .47, -1.2); duduk(p, -.45, -.4, PI / 2); kotak(hp, .072, .15, .009, cat('#15171c', { roughness: .3 }), 0, 0, 0); p.object.add(hp, u); u.visible = false; let t = 0; L().gerak = (dt) => { t += dt; p.update(dt); hp.visible = t < 3.8; u.visible = !hp.visible; };
+    const [s, g] = ruang(3.2, 3.2, '#e0d7c0', '#c9b9a4', .7, 'kos'), p = salin(hero, s), hp = new THREE.Group(), u = lembar(3); L().jam = 6.5; ranjang(g, -1.05, -.5); isiKos(g, 3.2, 3.2); duduk(p, -.45, -.4, PI / 2); kotak(hp, .072, .15, .009, cat('#15171c', { roughness: .3 }), 0, 0, 0); p.object.add(hp, u); u.visible = false; let t = 0; L().gerak = (dt) => { t += dt; p.update(dt); hp.visible = t < 3.8; u.visible = !hp.visible; };
     L().pasca = () => { if (hp.visible) menelpon(p, hp); else { pose(p, 'ponsel'); pegangPipih(p, 'Right', u, .02, .08);  } };
     return [{ lama: 3.8, teks: T('beban-kabar', 0), hitam: .7, dari: [1.2, 1.45, .7], ke: [1.0, 1.4, .5], lihat: [-.4, .95, -.4], fov: [48, 43], rasa: rasa([p, 'kaget', 1, null]) }, { lama: 3.8, teks: T('beban-kabar', 1), dari: [.65, 1.4, .35], ke: [.5, 1.36, .2], lihat: [-.35, 1.0, -.38], fov: [42, 37], pudar: .8, ulang: true, rasa: rasa([p, 'cemas', 1, V(0, 1, -.4)]) }];
   }
