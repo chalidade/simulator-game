@@ -98,6 +98,16 @@ class Kawanan {
   tutup() { this.banyak = this.n; this.bayang = this.d; for (const m of this.b) { m.count = this.d; m.visible = this.d > 0; } for (const m of this.m) { m.count = this.n; m.visible = this.n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } this.n = this.d = 0; }
 }
 
+/** Kantong kresek yang berisi: dua gagang pipih bertemu di tangan, mulutnya berlipat, badannya melebar ke bawah dan menggantung. Titik 0 di tangan yang memegangnya. */
+function kantongKresek(s = 1, acak = 0) {
+  const { sin, cos, PI } = Math, N = 22, p = [], idx = [];
+  // [tinggi, setengah tebal, setengah lebar, dalam lipatannya]
+  [[-.125, .02, .088, .3], [-.15, .034, .092, .34], [-.19, .056, .104, .22], [-.24, .072, .118, .12], [-.3, .08, .126, .07], [-.35, .074, .12, .06], [-.385, .05, .092, .08], [-.395, .004, .01, 0]].forEach(([y, a, b, lipat], i) => { for (let k = 0; k < N; k++) { const u = k / N * PI * 2, r = 1 + lipat * (.62 * sin(k * 2.86 + acak) + .38 * sin(k * 4.6 + acak * 2 + i * .5)); p.push(cos(u) * a * r, y + (i < 2 ? .012 * sin(k * 1.9 + acak) : .006 * sin(k * 3.3 + i * 2 + acak)), sin(u) * b * r); if (i) { const m = (i - 1) * N + k, n = (i - 1) * N + (k + 1) % N; idx.push(m, n, m + N, n, n + N, m + N); } } });
+  // gagang: pita dari tangan ke dua ujung mulutnya
+  for (const e of [-1, 1]) { const n0 = p.length / 3, L = 6; for (let i = 0; i <= L; i++) { const t = i / L, l = .011 + .02 * t * t; for (const q of [-1, 1]) p.push(q * l * .8, .008 - t * .15, e * (.006 + .07 * Math.pow(t, .8)) + q * e * l * .45); if (i) { const m = n0 + i * 2; idx.push(m - 2, m - 1, m, m - 1, m + 1, m); } } }
+  const badan = new THREE.BufferGeometry(); badan.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); badan.setIndex(idx); badan.computeVertexNormals(); const g = badan.toNonIndexed(); badan.dispose(); g.scale(s, s, s); return g;
+}
+
 /**
  * @param cetakan { jalan: [[bentuk...]...] (8 langkah lalu 1 berdiri), ojol, warga: [di matic, di trail], sopir: [mengayuh becak, menyetir mobil] }
  */
@@ -152,7 +162,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   const dudukHalus = new Map();      // rupa ke salinan utuh yang sedang duduk, untuk yang duduk dekat pemain
   /** Barang bawaan: [bentuk, geser ke kiri, naik, maju] dari kaki orangnya. */
   const warnaBawa = (g, w) => { const c = new THREE.Color(w), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return satu(g); };
-  const BAWA = { kresek: [K(warnaBawa(new THREE.SphereGeometry(.15, 10, 7).scale(1, 1.25, .75), '#e9e4da'), 14), -.27, .52, .04], karung: [K(warnaBawa(new THREE.SphereGeometry(.17, 10, 7).scale(1, 1.3, .8), '#c9302c'), 10), -.28, .5, .04], ransel: [K(warnaBawa(new THREE.BoxGeometry(.3, .42, .16), '#23304a'), 24), 0, 1.2, -.2], map: [K(warnaBawa(new THREE.BoxGeometry(.05, .26, .34), '#7a5230'), 14), -.27, .62, .02] };
+  const BAWA = { kresek: [K(warnaBawa(kantongKresek(), '#e9e4da'), 14), -.285, .74, .05], karung: [K(warnaBawa(kantongKresek(1.12, 3), '#c23a34'), 10), -.29, .74, .05], ransel: [K(warnaBawa(new THREE.BoxGeometry(.3, .42, .16), '#23304a'), 24), 0, 1.2, -.2], map: [K(warnaBawa(new THREE.BoxGeometry(.05, .26, .34), '#7a5230'), 14), -.27, .62, .02] };
   /** Warga yang mengejar pencuri motor: { x, z, h }. Diisi dari main.js. */
   const terminal = { di: [] }, pemburu = [], dekatnya = buatDekat(scene);
   /** Banyaknya orang dan kendaraan dalam jarak r yang bisa jadi saksi. */

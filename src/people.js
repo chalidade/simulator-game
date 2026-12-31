@@ -394,6 +394,13 @@ export function raih(person, sisi, titik, siku = [sisi === 'Right' ? -.5 : .5, -
   point(person, sisi + pangkal, sisi + tengah, arah); point(person, sisi + tengah, sisi + ujungnya, ujung);
 }
 
+const PAHA = new THREE.Vector3(), LUTUT = new THREE.Vector3();
+/** Tangan orang yang duduk diletakkan di pahanya sendiri, diukur dari tulang kakinya, jadi pas untuk badan setinggi apa pun. rapat: 1 di atas paha masing-masing, 0 bertumpuk di tengah. */
+export function pangku(person, sisi, rapat = .75, maju = .6, naik = .085) {
+  siapkan(person); const B = person.bones, s = sisi === 'Right' ? -1 : 1; person.object.updateMatrixWorld(true); person.object.worldToLocal(B[`${sisi}UpLeg`].getWorldPosition(PAHA)); person.object.worldToLocal(B[`${sisi}Leg`].getWorldPosition(LUTUT)); PAHA.lerp(LUTUT, maju);
+  raih(person, sisi, [PAHA.x * rapat, PAHA.y + naik + (rapat < .4 && s < 0 ? .03 : 0), PAHA.z - .05], [s * .7, -.6, -.5]); genggam(person, sisi, [-s * (rapat < .4 ? 1.1 : .3), -.12, 1], [0, -1, 0], [.14, .24, .2, .12]);
+}
+
 const SIKU = new THREE.Quaternion(), INDUK = new THREE.Quaternion(), H1 = new THREE.Vector3();
 /** Pengendara motor: sikunya turun ke samping badan, bukan terbuka ke luar. Letak dan arah tangannya di setang tidak berubah. */
 export function sikuTurun(person) {
