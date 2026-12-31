@@ -2,32 +2,41 @@
 
 Required Notice: Copyright (c) 2026 chalidade (https://github.com/chalidade/character-3d)
 
-**Ringkasnya:** boleh dipakai gratis untuk keperluan nonkomersial asal memberi kredit. Kalau dijual atau dipakai untuk mencari uang, harus minta izin dulu, tetap memberi kredit, dan membayar royalti yang disepakati.
+**Ringkasnya:** boleh dipakai gratis, termasuk di karya yang menghasilkan uang, asal menulis kredit. Yang tidak boleh: menjual ulang aset 3D-nya.
 
-## Pemakaian nonkomersial
+Lisensi ini berlaku untuk semua isi repo: model, tekstur, animasi, gambar, setelan, dan kode.
 
-| Bagian | Lisensi |
-| --- | --- |
-| Model, tekstur, animasi, setelan karakter, dan gambar (`assets/`, `tools/character/characters/`) | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt) |
-| Kode (semua berkas lain) | [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt) |
+## Yang boleh
 
-Tulis kredit ini di tempat yang bisa dilihat pengguna, misalnya layar kredit, halaman "Tentang", atau deskripsi:
+- Memakai aset dan kode ini di game, aplikasi, video, animasi, cetakan, situs, atau karya lain, untuk belajar maupun **komersial** (dijual, berlangganan, atau memakai iklan).
+- Mengubahnya sesuai kebutuhan: warna, bentuk, gerakan, dan lainnya.
+- Memakainya untuk pekerjaan klien.
+- Membagikannya **gratis**, asal lisensi dan kreditnya ikut.
 
-> Karakter 3D oleh chalidade, https://github.com/chalidade/character-3d (CC BY-NC 4.0)
+Tidak ada royalti dan tidak perlu minta izin.
 
-Kalau karakternya diubah, sebutkan bahwa ada perubahan.
+## Yang wajib: tulis kredit
 
-## Pemakaian komersial dan pembelian lisensi
+Taruh kalimat ini di tempat yang bisa dilihat pengguna, misalnya layar kredit, halaman "Tentang", atau deskripsi:
 
-Lisensi di atas tidak mencakup pemakaian komersial. Pemilik (chalidade) memegang hak penuh atas karya ini dan dapat menjualnya, atau menjual lisensinya, kepada siapa pun dengan syarat terpisah. Yang bisa diajukan:
+> Aset 3D oleh chalidade, https://github.com/chalidade/character-3d
 
-| Lisensi | Untuk apa |
-| --- | --- |
-| Satu produk | Memakai karakter di satu game, aplikasi, atau video yang dijual atau menghasilkan uang, termasuk dari iklan |
-| Studio | Memakai karakter di beberapa produk milik satu perusahaan, termasuk pekerjaan untuk klien |
-| Jual ulang | Menjual karakter ini atau turunannya sebagai aset |
+Kalau asetnya diubah, sebutkan bahwa ada perubahan.
 
-Semuanya perlu izin tertulis sebelum dipakai, kredit kepada chalidade, serta harga atau royalti yang disepakati bersama. Ajukan lewat [GitHub Issues](https://github.com/chalidade/character-3d/issues) dengan menyebut nama produk dan cara menjualnya.
+## Yang tidak boleh
+
+- **Menjual aset 3D-nya**, satuan atau dalam paket, sudah diubah atau belum. Contohnya: mengunggahnya ke toko aset untuk dijual, memasukkannya ke paket model atau template berbayar, atau menjual akses untuk mengunduhnya.
+- Mengaku sebagai pembuat asetnya.
+
+Batasnya: yang dijual harus karya jadi yang *memakai* aset ini, bukan asetnya sendiri. Game yang dijual dan berisi motor dari sini boleh. Menjual file motornya tidak boleh.
+
+Pemilik (chalidade) memegang hak penuh dan tetap dapat menjual aset ini sendiri. Untuk izin menjual ulang, ajukan lewat [GitHub Issues](https://github.com/chalidade/character-3d/issues).
+
+## Ketentuan lain
+
+- Kalau syarat di atas dilanggar, izin ini berhenti untuk pelanggarnya. Izin berlaku lagi kalau pelanggaran diperbaiki dalam 30 hari sejak diberi tahu.
+- Aset dan kode diberikan apa adanya, tanpa jaminan apa pun. Pemilik tidak bertanggung jawab atas kerugian dari pemakaiannya.
+- Merek atau produk nyata yang mungkin mirip dengan suatu model bukan bagian dari izin ini.
 
 ## Kontribusi
 
@@ -35,8 +44,18 @@ Dengan mengirim perubahan ke repo ini, pengirim menyatakan karyanya buatan sendi
 
 ## Bahan dari pihak lain
 
-Bahan dasar yang tercantum di [CREDITS.md](CREDITS.md) (MakeHuman, MPFB2, rekaman gerak CMU, panorama Poly Haven) tetap mengikuti ketentuan aslinya. Lisensi ini berlaku untuk karya di atasnya, bukan untuk bahan dasar itu sendiri. Khusus rekaman gerak CMU: boleh ikut di dalam produk yang dijual, tetapi datanya tidak boleh dijual langsung, termasuk dalam bentuk hasil konversi. Jadi kalau karakter ini dijual sebagai aset, animasi yang berasal dari CMU tidak boleh menjadi barang yang dijual.
+Bahan dasar yang tercantum di [CREDITS.md](CREDITS.md) (MakeHuman, MPFB2, rekaman gerak CMU, panorama Poly Haven, huruf Geist) tetap mengikuti ketentuan aslinya. Rekaman gerak CMU boleh ikut di dalam produk yang dijual, tetapi datanya tidak boleh dijual langsung, termasuk dalam bentuk hasil konversi.
 
 ---
 
-**In short (English):** free for noncommercial use with credit to chalidade (https://github.com/chalidade/character-3d). Selling it or any other commercial use needs prior written permission, credit and an agreed royalty. The owner sells commercial licences (one product, studio, or resale); ask through GitHub Issues. Third-party materials listed in CREDITS.md keep their own terms.
+## In English
+
+Copyright (c) 2026 chalidade (https://github.com/chalidade/character-3d). This covers everything in this repository: models, textures, animations, pictures, settings and code. If the two texts differ, the Indonesian text applies.
+
+**You may**, free of charge and without asking: use the assets and code in games, apps, videos, prints, websites and other works, **including commercial ones** and client work; change them; and share them free of charge with this licence and the credit attached.
+
+**You must** show this credit where your users can see it: "3D assets by chalidade, https://github.com/chalidade/character-3d", and say so if you changed them.
+
+**You may not** sell the 3D assets themselves, alone or in a pack, changed or not (for example in an asset store, in a paid model pack or template, or as paid downloads), or claim to have made them. What you sell must be a finished work that uses the assets, not the assets.
+
+Permission ends for anyone who breaks these terms and returns if they fix it within 30 days of being told. Everything is provided as is, without warranty or liability. Third-party materials listed in CREDITS.md keep their own terms. For resale rights, ask through GitHub Issues.
