@@ -122,7 +122,10 @@ function rigid(geo, bone) {
  * @param gltf the parsed character.glb
  * @param look see LOOKS below
  */
+/** Bentuk dan bahan asli pemain yang dipakai bersama semua warga buatan makePerson (mata, sepatu, bulu mata). Tidak boleh dibuang selama ada yang memakainya. */
+export const milikBersama = new WeakSet();
 export function makePerson(gltf, look) {
+  if (!milikBersama.has(gltf.scene)) { milikBersama.add(gltf.scene); gltf.scene.traverse((o) => { if (o.isMesh) for (const q of [o.geometry, o.material].flat()) milikBersama.add(q); }); }
   const root = SkeletonUtils.clone(gltf.scene);
   const M = {}, sisa = { length: 0 };
   root.traverse((o) => { if (o.isMesh) (M[o.name] && !o.visible || !o.name ? sisa : M)[o.name || sisa.length++] = o; }); for (const o of Object.values(sisa)) o.isMesh && o.removeFromParent();      // helm dan rompi yang sudah dipasang di pemain tidak ikut disalin

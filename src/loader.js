@@ -4,7 +4,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { alamat } from './perangkat.js';
 
 /** GLB loader that reads pictures through <img>, because some hosts block fetch() on blob: addresses. */
-export const glbLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register((parser) => { parser.textureLoader = new TextureLoader(parser.options.manager); return { name: 'pictures-through-img' }; });
+export const glbLoader = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register((parser) => { parser.textureLoader = new TextureLoader(parser.options.manager);
+  const biasa = parser.loadImageSource; parser.loadImageSource = async function (i, loader) { const t = await biasa.call(this, i, loader), d = this.json.images[i]; if (t && d.bufferView !== undefined && typeof Blob === 'function') t.source.berkas ??= new Blob([await this.getDependency('bufferView', d.bufferView)], { type: d.mimeType }); return t; };      // isi aslinya disimpan (kecil, masih termampat), dibuka lagi oleh unggah.js tanpa menahan permainan
+  return { name: 'pictures-through-img' }; });
 
 /** Isi satu berkas aset. Yang terbesar sudah mulai diunduh oleh index.html sebelum kode ini sampai. */
 export async function ambil(berkas) {

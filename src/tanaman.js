@@ -6,6 +6,8 @@ import { LAPIS_BAYANGAN, bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { padatkanPetak } from './padat.js';
 import { HP } from './perangkat.js';
 import { letakkan } from './rumah-gang.js';
+import { sela } from './sela.js';
+import { unggahBenda } from './unggah.js';
 
 // Pohon, pot tanaman, dan tiang listrik dari aset character-3d (salinan ringannya dibuat tools/ambil-tanaman.mjs).
 // Sampai berkasnya terunduh, bentuk lamanya yang tampil.
@@ -41,7 +43,7 @@ const GANTI_PERABOT = { plastic_chair: [['kursi-plastik'], 24], plastic_stool: [
  * @param letak { mangga, ketapang, pisang: [x, y, z, putar, s, tinggi?][], benda: [nama, [x, y, z, putar, s, tinggi?], jarak][], susulLama: bentuk sementara keduanya, rimbun: pot, [nama, x, y, z, putar, s][], tiang: [x, z, putar][], lama: THREE.Object3D[] }
  * @param hemat penghemat gambar di pandangan.js, yang menyalakan dan mematikan tiap benda menurut jaraknya
  */
-export async function muatTanaman(scene, letak, hemat, renderer) {
+export async function muatTanaman(scene, letak, hemat, renderer, hangatkan = async () => {}) {
   if (!location.protocol.startsWith('http')) return null;
   const ambil = async (n) => {
     const { scene: isi } = await ambilGlb(`tanaman/${n}.glb`), l = []; isi.updateMatrixWorld(true);
@@ -54,13 +56,16 @@ export async function muatTanaman(scene, letak, hemat, renderer) {
   const tanam = (n, [x, y, z, putar, s = 1, tinggi = s], jarak, bayang) => { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, tinggi, s)); const masuk = (m, jenis, g, M, j) => { const k = `${m.uuid}${jenis}`; if (!antre.has(k)) antre.set(k, { m, jenis, isi: [] }); antre.get(k).isi.push({ g, M, jarak: j }); };
     for (const b of isi[n]) masuk(b.material, bayang && !b.material.transparent && !bisaDigabung(b.material) ? 'sendiri' : '', b.geometry, T.clone().multiply(b.matrix), jarak);
     if (bayang) for (const b of (pembayang[n] ??= pembuatBayangan(isi[n].filter((q) => bisaDigabung(q.material))))) masuk(b.material, 'bayangan', b.geometry, T.clone(), [jarak[0], Math.min(jarak[1], 45)]); };
-  const bola = new THREE.Sphere(), gabung = () => {
-    for (const { m, jenis, isi: l } of antre.values()) {
+  const bola = new THREE.Sphere(), gabung = async () => {
+    const isinya = [...antre.values()], wadah = new THREE.Group(); antre = new Map(); wadah.matrixAutoUpdate = wadah.visible = false; akar.add(wadah);      // baru kelihatan sesudah semuanya siap
+    for (const { m, jenis, isi: l } of isinya) {
+      await sela();
       const bentuk = [...new Set(l.map((o) => o.g))], b = new THREE.BatchedMesh(l.length, bentuk.reduce((a, g) => a + g.attributes.position.count, 0), bentuk.reduce((a, g) => a + (g.index?.count ?? 0), 0), m), nomor = new Map(bentuk.map((g) => [g, b.addGeometry(g)]));
       b.sortObjects = b.perObjectFrustumCulled = false; b.matrixAutoUpdate = false; b.castShadow = jenis !== ''; b.receiveShadow = true;      // disaring per benda berarti daftarnya dikirim ulang ke kartu grafis tiap gambar, dan itu lebih mahal daripada segitiganya
       if (jenis === 'bayangan') { b.name = 'bayangan'; b.layers.set(LAPIS_BAYANGAN); }
-      for (const o of l) { const i = b.addInstance(nomor.get(o.g)); b.setMatrixAt(i, o.M); if (!o.g.boundingSphere) o.g.computeBoundingSphere(); hemat.titip(b, i, bola.copy(o.g.boundingSphere).applyMatrix4(o.M), o.jarak); } akar.add(b);
-    } antre = new Map();
+      for (const o of l) { const i = b.addInstance(nomor.get(o.g)); b.setMatrixAt(i, o.M); if (!o.g.boundingSphere) o.g.computeBoundingSphere(); hemat.titip(b, i, bola.copy(o.g.boundingSphere).applyMatrix4(o.M), o.jarak); } wadah.add(b);
+    }
+    await unggahBenda(renderer, akar); await hangatkan([akar]); return wadah;
   };
   const dua = (n, di) => { const g = GANTI[n]; tanam(n, di, [0, g], true); tanam(`${n}_jauh`, di, [g, 1e9], false); };
   for (const p of letak.mangga) dua('pohon-mangga', p); for (const p of letak.ketapang) dua('ketapang-kencana', p); for (const [x, z, putar] of letak.tiang) dua('tiang-listrik', [x, 0, z, putar]);
@@ -70,8 +75,8 @@ export async function muatTanaman(scene, letak, hemat, renderer) {
     for (const [n, x, y, z, putar, s] of isinya) { T.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(atas, putar), new THREE.Vector3(s, s, s)); for (const b of isi[n]) { if (n === 'sirih-gading' && tiangGantung(b)) continue; if (!per.has(b.material)) per.set(b.material, []); per.get(b.material).push(letakkan({ geometry: b.geometry, matrixWorld: b.matrix }, T, putih)); } }
     daftarPetak.push([...per].map(([material, g]) => ({ geometry: mergeGeometries(g), material }))); }
   for (const bagian of await padatkanPetak(renderer, daftarPetak)) { const l = bagian.map(({ geometry, material }) => { const o = new THREE.Mesh(geometry, material); o.receiveShadow = true; o.userData.jarak = [0, 46]; return o; }); if (l.length) { const bayang = HP ? [] : pembuatBayangan(l); for (const m of bayang) m.userData.jarak = [0, 40]; akar.add(...l, ...bayang); potnya.push(...l, ...bayang); } }
-  const terdaftar = new Set(), pajang = (lama) => { gabung(); akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); hemat.tambah(o); } }); for (const o of lama) o.visible = false; };
-  scene.add(akar); akar.updateMatrixWorld(true); pajang(letak.lama);
+  const terdaftar = new Set(), pajang = async (lama) => { const wadah = await gabung(); wadah.visible = true; akar.traverse((o) => { if (o.isMesh && !terdaftar.has(o)) { terdaftar.add(o); hemat.tambah(o); } }); for (const o of lama) o.visible = false; };
+  akar.visible = false; scene.add(akar); akar.updateMatrixWorld(true); await pajang(letak.lama); akar.visible = true;
   return {
     /** Pot yang sudah digabung, untuk rumah yang terbakar (api.js). */
     pot: potnya,
@@ -85,6 +90,6 @@ export async function muatTanaman(scene, letak, hemat, renderer) {
         const [aset, jarak] = GANTI_PERABOT[o.geometry.name]; o.getMatrixAt(k, M); M.decompose(P, q, S); const di = `${o.geometry.name}|${P.toArray().map((v) => v.toFixed(2))}`; if (sudah.has(di)) continue; sudah.add(di);
         E.setFromQuaternion(q, 'YXZ'); tanam(aset[u++ % aset.length], [P.x, P.y, P.z, E.y, S.x], [0, jarak], true);
       }
-      pajang([...letak.susulLama, ...lama]);
+      await pajang([...letak.susulLama, ...lama]);
     }, update(t) { angin.value = t; } };
 }

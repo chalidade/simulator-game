@@ -34,3 +34,8 @@ test('orang di trotoar menyingkir dan tidak saling menembus', () => {
   }
   assert.ok(jalan / orang.length / (30 * 90) > .7, 'kebanyakan tetap berjalan');
 });
+
+test('kendaraan yang disimpan di tingkat grafik ringan bisa kembali tanpa menabrak', () => {
+  const L = kota(), c = L.semua[4]; for (let n = 0; n < 300; n++) L.update(1 / 30, [], jauh); L.keluar(c); assert.ok(!L.semua.includes(c)); assert.ok(!L.simpang.some((a) => [...a].some((e) => e.c === c)));
+  for (let n = 0; n < 300; n++) L.update(1 / 30, [], jauh); let ya = false; for (let n = 0; n < 200 && !ya; n++) ya = L.pindah(c, { x: 0, z: 0, lihat: () => false }); assert.ok(ya); assert.ok(!L.semua.some((o) => bertumpuk(c, o))); L.semua.push(c); L.update(1 / 30, [], jauh);
+});

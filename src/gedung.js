@@ -3,6 +3,7 @@ import { GEDUNG, perluDetail } from './gedung-data.js';
 import { ambilGlb } from './loader.js';
 import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { lepasPadat, padatkan } from './padat.js';
+import { unggah } from './unggah.js';
 
 // Bangunan dari aset character-3d. Bentuk jauhnya kecil dan selalu ada; yang detail diunduh saat pemain mendekat
 // dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
@@ -17,7 +18,6 @@ export function urutkan(bagian) {
 export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}) {
   const ada = new Map(), jauh = new Map(), semua = GEDUNG.map((g) => { const tempat = new THREE.Group(); tempat.position.set(g.x, 0, g.z); tempat.rotation.y = g.putar; tempat.scale.setScalar(g.s); tempat.updateMatrixWorld(true); scene.add(tempat); return { ...g, tempat }; });
   let malam = 0, sibuk = false, siap = false, tunggu = 0;
-  const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
   const nyalakan = (bahan) => { for (const m of bahan) if (m.userData.malam) m.emissiveIntensity = m.userData.malam * malam; };
   async function ambil(berkas) {
     const { scene: isi } = await ambilGlb(`gedung/${berkas}.glb`), bagian = [];
@@ -35,7 +35,7 @@ export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}
     p.bagian.forEach(buang);
   }
   async function muat(nama) {
-    const asli = await ambil(nama); urutkan(asli); const bagian = await padatkan(renderer, asli); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }      // gambar masuk satu per satu supaya tidak tersendat
+    const asli = await ambil(nama); urutkan(asli); const bagian = await padatkan(renderer, asli); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; await unggah(renderer, [t]); }
     const benda = pasang(nama, bagian, true, asli); for (const b of asli) if (!bagian.includes(b)) buang(b); for (const m of benda) m.visible = false; await hangatkan(benda); for (const m of benda) m.visible = true; ada.set(nama, { bagian, benda }); nyalakan(bagian.map((b) => b.material)); for (const m of jauh.get(nama) ?? []) m.visible = false;
   }
   /** Bentuk jauh semua bangunan. Setelah lengkap, rumah kotaknya disembunyikan. */
