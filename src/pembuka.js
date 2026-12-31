@@ -9,10 +9,12 @@ import { cetak } from './ramai.js';
 import { softSpot } from './sky.js';
 import { air, alunan, dengungBis, jangkrik, petik, play, tepukTangan } from './sound.js';
 import { diamkan, siapkan, ucapkan } from './suara.js';
+import { LAPIS_BAYANGAN, bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { kepala, lupakan, mainkan, mulaiBatuk, pulihkan, rasakan, sedangBatuk, suarakan, tatap } from './peran.js';
 import { gantiTubuh, muatIbu, muatKarakter, pinjamToga } from './karakter-baru.js';
 import { ambilGlb } from './loader.js';
 import { muatBis } from './props.js';
+import { unggahBenda } from './unggah.js';
 
 // Video pembuka dari kampung sampai terminal, dimainkan di dalam game dengan karakter pemain. Naskahnya di pembuka-data.js.
 const $ = (q) => document.querySelector(q), V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, INGAT = 'gang-sempit-asal';
@@ -35,7 +37,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   const sorot = new THREE.SpotLight('#ffd49a', 0, 9, 1.12, .55, 1.5), pantul = new THREE.PointLight('#ffb98a', 0, 3.2, 1.6), tepi = new THREE.DirectionalLight('#9fb8ff', 0);      // lampu gantung, pantulannya dari taplak, dan cahaya tepi dari jendela
   sorot.castShadow = true; sorot.shadow.mapSize.set(1024, 1024); sorot.shadow.bias = -.0004; sorot.shadow.normalBias = .02; sorot.shadow.radius = 5; sorot.shadow.camera.near = .15;
   const sun = new THREE.DirectionalLight('#fff', 2), hemi = new THREE.HemisphereLight('#dfeaf2', '#8b8068', 1), lampu = new THREE.PointLight('#ffd9a0', 0, 12, 1.6);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); scene.add(sun, sun.target, hemi, lampu, sorot, sorot.target, pantul, tepi); scene.environment = cahayaLangit; scene.fog = new THREE.Fog('#dfeaf0', 40, 130);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0003; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); for (const l of [sun, sorot]) l.shadow.camera.layers.enable(LAPIS_BAYANGAN); scene.add(sun, sun.target, hemi, lampu, sorot, sorot.target, pantul, tepi); scene.environment = cahayaLangit; scene.fog = new THREE.Fog('#dfeaf0', 40, 130);
   const kubah = new THREE.Mesh(new THREE.SphereGeometry(140, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'varying float y; void main(){ y = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying float y; uniform vec3 a, b; void main(){ gl_FragColor = vec4(mix(b, a, smoothstep(.0, .5, y)), 1.);\n #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }' })); scene.add(kubah);
   const hujan = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#c8d6e2', transparent: true, opacity: .55 })), RINTIK = Array.from({ length: 380 }, () => [(Math.random() - .5) * 14, Math.random() * 8, 2 + Math.random() * 8]), garis = new Float32Array(RINTIK.length * 6); hujan.geometry.setAttribute('position', new THREE.BufferAttribute(garis, 3)); hujan.frustumCulled = false; hujan.visible = false; scene.add(hujan);
 
@@ -65,13 +67,20 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     orang.rektor = buat('rektor', { ...LOOKS_PEMBUKA.bapak, shirtMap: null, shirt: '#1d1d24', cuff: '#1d1d24' }); if (!aset.orang.rektor) toga(orang.rektor, '#b3262c'); toge ??= aset.orang.a ? pinjamToga(aset.orang.a, hero) : toga(hero); toge(false);
     orang.sari.object.traverse((m) => { if (m.isSkinnedMesh) m.receiveShadow = false; });      // bayangan hidungnya sendiri membuat wajahnya kotor
     if (aset.orang.jek) { gantiTubuh(kota.jek, aset.orang.jek); delete aset.orang.jek; } gantiKoper(kota.koper, aset.koper);
-    foto = new THREE.WebGLRenderTarget(960, 640, { type: THREE.HalfFloatType, samples: 4 }); T = buatPanggung({ props, orangToga: cetakan, foto: foto.texture, aset }); for (const k in T) scene.add(T[k].grup);
+    foto = new THREE.WebGLRenderTarget(960, 640, { type: THREE.HalfFloatType, samples: 4 }); T = buatPanggung({ props, orangToga: cetakan, foto: foto.texture, aset }); for (const k in T) { satukanBayangan(T[k]); scene.add(T[k].grup); }
     telepon = new THREE.Group(); const badan = new THREE.Mesh(new THREE.BoxGeometry(.068, .145, .009), new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 })), layar = new THREE.Mesh(new THREE.PlaneGeometry(.06, .13), new THREE.MeshBasicMaterial({ color: '#cfe4ff' })); layar.position.z = .0052; telepon.add(badan, layar); telepon.visible = false; hero.object.add(telepon);
     karung = new THREE.Mesh(bentukKarung(.24), bahanKarung()); karung.castShadow = karung.receiveShadow = true; karung.visible = false; hero.object.add(karung);
     surat = kertasIbu(); surat.visible = false; hero.object.add(surat);
     siapkan(BATUK.map((b) => ['ibu', b])); tinggi = {}; potret();
   }
 
+  /** Bayangan perabot yang diam dijadikan satu bentuk: dapur saja punya ratusan benda kecil. Yang disebut di `t` bisa bergerak atau hilang di tengah adegan, jadi tetap sendiri-sendiri. */
+  function satukanBayangan(t) {
+    const gerak = new Set(), lihat = (v) => { if (v?.isObject3D) gerak.add(v); else if (v && typeof v === 'object') for (const x of Object.values(v)) lihat(x); }; for (const [k, v] of Object.entries(t)) if (k !== 'grup') lihat(v);
+    const bagian = [], jalan = (o) => { if (gerak.has(o) || !o.visible && o !== t.grup) return; if (o.isMesh && o.castShadow && !o.isInstancedMesh && !o.isSkinnedMesh && !o.isBatchedMesh && bisaDigabung(o.material)) bagian.push(o); for (const c of o.children) jalan(c); };
+    t.grup.updateMatrixWorld(true); jalan(t.grup); if (bagian.length < 3) return; const balik = t.grup.matrixWorld.clone().invert();
+    t.grup.add(...pembuatBayangan(bagian.map((o) => ({ geometry: o.geometry, material: o.material, matrix: balik.clone().multiply(o.matrixWorld) })))); for (const o of bagian) o.castShadow = false; t.diam = bagian;
+  }
   /** Foto keluarga diambil sekali di awal, supaya bingkainya sudah terisi walau videonya dilewati. */
   function potret() {
     pasang(ADEGAN.find((a) => a.id === 'foto')); for (const p of [hero, orang.ibu, orang.sari]) { maju(p, 20); rasakan(p, 'senang', .8); mainkan(p, 3); } const c = new THREE.PerspectiveCamera(30, 1.5, .1, 60); c.position.set(-.05, 1.4, 4.4); c.lookAt(-.05, 1.05, 0); c.updateMatrixWorld();
@@ -154,7 +163,7 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
     gelapkan(PANGGUNG[a.id] === 'meja' ? .3 : 1);
     for (const k in T) T[k].grup.visible = k === PANGGUNG[a.id]; T.rumah.karung.visible = false; T.rumah.air.visible = false; if (telepon) telepon.visible = karung.visible = surat.visible = false; camera.remove(T.halte.jendela); camera.fov = 40; hero.position.y = 0;
     toge(PANGGUNG[a.id] === 'aula' || a.id === 'foto'); sebelum = a.cahaya; terang(a.cahaya); lampu.position.set(...{ rumah: [0, 2.5, -1.4], meja: [0, 1.95, 0], kamar: [.2, 2.4, .6], halte: [3, 2.3, -.2] }[PANGGUNG[a.id]] ?? [0, 3, 0]); potonganKe = -1; scene.fog.near = 40; scene.fog.far = 130;
-    const rumahan = a.cahaya === 'malam', meja = PANGGUNG[a.id] === 'meja'; lampu.intensity = rumahan ? (meja ? .9 : 2.2) : lampu.intensity; sorot.visible = pantul.visible = tepi.visible = rumahan; sorot.intensity = rumahan ? 10 : 0; pantul.intensity = meja ? .16 : .2; tepi.intensity = rumahan ? .5 : 0; tepi.position.set(1.5, 2.2, -3);
+    const rumahan = a.cahaya === 'malam', meja = PANGGUNG[a.id] === 'meja'; lampu.intensity = rumahan ? (meja ? .9 : 2.2) : lampu.intensity; sorot.visible = pantul.visible = tepi.visible = rumahan; sun.castShadow = !rumahan; sorot.intensity = rumahan ? 10 : 0; pantul.intensity = meja ? .16 : .2; tepi.intensity = rumahan ? .5 : 0; tepi.position.set(1.5, 2.2, -3);
     if (meja) { sorot.position.set(0, 2.2, 0); sorot.target.position.set(0, 0, 0); pantul.position.set(0, .95, 0); } else { sorot.position.set(.2, 2.75, .7); sorot.target.position.set(-.1, 0, -.1); pantul.position.set(-.2, .9, .3); }
     if (a.id === 'kaleng') { lampu.position.set(1.7, 1.75, -.95); lampu.intensity = 11; tepi.intensity = 0; } if (a.id === 'kalender') { lampu.position.set(-.3, 2.3, 0); lampu.intensity = 3; } if (a.id === 'koper') { lampu.position.set(-.5, 1.9, -.9); lampu.intensity = 3.4; }
     MASUK[a.id](); for (const p of semua()) if (p.object.visible) { pulihkan(p); mainkan(p, 3); }
@@ -194,6 +203,27 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   $('#f-lewati').onclick = () => { $('#f-lewati').blur(); lewati(); }; $('#f-jadi').onclick = lanjut;
   $('#f-ulang').onclick = () => { asal = { ...ingat() }; menunggu = null; $('#f-pilih').hidden = true; kejar(); };
 
+  // ---- menyiapkan semua panggung sebelum videonya diputar ------------------------------------------------
+  const gambarBerikut = () => new Promise((r) => { setTimeout(r, 0); }); let menyiapkan = false;
+  /**
+   * Tiap panggung digambar satu kali ke kanvas kecil, dengan cahayanya sendiri dan semua isinya tampak. Bentuk, gambar, dan program
+   * bayangannya jadi sudah ada di kartu grafis, dan pergantian adegan tidak tersendat. Pemain dipinjam sebentar tiap langkah lalu dikembalikan.
+   */
+  async function panaskan() {
+    const batal = () => $('#judul').hidden, langkah = async (kerja) => { const { x, y, z } = hero.position, arah = hero.heading; pulang = hero.object.parent; scene.add(hero.object); try { return kerja(); } finally { toge(false); telepon.visible = karung.visible = surat.visible = false; pulang.add(hero.object); pulang = null; lupakan(hero); hero.express(null); hero.talk(0); hero.state = 'free'; hero.speed = 0; hero.position.set(x, y, z); hero.heading = arah; await gambarBerikut(); } };
+    const beres = new Set(), [kanvas, buang] = kota.kanvas();
+    try {
+      for (const a of ADEGAN) {
+        const nama = PANGGUNG[a.id]; if (batal()) return; if (!nama || beres.has(nama)) continue; beres.add(nama); const jendela = T.halte.jendela;
+        const isi = await langkah(() => { pasang(a); return [T[nama].grup, hero.object, ...Object.values(orang).map((p) => p.object)]; }); await unggahBenda(renderer, nama === 'halte' ? [...isi, jendela] : isi); if (batal()) return;      // pemain memilih langsung bermain
+        const dengan = (kerja) => { pasang(a); telepon.visible = karung.visible = surat.visible = true; hujan.visible = nama === 'rumah'; for (const p of Object.values(orang)) p.object.visible = true; if (nama === 'halte') scene.add(jendela); const l = []; T[nama].grup.traverse((o) => { if (!o.visible) { l.push(() => { o.visible = false; }); o.visible = true; } }); scene.traverse((o) => { if (o.frustumCulled) { l.push(() => { o.frustumCulled = true; }); o.frustumCulled = false; } });
+          const sasaran = renderer.getRenderTarget(), v = renderer.shadowMap.needsUpdate; try { renderer.setRenderTarget(kanvas); kerja(); } finally { renderer.setRenderTarget(sasaran); renderer.shadowMap.needsUpdate = v; for (const f of l) f(); if (nama === 'halte') scene.remove(jendela); } };
+        await langkah(() => dengan(() => renderer.compile(scene, camera))); for (let i = 0; i < 200 && !renderer.info.programs.every((q) => q.isReady()); i++) await new Promise((r) => { setTimeout(r, 15); }); if (batal()) return;
+        await langkah(() => dengan(() => { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }));
+      }
+    } finally { buang(); air(0); gelapkan(1); }
+  }
+
   let potonganKe = -1, tinggi = {}, fokusKini = 2; const titik = { kamu: () => hero, ibu: () => orang.ibu, sari: () => orang.sari }, arahOrang = V(0, 0, 0);
   /** Letak kamera dari satu ujung potongan. Yang dihitung dari wajah memakai letak wajahnya di awal potongan, supaya tidak ikut bergoyang. */
   function letakKamera(d, l, ke, lihat) { if (Array.isArray(d)) { ke.set(...d); lihat.set(...l); return; } if (d.surat) { surat.getWorldPosition(lihat); surat.localToWorld(ke.set(...d.surat)); return; } const p = titik[d.wajah](), w = tinggi[d.wajah], [x, y, z] = d.jarak, h = p.heading; arahOrang.set(Math.sin(h), 0, Math.cos(h)); ke.copy(w).addScaledVector(arahOrang, z); ke.x += Math.cos(h) * x; ke.z -= Math.sin(h) * x; ke.y += y; lihat.copy(w); lihat.x -= Math.cos(h) * x * .12; lihat.z += Math.sin(h) * x * .12; lihat.y -= .035; }
@@ -207,12 +237,16 @@ export function buatPembuka({ gltf, hero, props, cahayaLangit, renderer, kota, s
   }
   let potonganBaru = -1; const qLihat = V(0, 0, 0);
   return {
-    get di() { return kini < 0 ? null : ADEGAN[kini].di ?? 'panggung'; }, get adegan() { return ADEGAN[kini]?.id; }, get menunggu() { return menunggu; }, get t() { return t; }, scene, camera,
+    get di() { return kini < 0 ? null : ADEGAN[kini].di ?? 'panggung'; }, get adegan() { return ADEGAN[kini]?.id; }, get menunggu() { return menunggu; }, get t() { return t; }, scene, camera, get panggung() { return T; },
     /** Setelan lensa untuk gambar ini: jarak yang tajam, kuatnya kabur, dan malam atau tidak. */
     get lensa() { const a = ADEGAN[kini], jauh = ['aula', 'teras', 'lambai'].includes(a?.id) && potonganKe === 0; return { fokus: fokusKini, buka: jauh ? 0 : PANGGUNG[a?.id] === 'kamar' && potonganKe ? .004 : .013, malam: a?.cahaya === 'malam' ? .45 : 0 }; }, lewati, ingat, get asal() { return asal; },
     /** Tunggu pemeran dan bendanya datang, paling lama `batas` milidetik. */
-    async siapkan(batas = 15000) { for (let i = 0; i < 25 && !(fotoSiap.plaster && fotoSiap.wood && fotoSiap.tile) && location.protocol.startsWith('http'); i++) await new Promise((r) => setTimeout(r, 100)); janjiAset ??= muatAset(); aset = await Promise.race([janjiAset, new Promise((r) => setTimeout(r, batas, { orang: {} }))]); janjiAset = null; },
-    putar(lagi = null) { ulangan = !!lagi; asal = lagi ? periksaAsal(lagi) : { ...ASAL_BIASA, bawa: [...ASAL_BIASA.bawa] }; pulang = hero.object.parent; jatuhTempo = 0; scene.add(hero.object); siap(); $('#film').hidden = false; $('#f-pilih').hidden = true; $('#f-pesan b').textContent = PESAN_RANI[0]; $('#f-pesan p').textContent = PESAN_RANI[1]; $('#f-lewati').firstChild.textContent = ulangan ? 'Kembali ' : 'Lewati '; adegan(0); $('#f-hitam').style.opacity = 1; },
+    async siapkan(batas = 15000, lainnya = null) { for (let i = 0; i < 25 && !(fotoSiap.plaster && fotoSiap.wood && fotoSiap.tile) && location.protocol.startsWith('http'); i++) await new Promise((r) => setTimeout(r, 100)); janjiAset ??= muatAset(); aset = await Promise.race([janjiAset, new Promise((r) => setTimeout(r, batas, { orang: {} }))]); janjiAset = null; await lainnya;
+      if (T) return; menyiapkan = true; try { kota.mulaiSiap?.(); await gambarBerikut(); if ($('#judul').hidden) return; asal = { ...ASAL_BIASA, bawa: [...ASAL_BIASA.bawa] }; const rumahnya = hero.object.parent; scene.add(hero.object); try { siap(); } finally { rumahnya.add(hero.object); } await panaskan(); } catch (e) { console.warn('panggung tidak sempat disiapkan:', e); } finally { menyiapkan = false; } },
+    /** Videonya tidak jadi diputar. */
+    batal() { if (kini < 0) bersih(); },
+    get menyiapkan() { return menyiapkan; },
+    putar(lagi = null) { ulangan = !!lagi; asal = lagi ? periksaAsal(lagi) : { ...ASAL_BIASA, bawa: [...ASAL_BIASA.bawa] }; pulang = hero.object.parent; jatuhTempo = 0; scene.add(hero.object); if (!T) siap(); $('#film').hidden = false; $('#f-pilih').hidden = true; $('#f-pesan b').textContent = PESAN_RANI[0]; $('#f-pesan p').textContent = PESAN_RANI[1]; $('#f-lewati').firstChild.textContent = ulangan ? 'Kembali ' : 'Lewati '; adegan(0); $('#f-hitam').style.opacity = 1; },
     tombol(e) {
       if (kini < 0) return false; if (e.code === 'Escape' || e.code === 'KeyX') lewati(); else if (menunggu && /^Digit[1-6]$/.test(e.code)) $('#f-opsi').children[e.code[5] - 1]?.click(); else if (e.code === 'Enter' && menunggu && pilih.size === JUMLAH_BAWAAN) lanjut(); else return ['Tab', 'Enter', 'Space'].includes(e.code) ? 'biarkan' : true; return true;
     },
