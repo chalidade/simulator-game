@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isiKantor } from './isi-ruang.js';
 import { bahanFoto, FONT, makeCanvas, texture } from './bahan.js';
 import { Motor } from './motor.js';
 import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
@@ -75,7 +76,7 @@ export function buatJenjang({ L, T, salin, letak, duduk, ruang, taruh, kotak, ca
   }
 
   function kantor() {
-    const [s, g] = ruang(4.4, 3.8, '#d3dcd6', '#b9b2a4', 1), p = salin(hero, s), n = orang('sinta', s); L().jam = 9; for (const y of [.35, .95, 1.55]) { kotak(g, 1.7, .04, .42, bahanFoto('wood', '#a87a4a'), -1.2, y, -1.6); for (let i = 0; i < 4; i++) kotak(g, .28 + (i % 2) * .06, .22 + (i * 3 % 3) * .05, .3, cat(['#b98a55', '#c49a68', '#a97c4b'][i % 3]), -1.8 + i * .4, y + .15, -1.6); } for (const x of [-2.02, -.38]) kotak(g, .05, 1.8, .42, bahanFoto('wood', '#8f6840'), x, .9, -1.6);
+    const [s, g] = ruang(4.4, 3.8, '#e3e6de', '#b0ab9f', 1, 'kantor'), p = salin(hero, s), n = orang('sinta', s); L().jam = 9; isiKantor(g, 4.4, 3.8, { tanpa: 'arsip jam', jam: 9 }); for (const y of [.35, .95, 1.55]) { kotak(g, 1.7, .04, .42, bahanFoto('wood', '#a87a4a'), -1.2, y, -1.6); for (let i = 0; i < 4; i++) kotak(g, .28 + (i % 2) * .06, .22 + (i * 3 % 3) * .05, .3, cat(['#b98a55', '#c49a68', '#a97c4b'][i % 3]), -1.8 + i * .4, y + .15, -1.6); } for (const x of [-2.02, -.38]) kotak(g, .05, 1.8, .42, bahanFoto('wood', '#8f6840'), x, .9, -1.6);
     papanNama(g, 'ANTAR SAMPAI', 'barang diantar sampai depan pintu', '#b3568a', -1.15, 2.2, -1.88, 1.9, .43); kotak(g, 1.3, .05, .65, bahanFoto('wood', '#a87a4a'), .95, .74, -.5); for (const [x, z] of [[.38, -.75], [1.52, -.75], [.38, -.25], [1.52, -.25]]) kotak(g, .05, .74, .05, cat('#4a4f57'), x, .37, z); const l = kotak(g, .34, .22, .012, cat('#23262d'), 1.1, .88, -.36); l.rotation.x = .2; kotak(g, .34, .012, .22, cat('#3a3f45'), 1.1, .775, -.5);
     letak(p, -1.3, .9, PI * .6); if (n) letak(n, .1, .55, -PI * .55); let t = 0, duduknya = false;
     L().gerak = (dt) => { t += dt; if (potongan() && !duduknya) { duduknya = true; duduk(p, .95, -1.0, 0); kursi(g, ...bawah(p)); if (n) letak(n, -.05, -.55, PI * .6); } if (duduknya) { p.update(dt); n?.move(0, 0); n?.update(dt); return; } if (t < 3.2) { if (ke(p, -.65, .45, dt, .5) < .14) belokKe(p, PI * .5, dt); } else { p.move(0, 0); belokKe(p, PI * .62, dt); } p.update(dt); if (n) { n.move(0, 0); if (t > 3.2) belokKe(n, PI * .75, dt); n.update(dt); if (t > .8 && t - dt <= .8) n.talk(1.6); } };

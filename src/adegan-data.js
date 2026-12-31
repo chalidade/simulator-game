@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { FONT, bahanFoto, makeCanvas, texture } from './bahan.js';
+import { GAMBAR, gantung, lemariArsip } from './isi-ruang.js';
+import { jamDinding } from './isi-rumah.js';
+import { taruhPerabot } from './kamar-kos.js';
 import { condongkan, genggam, raih } from './people.js';
 
 // Misi "Bongkar markas pinjol": pemain duduk di ruang pengawas, membuka laptopnya, lalu menyalin, menghapus, atau menjual data peminjam.
@@ -10,13 +13,14 @@ const SANDI = 9;
 
 /** @param pilihan 'salin' | 'hapus' | 'jual'; T(ke) kalimat untuk potongan itu */
 export function mainkanData(pilihan, { L, salin, letak, duduk, ruang, taruh, kotak, cat, hero, warga, rasa, T }) {
-  const [s, g] = ruang(5.4, 5.6, '#c9c4b4', '#8f8a80', -1.6), kayu = bahanFoto('wood', '#6b4a30'), gelap = cat('#23262b', { roughness: .35, metalness: .3 }), abu = cat('#aeb4b9', { roughness: .3, metalness: .6 }); L().jam = 15; L().redup = .9;
+  const [s, g] = ruang(5.4, 5.6, '#d8d4c6', '#8f8a80', -1.6, 'kantor'), kayu = bahanFoto('wood', '#6b4a30'), gelap = cat('#23262b', { roughness: .35, metalness: .3 }), abu = cat('#aeb4b9', { roughness: .3, metalness: .6 }); L().jam = 15; L().redup = .9;
   // meja pengawas, dan kaca ke lorong di depannya
   kotak(g, 1.7, .05, .72, kayu, 0, .735, .2); for (const x of [-.8, .8]) kotak(g, .05, .71, .64, kayu, x, .355, .2); kotak(g, 1.55, .45, .03, kayu, 0, .48, .5); kotak(g, .46, .06, .44, gelap, 0, .43, -.58); kotak(g, .44, .55, .05, gelap, 0, .8, -.84); kotak(g, .06, .4, .06, gelap, 0, .2, -.58); kotak(g, .5, .04, .06, gelap, 0, .03, -.58); kotak(g, .06, .04, .5, gelap, 0, .03, -.58);
   kotak(g, 5.4, .95, .06, cat('#d9d3c2'), 0, .475, 1.25); kotak(g, 5.4, .08, .08, gelap, 0, .97, 1.25); kotak(g, 5.4, .08, .08, gelap, 0, 2.2, 1.25); kotak(g, 5.4, .62, .06, cat('#d9d3c2'), 0, 2.52, 1.25); for (const x of [-1.8, 0, 1.8]) kotak(g, .05, 1.2, .06, gelap, x, 1.58, 1.25); kotak(g, 5.4, 1.2, .01, cat('#9db7c0', { transparent: true, opacity: .16, roughness: .05 }), 0, 1.58, 1.25).castShadow = false;
   for (let i = 0; i < 3; i++) { kotak(g, .7, 1.9, .5, cat('#7f8d84', { roughness: .5, metalness: .3 }), -2.3 + i * .74, .95, -2.5); for (const y of [.3, .75, 1.2, 1.62]) kotak(g, .6, .36, .02, cat('#6c7a72', { roughness: .5 }), -2.3 + i * .74, y, -2.24); }
   const kertas = (x, z, r, w = '#fbfaf4') => kotak(g, .2, .004, .28, cat(w), x, .764, z, r); kertas(-.55, .1, .2); kertas(-.52, .13, -.1, '#f3d9dc'); kertas(.56, .22, .15); taruh(g, new THREE.CylinderGeometry(.04, .034, .1, 20), cat('#a8283a', { roughness: .3 }), .5, .81, -.03);
 
+  for (const z of [-.75, -.27]) lemariArsip(g, -2.38, z, PI / 2); gantung(g, 'grafik', 1.3, .8, -2.69, 1.75, .5, PI / 2, GAMBAR.grafik, '#c3c9cd'); jamDinding(g, -2.67, 2.2, -.55, 15, PI / 2); taruhPerabot(g, 'lidah-mertua', -2.35, 0, .75, .5, 1);
   // laptop
   const lap = new THREE.Group(); lap.position.set(0, .762, .06); g.add(lap); kotak(lap, .36, .016, .24, abu, 0, .008, 0); for (let r = 0; r < 4; r++) for (let k = 0; k < 11; k++) kotak(lap, .024, .004, .02, gelap, -.142 + k * .0284, .018, .072 - r * .027); kotak(lap, .1, .002, .055, cat('#9aa0a6'), 0, .0165, -.08);
   const tutup = new THREE.Group(); tutup.position.set(0, .016, .118); lap.add(tutup); kotak(tutup, .36, .235, .01, abu, 0, .118, 0); const [c, x] = makeCanvas(640, 400), gambar = texture(c), layar = new THREE.Mesh(new THREE.PlaneGeometry(.335, .21), new THREE.MeshBasicMaterial({ map: gambar })); layar.position.set(0, .12, -.0065); layar.rotation.y = PI; tutup.add(layar);

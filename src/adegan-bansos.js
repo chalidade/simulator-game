@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isiKos } from './isi-ruang.js';
 import { bahanFoto, FONT, makeCanvas, texture } from './bahan.js';
 import { Motor } from './motor.js';
 import { condongkan, genggam, pegangPipih, raih } from './people.js';
@@ -65,7 +66,7 @@ export function buatBansos({ L, T, salin, letak, duduk, ruang, isiGrup, taruh, k
     x.fillStyle = '#c4242b'; x.textAlign = 'center'; x.font = `13px ${FONT}`; x.fillText('BANTUAN INI DARI SAYA', 200, 104); m.needsUpdate = true; return new THREE.Mesh(new THREE.PlaneGeometry(.36, .18), new THREE.MeshStandardMaterial({ map: m, roughness: .4, side: THREE.DoubleSide }));
   }
   function jatah() {
-    const [s, g] = ruang(3, 2.9, '#a9c0b6', '#bdb4a2', .8), p = salin(hero, s), b = kardusBantuan(true), q = beras2kg(), l = stiker(); duduk(p, 0, -.55, 0); kursi(g, ...bawah(p)); kotak(g, 1.15, .04, .62, bahanFoto('wood', '#a87a4a'), 0, .7, .1); for (const [x, z] of [[-.52, -.15], [.52, -.15], [-.52, .35], [.52, .35]]) kotak(g, .05, .7, .05, bahanFoto('wood', '#7d5636'), x, .35, z);
+    const [s, g] = ruang(3, 2.9, '#e0d7c0', '#c9b9a4', .8, 'kos'), p = salin(hero, s), b = kardusBantuan(true), q = beras2kg(), l = stiker(); duduk(p, 0, -.55, 0); kursi(g, ...bawah(p)); isiKos(g, 3, 2.9); kotak(g, 1.15, .04, .62, bahanFoto('wood', '#a87a4a'), 0, .7, .1); for (const [x, z] of [[-.52, -.15], [.52, -.15], [-.52, .35], [.52, .35]]) kotak(g, .05, .7, .05, bahanFoto('wood', '#7d5636'), x, .35, z);
     // isinya diambil satu per satu, jadi yang tergambar di dalam kardusnya dilepas dulu
     for (const o of b.children.slice(-5)) o.visible = false; b.position.set(.26, .72, .12); g.add(b, q, l); const o = p.position; let t = 0;
     L().gerak = (dt) => { t += dt; condongkan(p, 0); p.update(dt); };
