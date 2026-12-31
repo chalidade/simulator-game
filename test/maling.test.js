@@ -4,6 +4,7 @@ import { ORANG } from '../src/data.js';
 import { Hari } from '../src/state.js';
 import { RUANG, depanPintu, ruangDi } from '../src/rumah-data.js';
 import { DENAH, LOOT, SECARIK, akibatMaling, catatanMaling, hargaBarang, isiUang, jualBarang, langkahKe, rumahKorban, sudahDimasuki, tertangkapDiRumah } from '../src/maling-data.js';
+import { tabrakOrang } from '../src/rumah-orang-data.js';
 import { suaraLangkah } from '../src/maling.js';
 import { ketukRumah } from '../src/tetangga-data.js';
 
@@ -16,6 +17,15 @@ test('denah: semua titik di dalam rumahnya, dan jalan antar ruangan selalu ketem
     for (const a of titik) for (const b of titik) { let p = [...a], n = 0; while (Math.hypot(p[0] - b[0], p[1] - b[1]) > .05 && n++ < 600) { const [x, z] = langkahKe(id, p, b), l = Math.hypot(x - p[0], z - p[1]), k = Math.min(1, .05 / (l || 1)); p = [p[0] + (x - p[0]) * k, p[1] + (z - p[1]) * k]; } assert.ok(n < 600, `${id}: ${a} ke ${b}`); }
   }
   assert.ok(suaraLangkah(0) < 0 && suaraLangkah(1.4) > 0 && suaraLangkah(3.5) > suaraLangkah(1.4) * 5); for (const s of SECARIK) assert.ok(s.every(Boolean));
+});
+test('dari pintu depan, pemain bisa berjalan ke semua barang tanpa menembus perabot', () => {
+  for (const [id, D] of Object.entries(DENAH)) {
+    const R = RUANG[id], S = .1, r = .27, l = tabrakOrang(id), bebas = (x, z) => x > r && x < R.l - r && z > r && z < R.d - r && !l.some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r);
+    const awal = [Math.round(R.pintu / S), Math.round((R.d - .75) / S)], sudah = new Set([String(awal)]), antre = [awal]; assert.ok(bebas(awal[0] * S, awal[1] * S), `${id}: pintu`);
+    while (antre.length) { const [i, j] = antre.pop(); for (const n of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (!sudah.has(String(n)) && bebas(n[0] * S, n[1] * S)) { sudah.add(String(n)); antre.push(n); } }
+    const sampai = [...sudah].map((q) => q.split(',').map((v) => v * S)); for (const [n, [x, z]] of [...Object.entries(D.barang), ['secarik', D.secarik], ['bangun', D.bangun]]) assert.ok(sampai.some(([a, b]) => Math.hypot(a - x, b - z) < .3), `${id}: ${n}`);
+    assert.ok(l.length <= R.kotak, `${id}: tabrakan ${l.length}`);
+  }
 });
 test('keluar tanpa ketahuan: uang dan barang dibawa, rumahnya tidak bisa dimasuki lagi, dan pemiliknya bercerita', () => {
   const g = mulai(), u = isiUang('uang', () => .5); assert.ok(u >= 70 && u <= 160 && isiUang('laptop', () => .5) === 0); assert.ok(kata(akibatMaling(g, 7, ['laptop', 'uang'], u, false)));
