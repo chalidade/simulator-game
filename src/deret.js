@@ -5,12 +5,12 @@ import { rinci as mutu } from './mutu.js';
 import { HP } from './perangkat.js';
 import { pembuatBayangan } from './bayangan.js';
 import { kusamkanKota } from './bahan.js';
+import { unggah } from './unggah.js';
 
 // Deretan rumah dan ruko di pinggir jalan. Bentuk jauh semuanya digambar sekali jalan; yang dekat pemain
 // diganti bentuk rincinya, yang baru diunduh saat didekati.
 
 const DEKAT = HP ? 22 : 34, SISA = 4, MUAT = HP ? 14 : 40;      // jarak bentuk rinci, kelonggaran supaya tidak bolak-balik, dan terbanyak sekaligus
-const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Geometri lepas dari letak simpulnya. Angkanya dibuat seragam supaya bisa digabung. */
 function polos(o) {
@@ -44,7 +44,7 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = asy
     scene.add(jauh, kacaJauh); lama.visible = false; malam = -1;
   }
   async function muatRinci(nama) {
-    const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan'); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; renderer.initTexture(t); await jeda(16); }
+    const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan'); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; await unggah(renderer, [t]); }
     const bayang = pembuatBayangan(bagian.filter((o) => /^(Cat|Zinc|Tiles|Atap|Wood)$/.test(o.material.name)).map((o) => ({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld })), MUAT); for (const m of bayang) { m.count = 0; m.userData = { asal: new THREE.Matrix4() }; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); }
     const benda = bagian.map((o) => {
       const m = new THREE.InstancedMesh(o.geometry, kusamkanKota(o.material), MUAT), nm = o.material.name; m.count = 0; m.userData = { asal: o.matrixWorld.clone(), cat: nm === 'Cat' ? 1 : nm === 'Cat bawah' ? .62 : 0 }; m.material.envMapIntensity = .9; if (m.userData.cat) m.material.color.set('#ffffff');

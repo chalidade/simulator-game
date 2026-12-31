@@ -8,6 +8,7 @@ import { CAT_JALAN, CAT_MOTOR as CAT_MOTOR_JALAN, MOBIL_PARKIR, PARKIRAN } from 
 import { PELAT, bisaDicat, isian, satukanPolos, titipLampu } from './props.js';
 import { MODEL } from './motor.js';
 import { REM } from './props.js';
+import { sela } from './sela.js';
 import { teras } from './gedung-data.js';
 import { BERDIAM, PEJALAN } from './keseharian.js';
 import { BAKUL } from './jajanan.js';
@@ -45,8 +46,7 @@ function lapisan(g) {
   for (let t = 0; t < g.index.count; t += 3) { const a = akar(g.index.getX(t)); for (const q of [1, 2]) induk[akar(g.index.getX(t + q))] = a; }
   return akar;
 }
-/** Cetak satu orang menjadi bentuk diam, satu per gaya. gaya: fungsi yang menyiapkan posenya. */
-export function cetak(orang, gaya, halus) {
+function* mencetak(orang, gaya, halus) {
   const o = orang.object, tinggiBadan = orang.look?.height ?? 1, bagian = new Map(); let jumlah = 0;      // bagian: kulit -> [nomor titiknya, tempatnya di cetakan]
   const pulang = o.position.clone(), arah = o.rotation.y; o.position.set(0, 0, 0); o.rotation.y = 0; gaya[0](); o.updateMatrixWorld(true);
   const warna = [], atasan = [], indeks = [];
@@ -63,14 +63,19 @@ export function cetak(orang, gaya, halus) {
       for (let t = k.start; t < Math.min(k.start + k.count, g.index.count); t += 3) { const a = cari(g.index.getX(t)), b = cari(g.index.getX(t + 1)), c = cari(g.index.getX(t + 2)); if (a === b || b === c || a === c) continue; const p = Math.min(a, b, c), r = Math.max(a, b, c), id = (p * 131072 + (a + b + c - p - r)) * 131072 + r; if (!pernah.has(id)) { pernah.add(id); indeks.push(a, b, c); } }
     }
   });
-  const bentuk = gaya.map((siap, n) => {
+  const bentuk = []; for (const [n, siap] of gaya.entries()) { yield;
     if (n) { siap(); o.updateMatrixWorld(true); for (const K of bagian.keys()) K.pose(); }
     const pos = new Float32Array(jumlah * 3); for (const [K, [nomor, tempat]] of bagian) K.tulis(nomor, tempat, pos);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(warna, 3)); g.setAttribute('atasan', new THREE.Float32BufferAttribute(atasan, 1)); g.setIndex(indeks); g.computeVertexNormals(); return g;
-  });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(warna, 3)); g.setAttribute('atasan', new THREE.Float32BufferAttribute(atasan, 1)); g.setIndex(indeks); g.computeVertexNormals(); bentuk.push(g);
+  }
   o.position.copy(pulang); o.rotation.y = arah;
   return bentuk;
 }
+
+/** Cetak satu orang menjadi bentuk diam, satu per gaya. gaya: fungsi yang menyiapkan posenya. */
+export function cetak(...isi) { const g = mencetak(...isi); for (;;) { const { done, value } = g.next(); if (done) return value; } }
+/** Sama, tapi satu gaya setiap giliran, untuk orang yang datang selagi pemain sudah bermain. Orangnya belum boleh dipakai di tempat lain. */
+export async function cetakSela(...isi) { const g = mencetak(...isi); for (;;) { await sela(); const { done, value } = g.next(); if (done) return value; } }
 
 /** Salinan diam dari orang utuh dalam pose saat ini: bentuk dan gambar aslinya, tanpa tulang. Untuk pengendara yang dekat. */
 export function bekukan(orang) {
@@ -148,14 +153,22 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   let tambahan;      // nomor kendaraan pertama dari tambahan ini
   // tambahan yang lewat Jalan Raya. Pengacaknya sendiri, supaya letak orang dan kendaraan lain tidak ikut bergeser
   { tambahan = kendaraan.length; const lain = acak(4177), semula = lalu.acak, lewat = [0, 5, 1, 6, 4]; lalu.acak = lain; for (let i = 0; i < (HP ? 4 : 16); i++) tambah(i % 2 ? 'keluarga' : 'hatchback', lewat[i % 5], lain(6, 7.8), false, lain); for (let i = 0; i < (HP ? 8 : 36); i++) tambah('motor', lewat[i % 5], lain(6.5, 9), i % 4 === 0, lain, i); lalu.acak = semula; }
+  // Berapa banyak yang ada di jalan ditentukan tingkat grafiknya (`rinci.ramai`). urutRamai 0 sampai 1: yang di atas batas disimpan dulu. Angkot, bis, becak, dan pikap selalu ada karena dipakai pemain
+  const sebar = (i) => i * .618034 % 1, simpanan = []; for (const c of kendaraan) if (['motor', 'hatchback', 'keluarga'].includes(c.jenis)) c.urutRamai = c.id < tambahan ? sebar(c.id) * .6 : .3 + sebar(c.id) * .7;
+  const semuaKendaraan = () => [...kendaraan, ...simpanan].sort((a, b) => a.id - b.id);
+  /** Simpan atau keluarkan paling banyak satu kendaraan, selalu di luar pandangan. */
+  function sesuaikanRamai(kelihatan) {
+    const c = kendaraan.find((c) => c.urutRamai > rinci.ramai && !c.cegat && !c.tumpang && !c.sembunyi && !c.ambil && !kelihatan(c)); if (c) { lalu.keluar(c); simpanan.push(c); return; }
+    const i = simpanan.findIndex((c) => c.urutRamai <= rinci.ramai); if (i >= 0 && lalu.pindah(simpanan[i], { ...pusat, lihat: kelihatan })) kendaraan.push(...simpanan.splice(i, 1));
+  }
   // ---- orang di trotoar
   const perempuan = new Set([0, 1]), langkah = cetakan.jalan.map((b, i) => b.map((g) => K(satu(g), i < cetakan.umum ? 14 : i === cetakan.ucup ? 7 : 2))), orang = [], umum = cetakan.umum;      // sesudah `umum`: warga berjadwal, masing-masing punya rupa sendiri
   const tepi = []; for (const d of DATAR) for (let i = 0; i < 3; i++) for (const e of [-1, 1]) tepi.push({ datar: true, p: d.p, o: e * (d.l / 2 + .95), a: TEGAK[i].p + 5, b: TEGAK[i + 1].p - 5 }); for (const t of TEGAK) for (let i = 0; i < 3; i++) for (const e of [-1, 1]) tepi.push({ datar: false, p: t.p, o: e * (t.l / 2 + .95), a: DATAR[i].p + 7, b: DATAR[i + 1].p - 7 });
-  for (let i = 0; i < 84; i++) { const t = tepi[(i * 7) % tepi.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(.95, 1.35), rupa: i % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05) }); }
+  for (let i = 0; i < 84; i++) { const t = tepi[(i * 7) % tepi.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(.95, 1.35), rupa: i % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05), urutRamai: sebar(i) }); }
   for (const [x, z, h] of [[-40, 18, 0], [-46.5, 23.6, 3], [-34, 23.4, 3], [-28.5, 24, 2], [-41, 30.6, 0], [-30, 31, 1], [-52, 24, 3], [-36, 37.5, 3], [33, 1.4, 0], [38.6, 1.2, 0], [102, 72, 1], [108, 75, 4], [116, 60, 0], [121, 77, 2], [-91, 17.5, 0], [-90, 18.7, 0], [-89.2, 19.9, 0], [68.8, -34, -1.6], [68.8, -30, -1.6], [-25.2, 80.6, 3], [-79, 1.4, 2], [-10, -84, 1], [-4.5, -78, 3], [-1, -90, 5], [-24, -60, 0], [51.7, -3.4, 0], [-55.8, 23.9, -1.2]]) orang.push({ diam: true, x, z, h, rupa: orang.length % umum, skala: rnd(.93, 1.04), fase: 0 });
-  for (const k of PEJALAN) { const l = tepi.filter(k.t); for (let i = 0; i < k.jumlah; i++) { const t = l[i % l.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(1.1, 1.5), rupa: (i * 3 + 1) % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05), jam: k.jam, bawa: k.bawa[i % k.bawa.length] }); } }
+  for (const k of PEJALAN) { const l = tepi.filter(k.t); for (let i = 0; i < k.jumlah; i++) { const t = l[i % l.length]; orang.push({ t, s: rnd(t.a, t.b), arah: rnd() < .5 ? -1 : 1, v: rnd(1.1, 1.5), rupa: (i * 3 + 1) % umum, fase: rnd(8), o: t.o, x: 0, z: 0, h: 0, skala: rnd(.93, 1.05), jam: k.jam, bawa: k.bawa[i % k.bawa.length], urutRamai: sebar(i + 3) }); } }
   for (const o of orang) if (o.t) { [o.x, o.z] = titik(o.t, o.s, o.o); o.h = o.t.datar ? o.arah * Math.PI / 2 : o.arah > 0 ? 0 : Math.PI; }      // jangan mulai bertumpuk di mulut gang
-  for (const k of [...BERDIAM, ...BAKUL]) k.di.forEach(([x, z, h, gaya], i) => orang.push({ diam: true, tetap: true, x, z, h, gaya, lantai: teras(x, z, 1) || undefined, rupa: orang.length % umum, skala: 1, fase: 0, jam: k.jam, bawa: gaya === 10 ? null : k.bawa }));
+  for (const k of [...BERDIAM, ...BAKUL]) k.di.forEach(([x, z, h, gaya], i) => orang.push({ diam: true, tetap: true, x, z, h, gaya, lantai: teras(x, z, 1) || undefined, rupa: orang.length % umum, skala: 1, fase: 0, jam: k.jam, bawa: gaya === 10 ? null : k.bawa, urutRamai: k.berdua ? sebar(i >> 1) : undefined }));      // yang mengobrol berdua tampil berdua
   // orang di dalam bangunan. `untuk`: rupa yang diminta; yang rupanya masih diunduh belum tampak
   const PRIA = [2, 3], RUPA_TETAP = { sinta: 0, wati: 1, slamet: 2, raka: 3 };
   for (const [i, p] of ORANG_GEDUNG.entries()) orang.push({ ...p, diam: true, tetap: true, dalam: true, khusus: !!p.untuk, belum: !!p.untuk && p.untuk !== 'pria' && !(p.untuk in RUPA_TETAP), rupa: p.untuk === 'pria' ? PRIA[i % 2] : RUPA_TETAP[p.untuk] ?? i % umum, skala: 1, fase: 0 });
@@ -195,6 +208,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     const kx = kosong?.ke ? (kosong.ke.x - kosong.x) * .85 : 0, kz = kosong?.ke ? (kosong.ke.z - kosong.z) * .85 : 0, kk = kx * kx + kz * kz || 1, halangi = (o) => { if (!kosong || o.tetap || o.tumpang) return false; const x = o.x - kosong.x, z = o.z - kosong.z, k = Math.max(0, Math.min(1, (x * kx + z * kz) / kk)); return Math.hypot(x - kx * k, z - kz * k) < kosong.r; };
     if (dt) kali++; pusat = titik; const sibuk = jamSibuk(jam), malam = jam > 22 || jam < 5; camera.getWorldDirection(muka); pandangan.arahkan(camera, muka); const lihat = (o, r) => { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz); return d < r * jangkau.kali && (d < 12 || dx * muka.x + dz * muka.z > -4) ? d : 0; };
     lalu.update(dt, pemburu.length ? [...rintangan, ...pemburu.map((p) => ({ x: p.x, z: p.z, h: p.h, l: 1.9, w: .7 }))] : rintangan, { x: titik.x, z: titik.z, lihat: (c) => lihat(c, HP ? 200 : 120) > 0 }, (c, mau) => { if (c.cegat) return 0; if (c.tumpang) return c.tumpang(mau); if (sibuk && Math.abs(c.z - DATAR[2].p) < 5) mau *= c.jenis === 'motor' ? .55 : .24; return c.halte ? berhentiDiHalte(c, mau, dt) : mau; });
+    if (dt) for (let n = kali === 1 ? kendaraan.length : 1; n; n--) sesuaikanRamai((c) => kali > 1 && lihat(c, 200) > 0 && tampak(c, 5, 3));      // pertama kali belum ada yang terlihat
     for (const c of kendaraan) {
       c.gaib = malam && !c.cegat && !c.tumpang && !!(c.halte ? !c.isi : c.id % 3); if (c.gaib || c.sembunyi) continue;      // gaib: sudah pulang; sembunyi: sedang digantikan kendaraan utuh di adegan
       const d = lihat(c, c.jenis === 'motor' ? 130 : 190); if (!d || !tampak(c, ...UKURAN[c.jenis]) || halangi(c) || sepi && !c.cegat && !c.tumpang && Math.hypot(c.x - sepi.x, c.z - sepi.z) < sepi.r || Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < c.l * .5 + .5) continue; const J = c.jenis === 'motor' ? MOTOR[c.rupa.model] : JENIS[c.tampil ?? c.bentuk ?? c.jenis];      // jangan menggambar kendaraan yang menutupi kamera
@@ -214,6 +228,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
       if (o.ambil) { o.jauh = true; return; }      // sedang digantikan tokoh utuh, lihat laga.js
       if ([o.jam, o.jamRupa].some((l) => l && !l.some(([a, b]) => jam >= a && jam < b))) { o.jauh = true; return; }
       if (!o.tetap && ((jam > 21 && i % 4) || (jam > 23 && i % 9))) { o.jauh = true; return; }
+      if (o.urutRamai > rinci.ramai && !o.tubuh && !(o.henti > 0)) { o.jauh = true; return; }      // kota yang lebih lengang di tingkat ringan
       if (o.henti > 0) o.henti -= dt; if (o.rekam > 0) o.rekam -= dt; const berhenti = o.henti > 0; if (berhenti) o.h = o.hadap;
       if (!o.diam && !berhenti && dt) melangkah(o, dt, kerumunan, tembok, pusat);
       const d = lihat(o, o.dalam ? 32 : 75); o.jauh = !d; if (!d || halangi(o) || ganggu(o)) return; const y = o.lantai ?? tinggi(o.x, o.z); o.jalan = !o.diam && !berhenti && !o.terhalang || o.diam && o.v > 0; if (!tampak(o) || hasil.kamera && Math.hypot(o.x - hasil.kamera.x, o.z - hasil.kamera.z) < 1.5) return; if (!dekatnya.antre(o, d, y)) kasar(o, y);
@@ -255,11 +270,11 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     MOTOR[n] = { dekat: K(props[n], 6), parkir: K(props[`${n}_parkir`], 4), jauh: K(props[`${n}_jauh`], 30), kursi: [a[1] - b[1], a[2] - b[2]] };
   }
   /** Bagi model motor yang ada ke lalu lintas. Ojol sebagian memakai motor berkotak paket. */
-  function bagiMotor(baru) { const l = ['motor-matic', ...baru.filter((n) => n !== 'motor-ojek-paket'), 'motor-trail']; let k = 0; for (const c of kendaraan) if (c.jenis === 'motor') c.rupa.model = c.ojol ? (c.urut % 2 && baru.includes('motor-ojek-paket') ? 'motor-ojek-paket' : 'motor-matic') : l[k++ % l.length]; }
+  function bagiMotor(baru) { const l = ['motor-matic', ...baru.filter((n) => n !== 'motor-ojek-paket'), 'motor-trail']; let k = 0; for (const c of semuaKendaraan()) if (c.jenis === 'motor') c.rupa.model = c.ojol ? (c.urut % 2 && baru.includes('motor-ojek-paket') ? 'motor-ojek-paket' : 'motor-matic') : l[k++ % l.length]; }
   /** Satu model mobil lagi, sesudah muatMobil: hanya rupanya, ukurannya di lalu lintas tetap. */
   function tambahMobil(n) { const info = props.rakitan[n].getObjectByName('Vehicle').userData, a = props.rakitan['mobil-hatchback'].getObjectByName('Vehicle').userData.seat; JENIS[n] = { dekat: K(props[n], HP ? 5 : 8), jauh: K(props[`${n}_jauh`], 12) }; KURSI[n] = info.seat.map((v, i) => v - a[i]); }
   /** Pakai model mobil baru untuk mobil tambahan. Yang lama tetap modelnya, karena hanya itu yang bisa dirampas dan dibawa pemain. */
-  function bagiMobil(baru) { let k = 0; for (const c of kendaraan) if (c.id >= tambahan && c.jenis !== 'motor') { const n = baru[k++ % baru.length]; c.tampil = n; if (n === 'mobil-boks') c.rupa = { ...c.rupa, warna: CAT_MOBIL[k % 2] }; } }
+  function bagiMobil(baru) { let k = 0; for (const c of semuaKendaraan()) if (c.id >= tambahan && c.jenis !== 'motor') { const n = baru[k++ % baru.length]; c.tampil = n; if (n === 'mobil-boks') c.rupa = { ...c.rupa, warna: CAT_MOBIL[k % 2] }; } }
   /** Bis kota dan bis yang menunggu di terminal, dari muatBis. isi: bentuk sopir dan penumpangnya; di: [x, y, z, arah][] */
   function gantiBis(kota, isi, antar, di) {
     const J = JENIS.bus; for (const m of [...J.dekat.m, ...J.dekat.b]) m.removeFromParent();
@@ -270,7 +285,7 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   function gantiMobil(jenis, daftar) {
     const lama = JENIS[jenis], { panjang } = lama; for (const k of ['dekat', 'jauh']) if (lama[k]) buang(lama[k]);
     const l = daftar.map(({ dekat, jauh, isi, info, kosong }, i) => { const nama = i ? `${jenis}${i}` : jenis; JENIS[nama] = { sumber: { dekat, info, kosong, isi: satu(isi) }, panjang, dekat: K(dekat, 4), jauh: K(jauh, 6), isi: K(satu(isi), 5), batas: 14, batasIsi: 40 }; return nama; });
-    let k = 0; for (const c of kendaraan) if (c.jenis === jenis) { c.bentuk = l[k++ % l.length]; c.rupa = {}; }
+    let k = 0; for (const c of semuaKendaraan()) if (c.jenis === jenis) { c.bentuk = l[k++ % l.length]; c.rupa = {}; }
   }
   /** Tambah satu rupa untuk orang lewat, lalu bagi ulang supaya semua rupa sama seringnya terlihat. */
   const anak = [cetakan.ucup], rupaUmum = Array.from({ length: umum }, (_, i) => i), lewat = orang.filter((o) => !o.nama && !o.khusus), murid = orang.filter((o) => o.untuk === 'murid');

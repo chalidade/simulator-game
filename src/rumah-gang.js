@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ambilGlb } from './loader.js';
 import { pembuatBayangan } from './bayangan.js';
 import { kusamkan } from './bahan.js';
+import { sela } from './sela.js';
+import { unggah } from './unggah.js';
 import { BERKAS_GANG, RUMAH_GANG } from './deret-data.js';
 
 // Rumah di dalam gang dari aset character-3d (salinannya dibuat tools/ambil-gang.mjs). Semua rumah digabung
@@ -25,7 +27,7 @@ export function letakkan(o, M, cat) {
  * @param lama rumah kotak yang disembunyikan sesudah penggantinya ada
  * @returns { malam(n) } terang jendelanya
  */
-export async function muatRumahGang(scene, renderer, lama) {
+export async function muatRumahGang(scene, renderer, lama, hangatkan = async () => {}) {
   if (!location.protocol.startsWith('http')) return null;
   const putih = new THREE.Color('#ffffff'), bahan = new Map(), per = new Map(), milik = new Map(), grup = new THREE.Group(); grup.name = 'rumah-gang';
   for (const n of BERKAS_GANG) {
@@ -33,17 +35,17 @@ export async function muatRumahGang(scene, renderer, lama) {
     for (const r of RUMAH_GANG) if (r.bentuk === n) {
       const M = new THREE.Matrix4().compose(new THREE.Vector3(r.x, 0, r.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r.putar), new THREE.Vector3(...r.skala)), cat = new THREE.Color(r.cat);
       for (const o of l) { const nama = o.material.name; if (!bahan.has(nama)) { bahan.set(nama, o.material); per.set(nama, []); milik.set(nama, []); } per.get(nama).push(letakkan(o, M, nama === 'Cat' ? cat : putih)); milik.get(nama).push(r); }
+      await sela();
     }
-    await new Promise((s) => setTimeout(s, 30));
   }
   const potongan = [];      // bagian tiap rumah di bentuk gabungannya: { r, nama, o, dari, banyak }
   for (const [nama, l] of per) {
-    const m = kusamkan(bahan.get(nama)); m.envMapIntensity = .9; if (m.map) { m.map.anisotropy = 4; renderer.initTexture(m.map); } if (nama === 'Kaca') m.emissive.set('#ffc98a');
+    const m = kusamkan(bahan.get(nama)); m.envMapIntensity = .9; if (m.map) { m.map.anisotropy = 4; await unggah(renderer, [m.map]); } await sela(); if (nama === 'Kaca') m.emissive.set('#ffc98a');
     const o = new THREE.Mesh(mergeGeometries(l), m); m.emissiveIntensity = 0; o.receiveShadow = true; o.matrixAutoUpdate = false; grup.add(o);
     let dari = 0; l.forEach((g, i) => { const banyak = g.attributes.position.count; potongan.push({ r: milik.get(nama)[i], nama, o, dari, banyak }); dari += banyak; });
   }
   grup.add(...pembuatBayangan(grup.children.filter((o) => /^(Cat|Zinc|Tiles|Papan kayu|Wood)$/.test(o.material.name))).map((m) => { m.matrixAutoUpdate = false; return m; }));
-  scene.add(grup); lama.visible = false; const kaca = bahan.get('Kaca');
+  await hangatkan([grup]); scene.add(grup); lama.visible = false; const kaca = bahan.get('Kaca');
   const asli = new Map();      // warna dan letak titik rumah yang pernah gosong, sebelum terbakar
   /** Hanguskan rumah di z sisi tertentu. k: 0 utuh, 1 habis terbakar. Yang berubah hanya warna titiknya dan atap yang melengkung, jadi tidak ada gambar tambahan. */
   function hangus(cari, k) {

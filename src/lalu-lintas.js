@@ -77,6 +77,8 @@ export class LaluLintas {
       if (!c.macet) c.tahan = TAHAN; else if (c.tumpang && c.macet > c.tahan && c.penghalang?.j && !c.penghalang.tumpang) { this.pindah(c.penghalang, mata); c.penghalang = null; c.tahan = c.macet + 2; }
     }
   }
+  /** Keluarkan c dari jalan. Untuk memasukkannya lagi: `pindah`, lalu taruh kembali di `semua`. */
+  keluar(c) { const i = this.semua.indexOf(c); if (i >= 0) this.semua.splice(i, 1); for (const a of this.simpang) for (const e of a) if (e.c === c) a.delete(e); c.antre = c.penghalang = null; c.v = 0; }
   /** Pindahkan c ke jalur j di jarak s, mundur sedikit kalau tempatnya sedang dipakai. Mengembalikan false kalau tidak ada tempat; c lalu tetap di jalurnya. */
   alihkan(c, j, s) {
     const lama = [c.j, c.s]; c.j = j; for (let n = 0; n < 8; n++) { this.#letakkan(c, s - n * 2.5); if (this.semua.some((o) => o !== c && bertumpuk(c, o, .2))) continue; for (const a of this.simpang) for (const e of a) if (e.c === c) a.delete(e); c.antre = null; c.macet = 0; return true; }

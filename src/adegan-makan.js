@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bahanFoto, makeCanvas, texture, FONT } from './bahan.js';
+import { jamDinding, lemariPiring } from './isi-rumah.js';
 import { kursiGedung } from './gedung-data.js';
 import { PENJUAL } from './jajanan.js';
 import { GEROBAK } from './keseharian.js';
@@ -75,7 +76,7 @@ export function buatMakan({ L, kursi, sekitar = () => [], salin, letak, duduk, r
   }
   /** Satu meja warung, jendela, dan papan menu di belakangnya. minum: kopi atau teh, tanpa makanan. */
   function santap(minum) {
-    const l = L(), W = diTempat(), [s, g] = W ? [isiGrup()] : ruang(4.6, 4.4, '#cfd9c2', '#b9a58c', 1.25), kayu = bahanFoto('wood', '#a9713f'), teh = /teh/i.test(l.teks) ? '#a4521c' : minum ? '#2b1710' : '#a4521c', es = /^es|es teh/i.test(l.teks);
+    const l = L(), W = diTempat(), [s, g] = W ? [isiGrup()] : ruang(4.6, 4.4, '#e3dfc6', '#b9a58c', 1.25, 'dapur'), kayu = bahanFoto('wood', '#a9713f'), teh = /teh/i.test(l.teks) ? '#a4521c' : minum ? '#2b1710' : '#a4521c', es = /^es|es teh/i.test(l.teks);
     if (W) { s.position.set(W.kursi[0], W.lantai, W.kursi[1]); s.rotation.y = W.kursi[2]; s.updateMatrixWorld(true); if (W.lipat) { mejaLipat(s); L().sembunyi.push(...sekitar(W.kursi[0] + sin(W.kursi[2]) * .5, W.kursi[1] + cos(W.kursi[2]) * .5, 1.3)); } } else perabotWarung(g, kayu);
     const p = salin(hero, s), l0 = W ? [] : tamu(1, s), penjual = !W && warga.tini?.clips && Math.hypot(l.asal.x - 2.6, l.asal.z + 4.1) < 4 ? salin(warga.tini, s) : null; if (penjual) letak(penjual, -.95, -1.85, .25); for (const o of l0) duduk(o, 1.0, -.02, 0);
     const Z = W ? 0 : -.02; if (l.kali) duduk(p, 0, Z, 0); else { letak(p, 0, Z + .3, 0); p.sit({ position: V(0, 0, Z), heading: 0 }); }
@@ -114,9 +115,9 @@ export function buatMakan({ L, kursi, sekitar = () => [], salin, letak, duduk, r
   }
   /** Masuk dapur Kakek, galon diangkat ke atas dudukannya, lalu Kakek berterima kasih. Lurus saja, tidak bolak-balik. */
   function galon() {
-    const l = L(), [s, g] = ruang(4.4, 3.8, '#c5d3c6', '#b8a690', 1.35), kayu = bahanFoto('wood', '#8d6237'), p = salin(hero, s), kakek = warga.kakek?.clips ? salin(warga.kakek, s) : null;
+    const l = L(), [s, g] = ruang(4.4, 3.8, '#e3dcc4', '#b8a690', 1.35, 'dapur'), kayu = bahanFoto('wood', '#8d6237'), p = salin(hero, s), kakek = warga.kakek?.clips ? salin(warga.kakek, s) : null;
     // dudukan galon, meja dapur, kompor, dan rak dengan dua gelas
-    const M = [1.0, -1.05]; kotak(g, .44, .5, .44, kayu, M[0], .25, M[1]); kotak(g, .5, .03, .5, cat('#e6dcc6'), M[0], .515, M[1]); kotak(g, 1.9, .78, .55, kayu, -1.05, .39, -1.6); kotak(g, 2, .04, .6, cat('#d8d2c4'), -1.05, .8, -1.59);
+    lemariPiring(g, -2.0, .1, PI / 2); jamDinding(g, .35, 2.1, -1.88, 9.3); const M = [1.0, -1.05]; kotak(g, .44, .5, .44, kayu, M[0], .25, M[1]); kotak(g, .5, .03, .5, cat('#e6dcc6'), M[0], .515, M[1]); kotak(g, 1.9, .78, .55, kayu, -1.05, .39, -1.6); kotak(g, 2, .04, .6, cat('#d8d2c4'), -1.05, .8, -1.59);
     kotak(g, .62, .1, .36, cat('#4f565c', { roughness: .4, metalness: .4 }), -.72, .87, -1.6); for (const x of [-.87, -.57]) taruh(g, new THREE.TorusGeometry(.07, .009, 8, 24).rotateX(PI / 2), cat('#1d2023'), x, .93, -1.6); taruh(g, new THREE.CylinderGeometry(.095, .085, .11, 28), logam(), -.87, .99, -1.6); taruh(g, new THREE.TorusGeometry(.03, .006, 8, 18), cat('#1d2023'), -.87, 1.07, -1.6);
     kotak(g, 1.1, .03, .22, kayu, -.35, 1.55, -1.78); for (const [x, w] of [[-.5, '#dfeef0'], [-.25, '#a79a80']]) taruh(g, new THREE.CylinderGeometry(.036, .03, .11, 24, 1, true), cat(w, { roughness: x < -.4 ? .08 : .9, transparent: true, opacity: x < -.4 ? .45 : .8, side: THREE.DoubleSide }), x, 1.62, -1.78);
     const b = alat('water_gallon'); if (!b.children.length) taruh(b, new THREE.CylinderGeometry(.14, .14, .42, 24), cat('#5aa7d6', { transparent: true, opacity: .8 }), 0, .21, 0); g.add(b);

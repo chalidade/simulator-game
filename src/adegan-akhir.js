@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GAMBAR, gantung, isiKos, lemari, ranjang } from './isi-ruang.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bahanFoto } from './bahan.js';
 import { jinjing } from './adegan-tangan.js';
@@ -32,9 +33,9 @@ export function buatAkhir({ L, salin, letak, duduk, ruang, lapangan, taruh, kota
   const buku = () => { const g = new THREE.Group(); kotak(g, .115, .165, .02, cat('#17181d', { roughness: .6 }), 0, 0, 0); kotak(g, .012, .168, .022, cat('#a81d30'), .035, 0, 0); return g; };
   /** Duduk di pinggir kasur, memegang uang atau ponsel. */
   function diKamar(T, { dinding, lantai = '#cfc8ba', jam, rasa, lalu, benda, gelap, sprei = '#3f6d8f', penuh, kursi }) {
-    const [s, g] = ruang(3.4, 3.4, dinding, lantai, .6); L().gelapkan = gelap; L().jam = jam; const kulit = cat(sprei, { roughness: .45 }), empuk = (l, t, d, x, y, z, r = .06) => taruh(g, new RoundedBoxGeometry(l, t, d, 4, r), kulit, x, y, z);
+    const [s, g] = ruang(3.4, 3.4, dinding, lantai, .7, penuh ? 'rumah' : 'kos'); if (penuh) { gantung(g, 'foto', .5, .37, -1.69, 1.7, -.5, PI / 2, GAMBAR.foto); lemari(g, 1.44, .35, -PI / 2, { l: 1, t: 1.9 }); } else isiKos(g, 3.4, 3.4); L().gelapkan = gelap; L().jam = jam; const kulit = cat(sprei, { roughness: .45 }), empuk = (l, t, d, x, y, z, r = .06) => taruh(g, new RoundedBoxGeometry(l, t, d, 4, r), kulit, x, y, z);
     if (kursi) { empuk(.72, .24, .74, -.92, .32, -.5); empuk(.18, .86, .8, -1.27, .72, -.5, .08); for (const z of [-.95, -.05]) empuk(.74, .5, .14, -.92, .42, z); for (const x of [-1.2, -.64]) for (const z of [-.9, -.1]) kotak(g, .06, .2, .06, bahanFoto('wood', '#3d2718'), x, .1, z); }
-    else { kotak(g, 1.05, .22, 2.05, bahanFoto('wood', '#8f6840'), -1.1, .11, -.6); kotak(g, 1.02, .2, 2, cat(sprei, { roughness: 1 }), -1.1, .32, -.6); kotak(g, .4, .1, .55, cat('#f0ede2'), -1.35, .47, -1.25); koper(g, .1, 0, -1.4, .3); }
+    else { ranjang(g, -1.1, -.6, { sprei: [sprei, '#e9eef2'], selimut: penuh ? '#d9c7a4' : '#8c4a3a' }); koper(g, .1, 0, -1.4, .3); }
     if (penuh) { const lampu = new THREE.PointLight('#ffd9a8', 3.2, 5, 1.6); lampu.position.set(.9, 1.7, .5); s.add(lampu); kotak(g, .9, .05, .42, bahanFoto('wood', '#5b3b22'), .95, .5, -1.35); kotak(g, .9, .5, .4, bahanFoto('wood', '#6d4729'), .95, .25, -1.35); kotak(g, .78, .46, .05, cat('#0f1116', { roughness: .2 }), .95, .78, -1.42); }
     const p = salin(hero, s); duduk(p, -.5, -.5, PI / 2); const nyala = layarHp(), b = benda === 'uang' ? uang() : benda === 'buku' ? buku() : ponsel(nyala), cahaya = new THREE.PointLight('#a9c8ff', 0, 1.6, 2); p.object.add(b, cahaya); cahaya.position.set(0, .95, .45); let t = 0;
     L().gerak = (dt) => { t += dt; p.update(dt); if (!benda) { const n = (floor(t * 1.7) % 3 !== 2); nyala.color.set(n ? '#dcebff' : '#0c0e13'); cahaya.intensity = n ? .7 : .05; } };
@@ -58,7 +59,7 @@ export function buatAkhir({ L, salin, letak, duduk, ruang, lapangan, taruh, kota
     return [{ lama: 4, teks: [null, T[0]], hitam: .7, dari: [.75, 1.6, 1.6], ke: [.55, 1.5, 1.35], lihat: [-.8, 1.05, -.3], fov: [50, 46], rasa: () => [[p, 'cemas', .8, null]] }, { lama: 4.4, teks: [null, T[1]], wajah: [p, [.82, .1, .42], [.7, .08, .4]], rasa: () => [[p, 'sedih', 1, V(-.8, .85, .3)]], saat: [[2.6, () => { mati = t; rasakan(p, 'tahan', 1); }]] }, { lama: 4.2, teks: [null, T[2]], dari: [.5, 1.35, .75], ke: [.3, 1.3, .6], lihat: [-.85, 1.2, -.35], fov: [40, 36], pudar: 1, rasa: () => [[p, 'sedih', 1, V(-3, 1.2, .6)]] }];
   }
   function diSel(T) {
-    const [s, g] = ruang(3, 3, '#9aa19a', '#8e8a82', .5); L().gelapkan = true; L().jam = 22; const besi = cat('#2b2f36', { metalness: .6, roughness: .4 }); for (let i = 0; i < 13; i++) taruh(g, new THREE.CylinderGeometry(.018, .018, 2.6, 10), besi, -1.4 + i * .233, 1.3, .95); for (const y of [.9, 1.9]) kotak(g, 3, .05, .05, besi, 0, y, .95); kotak(g, 1.9, .08, .5, bahanFoto('wood', '#7d6040'), -.2, .42, -1.1); const p = salin(hero, s); duduk(p, -.2, -.82, 0); L().gerak = (dt) => p.update(dt);
+    const [s, g] = ruang(3, 3, '#aeb4a8', '#8e8a82', .5, 'sel'); L().gelapkan = true; L().jam = 22; const besi = cat('#2b2f36', { metalness: .6, roughness: .4 }); for (let i = 0; i < 13; i++) taruh(g, new THREE.CylinderGeometry(.018, .018, 2.6, 10), besi, -1.4 + i * .233, 1.3, .95); for (const y of [.9, 1.9]) kotak(g, 3, .05, .05, besi, 0, y, .95); kotak(g, 1.9, .08, .5, bahanFoto('wood', '#7d6040'), -.2, .42, -1.1); const p = salin(hero, s); duduk(p, -.2, -.82, 0); L().gerak = (dt) => p.update(dt);
     L().pasca = () => pose(p, 'dorong', .85); return [{ lama: 4, teks: [null, T[0]], hitam: .7, dari: [.9, 1.55, 1.44], ke: [.6, 1.5, 1.42], lihat: [-.15, .85, -.8], fov: [56, 52], rasa: () => [[p, 'sedih', 1, null]] }, { lama: 4.2, teks: [null, T[1]], wajah: [p, [.3, .03, 1], [.22, .02, .84]], pudar: 1, rasa: () => [[p, 'tahan', 1, null]] }];
   }
   /** Gerak dan sikapnya dipasang waktu potongannya mulai, karena potongan sebelumnya (menarik koper) memasang miliknya sendiri. */

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { HP } from './perangkat.js';
+import { sela } from './sela.js';
 
 // Satu bangunan dari aset bisa tersusun dari 20 sampai 40 bahan, dan tiap bahan satu kali gambar. Prosesor laptop habis untuk itu, bukan kartu grafisnya.
 // Di sini bagian yang hanya punya warna atau satu gambar biasa disatukan: gambarnya ditumpuk jadi lapisan-lapisan satu tekstur,
 // dan tiap titik membawa nomor lapisan, kekasaran, kelogaman, dan urutannya sendiri.
 
-const UKURAN = [128, 256, 512, 1024, 2048], jeda = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const UKURAN = [128, 256, 512, 1024, 2048];
 /** Bahan ini cukup diwakili gambar, kekasaran, dan kelogaman? Yang menyala, tembus pandang, atau punya shader sendiri tidak. */
 export const bisaDipadatkan = (m) => m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && !m.transparent && !(m.alphaTest > 0) && !m.alphaMap && !m.normalMap && !m.bumpMap && !m.roughnessMap && !m.metalnessMap && !m.aoMap && !m.emissiveMap && !m.userData.malam && !(m.emissive.r + m.emissive.g + m.emissive.b > 0) && !Object.hasOwn(m, 'onBeforeCompile') && !Object.hasOwn(m, 'customProgramCacheKey');
 /** Kelas ukuran lapisan untuk satu gambar: yang terkecil yang tidak mengurangi ketajamannya. */
@@ -22,7 +23,7 @@ export function kelompokkan(bagian, terkecil = 0) {
 }
 
 /** Satu bentuk dari semua bagian. urutan(b): yang lebih besar digambar di atas bidang yang sama, pengganti polygonOffset. */
-export async function satukanBentuk(isi, gambar, urutan = () => 0, istirahat = jeda) {
+export async function satukanBentuk(isi, gambar, urutan = () => 0, istirahat = sela) {
   const nt = isi.reduce((n, b) => n + b.geometry.attributes.position.count, 0), ni = isi.reduce((n, b) => n + (b.geometry.index ?? b.geometry.attributes.position).count, 0);
   const pos = new Float32Array(nt * 3), nor = new Float32Array(nt * 3), uv = new Float32Array(nt * 2), warna = new Float32Array(nt * 3), rupa = new Float32Array(nt * 4), idx = new (nt > 65535 ? Uint32Array : Uint16Array)(ni), V = new THREE.Vector3(), N = new THREE.Matrix3(); let n = 0, k = 0, mulai = performance.now();
   for (const b of isi) {
@@ -35,7 +36,7 @@ export async function satukanBentuk(isi, gambar, urutan = () => 0, istirahat = j
       if (t) { uv[n * 2] = t.getX(i); uv[n * 2 + 1] = t.getY(i); }
       const w = m.vertexColors && c; warna[n * 3] = m.color.r * (w ? c.getX(i) : 1); warna[n * 3 + 1] = m.color.g * (w ? c.getY(i) : 1); warna[n * 3 + 2] = m.color.b * (w ? c.getZ(i) : 1);
       rupa[n * 4] = lapis; rupa[n * 4 + 1] = m.roughness; rupa[n * 4 + 2] = m.metalness; rupa[n * 4 + 3] = u;
-      if (n % 512 === 0 && performance.now() - mulai > 5) { await istirahat(6); mulai = performance.now(); }      // sedikit demi sedikit, supaya permainan tidak berhenti
+      if (n % 512 === 0 && performance.now() - mulai > 3) { await istirahat(); mulai = performance.now(); }      // sedikit demi sedikit, supaya permainan tidak berhenti
     }
   }
   const g = new THREE.BufferGeometry(); for (const [nama, a, s] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', warna, 3], ['rupa', rupa, 4]]) g.setAttribute(nama, new THREE.BufferAttribute(a, s)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
@@ -58,8 +59,8 @@ async function tumpuk(renderer, gambar, ukuran) {
   const t = new THREE.DataArrayTexture(null, ukuran, ukuran, gambar.length), a = gambar[0]; Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, wrapS: a.wrapS, wrapT: a.wrapT, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 }); t.flipY = false;
   t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t);      // tempatnya saja, isinya menyusul
   for (const [i, g] of gambar.entries()) {
-    const b = await createImageBitmap(g.image, { resizeWidth: ukuran, resizeHeight: ukuran, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: g.flipY ? 'flipY' : 'none' }), s = new THREE.Texture(b); t.generateMipmaps = i === gambar.length - 1;
-    renderer.copyTextureToTexture(s, t, null, new THREE.Vector3(0, 0, i)); b.close(); await jeda(12);
+    const b = await createImageBitmap(!g.flipY && g.source.berkas || g.image, { resizeWidth: ukuran, resizeHeight: ukuran, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: g.flipY ? 'flipY' : 'none' }), s = new THREE.Texture(b); await sela(); t.generateMipmaps = i === gambar.length - 1;
+    renderer.copyTextureToTexture(s, t, null, new THREE.Vector3(0, 0, i)); b.close();
   }
   return t;
 }

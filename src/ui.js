@@ -47,7 +47,7 @@ function tujuan(teks) {
 /** Layar utama. Sewa, utang, dan hari ada di menu jeda; yang di sini hanya yang dibutuhkan sambil jalan. */
 export function hud(g, laju = null, darah = 100, misi = null) {
   const s = g.s, ada = (id, nilai, low, nama) => { put(`${id}?`, nilai !== null, (v) => { $(id).hidden = !v; }); if (nilai !== null) bar(id, nilai, low, nama); };
-  put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
+  put('jam', misi?.jam ?? g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
   const t = misi ? null : targetTerdekat(g); put('target', t && `${t.nama}|${t.ket}|${Math.round(t.maju / t.dari * 100)}`, () => { const e = $('#target'); e.hidden = !t; if (!t) return; e.classList.toggle('awas', !!t.awas); e.firstElementChild.textContent = `${t.nama}: ${t.ket}`; e.querySelector('u').style.width = `${Math.max(0, Math.min(1, t.maju / t.dari)) * 100}%`; });
   bar('#b-tenaga', s.tenaga / 100, s.tenaga < 20, 'Tenaga'); bar('#b-sehat', s.sehat / 10, s.sehat < 4, 'Sehat');
   const isi = g.tangki().bensin; ada('#b-bensin', (s.pakaiMilik ? s.pakaiMilik !== 'sepeda' : s.motor.ada || s.sewaan?.jenis === 'mobil' || s.curian && s.pakaiCuri) ? isi / 100 : null, isi < 12, 'Bensin');
@@ -85,7 +85,7 @@ let langkah = null;
 /** siapa: yang diajak bicara. sorot: yang sedang bicara, diikuti kamera. */
 export const bicara = { aktif: false, siapa: null, sorot: null };
 /** Play a dialogue node and everything it leads to. Resolves when the talk is over. */
-export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null, tempat = null } = {}) {
+export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat = null, tempat = null, tantang = null } = {}) {
   const box = $('#dialog'), kata = $('#kata'), pilih = $('#pilihan'), lanjut = $('#lanjut'), kartu = $('#kartu');
   bicara.aktif = true; box.hidden = false;
   const putar = async (nama) => { if (!nama || !adegan) return; box.hidden = true; diamkan(); typeof nama === 'function' ? await nama() : await adegan(nama); box.hidden = false; };      // adegan di tengah percakapan
@@ -123,8 +123,11 @@ export async function dialog(g, node, { ucap = () => {}, adegan = null, lompat =
       $('#siapa').textContent = ORANG.kamu.nama; $('#siapa').style.color = ORANG.kamu.warna; kata.className = ''; kata.textContent = o.t.replace(/[“”]/g, ''); kartu.hidden = true; pilih.replaceChildren(); lanjut.hidden = false; lanjut.focus({ preventScroll: true });
       ucap('kamu', kataku, o.t); await new Promise((r) => { const w = setTimeout(r, kataku * 1000 + 250); langkah = { lanjut: () => { clearTimeout(w); r(); } }; }); langkah = null; diamkan();
     }
-    const mulai = g.s.menit; node = o.aksi?.(g);
-    if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }
+    // pilihan yang harus dikerjakan sendiri oleh pemain: tantangan.js. Akibatnya jalan sesudah aksi, dan kegiatannya sudah kelihatan di situ
+    let coba = null; if (o.main && tantang) { box.hidden = true; coba = await tantang(o.main, o); if (coba?.batal) break; }
+    const mulai = g.s.menit; g.coba = coba; node = o.aksi?.(g); g.coba = null; coba?.akhir?.();
+    if (coba) { if (g.s.menit - mulai >= 18) await gelap(g.jamTeks(), 700); box.hidden = false; }
+    else if (g.s.menit - mulai < 18 && o.aksi) { box.hidden = true; await lompat?.(o, mulai, g.s.menit, true); box.hidden = false; }
     else if (g.s.menit - mulai >= 18) { box.hidden = true; diamkan(); if (!await lompat?.(o, mulai, g.s.menit)) await gelap(g.jamTeks(), 700); box.hidden = false; }
   }
   tempat?.(null); langkah = null; diamkan(); box.hidden = true; bicara.aktif = false; document.activeElement?.blur?.();
