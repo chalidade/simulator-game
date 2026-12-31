@@ -7,7 +7,7 @@ export const alamatTerbit = (href) => ALAMAT.find((a) => href.startsWith(a)) ?? 
 export const LAMAN = (alamatTerbit(globalThis.location?.href ?? '') ?? ALAMAT[2]).replace(/^https:\/\/|\/$/g, '');
 
 // ---- simpanan dari alamat lama. Browser menyimpan per alamat, jadi simpanannya dijemput lewat jendela kecil di alamat lama ----
-const LAMA = 'https://chalidade.github.io', JEMPUT = `${LAMA}/character-3d/pindah.html`;
+const LAMA = 'https://chalidade.github.io', JEMPUT = `${LAMA}/pindah.html`;
 export const bisaJemput = (href) => { const a = alamatTerbit(href); return !!a && !a.startsWith(LAMA); };
 /** Hanya kunci milik game ini yang diterima, dan hanya kalau hari pertamanya terbaca. */
 export function simpananSah(isi) {
