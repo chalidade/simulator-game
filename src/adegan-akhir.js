@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { aset } from './aset-adegan.js';
 import { GAMBAR, gantung, isiKos, lemari, ranjang } from './isi-ruang.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bahanFoto } from './bahan.js';
@@ -33,10 +34,10 @@ export function buatAkhir({ L, salin, letak, duduk, ruang, lapangan, taruh, kota
   const buku = () => { const g = new THREE.Group(); kotak(g, .115, .165, .02, cat('#17181d', { roughness: .6 }), 0, 0, 0); kotak(g, .012, .168, .022, cat('#a81d30'), .035, 0, 0); return g; };
   /** Duduk di pinggir kasur, memegang uang atau ponsel. */
   function diKamar(T, { dinding, lantai = '#cfc8ba', jam, rasa, lalu, benda, gelap, sprei = '#3f6d8f', penuh, kursi }) {
-    const [s, g] = ruang(3.4, 3.4, dinding, lantai, .7, penuh ? 'rumah' : 'kos'); if (penuh) { gantung(g, 'foto', .5, .37, -1.69, 1.7, -.5, PI / 2, GAMBAR.foto); lemari(g, 1.44, .35, -PI / 2, { l: 1, t: 1.9 }); } else isiKos(g, 3.4, 3.4); L().gelapkan = gelap; L().jam = jam; const kulit = cat(sprei, { roughness: .45 }), empuk = (l, t, d, x, y, z, r = .06) => taruh(g, new RoundedBoxGeometry(l, t, d, 4, r), kulit, x, y, z);
-    if (kursi) { empuk(.72, .24, .74, -.92, .32, -.5); empuk(.18, .86, .8, -1.27, .72, -.5, .08); for (const z of [-.95, -.05]) empuk(.74, .5, .14, -.92, .42, z); for (const x of [-1.2, -.64]) for (const z of [-.9, -.1]) kotak(g, .06, .2, .06, bahanFoto('wood', '#3d2718'), x, .1, z); }
+    const [s, g] = ruang(3.4, 3.4, dinding, lantai, .7, penuh ? 'rumah' : 'kos'); if (penuh) { if (!aset(g, 'rumah.hiasan', -1.68, -.2, -.55, PI / 2)) gantung(g, 'foto', .5, .37, -1.69, 1.7, -.5, PI / 2, GAMBAR.foto); lemari(g, 1.44, .35, -PI / 2, { l: 1, t: 1.9 }); } else isiKos(g, 3.4, 3.4); L().gelapkan = gelap; L().jam = jam; const kulit = cat(sprei, { roughness: .45 }), empuk = (l, t, d, x, y, z, r = .06) => taruh(g, new RoundedBoxGeometry(l, t, d, 4, r), kulit, x, y, z);
+    if (kursi && aset(g, 'rumah.kursi-jati', -.92, 0, -.5, PI / 2, 1.05)) { /* kursinya dari aset */ } else if (kursi) { empuk(.72, .24, .74, -.92, .32, -.5); empuk(.18, .86, .8, -1.27, .72, -.5, .08); for (const z of [-.95, -.05]) empuk(.74, .5, .14, -.92, .42, z); for (const x of [-1.2, -.64]) for (const z of [-.9, -.1]) kotak(g, .06, .2, .06, bahanFoto('wood', '#3d2718'), x, .1, z); }
     else { ranjang(g, -1.1, -.6, { sprei: [sprei, '#e9eef2'], selimut: penuh ? '#d9c7a4' : '#8c4a3a' }); koper(g, .1, 0, -1.4, .3); }
-    if (penuh) { const lampu = new THREE.PointLight('#ffd9a8', 3.2, 5, 1.6); lampu.position.set(.9, 1.7, .5); s.add(lampu); kotak(g, .9, .05, .42, bahanFoto('wood', '#5b3b22'), .95, .5, -1.35); kotak(g, .9, .5, .4, bahanFoto('wood', '#6d4729'), .95, .25, -1.35); kotak(g, .78, .46, .05, cat('#0f1116', { roughness: .2 }), .95, .78, -1.42); }
+    if (penuh) { const lampu = new THREE.PointLight('#ffd9a8', 3.2, 5, 1.6); lampu.position.set(.9, 1.7, .5); s.add(lampu); if (aset(g, 'rumah.bufet', .95, 0, -1.42)) aset(g, 'rumah.tv', .95, .53, -1.45, 0, .75); else { kotak(g, .9, .05, .42, bahanFoto('wood', '#5b3b22'), .95, .5, -1.35); kotak(g, .9, .5, .4, bahanFoto('wood', '#6d4729'), .95, .25, -1.35); kotak(g, .78, .46, .05, cat('#0f1116', { roughness: .2 }), .95, .78, -1.42); } }
     const p = salin(hero, s); duduk(p, -.5, -.5, PI / 2); const nyala = layarHp(), b = benda === 'uang' ? uang() : benda === 'buku' ? buku() : ponsel(nyala), cahaya = new THREE.PointLight('#a9c8ff', 0, 1.6, 2); p.object.add(b, cahaya); cahaya.position.set(0, .95, .45); let t = 0;
     L().gerak = (dt) => { t += dt; p.update(dt); if (!benda) { const n = (floor(t * 1.7) % 3 !== 2); nyala.color.set(n ? '#dcebff' : '#0c0e13'); cahaya.intensity = n ? .7 : .05; } };
     L().pasca = () => { pose(p, 'ponsel'); pegangPipih(p, 'Right', b, .02, .06); if (benda === 'uang') b.children.forEach((l, i) => { l.rotation.z = (i - 1.5) * (.12 + .05 * sin(t * 5)); }); };
