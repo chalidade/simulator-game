@@ -1098,7 +1098,7 @@ async function start(panas) {
     return urutTanda(l).slice(0, 2);
   }
   function sasaranPokok() {
-    if (tiba) return [[...kejarKoper.sasaran, 'utama']]; const tm = misi.sasaran(); if (tm) return tm.map((t) => (t[0] === 'Polisi' ? t : [...t, 'misi']));
+    if (tiba) return [[...kejarKoper.sasaran, 'utama']]; const tm = misi.sasaran(); if (tm) return tm.map((t) => (t[0] === 'Polisi' ? t : [...t, misi.kini.id === 'cerita' ? 'utama' : 'misi']));
     const s = g.s, T = s.tanda, k = g.sisaSewa(), ida = ['Bu Ida', warga.ida.position, 1.95, 'utama'];
     if (s.sewa.status === 'belum') return [ida];
     if (kebakaranTerbuka(g) && !korban && !(s.ojek && s.ojek.tahap !== 'tawar') && !s.antar) return [['Kebakaran di gang', V(0, 0, -1), 2.4, 'misi']];

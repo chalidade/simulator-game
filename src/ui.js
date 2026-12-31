@@ -47,7 +47,7 @@ function tujuan(teks) {
 /** Layar utama. Sewa, utang, dan hari ada di menu jeda; yang di sini hanya yang dibutuhkan sambil jalan. */
 export function hud(g, laju = null, darah = 100, misi = null) {
   const s = g.s, ada = (id, nilai, low, nama) => { put(`${id}?`, nilai !== null, (v) => { $(id).hidden = !v; }); if (nilai !== null) bar(id, nilai, low, nama); };
-  put('jam', g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
+  put('jam', misi?.jam ?? g.jamTeks(Math.floor(s.menit / 5) * 5), (v) => { $('#jam').textContent = v; }); put('uang', s.uang, (v) => { $('#uang b').textContent = rp(v); }); tujuan(misi?.tugas ?? g.tujuan());
   const t = misi ? null : targetTerdekat(g); put('target', t && `${t.nama}|${t.ket}|${Math.round(t.maju / t.dari * 100)}`, () => { const e = $('#target'); e.hidden = !t; if (!t) return; e.classList.toggle('awas', !!t.awas); e.firstElementChild.textContent = `${t.nama}: ${t.ket}`; e.querySelector('u').style.width = `${Math.max(0, Math.min(1, t.maju / t.dari)) * 100}%`; });
   bar('#b-tenaga', s.tenaga / 100, s.tenaga < 20, 'Tenaga'); bar('#b-sehat', s.sehat / 10, s.sehat < 4, 'Sehat');
   const isi = g.tangki().bensin; ada('#b-bensin', (s.pakaiMilik ? s.pakaiMilik !== 'sepeda' : s.motor.ada || s.sewaan?.jenis === 'mobil' || s.curian && s.pakaiCuri) ? isi / 100 : null, isi < 12, 'Bensin');
