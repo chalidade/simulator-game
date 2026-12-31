@@ -5,6 +5,7 @@ import { buatKisah } from './adegan-kisah.js';
 import { RUMAH_IBU } from './adegan-gelap.js';
 import { bahanFoto, denganFotoPanggung, FONT, lepasFotoPanggung, makeCanvas, muatFotoPanggung, papanFoto, texture } from './bahan.js';
 import { Motor } from './motor.js';
+import { HP } from './perangkat.js';
 import { buatMakan } from './adegan-makan.js';
 import { aset, asetAda, berkasAdegan, lepasAset, muatAset } from './aset-adegan.js';
 import { buatKerja } from './adegan-kerja.js';
@@ -18,6 +19,8 @@ import { bentukSelimut, buatPindah } from './adegan-pindah.js';
 import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
 import { salinOrang } from './pentas.js';
 import { tinggi } from './peta.js';
+import { alatPanggung, buatMainLuar } from './tantangan-luar.js';
+import { buatMainRuang } from './tantangan-ruang.js';
 
 // Adegan pendek pengganti layar gelap waktu jam dilompati: yang dikerjakan pemain diperlihatkan, jamnya berputar.
 // Pertama kali tampil utuh, sesudah itu cuma satu potongan. Pemainnya disembunyikan dulu, yang bergerak salinannya.
@@ -227,7 +230,11 @@ export function buatKegiatan({ perabotku = () => [], keluarga, lawanBicara, senj
   const diMeja = () => { kantor(); const [a, b] = L.orang; return { kamu: L.orang.at(-1), lawan: a ?? b, luas: { dari: [1.5, 1.6, 2.0], lihat: [0, .85, -.4], fov: 50 }, aku: { dari: [.75, 1.4, 1.35], lihat: [-.03, .92, -.35], fov: 44 } }; };
   const RUANGAN = { wawancara, kantor: diMeja };
   const karung = () => alat('goods_sack'), dus = () => { const g = new THREE.Group(); kotak(g, .4, .28, .32, cat('#b98a55'), 0, .14, 0); kotak(g, .06, .284, .324, cat('#d8bd8d'), 0, .14, 0); return g; };
+  // tantangan di tengah misi, dimainkan di panggung 3D: aturannya di tantangan-main.js
+  const alatMain = { L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, belokKe, hero, warga, scene, props, naikkan, Motor, HP, sekitar };
+  alatMain.P = alatPanggung(alatMain); const PANGGUNG = buatMainLuar(alatMain); alatMain.konter = PANGGUNG.konter; Object.assign(PANGGUNG, buatMainRuang(alatMain));
   const NASKAH = {
+    main: () => PANGGUNG[L.main.spek.jenis](),
     tidur, emper, kantor, parkir, narik: menarik, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, lari: mengejar, mandi: memandi, duduk: () => bersila(null, 'biasa'),
     ...buatAkhir({ L: () => L, salin, letak, duduk, ruang, lapangan, taruh, kotak, cat, alat, ke, hero, warga, scene }),
     ...buatKisah({ L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, ke, belokKe, tamu, hero, warga, scene, ambilHantu, props, truk, naikkan, milikKu, keluarga, lawanBicara, senjataku, gedung: () => antrean, potongan: adeganKe }),
@@ -270,12 +277,12 @@ export function buatKegiatan({ perabotku = () => [], keluarga, lawanBicara, senj
     },
     /** tahan(): satu potongan saja, sampai ini benar.
      * jenis dari jenisKegiatan; dari, ke: menit sejak tengah malam; kali: sudah berapa kali ditonton; tambah: potongan sendiri di akhir. */
-    async putar(jenis, { dari, ke: sampai, kali = 0, teks = '', lama = 2.4, potong = null, tahan = null } = {}) {
-      if (jenis === 'padam') dapurnya ??= await tunggu(muatDapur()); const berkas = berkasAdegan(jenis, teks); if (PAKAI_KAMAR.has(jenis) || berkas.length) await tunggu(Promise.all([PAKAI_KAMAR.has(jenis) && muatKamar(), muatFotoPanggung(), ...berkas.map(muatAset)]));
-      if (L || !NASKAH[jenis]) return false; if (jenis === 'surat' || RUMAH_IBU.has(jenis)) { const nama = jenis === 'surat' ? gedungAntre(teks) : 'rumah-ibu'; antrean = await tunggu(muatAntre(nama)); if (L) { antrean?.buang(); antrean = null; return false; } } const p = hero.position, tampak = hero.object.visible; let tersembunyi = []; L = { jenis, teks, kali, sembunyi: [], menit: dari, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir', emper };
+    async putar(jenis, { dari, ke: sampai, kali = 0, teks = '', lama = 2.4, potong = null, tahan = null, main = null } = {}) {
+      if (jenis === 'padam') dapurnya ??= await tunggu(muatDapur()); const berkas = main ? berkasAdegan(main.spek.jenis === 'cegah' ? main.spek.nama : `main-${main.spek.jenis}`) : berkasAdegan(jenis, teks); if (PAKAI_KAMAR.has(jenis) || berkas.length) await tunggu(Promise.all([PAKAI_KAMAR.has(jenis) && muatKamar(), muatFotoPanggung(), ...berkas.map(muatAset)]));
+      if (L || !NASKAH[jenis]) return false; if (jenis === 'surat' || RUMAH_IBU.has(jenis)) { const nama = jenis === 'surat' ? gedungAntre(teks) : 'rumah-ibu'; antrean = await tunggu(muatAntre(nama)); if (L) { antrean?.buang(); antrean = null; return false; } } const p = hero.position, tampak = hero.object.visible; let tersembunyi = []; L = { jenis, teks, kali, sembunyi: [], menit: dari, orang: [], grup: [], asal: p.clone(), hadap: hero.heading, alas: 0, acak: kali + floor(dari ?? 0), gerak: null, pasca: null, cahaya: null, motor: jenis === 'parkir', emper, main };
       try {
         let daftar = denganFotoPanggung(NASKAH[jenis]); if (!daftar.length) return false; tersembunyi = [...new Set(L.sembunyi)].map((o) => [o, o.visible]); daftar = daftar.map(digeser(L.geser)); if (tahan) daftar = [{ ...daftar.find((q) => q.ulang) ?? daftar.find((q) => !q.wajah) ?? daftar[0], lama, teks: null, pudar: 0, sampai: tahan }]; else if (potong !== null) { const l = daftar.filter((q) => !q.wajah); daftar = [{ ...l[potong % l.length], lama, teks: null, hitam: .3, pudar: .3 }]; } else if (kali) daftar = [{ ...daftar.find((q) => q.ulang) ?? daftar[0], lama, pudar: daftar.length > 1 ? daftar.at(-1).pudar : daftar[0].pudar }]; const total = daftar.reduce((n, q) => n + q.lama, 0); let jalan = 0;
-        const akhir = /^(akhir|kisah)-/.test(jenis), biasanya = jenis.startsWith('kisah-') ? dari / 60 : 22, latarnya = (q) => (latar && !q.luar ? latar : undefined); const tiap = (t, dt) => { hero.object.visible = false; for (const [o] of tersembunyi) o.visible = false; jalan += dt; const m = dari + (sampai - dari) * THREE.MathUtils.smoothstep(min(1, jalan / total), 0, 1); jarum.textContent = `${String(floor(m / 60) % 24).padStart(2, '0')}.${String(floor(m % 60)).padStart(2, '0')}`; if (akhir) { L.cahaya?.(L.jam ?? biasanya); jamLihat((daftar[adeganKe()]?.jam ?? L.jam ?? biasanya) * 60); } else if (L.cahaya) L.cahaya(m / 60); else jamLihat(m); L.gerak?.(dt); }, latar = L.latar;
+        const akhir = /^(akhir|kisah)-/.test(jenis), biasanya = jenis.startsWith('kisah-') ? dari / 60 : 22, latarnya = (q) => (latar && !q.luar ? latar : undefined); const tiap = (t, dt) => { hero.object.visible = false; for (const [o] of tersembunyi) o.visible = false; jalan += dt; const m = dari + (sampai - dari) * THREE.MathUtils.smoothstep(min(1, jalan / total), 0, 1); jarum.textContent = `${String(floor(m / 60) % 24).padStart(2, '0')}.${String(floor(m % 60)).padStart(2, '0')}`; if (main) { const q = L.jam ?? dari / 60; L.cahaya?.(q); if (!latar) jamLihat(q * 60); } else if (akhir) { L.cahaya?.(L.jam ?? biasanya); jamLihat((daftar[adeganKe()]?.jam ?? L.jam ?? biasanya) * 60); } else if (L.cahaya) L.cahaya(m / 60); else jamLihat(m); L.gerak?.(dt); }, latar = L.latar;
         hero.object.visible = false; jarum.hidden = akhir || !!tahan; tiap(0, 0); await putar(daftar.map((q) => ({ lagu: .45, cahaya: 1.1, ...q, ...latarnya(q) && { latar }, ...q.luar && { pusat: L.pusat ?? [0, 0, -3], cahaya: q.cahaya }, tiap, sesudah: () => L?.pasca?.() }))); return true;
       } catch (e) { console.warn('adegan kegiatan:', jenis, e); return false; } finally { L?.usai?.(); hero.object.visible = tampak; for (const [o, v] of tersembunyi) o.visible = v; bubarkan(); antrean?.buang(); antrean = null; }
     },
