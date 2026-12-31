@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
 import { taruhBawaan } from './bawaan.js';
-import { condongkan, genggam as putarTangan, pegangPipih, pose, raih } from './people.js';
+import { condongkan, genggam as putarTangan, pangku, pegangPipih, pose, raih } from './people.js';
 import { lupakan, mainkan, pulihkan, rasakan, tatap } from './peran.js';
 import { HP } from './perangkat.js';
 import { MENYUSUL } from './pemeran.js';
@@ -109,7 +109,9 @@ export const GERAK = {
   sakit(b, t, f) { tangan(b, R, .1, .62, .27, f, [-1, 0, 0]); tangan(b, L, .3, .98, .18, f); },
   pikir(b, t, f) { tangan(b, R, .03, 1.36, .17, f); kepal(b, R, [.2, 1, 0], [0, 0, -1]); tangan(b, L, -.1, 1.07, .22, f, [1, -.7, .1]); },
   catur(b, t, f) { const k = kadang(t, 4.5, 2.2); tangan(b, R, .06, .74 + .1 * (1 - k), .3 + .16 * k, f); kepal(b, R, [.2, -.8, .6], [0, -.5, -.8]); tangan(b, L, .15, .68, .26, f); },
-  termenung(b, t, f) { const y = b.state === 'sitting' ? .72 : 1; for (const s of [R, L]) tangan(b, s, .05, y, .3, f); },
+  termenung(b, t, f) { if (b.state === 'sitting') { for (const s of [L, R]) pangku(b, s, .3, .5); return; } for (const s of [R, L]) { tangan(b, s, .045, s === R ? .97 : .93, .21, f); genggam(b, s, [s === R ? .9 : -.9, -.35, .35], [0, -.2, -1], [.2, .3, .25, .15]); } },
+  /** Duduk biasa, tangan di paha. */
+  santai(b, t, f) { if (b.state === 'sitting') for (const s of [L, R]) pangku(b, s); },
   ketik(b, t, f) { for (const [s, a] of [[R, 0], [L, 1.7]]) { tangan(b, s, .09 + .02 * ayun(t, 7, a), .84 + .012 * ayun(t, 13, a), .36, f); genggam(b, s, [0, -.25, 1], [0, -1, -.2], [.3, .35, .2, .2]); } },
   timbang(b, t, f) { tangan(b, R, .14 + .06 * ayun(t, 1.6), .9 + .06 * abs(ayun(t, 2.1)), .42, f); tangan(b, L, .18, .9, .4 + .04 * ayun(t, 1.3), f); kepal(b, R, [0, -.5, 1], [0, -1, 0]); },
   jaga(b, t, f) { GERAK.timbang(b, t * .7, f); },
@@ -261,6 +263,11 @@ export function buatPanggungKejadian({ pustaka = null, scene, hero, sumber, puta
       if (tata) for (const n in tata) { const q = n === 'kamu' ? p : S.orang.find((o) => o.n === +n); if (q) { pindah(q, ...tata[n]); if (q !== p) q.diTata = true; } }
       const jalan = () => { for (const q of pergi) { q.arah = atan2(q.x - p.x, q.z - p.z); const e = sign((q.x - S.x) * cos(S.h) - (q.z - S.z) * sin(S.h)) || 1; q.arah = S.h + e * PI / 2; q.laju = S.naskah.lari ? 3.2 : 1.35; q.pergi = true; q.gerak = 'diam'; if (q.state !== 'free') q.hilang = true; } };
       const daftar = [{ ...luas(-.6), lama: 2.6, saat: [[.9, jalan]] }]; if (u && !pergi.includes(u)) daftar.push({ lama: 1.7, ...dekatWajah(u) }); await mainkanAdegan(daftar); if (S) arahkan(hero.heading);
+    },
+    /** Sesudah pilihannya dijalani di tempat lain: orang nomor n sekarang duduk di sana, dan percakapannya berlanjut di situ. kursi: [x, z, arah hadap]; kamera: { dari, ke } letak di kota. */
+    pindahDuduk(n, [x, z, h], y, kamera) {
+      const p = S?.orang.find((q) => q.n === n); if (!p) return; p.heading = 0; p.position.set(0, 0, 0); p.sit({ position: V(), heading: 0 }); for (let i = 0; i < 90 && p.state !== 'sitting'; i++) p.update(.1); p.object.updateMatrixWorld(true); const q = p.object.worldToLocal(p.bones.Hips.getWorldPosition(V())), k = p.position.clone(); q.add(k); const m = q.z + .04;
+      p.kursi = k; Object.assign(p, { x: x - sin(h) * m, z: z - cos(h) * m, y, arah: h, asli: h, laju: 0, gerak: 'santai' }); p.heading = h; hidupkan(p, .05); Object.assign(S, { x, z, h, bicara: true, sudut: { ke: kamera.dari, lihat: kamera.ke } });
     },
     /** Barisan percakapan berikutnya diucapkan orang di sini? Mengembalikan true kalau ya. */
     bicara(id, lama) {

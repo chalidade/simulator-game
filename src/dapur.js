@@ -16,7 +16,7 @@ export const muatDapur = () => (unduhan ??= ambilGlb('perabot/dapur.glb').then((
 const WAJAN = [0, .885, -1.31];      // tungku kiri di rak kompornya
 const lukis = (l, t, isi) => { const [c, g] = makeCanvas(l, t); isi(g, l, t); return texture(c); };
 /** Pemandangan di luar jendela: tembok tetangga, atap, dan pohon, agak kabur karena jauh. Warnanya dikalikan warna langit. */
-const luarJendela = () => lukis(384, 320, (g, l, t) => {
+export const luarJendela = () => lukis(384, 320, (g, l, t) => {
   const s = g.createLinearGradient(0, 0, 0, t * .7); s.addColorStop(0, '#dcecf6'); s.addColorStop(1, '#ffffff'); g.fillStyle = s; g.fillRect(0, 0, l, t); g.filter = 'blur(2.5px)';
   for (let i = 0; i < 90; i++) { const a = sin(i * 12.9) * 43758.5, u = a - Math.floor(a), v = (u * 91.7) % 1; g.fillStyle = ['#4c6f3a', '#5f8546', '#3c5a30', '#7a9a55'][i % 4]; g.beginPath(); g.ellipse(l * (.62 + u * .42), t * (.2 + v * .36), 13 + v * 15, 9 + u * 11, u * 3, 0, 7); g.fill(); }
   g.fillStyle = '#c9b492'; g.fillRect(-9, t * .5, l + 18, t); g.fillStyle = '#a4553a'; g.beginPath(); g.moveTo(-9, t * .5); g.lineTo(l * .1, t * .3); g.lineTo(l * .66, t * .3); g.lineTo(l * .78, t * .5); g.fill(); g.strokeStyle = 'rgba(90,40,25,.35)'; g.lineWidth = 2; for (let i = 0; i < 24; i++) { g.beginPath(); g.moveTo(l * (.1 + i * .024), t * .3); g.lineTo(l * (-.02 + i * .034), t * .5); g.stroke(); }

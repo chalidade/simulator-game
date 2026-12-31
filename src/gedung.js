@@ -8,6 +8,12 @@ import { unggah } from './unggah.js';
 // Bangunan dari aset character-3d. Bentuk jauhnya kecil dan selalu ada; yang detail diunduh saat pemain mendekat
 // dan dihapus dari memori, beserta gambarnya, saat pemain sudah jauh.
 
+/** Lapisan yang menempel di bidang yang sama (keramik, kaca, papan di atas tembok) berkedip. Yang luasnya lebih kecil digambar paling atas. */
+export function urutkan(bagian) {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), luas = bagian.map(({ geometry: { index, attributes: { position: p } } }) => { let n = 0; for (let k = 0; k < (index?.count ?? p.count); k += 3) { const [x, y, z] = [0, 1, 2].map((q) => (index ? index.getX(k + q) : k + q)); a.fromBufferAttribute(p, x); b.fromBufferAttribute(p, y).sub(a); c.fromBufferAttribute(p, z).sub(a); n += b.cross(c).length(); } return n; });
+  [...bagian.keys()].sort((x, y) => luas[y] - luas[x]).forEach((i, urutan) => { if (urutan) Object.assign(bagian[i].material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -8 * urutan }); });
+}
+
 /** @param cadangan benda yang tampil sampai bangunannya terunduh, atau seterusnya kalau tidak bisa mengunduh */
 export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}) {
   const ada = new Map(), jauh = new Map(), semua = GEDUNG.map((g) => { const tempat = new THREE.Group(); tempat.position.set(g.x, 0, g.z); tempat.rotation.y = g.putar; tempat.scale.setScalar(g.s); tempat.updateMatrixWorld(true); scene.add(tempat); return { ...g, tempat }; });
@@ -16,11 +22,6 @@ export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}
   async function ambil(berkas) {
     const { scene: isi } = await ambilGlb(`gedung/${berkas}.glb`), bagian = [];
     isi.updateMatrixWorld(true); isi.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = .9; bagian.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); } }); return bagian;
-  }
-  /** Lapisan yang menempel di bidang yang sama (keramik, kaca, papan di atas tembok) berkedip. Yang luasnya lebih kecil digambar paling atas. */
-  function urutkan(bagian) {
-    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), luas = bagian.map(({ geometry: { index, attributes: { position: p } } }) => { let n = 0; for (let k = 0; k < (index?.count ?? p.count); k += 3) { const [x, y, z] = [0, 1, 2].map((q) => (index ? index.getX(k + q) : k + q)); a.fromBufferAttribute(p, x); b.fromBufferAttribute(p, y).sub(a); c.fromBufferAttribute(p, z).sub(a); n += b.cross(c).length(); } return n; });
-    [...bagian.keys()].sort((x, y) => luas[y] - luas[x]).forEach((i, urutan) => { if (urutan) Object.assign(bagian[i].material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -8 * urutan }); });
   }
   /** @param bayangan bagian yang membuat bayangannya, kalau yang digambar sudah disatukan */
   function pasang(nama, bagian, bayang, bayangan = bagian) {

@@ -1,3 +1,4 @@
+import { isiLorong } from './kamar-kos.js';
 import * as THREE from 'three';
 import { buatBansos } from './adegan-bansos.js';
 import { KATA_ADEGAN_GELAP, buatGelap } from './adegan-gelap.js';
@@ -61,7 +62,7 @@ export const KATA_KISAH = {
 };
 
 /** Tempat asli di kota untuk adegan yang tidak terjadi di tempat pemain berdiri: [x, z]. Titiknya lapang, dan punggungnya (arah -z) enak dilihat. */
-const SUDUT = { jalan: [30, -55.9], mulut: [0, .3], pangkalan: [-3.9, 2.4], ruko: [75, 2.3], trotoar: [12, 2.2], halte: [36, 1.05, .45], terminal: [104, 76], pasar: [-38, 15.2], kali: [-98, -115], makam: [112, -88], warteg: [-22, 83.2], sekolah: [-106, -55.9], spbu: [-84, 1.2] };
+const SUDUT = { jalan: [30, -55.9], mulut: [0, .3], pangkalan: [-3.9, 2.4], ruko: [75, 2.3], trotoar: [12, 2.2], halte: [36, 1.05, .45], terminal: [104, 76], pasar: [-38, 15.2], kali: [-98, -115], makam: [112, -88], warteg: [-22, 83.2], sekolah: [-106, -55.9], spbu: [-84, 1.2], warung: [2.85, -3.4] };
 /** Untuk adegan yang terjadi di dekat pemain: sudut mana yang paling dekat dengannya. */
 const DEKAT = ['jalan', 'ruko', 'trotoar', 'terminal', 'pasar', 'warteg', 'sekolah', 'spbu'], sudutDekat = (p) => DEKAT.reduce((a, b) => (Math.hypot(SUDUT[b][0] - p.x, SUDUT[b][1] - p.z) < Math.hypot(SUDUT[a][0] - p.x, SUDUT[a][1] - p.z) ? b : a));
 
@@ -84,10 +85,7 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
   /** Genangan di gang, dan riaknya. */
   function air(g, y) { const m = taruh(g, new THREE.PlaneGeometry(2.7, 34, 6, 60).rotateX(-PI / 2), cat('#4c4430', { roughness: .06, metalness: .35, transparent: true, opacity: .86 }), 0, y, -16); m.castShadow = false; const p = m.geometry.attributes.position; let t = 0; return (dt) => { t += dt; for (let i = 0; i < p.count; i++) p.setY(i, sin(p.getX(i) * 3 + t * 2.4) * .012 + sin(p.getZ(i) * 2.1 - t * 1.7) * .02); p.needsUpdate = true; m.geometry.computeVertexNormals(); }; }
   /** Lorong di depan sebuah pintu kamar. buka: seberapa terbuka pintunya, dalam radian. */
-  function depanPintu({ buka = 0, warna = '#3f7f6a', dinding = '#c9c3ae' } = {}) {
-    const [s, g] = ruang(4.2, 3.4, dinding, '#a7a196', -6), daun = new THREE.Group(); daun.position.set(-.45, 0, -1.63); daun.rotation.y = -buka; g.add(daun); kotak(daun, .9, 2, .05, cat(warna, { roughness: .5 }), .45, 1, 0); for (const y of [.55, 1.35]) kotak(daun, .62, .6, .02, cat('#4f9680', { roughness: .5 }), .45, y, .03); taruh(daun, new THREE.SphereGeometry(.03, 14, 10), cat('#d8d2c0', { metalness: .7, roughness: .3 }), .8, 1, .05);
-    for (const x of [-.5, .5]) kotak(g, .08, 2.08, .1, cat('#e9e4d6'), x, 1.04, -1.64); kotak(g, 1.08, .08, .1, cat('#e9e4d6'), 0, 2.08, -1.64); if (buka) kotak(g, .9, 2, .01, cat('#0c0e12', { roughness: 1 }), 0, 1, -1.69); return [s, g, daun];
-  }
+  function depanPintu({ buka = 0 } = {}) { const l = 4.2, d = 3.4, [s, g] = ruang(l, d, '#d9d2c0', '#a7a196', -6), daun = isiLorong(g, l, d); daun.rotation.y = buka; s.traverse((o) => { if (o.isPointLight) o.decay = 1.0; }); return [s, g, daun]; }
   /**
    * Panggung di tempat asli di kota, untuk adegan yang tempatnya jauh dari pemain. Titik (0, 0) adegannya ada di SUDUT[tempat],
    * dan semua kameranya digeser sejauh itu oleh kegiatan.js. Arahnya tidak pernah diputar: jalannya selalu searah x, dan latarnya di -z.
@@ -141,13 +139,13 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
   function ketuk() {
     const [s, g] = depanPintu(); L().jam = 22.5; L().gelapkan = true; void g; const r = orang('rompal', s); if (!r) return []; letak(r, .1, -.95, PI); const buku = new THREE.Group(); kotak(buku, .11, .16, .018, cat('#17181d', { roughness: .6 }), 0, 0, 0); r.object.add(buku); let t = 0;
     L().gerak = (dt) => { t += dt; r.move(0, 0); if (t > 3.2) belokKe(r, PI * .12, dt * .7); r.update(dt); }; L().pasca = () => { pose(r, 'buku'); pegangPipih(r, 'Left', buku, .02, .07); if (t < 3) pose(r, 'rekam', .72 + max(0, sin(t * 13)) * .2 * (floor(t) % 2 ? 0 : 1)); };
-    return [{ lama: 3, teks: T('ketuk', 0), hitam: .6, dari: [1.5, 1.6, .5], ke: [1.2, 1.5, .25], lihat: [.05, 1.2, -1.3], fov: [50, 45] }, { lama: 3, teks: T('ketuk', 1), dari: [.95, 1.5, .5], ke: [.8, 1.45, .25], lihat: [.12, 1.25, -.9], fov: [42, 38], rasa: rasa([r, 'jail', 1, null]) }];
+    return [{ lama: 3, teks: T('ketuk', 0), hitam: .6, dari: [1.5, 1.6, .5], ke: [1.2, 1.5, .25], lihat: [.05, 1.2, -1.3], fov: [50, 45] }, { lama: 3, teks: T('ketuk', 1), dari: [.95, 1.5, .5], ke: [.8, 1.45, .25], lihat: [.12, 1.4, -.9], fov: [46, 42], rasa: rasa([r, 'jail', 1, null]) }];
   }
   function rusak() {
     const [s, g, daun] = depanPintu({ buka: .1 }); L().jam = 23.5; L().gelapkan = true; const l = [orang(['codet', 'gondrong'], s), orang(['gondrong', 'codet'], s)].filter(Boolean), p = salin(hero, s), serpih = Array.from({ length: 9 }, (_, i) => kotak(g, .05 + i % 3 * .03, .015, .03, kayu('#b98a56'), .1 + (i * 37 % 10) / 14, .01, -1.45 + (i * 53 % 10) / 16, i)); l.forEach((o, i) => letak(o, i ? .55 : -.1, -.7 + i * .25, PI)); letak(p, -1.7, 1.2, PI * .7); p.object.visible = false; let t = 0;
-    L().gerak = (dt) => { t += dt; const d = min(1, max(0, t - .9) * 6); daun.rotation.y = -.02 - d * .85; daun.rotation.z = -d * .06; serpih.forEach((b) => { b.visible = t > 1; }); l.forEach((o) => { if (t > 2.1) ke(o, 2, 1.4, dt, .8); else o.move(0, 0); }); semua(l, dt); if (t > 3) { l.forEach((o) => { o.object.visible = false; }); p.object.visible = true; if (ke(p, -.1, -.6, dt, .7) < .15) belokKe(p, PI, dt); p.update(dt); } };
+    L().gerak = (dt) => { t += dt; const d = min(1, max(0, t - .9) * 6); daun.rotation.y = .02 + d * .85; daun.rotation.z = -d * .06; serpih.forEach((b) => { b.visible = t > 1; }); l.forEach((o) => { if (t > 2.1) ke(o, 2, 1.4, dt, .8); else o.move(0, 0); }); semua(l, dt); if (t > 3) { l.forEach((o) => { o.object.visible = false; }); p.object.visible = true; if (ke(p, -.1, -.6, dt, .7) < .15) belokKe(p, PI, dt); p.update(dt); } };
     L().pasca = () => { if (l[0] && t < 1.2) pose(l[0], 'dorong', min(1, t * 2)); if (t > 4.6) pose(p, 'ulur', .7); };
-    return [{ lama: 3, teks: T('rusak', 0), hitam: .5, dari: [-1.5, 1.6, .9], ke: [-1.3, 1.55, .7], lihat: [.2, 1.0, -1.3], fov: [54, 50] }, { lama: 3.4, teks: T('rusak', 1), dari: [1.45, 1.5, .2], ke: [1.2, 1.4, -.05], lihat: [0, 1.0, -1.2], fov: [50, 46], rasa: rasa([p, 'sedih', 1, null]) }];
+    return [{ lama: 3, teks: T('rusak', 0), hitam: .5, dari: [-1.5, 1.6, .9], ke: [-1.3, 1.55, .7], lihat: [.2, 1.0, -1.3], fov: [54, 50] }, { lama: 3.4, teks: T('rusak', 1), dari: [1.5, 1.6, .5], ke: [1.35, 1.55, .3], lihat: [-.05, 1.2, -1.1], fov: [54, 50], rasa: rasa([p, 'sedih', 1, null]) }];
   }
 
   // ---- banjir ------------------------------------------------------------------------------------------
@@ -211,13 +209,22 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
     L().pasca = () => { bungkuk(p, .1); merekam(p, hp, 1.4); if (t > 4.4 && t < 6.4) pose(r, 'ulur'); bungkuk(r, t > 4.4 ? .15 : 0); };
     return [{ lama: 3.4, teks: T('setoran', 0), hitam: .6, dari: [-6.3, 1.8, -.1], ke: [-6.0, 1.7, -.2], lihat: [1.2, .85, -.5], fov: [50, 46] }, { lama: 3.4, teks: T('setoran', 1), dari: [-1.7, 1.6, .75], ke: [-1.35, 1.55, .6], lihat: [.7, 1.1, -.65], fov: [48, 42], rasa: rasa([r, 'senyum', .7, null]) }, { lama: 3, teks: T('setoran', 2), dari: [-2.0, 1.45, -.1], ke: [-2.2, 1.42, -.2], lihat: [-4.2, 1.1, -1.05], fov: [46, 42], pudar: .6, rasa: rasa([p, 'cemas', 1, r]) }];
   }
+  /** Di warung Bu Tini yang asli: dia di belakang mejanya, Bang Rompal di depannya. Tepi mejanya di x -.24, lantainya .09, dan mejanya setinggi .9. */
   function warung(jatuh) {
-    const [s, g] = ruang(4, 3.4, '#a9c6b4', '#b3ab9c', -1.1); L().jam = 11; kotak(g, 1.9, .06, .6, kayu('#b98a56'), 0, .82, -.55); kotak(g, 1.8, .8, .5, kayu('#8a6238'), 0, .4, -.6); const l = ['#c98a3a', '#e0c26a', '#a3492c', '#d9a86a'].map((w, i) => stoples(g, -.75 + i * .3, .85, -.6, w)), S = stoples(g, .45, .85, -.42, '#c98a3a'), ti = orang('tini', s), r = orang('rompal', s), p = salin(hero, s); void l; if (!ti || !r) return []; letak(ti, -.1, -1.25, 0); letak(r, .62, .25, PI); letak(p, jatuh ? .1 : -1.3, 1.15, jatuh ? -PI / 2 : PI * .8); let t = 0;
-    p.object.visible = jatuh; const pecahan = Array.from({ length: 16 }, (_, i) => { const b = kotak(g, .05, .004, .03 + i % 3 * .015, cat('#dcebf0', { transparent: true, opacity: .7, roughness: .05 }), 0, .01, 0, i * 2.3); b.visible = false; return b; });
-    L().gerak = (dt) => { t += dt; ti.move(0, 0); r.move(0, 0); semua([ti, r], dt); if (jatuh) { const u = max(0, t - 2.7); S.position.z = -.22 + min(.12, t * .05); if (u) { S.position.z = -.1 + u * .3; S.position.y = .85 - u * u * 4.9; S.rotation.x = u * 4; if (S.position.y < .05) { S.visible = false; pecahan.forEach((b, i) => { b.visible = true; b.position.set(.45 + sin(i * 2.4) * (.05 + i * .02), .012, .1 + cos(i * 2.4) * (.05 + i * .02)); }); } } ke(p, -1.2, 1.15, dt, .3); p.object.visible = t < 2.6; } else { S.position.z = -.42 + min(.2, max(0, t - .5) * .08); p.move(0, 0); } p.update(dt); };
-    L().pasca = () => { if (!jatuh || t < 3) pose(r, 'ulur', .9); pose(ti, 'dada', jatuh && t < 2.6 ? 0 : 1); }; const n = jatuh ? 'pecah' : 'stoples';
-    return jatuh ? [{ lama: 2.4, teks: T(n, 0), wajah: [p, [.36, .03, 1.1], [.3, .02, 1]], rasa: rasa([p, 'tahan', 1, null]) }, { lama: 3, teks: T(n, 1), dari: [-.95, 1.2, 1.45], ke: [-.8, 1.1, 1.3], lihat: [.3, .6, -.1], fov: [50, 46], pudar: .6, rasa: rasa([ti, 'sedih', 1, V(.45, 0, .1)], [r, 'jail', 1, ti]) }]
-      : [{ lama: 3.2, teks: T(n, 0), dari: [-1.35, 1.65, 1.4], ke: [-1.1, 1.55, 1.15], lihat: [.25, 1.12, -.5], fov: [54, 48], rasa: rasa([r, 'jail', 1, ti]) }, { lama: 2.8, teks: T(n, 1), wajah: [ti, [-.32, .03, 1.05], [-.24, .02, .9]], rasa: rasa([ti, 'cemas', 1, S.getWorldPosition(V())]) }];
+    const [s, g] = jalanan(11, 'warung'), Y = .09, M = .9, TEPI = -.2, Z = -1.86; for (const [x, z, w] of [[-.02, -2.2, '#e0c26a'], [.13, -2.05, '#a3492c'], [.14, -2.27, '#d9a86a']]) stoples(g, x, M, z, w); const S = stoples(g, .06, M, Z), ti = orang('tini', s), r = orang('rompal', s), p = salin(hero, s); if (!ti || !r) return [];
+    letak(ti, .68, -2.02, -PI / 2, Y); letak(r, -.6, Z - .16, PI / 2, Y); letak(p, -2.0, -.6, -.21); p.object.visible = jatuh; let t = 0; const pecahan = Array.from({ length: 22 }, (_, i) => { const b = kotak(g, .03 + i % 4 * .012, .004, .025 + i % 3 * .014, cat('#dcebf0', { transparent: true, opacity: .75, roughness: .05 }), 0, 0, 0, i * 2.3); b.visible = false; return b; }), remah = Array.from({ length: 26 }, (_, i) => { const b = taruh(g, new THREE.SphereGeometry(.014, 8, 6), cat('#c98a3a'), 0, 0, 0); b.scale.set(1.3, .6, 1); b.visible = false; b.rotation.y = i; return b; });
+    const JATUH = 3.7, geser = () => (jatuh ? .02 + (TEPI - .02) * THREE.MathUtils.smoothstep(t, 2.6, JATUH) - max(0, t - JATUH) * .55 : .06 + (TEPI - .06) * THREE.MathUtils.smoothstep(t, .7, 2.7)), di = V();
+    L().gerak = (dt) => {
+      t += dt; ti.move(0, 0); r.move(0, 0); semua([ti, r], dt); const u = jatuh ? max(0, t - JATUH) : 0; S.position.x = geser();
+      if (u) { S.position.y = max(Y, M - u * u * 4.9); S.rotation.z = u * 4; if (S.position.y <= Y + .02) { S.visible = false; [...pecahan, ...remah].forEach((b, i) => { b.visible = true; const a = i * 2.4, j = .04 + (i * 7 % 23) * .014; b.position.set(-.4 + sin(a) * j, Y + (i < 22 ? .006 : .01), Z + cos(a) * j); }); } }
+      if (jatuh) { ke(p, -3.0, 4, dt, .55); napak(p); p.position.y -= s.position.y; } else p.move(0, 0); p.update(dt);
+    };
+    L().pasca = () => {      // telapaknya menempel di badan stoplesnya selama didorong, jadi stoplesnya memang bergerak karena tangannya
+      bungkuk(r, .12); if (S.visible && S.rotation.z < .3) { r.object.updateMatrixWorld(true); S.getWorldPosition(di).add(V(jatuh ? .1 : .085, .13, .0)); r.object.worldToLocal(di); raih(r, 'Right', [di.x - .02, di.y, di.z - .06], [-1, -.5, -.2]); genggam(r, 'Right', [.75, .1, .5], [.2, 0, -1], [.25, .35, .3, .2]); }
+      pose(ti, 'dada', jatuh ? 1 : min(1, t * .8));
+    }; const n = jatuh ? 'pecah' : 'stoples', T0 = () => V(S.position.x, S.position.y + .1, S.position.z).add(s.position);
+    return jatuh ? [{ lama: 2.4, teks: T(n, 0), dari: () => [p.position.x + .35, 1.62, p.position.z + 1.75], ke: () => [p.position.x + .3, 1.58, p.position.z + 1.5], lihat: () => [p.position.x + .28, 1.42, p.position.z], fov: [44, 41], rasa: rasa([p, 'tahan', 1, null]) }, { lama: 3.2, teks: T(n, 1), dari: [-1.75, 1.75, -.75], ke: [-1.6, 1.7, -.9], lihat: [-.3, .72, -1.9], fov: [62, 58], pudar: .6, rasa: () => [[ti, 'sedih', 1, T0()], [r, 'jail', 1, ti]] }]
+      : [{ lama: 3.4, teks: T(n, 0), dari: [-1.25, 1.55, -.35], ke: [-1.1, 1.5, -.52], lihat: [-.02, 1.27, -1.95], fov: [55, 50], rasa: () => [[r, 'jail', 1, ti], [ti, 'cemas', 1, T0()]] }, { lama: 2.8, teks: T(n, 1), wajah: [ti, [-.32, .03, 1.05], [-.24, .02, .9]], rasa: () => [[ti, 'sedih', 1, r]] }];
   }
 
   // ---- rapat dan malam penagihan -----------------------------------------------------------------------

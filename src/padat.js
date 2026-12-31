@@ -14,9 +14,9 @@ export const kelasUkuran = (w, h) => UKURAN.find((u) => u >= Math.max(w, h)) ?? 
 const ulangan = (t) => `${t.wrapS},${t.wrapT}`;
 
 /** Kelompok bagian yang bisa jadi satu benda: [{ ukuran, isi: bagian[], gambar: Texture[] }]. Yang polos ikut kelompok terbesar dengan sisi yang sama. */
-export function kelompokkan(bagian) {
+export function kelompokkan(bagian, terkecil = 0) {
   const per = new Map(), polos = []; for (const b of bagian) { const m = b.material; if (!bisaDipadatkan(m)) continue; if (!m.map) { polos.push(b); continue; } if (!m.map.image?.width || m.map.matrixAutoUpdate && (m.map.repeat.x !== 1 || m.map.repeat.y !== 1 || m.map.offset.x || m.map.offset.y || m.map.rotation)) continue;
-    const u = kelasUkuran(m.map.image.width, m.map.image.height), k = `${m.side}/${u}/${ulangan(m.map)}/${m.map.flipY}`; if (!per.has(k)) per.set(k, { sisi: m.side, ukuran: u, isi: [], gambar: [] }); const q = per.get(k); q.isi.push(b); if (!q.gambar.includes(m.map)) q.gambar.push(m.map); }
+    const u = Math.max(terkecil, kelasUkuran(m.map.image.width, m.map.image.height)), k = `${m.side}/${u}/${ulangan(m.map)}/${m.map.flipY}`; if (!per.has(k)) per.set(k, { sisi: m.side, ukuran: u, isi: [], gambar: [] }); const q = per.get(k); q.isi.push(b); if (!q.gambar.includes(m.map)) q.gambar.push(m.map); }
   const l = [...per.values()].sort((a, b) => b.isi.length - a.isi.length);
   for (const b of polos) { let q = l.find((x) => x.sisi === b.material.side); if (!q) l.push(q = { sisi: b.material.side, ukuran: 0, isi: [], gambar: [] }); q.isi.push(b); }
   return l.filter((q) => q.isi.length > 1);
@@ -67,12 +67,13 @@ async function tumpuk(renderer, gambar, ukuran) {
 
 /**
  * Padatkan bagian { geometry, material, matrix? } satu bangunan. Bagian yang tidak bisa disatukan dikembalikan apa adanya.
+ * terkecil: gambar yang lebih kecil dari ini dibesarkan, supaya kelompoknya lebih sedikit.
  * Bentuk dan gambar aslinya tidak dihapus di sini. Kalau gagal, bagian aslinya yang dipakai.
  */
-export async function padatkan(renderer, bagian) {
+export async function padatkan(renderer, bagian, terkecil = 0) {
   if (typeof createImageBitmap !== 'function') return bagian; const jadi = [], sudah = new Set(), urutan = (b) => (b.material.polygonOffset ? -b.material.polygonOffsetUnits / 8 : 0);
   try {
-    for (const q of kelompokkan(bagian)) {
+    for (const q of kelompokkan(bagian, terkecil)) {
       const lapisan = q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran) : null, material = bahanPadat(q.sisi, lapisan); jadi.push({ geometry: null, material, matrix: new THREE.Matrix4(), padat: true });
       jadi.at(-1).geometry = await satukanBentuk(q.isi, q.gambar, urutan); for (const b of q.isi) sudah.add(b);
     }

@@ -4,7 +4,8 @@ import { Builder, FONT, board, makeCanvas, pick, rnd, smile, texture } from './b
 import { place, placeDua } from './props.js';
 import { isiSlot } from './sponsor.js';
 import { gambarIklan } from './iklan.js';
-import { MOBIL_PARKIR } from './data.js';
+import { AIR_KALI } from './kanal.js';
+import { DINAS_PARKIR, MOBIL_PARKIR } from './data.js';
 import { RUMAH } from './rumah.js';
 import { LAPAK } from './usaha.js';
 import { LAPAK_PASAR } from './usaha-besar.js';
@@ -254,9 +255,10 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
     cadangan.add(sign(1.46, .5, x, .55, z - .32, Math.PI, (g, w, h) => tulis(g, w, h, '#c9302c', '#fff', 'ES TEH', 'manisnya jujur')));
   }
   { // kali, pagar, dan rumah seberang
-    const air = new THREE.Mesh(new THREE.PlaneGeometry(340, 17).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6a5f3f', roughness: .12, metalness: .1 })); air.position.set(0, -1.7, -126.4); air.receiveShadow = true; scene.add(air);
+    const air = new THREE.Mesh(new THREE.PlaneGeometry(340, 17).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6a5f3f', roughness: .12, metalness: .1 })); air.position.set(0, AIR_KALI, -126.4); air.receiveShadow = true; scene.add(air);
     T.box('ground', '#8d8778', -168, 168, -2.4, -.01, -118.2, -117.8); T.box('ground', '#857d6a', -168, 168, -2.4, -.6, -165, -134.8); block(-170, 170, -119, -117, 1);
-    for (let x = -146; x < 146; x += 3) box('plain', '#4b6a72', x - .04, x + .04, 0, 1.05, -117.1, -117.02); for (const y of [.5, 1]) for (let x = -146; x < 146; x += 48) box('plain', '#4b6a72', x, x + 48, y, y + .05, -117.09, -117.03);
+    // pagar sementara, sampai tepi kanal dari aset terunduh (src/kanal.js)
+    sementara(() => { for (let x = -146; x < 146; x += 3) box('plain', '#4b6a72', x - .04, x + .04, 0, 1.05, -117.1, -117.02); for (const y of [.5, 1]) for (let x = -146; x < 146; x += 48) box('plain', '#4b6a72', x, x + 48, y, y + .05, -117.09, -117.03); });
     for (let x = -150; x < 150;) { const w = rnd(4.5, 7.5), h = rnd(2.4, 4.6), z = -135 - rnd(1.5); for (const e of [.3, w - .3]) for (const q of [0, 5.6]) box('wood', '#6b4a30', x + e - .08, x + e + .08, -1.9, .4, z - .3 - q, z - .1 - q); alih = 'deret'; box('plaster', pick(DINDING), x, x + w, .4, .4 + h, z - 6, z); box('window', '#4c606a', x + w / 2 - .5, x + w / 2 + .5, 1.6, 2.5, z, z + .04); box('zinc', pick(SENG), x - .2, x + w + .2, .4 + h, .5 + h, z - 6.2, z + .7); alih = false; box('wood', '#6b4a30', x - .1, x + w + .1, .22, .4, z - 6.2, z + .1); deretBaru.push(...pilihDeret({ u0: x, u1: x + w, w: z, s: 1, d: 6 }).map((b) => ({ ...b, y: .38 }))); x += w + rnd(.2, 1.4); }
     mangga.push([-91, 0, -115.2, 0, 1.45]); block(-91.4, -90.6, -115.6, -114.8, 3); sign(2.6, 1, -101, 1.9, -116.6, 0, (g, w, h) => tulis(g, w, h, '#f7f7f4', '#a8283a', 'DILARANG BUANG SAMPAH', 'yang baca, bilang ke yang tidak')); for (const e of [-1, 1]) box('plain', '#4b4f52', -101 + e - .04, -101 + e + .04, 0, 1.6, -116.68, -116.62);
     box('plain', '#a8283a', -96.4, -96.1, 0, 1.9, -117, -116.8);
@@ -330,6 +332,7 @@ export function buildTown(scene, props, { inti, solid, lamps, adaDeret = false }
   tanam = true; for (const p of pot) { const [x, z] = p; alih = potLama.has(p); add(new THREE.CylinderGeometry(.16, .12, .28, 9), 'plain', pick(['#b5563a', '#e9e9e4', '#3a3f44']), x, .14, z); for (let i = 0; i < 5; i++) add(new THREE.PlaneGeometry(.09, .5), 'leaf', pick(['#4f7d3a', '#6b9a45', '#3d6b3a']), x, .48, z, .3, i * 1.26); } alih = tanam = false;
   const kotakMotor = motor.map(([x, , z]) => { block(x - .35, x + .35, z - .8, z + .8, 1); return solid.at(-1); });
   const kotakMobil = MOBIL_PARKIR.map(({ di: [x, z, h] }) => { const a = Math.abs(Math.sin(h)) > .5 ? 2.1 : .88, b = a > 1 ? .88 : 2.1; block(x - a, x + a, z - b, z + b, 1.5); return solid.at(-1); });
+  for (const { di: [x, z, h], badan: [p, l] } of DINAS_PARKIR) { const a = Math.abs(Math.sin(h)) > .5 ? p / 2 : l / 2, b = a === p / 2 ? l / 2 : p / 2; block(x - a, x + a, z - b, z + b, 1.5); }
   sebar(props.traffic_light, [[-64.2, 0, 2.4, Math.PI / 2], [-55.8, 0, 13.8, -Math.PI / 2], [55.8, 0, 2.4, Math.PI / 2], [64.2, 0, 13.8, -Math.PI / 2]]); for (const [x, z] of [[-64.2, 2.4], [-55.8, 13.8], [55.8, 2.4], [64.2, 13.8]]) block(x - .15, x + .15, z - .15, z + .15);
   { const [c, g] = makeCanvas(2048, 1536); g.textBaseline = 'middle'; TOKO.forEach(([t, w, k], i) => { const x = (i % 2) * 1024, y = Math.floor(i / 2) * 128, gaya = i % 4, terang = gaya === 1; g.save(); g.beginPath(); g.rect(x, y, 1024, 128); g.clip();
       g.fillStyle = terang ? '#f6efdd' : w; g.fillRect(x, y, 1024, 128); g.fillStyle = terang ? w : 'rgba(255,255,255,.16)'; if (gaya === 0) for (let q = -1; q < 9; q++) { g.beginPath(); g.moveTo(x + q * 130, y + 128); g.lineTo(x + q * 130 + 60, y + 128); g.lineTo(x + q * 130 + 124, y); g.lineTo(x + q * 130 + 64, y); g.fill(); } else if (gaya === 1) { g.fillRect(x, y, 1024, 12); g.fillRect(x, y + 116, 1024, 12); } else if (gaya === 2) { g.beginPath(); g.ellipse(x + 1024, y + 64, 250, 150, 0, 0, 7); g.fill(); } else g.fillRect(x, y + 92, 1024, 36);
