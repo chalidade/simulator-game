@@ -1,4 +1,4 @@
-// Aturan semua tantangan di dalam misi. Tidak tahu apa-apa soal layar, jadi bisa diuji tanpa browser. Gambarnya di tantangan-gambar.js.
+// Aturan semua tantangan di dalam misi. Tidak tahu apa-apa soal layar, jadi bisa diuji tanpa browser. Panggung 3D-nya di tantangan-luar.js dan tantangan-ruang.js.
 // Tiap tantangan: buat(atur, acak) mengembalikan keadaannya, dengan langkah(dt, m) dan `usai` (null, atau { menang, nilai 0..1 }).
 // m: { kiri, kanan, atas, bawah, tahan, tekan, x, y, jari, ketuk: [[x, y]...], nomor }. Letaknya di papan 640 x 300.
 import { letakJarum } from './tangkas.js';
@@ -115,11 +115,12 @@ export const MAIN = {
   },
 
   // ---- bergerak cepat: ketuk yang harus dicegah, biarkan yang baik ----
-  cegah({ buruk, baik = [], lama = 22, batas = 4, umur = 1.9 }, acak) {
-    const s = { t: 0, lama, muncul: Array(6).fill(null), kotak: petak(6, 3, [24, 12, 592, 276], 12), salah: 0, batas, dapat: 0, lagi: .5, usai: null }; let ke = floor(acak() * 6);
+  // tempat: banyaknya tempat munculnya. Kalau cuma satu, menekan di mana saja berarti mencegahnya
+  cegah({ buruk, baik = [], lama = 22, batas = 4, umur = 1.9, tempat = 6 }, acak) {
+    const s = { t: 0, lama, muncul: Array(tempat).fill(null), kotak: petak(tempat, min(3, tempat), [24, 12, 592, 276], 12), salah: 0, batas, dapat: 0, lagi: .5, usai: null }; let ke = floor(acak() * 6);
     s.langkah = (dt, m) => {
-      s.t += dt; if ((s.lagi -= dt) <= 0 && s.t < lama - umur) { const l = s.muncul.flatMap((v, i) => (v ? [] : [i])), i = l[floor(acak() * l.length)]; if (i !== undefined) { const b = baik.length && acak() < .28, d = b ? baik : buruk; s.muncul[i] = { t: d[ke++ % d.length], baik: b, umur: umur * (1 - .35 * s.t / lama), sisa: 0, hasil: null }; s.muncul[i].sisa = s.muncul[i].umur; } s.lagi = .95 - .42 * s.t / lama; }
-      const i = terpilih(m, s.kotak), kena = i >= 0 && s.muncul[i]; if (kena && kena.hasil === null) { kena.hasil = !kena.baik; kena.sisa = .32; if (kena.baik) { s.salah++; s.bunyi = 'bentur'; } else { s.dapat++; s.bunyi = 'ketuk'; } }
+      s.t += dt; if ((s.lagi -= dt) <= 0 && s.t < lama - umur) { const l = s.muncul.flatMap((v, i) => (v ? [] : [i])), i = l[floor(acak() * l.length)]; if (i !== undefined) { const b = baik.length && acak() < .28, d = b ? baik : buruk; s.muncul[i] = { t: d[ke++ % d.length], baik: b, umur: umur * (1 - .35 * s.t / lama), sisa: 0, hasil: null }; s.muncul[i].sisa = s.muncul[i].umur; } s.lagi = tempat === 1 ? .55 : .95 - .42 * s.t / lama; }
+      const i = tempat === 1 ? m.tekan || m.ketuk.length || m.nomor ? 0 : -1 : terpilih(m, s.kotak), kena = i >= 0 && s.muncul[i]; if (kena && kena.hasil === null) { kena.hasil = !kena.baik; kena.sisa = .32; if (kena.baik) { s.salah++; s.bunyi = 'bentur'; } else { s.dapat++; s.bunyi = 'ketuk'; } }
       s.muncul.forEach((v, k) => { if (!v || (v.sisa -= dt) > 0) return; if (v.hasil !== null || v.baik) s.muncul[k] = null; else { v.hasil = false; v.sisa = .32; s.salah++; s.bunyi = 'bentur'; } });
       if (s.salah >= batas) usai(s, false, s.t / lama * .6); else if (s.t >= lama) usai(s, true, 1 - s.salah / batas);
     };
@@ -127,42 +128,43 @@ export const MAIN = {
   },
 
   // ---- membawa barang lewat gang yang ramai: pindah jalur supaya tidak menabrak ----
-  geser({ lama = 24, batas = 3, laju = 1 }, acak) {
-    const s = { jalur: 1, x: 0, maju: 0, t: 0, halang: [], salah: 0, batas, lagi: .8, kebal: 0, rupa: 0, usai: null };
+  // Jalannya sudah tersusun dari awal, dalam meter, supaya halangannya kelihatan dari jauh. gerobak: mendorong pelan di gang yang pendek
+  geser({ batas = 3, laju = 1, gerobak = false }, acak) {
+    const PANJANG = gerobak ? 29 : 92, v0 = (gerobak ? 1.15 : 3.5) * laju, v1 = (gerobak ? 1.6 : 4.7) * laju, s = { jalur: 1, x: 0, m: 0, maju: 0, panjang: PANJANG, halang: [], salah: 0, batas, kebal: 0, usai: null };
+    for (let m = gerobak ? 4.2 : 11, lalu = 1; m < PANJANG - (gerobak ? 1.5 : 5);) { const k = m / PANJANG, buka = min(2, max(0, lalu + floor(acak() * 3) - 1)), isi = [0, 1, 2].filter((j) => j !== buka), dua = acak() < .4 + .35 * k; for (const j of dua ? isi : [isi.includes(lalu) ? lalu : isi[floor(acak() * 2)]]) s.halang.push({ jalur: j, m: m + (dua ? antara(acak, -.2, .2) : 0), rupa: floor(acak() * 5) }); lalu = buka; m += (v0 + (v1 - v0) * k) * (gerobak ? 1.75 : 1.12) * antara(acak, .92, 1.15); }
     s.langkah = (dt, m) => {
-      s.t += dt; s.kebal = max(0, s.kebal - dt); s.maju += dt / lama; const v = laju * (.42 + .3 * s.maju);
-      const g = (m.geser?.[0] ?? 0) || m.ketuk.reduce((n, [x]) => (x < LEBAR / 2 ? -1 : 1), 0); if (g) { s.jalur = jepit(s.jalur + g, 0, 2); s.bunyi = 'langkah'; } s.x += (s.jalur - 1 - s.x) * min(1, dt * 13);
-      if ((s.lagi -= dt) <= 0 && s.maju < .93) { const buka = floor(acak() * 3), dua = acak() < .35 + .35 * s.maju, isi = [0, 1, 2].filter((k) => k !== buka); for (const k of dua ? isi : [isi[floor(acak() * 2)]]) s.halang.push({ jalur: k, z: 1.1, rupa: floor(acak() * 5) }); if (!dua && acak() < .5) { s.halang.at(-1).jalur = s.jalur; } s.lagi = .92 / (v / .42); }
-      for (const h of s.halang) { const dulu = h.z; h.z -= v * dt; if (dulu > .06 && h.z <= .06 && abs(h.jalur - 1 - s.x) < .62 && !s.kebal) { s.salah++; s.kebal = 1; h.kena = true; s.bunyi = 'bentur'; } }
-      s.halang = s.halang.filter((h) => h.z > -.12); if (s.salah >= batas) usai(s, false, s.maju * .6); else if (s.maju >= 1) usai(s, true, 1 - s.salah / batas);
+      s.kebal = max(0, s.kebal - dt); const v = (v0 + (v1 - v0) * s.maju) * (s.kebal > .55 ? .35 : 1), dulu = s.m; s.m += v * dt; s.maju = s.m / PANJANG;
+      const g = (m.geser?.[0] ?? 0) || m.ketuk.reduce((n, [x]) => (x < LEBAR / 2 ? -1 : 1), 0); if (g) { s.jalur = jepit(s.jalur + g, 0, 2); s.bunyi = 'langkah'; } s.x += (s.jalur - 1 - s.x) * min(1, dt * (gerobak ? 6 : 10));
+      const depan = gerobak ? 2.1 : .45; for (const h of s.halang) if (!h.kena && dulu + depan < h.m && s.m + depan >= h.m && abs(h.jalur - 1 - s.x) < .62 && !s.kebal) { s.salah++; s.kebal = 1.1; h.kena = true; s.bunyi = 'bentur'; }
+      if (s.salah >= batas) usai(s, false, s.maju * .6); else if (s.maju >= 1) usai(s, true, 1 - s.salah / batas);
     };
     return s;
   },
 
   // ---- memandu mobil masuk ke tempat parkir, dilihat dari atas ----
   parkir({ n = 3, batas = 3, sempit = 1 }, acak) {
-    const s = { n, i: 0, benar: 0, salah: 0, batas, jeda: 0, warna: 0, usai: null, slot: null, m: null }, W = 34, P = 64;      // setengah lebar ada di W / 2
-    const baru = () => { s.slot = { x: antara(acak, 210, 430), y: 62, w: 34 + 30 / (sempit + s.i * .22) }; s.m = { x: s.slot.x + (acak() < .5 ? -1 : 1) * antara(acak, 45, 95), y: 262, h: antara(acak, -.16, .16), v: 46 + s.i * 7 }; s.warna = floor(acak() * 5); s.pesan = null; s.berhenti = false; }; baru(); s.ukur = [W, P];
+    const s = { n, i: 0, benar: 0, salah: 0, batas, jeda: 0, warna: 0, usai: null, slot: null, m: null }, W = 34, P = 78;      // setengah lebar ada di W / 2
+    const baru = () => { s.slot = { x: antara(acak, 285, 355), y: 62, w: 34 + 30 / (sempit + s.i * .22) }; s.m = { x: s.slot.x + (acak() < .5 ? -1 : 1) * antara(acak, 40, 82), y: 262, h: antara(acak, -.16, .16), v: 46 + s.i * 7 }; s.warna = floor(acak() * 5); s.pesan = null; s.berhenti = false; }; baru(); s.ukur = [W, P];
     const sudut = (o) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [o.x + cos(o.h) * a * W / 2 - sin(o.h) * b * P / 2, o.y + sin(o.h) * a * W / 2 + cos(o.h) * b * P / 2]);
     s.langkah = (dt, m) => {
       if (s.jeda > 0) { if ((s.jeda -= dt) <= 0) { if (s.salah >= batas) return usai(s, false, s.benar / n * .6); if (s.pesan?.[1]) s.i++; if (s.i >= n) { s.i = n - 1; return usai(s, true, 1 - s.salah / batas); } baru(); } return; }
       const o = s.m, q = s.slot, putar = (m.kanan ? 1 : 0) - (m.kiri ? 1 : 0); o.belok = (o.belok ?? 0) + (putar - (o.belok ?? 0)) * min(1, dt * 7); o.h = jepit(o.h + o.belok * dt * 1.25, -1.2, 1.2); o.x += sin(o.h) * o.v * dt; o.y -= cos(o.h) * o.v * dt;
       const cukup = (ya, t) => { s.pesan = [t, ya]; s.jeda = 1.1; if (ya) { s.benar++; s.bunyi = 'peluit'; } else { s.salah++; s.bunyi = 'bentur'; } }, l = sudut(o), kiri = q.x - q.w / 2, kanan = q.x + q.w / 2;
-      if (l.some(([x, y]) => y < 100 && y > 18 && (x < kiri && x > kiri - 44 || x > kanan && x < kanan + 44))) return cukup(false, 'Mobilnya menyerempet'); if (l.some(([, y]) => y < 18)) return cukup(false, 'Mobilnya menabrak tembok'); if (l.some(([x]) => x < 0 || x > LEBAR)) return cukup(false, 'Mobilnya salah jalan');
-      if (m.stop) { const dalam = l.every(([x, y]) => x > kiri - 1 && x < kanan + 1 && y < 106); cukup(dalam, dalam ? 'Pas! Parkirnya rapi' : 'Berhentinya terlalu cepat'); }
+      if (l.some(([x, y]) => y < 100 && y > 12 && (x < kiri && x > kiri - 40 || x > kanan && x < kanan + 40))) return cukup(false, 'Mobilnya menyerempet'); if (l.some(([, y]) => y < 12)) return cukup(false, 'Mobilnya menabrak tembok'); if (l.some(([x, y]) => x < 175 || x > LEBAR - 175 || y > 330)) return cukup(false, 'Mobilnya salah jalan');
+      const dalam = s.pas = l.every(([x, y]) => x > kiri - 1 && x < kanan + 1 && y < 112); if (m.stop) { cukup(dalam, dalam ? 'Pas! Parkirnya rapi' : 'Berhentinya terlalu cepat'); }
     };
     return s;
   },
 
   // ---- mengurus surat: pilih loket dengan urutan yang benar sebelum kantornya tutup ----
   loket({ mulai = 570, tutup = 930, meja, tujuan, denda = 30 }, acak) {
-    const s = { jam: mulai, mulai, tutup, tujuan, punya: [], catat: '', meja: meja.map((o) => ({ ...o, antre: o.antre + round(antara(acak, -1, 1)) * 5 })), kotak: petak(meja.length, 3, [14, 58, 612, 200], 8), tuju: mulai, sorot: -1, baik: null, usai: null };
+    const s = { jam: mulai, mulai, tutup, tujuan, punya: [], di: -1, kali: 0, catat: '', meja: meja.map((o) => ({ ...o, antre: o.antre + round(antara(acak, -1, 1)) * 5 })), kotak: petak(meja.length, 3, [14, 58, 612, 200], 8), tuju: mulai, sorot: -1, baik: null, usai: null };
     const jamTeks = (n) => `${String(floor(n / 60)).padStart(2, '0')}.${String(n % 60).padStart(2, '0')}`; s.teks = jamTeks;
     /** Kapan orangnya ada lagi, kalau datang di menit ini. */
     s.buka = (o, t) => (o.libur && t >= o.libur[0] && t < o.libur[1] ? o.libur[1] : t);
     s.langkah = (dt, m) => {
-      if (s.jam < s.tuju) { s.jam = min(s.tuju, s.jam + dt * 95); if (s.jam < s.tuju) return; s.jam = s.tuju; if (s.punya.includes(tujuan) && s.jam <= tutup) return usai(s, true, jepit((tutup - s.jam) / 60 + .5)); if (s.jam >= tutup) { s.catat = 'Kantornya sudah tutup.'; return usai(s, false, s.punya.length / 6); } }
-      const n = s.meja.length; if (m.geser) s.sorot = s.sorot < 0 ? 0 : (s.sorot + (m.geser[0] || m.geser[1] * 3) + n) % n; let i = terpilih(m, s.kotak); if (i < 0 && m.tekan && s.sorot >= 0) i = s.sorot; if (i < 0) return; const o = s.meja[i]; if (o.beri && s.punya.includes(o.beri)) { s.catat = `Kamu sudah punya ${o.beri}.`; s.bunyi = 'ketuk'; return; }
+      if (s.jam < s.tuju) { s.jam = min(s.tuju, s.jam + dt * 48); if (s.jam < s.tuju) return; s.jam = s.tuju; if (s.punya.includes(tujuan) && s.jam <= tutup) return usai(s, true, jepit((tutup - s.jam) / 60 + .5)); if (s.jam >= tutup) { s.catat = 'Kantornya sudah tutup.'; return usai(s, false, s.punya.length / 6); } }
+      const n = s.meja.length; if (m.geser) s.sorot = s.sorot < 0 ? 0 : (s.sorot + (m.geser[0] || m.geser[1] * 3) + n) % n; let i = terpilih(m, s.kotak); if (i < 0 && m.tekan && s.sorot >= 0) i = s.sorot; if (i < 0) return; const o = s.meja[i]; s.di = i; s.kali++; if (o.beri && s.punya.includes(o.beri)) { s.catat = `Kamu sudah punya ${o.beri}.`; s.bunyi = 'ketuk'; return; }
       const kurang = (o.perlu ?? []).filter((k) => !s.punya.includes(k)), ada = s.buka(o, s.jam); if (kurang.length || !o.beri) { s.tuju = min(tutup, ada + denda); s.catat = o.beri ? `Ditolak ${o.nama}. Kamu belum punya ${kurang.join(' dan ')}. ${denda} menit terbuang.` : `${o.kosong ?? `${o.nama} tutup`}. ${denda} menit terbuang.`; s.baik = false; s.bunyi = 'bentur'; return; }
       s.tuju = min(tutup, ada + o.antre); if (ada + o.antre <= tutup) s.punya.push(o.beri); s.catat = `${ada > s.jam ? `${o.nama} sedang istirahat, kamu menunggu. ` : ''}Dapat ${o.beri}.`; s.baik = true; s.bunyi = 'kabar';
     };
@@ -194,12 +196,12 @@ export const MAIN = {
 };
 /** Satu kalimat cara bermain: [di laptop, di HP]. */
 export const CARA = {
-  imbang: ['Tahan [A] atau [D] untuk melawan miringnya', 'Tahan sisi kiri atau kanan layar untuk melawan miringnya'], paku: ['Tekan [Spasi] waktu jarumnya di daerah hijau', 'Sentuh layar waktu jarumnya di daerah hijau'],
+  imbang: ['Tahan [A] atau [D] supaya bawaanmu tidak miring', 'Tahan sisi kiri atau kanan layar supaya bawaanmu tidak miring'], paku: ['Tekan [Spasi] waktu jarumnya di daerah hijau', 'Sentuh layar waktu jarumnya di daerah hijau'],
   tampung: ['Geser embernya dengan [A] dan [D], atau dengan mouse', 'Geser embernya dengan jari'], ingat: ['Ingat baik-baik, lalu jawab dengan [1] [2] [3] atau klik', 'Ingat baik-baik, lalu sentuh jawabannya'],
   periksa: ['Klik yang janggal', 'Sentuh yang janggal'], pasangan: ['Klik dua kertas yang isinya sama persis', 'Sentuh dua kertas yang isinya sama persis'], debat: ['Pilih jawaban paling kuat dengan [1] [2] [3] atau klik', 'Sentuh jawaban yang paling kuat'],
   intip: ['Tahan [Spasi] selagi dia tidak melihat. Lepas sebelum dia menoleh', 'Tahan layar selagi dia tidak melihat. Lepas sebelum dia menoleh'], tuang: ['Tahan [Spasi] untuk menuang, lepas waktu jarumnya di daerah hijau', 'Tahan layar untuk menuang, lepas waktu jarumnya di daerah hijau'],
-  cegah: ['Klik, atau tekan [1] sampai [6]', 'Sentuh secepatnya'], geser: ['Tekan [A] atau [D] untuk pindah jalur', 'Sentuh sisi kiri atau kanan layar untuk pindah jalur'],
-  parkir: ['[A] dan [D] untuk membelokkan mobil, [Spasi] untuk menyuruhnya berhenti', 'Tahan sisi kiri atau kanan untuk membelokkan, sentuh STOP untuk berhenti'], loket: ['Klik mejanya, atau tekan [1] sampai [6]', 'Sentuh meja yang mau kamu datangi'],
+  cegah: ['Klik yang bertulisan kuning secepatnya', 'Sentuh yang bertulisan kuning secepatnya'], satu: ['Tekan [Spasi] waktu tulisannya kuning. Jangan tekan waktu tulisannya biru', 'Sentuh layar waktu tulisannya kuning. Jangan sentuh waktu tulisannya biru'], geser: ['Tekan [A] atau [D] untuk pindah jalur', 'Sentuh sisi kiri atau kanan layar untuk pindah jalur'],
+  parkir: ['[A] dan [D] untuk membelokkan mobil, [Spasi] untuk menyuruhnya berhenti', 'Tahan sisi kiri atau kanan untuk membelokkan, sentuh tombol merah untuk menyuruhnya berhenti'], loket: ['Klik mejanya, atau tekan [1] sampai [6]', 'Sentuh meja yang mau kamu datangi'],
   banjir: ['[W] [A] [S] [D] untuk berjalan, [E] untuk mengajak orang di dekatmu', 'Lingkaran kiri untuk berjalan, tombol kuning untuk mengajak orang di dekatmu'], buntut: ['[W] [A] [S] [D] untuk berjalan. Lepas semua tombol waktu dia menoleh', 'Lingkaran kiri untuk berjalan. Lepas lingkarannya waktu dia menoleh'], kejar: ['Tahan [Shift] sambil berjalan untuk berlari', 'Geser lingkaran sampai mentok untuk berlari'],
   tahan: ['Tahan [Spasi] waktu dia mendorong. Lepas untuk mengambil napas', 'Tahan layar waktu dia mendorong. Lepas untuk mengambil napas'], gosok: ['Gosok nodanya dengan mouse, atau dengan [W] [A] [S] [D]', 'Gosok nodanya dengan jari'],
 };

@@ -1030,9 +1030,14 @@ async function start(panas) {
   let disisihkan = [];      // orang yang disembunyikan selama adu penalti: Ucup yang asli, dan yang berdiri di jalur tendangan
   const tangkas = buatTangkas({ kotak: $('#tangkas') }), tanpaUcup = (ya) => { for (const o of disisihkan) delete o.peran; disisihkan = ya ? ramai.orang.filter((q) => !q.peran && !q.bola && (q.nama === 'ucup' || Math.abs(q.x + 4) < 2.6 && q.z > -81 && q.z < -64)) : []; for (const o of disisihkan) o.peran = true; if (ya) warga.ucup.object.visible = false; };
   // tantangan di tengah misi: aturan permainannya di tantangan-main.js, dipakai di mana di tantangan-data.js
-  const tantangan = buatTantangan({ tangkas, wadah: $('#tantangan'), bunyi: { ...play, tetes }, latar: (jenis, selesai) => (naik || bis ? null : kegiatan.putar(jenis, { dari: g.s.menit, ke: g.s.menit, lama: 24, tahan: selesai })) });
+  const titikMata = new THREE.Vector3(), sinarMata = new THREE.Raycaster(), mataTantangan = {
+    titik([x, y, z]) { titikMata.set(x, y, z).project(camera); return titikMata.z < 1 && Math.abs(titikMata.x) < 1.1 && Math.abs(titikMata.y) < 1.1 ? [titikMata.x / 2 + .5, .5 - titikMata.y / 2] : null; },
+    sinar(x, y) { camera.updateMatrixWorld(); sinarMata.setFromCamera({ x: x * 2 - 1, y: 1 - y * 2 }, camera); return { o: sinarMata.ray.origin, d: sinarMata.ray.direction }; },
+  };
+  const tantangan = buatTantangan({ tangkas, wadah: $('#tantangan'), bunyi: { ...play, tetes }, mata: mataTantangan, panggung: (utama, selesai) => kegiatan.putar('main', { dari: g.s.menit, ke: g.s.menit, lama: 24, tahan: selesai, main: utama }) });
   async function tantang(nama) {
-    const T = tantanganUntuk(g, nama); if (!T) return null; const h = T.kota ? await diKota(T) : await tantangan.main(T); return h && { ...h, akhir: () => T.akibat?.(g, h) };
+    const T = tantanganUntuk(g, nama); if (!T || bis) return null;      // di dalam bis tidak ada tempat untuk panggungnya
+    const h = T.kota ? await diKota(T) : await tantangan.main(T); return h && { ...h, akhir: () => T.akibat?.(g, h) };
   }
   /** Bagian cerita yang dimainkan langsung di kota: kartu, misinya, kartu hasil. Selama misinya percakapan dianggap berhenti, supaya pemain bisa berjalan. */
   async function diKota(T) {

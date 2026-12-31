@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CARA, LEBAR, MAIN, TINGGI } from '../src/tantangan-main.js';
-import { ADA_GAMBAR } from '../src/tantangan-gambar.js';
+import { PENUNJUK } from '../src/tantangan.js';
 import { TANTANGAN, tantanganUntuk } from '../src/tantangan-data.js';
 import { DI_KOTA } from '../src/misi-cerita.js';
 import { Hari } from '../src/state.js';
@@ -16,8 +16,10 @@ test('setiap pilihan yang punya tantangan memakai nama yang ada, dan tidak ada t
   const dipakai = new Set([...semuaKode.matchAll(/main: '([A-Za-z]+)'(?!`)/g)].map((m) => m[1])); for (const n of dipakai) assert.ok(TANTANGAN[n], n); const yatim = nama.filter((n) => !dipakai.has(n) && !new RegExp(`['"]${n}['"]`).test(semuaKode)); assert.deepEqual(yatim, []);
 });
 
-test('setiap tantangan punya penjelasan, cara main, gambar, dan kalimat hasil', () => {
-  for (const n of nama) { const T = spek(n); if (!T) continue; for (const k of ['judul', 'isi', 'menang', 'kalah']) assert.ok(T[k]?.length > 3, `${n}.${k}`); assert.ok(CARA[T.kota ?? T.jenis]?.length === 2, n); if (T.kota) assert.ok(DI_KOTA[T.kota], n); else { assert.ok(MAIN[T.jenis], n); assert.ok([...ADA_GAMBAR].includes(T.jenis), n); } }
+const panggung = new Set(['luar', 'ruang'].flatMap((f) => [...fs.readFileSync(`src/tantangan-${f}.js`, 'utf8').matchAll(/^  function ([a-z]+)\(/gm)].map((m) => m[1])));
+
+test('setiap tantangan punya penjelasan, cara main, panggung, dan kalimat hasil', () => {
+  for (const n of nama) { const T = spek(n); if (!T) continue; for (const k of ['judul', 'isi', 'menang', 'kalah']) assert.ok(T[k]?.length > 3, `${n}.${k}`); assert.ok(CARA[T.kota ?? T.jenis]?.length === 2, n); if (T.kota) assert.ok(DI_KOTA[T.kota], n); else { assert.ok(MAIN[T.jenis], n); assert.ok(PENUNJUK[T.jenis], n); assert.ok(panggung.has(T.jenis), `${n}: ${T.jenis} belum punya panggung 3D`); } }
 });
 
 test('pemain yang diam saja selalu sampai ke hasil, dan jarang menang', () => {
