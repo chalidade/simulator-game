@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bahanFoto, makeCanvas, texture, FONT } from './bahan.js';
+import { aset, asetAda } from './aset-adegan.js';
 import { jamDinding, lemariPiring } from './isi-rumah.js';
 import { kursiGedung } from './gedung-data.js';
 import { PENJUAL } from './jajanan.js';
@@ -117,9 +118,9 @@ export function buatMakan({ L, kursi, sekitar = () => [], salin, letak, duduk, r
   function galon() {
     const l = L(), [s, g] = ruang(4.4, 3.8, '#e3dcc4', '#b8a690', 1.35, 'dapur'), kayu = bahanFoto('wood', '#8d6237'), p = salin(hero, s), kakek = warga.kakek?.clips ? salin(warga.kakek, s) : null;
     // dudukan galon, meja dapur, kompor, dan rak dengan dua gelas
-    lemariPiring(g, -2.0, .1, PI / 2); jamDinding(g, .35, 2.1, -1.88, 9.3); const M = [1.0, -1.05]; kotak(g, .44, .5, .44, kayu, M[0], .25, M[1]); kotak(g, .5, .03, .5, cat('#e6dcc6'), M[0], .515, M[1]); kotak(g, 1.9, .78, .55, kayu, -1.05, .39, -1.6); kotak(g, 2, .04, .6, cat('#d8d2c4'), -1.05, .8, -1.59);
+    const asli = asetAda('dapur'); if (asli) { aset(g, 'dapur.lemari-makan', -1.88, 0, .2, PI / 2); aset(g, 'dapur.kabinet', -1.05, 0, -1.6); aset(g, 'dapur.jam', .35, -.1, -1.87); aset(g, 'dapur.kursi-plastik', 1.75, 0, -1.5, .3); } else { lemariPiring(g, -2.0, .1, PI / 2); jamDinding(g, .35, 2.1, -1.88, 9.3); } const M = [1.0, -1.05]; kotak(g, .44, .5, .44, kayu, M[0], .25, M[1]); kotak(g, .5, .03, .5, cat('#e6dcc6'), M[0], .515, M[1]); if (!asli) { kotak(g, 1.9, .78, .55, kayu, -1.05, .39, -1.6); kotak(g, 2, .04, .6, cat('#d8d2c4'), -1.05, .8, -1.59);
     kotak(g, .62, .1, .36, cat('#4f565c', { roughness: .4, metalness: .4 }), -.72, .87, -1.6); for (const x of [-.87, -.57]) taruh(g, new THREE.TorusGeometry(.07, .009, 8, 24).rotateX(PI / 2), cat('#1d2023'), x, .93, -1.6); taruh(g, new THREE.CylinderGeometry(.095, .085, .11, 28), logam(), -.87, .99, -1.6); taruh(g, new THREE.TorusGeometry(.03, .006, 8, 18), cat('#1d2023'), -.87, 1.07, -1.6);
-    kotak(g, 1.1, .03, .22, kayu, -.35, 1.55, -1.78); for (const [x, w] of [[-.5, '#dfeef0'], [-.25, '#a79a80']]) taruh(g, new THREE.CylinderGeometry(.036, .03, .11, 24, 1, true), cat(w, { roughness: x < -.4 ? .08 : .9, transparent: true, opacity: x < -.4 ? .45 : .8, side: THREE.DoubleSide }), x, 1.62, -1.78);
+    kotak(g, 1.1, .03, .22, kayu, -.35, 1.55, -1.78); for (const [x, w] of [[-.5, '#dfeef0'], [-.25, '#a79a80']]) taruh(g, new THREE.CylinderGeometry(.036, .03, .11, 24, 1, true), cat(w, { roughness: x < -.4 ? .08 : .9, transparent: true, opacity: x < -.4 ? .45 : .8, side: THREE.DoubleSide }), x, 1.62, -1.78); }
     const b = alat('water_gallon'); if (!b.children.length) taruh(b, new THREE.CylinderGeometry(.14, .14, .42, 24), cat('#5aa7d6', { transparent: true, opacity: .8 }), 0, .21, 0); g.add(b);
     const A = [-1.55, .75], B = [M[0] - .1, M[1] + .5], dx = B[0] - A[0], dz = B[1] - A[1], jauh = Math.hypot(dx, dz), H = Math.atan2(dx, dz), akhir = PI - .12; letak(p, A[0], A[1], H); if (kakek) letak(kakek, -.55, -.95, 1.0); let t = l.kali ? 1.2 : 0; const TIBA = 3.4;
     const maju = () => { const u = min(1, t / TIBA); return u < .9 ? u / .95 : min(1, .9 / .95 + (u - .9) * .53); };

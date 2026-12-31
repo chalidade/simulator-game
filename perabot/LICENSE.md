@@ -40,3 +40,5 @@ Bahan dasar yang tercantum di [CREDITS.md](CREDITS.md) (MakeHuman, MPFB2, rekama
 ---
 
 **In short (English):** free for noncommercial use with credit to chalidade (https://github.com/chalidade/character-3d). Selling it or any other commercial use needs prior written permission, credit and an agreed royalty. The owner sells commercial licences (one product, studio, or resale); ask through GitHub Issues. Third-party materials listed in CREDITS.md keep their own terms.
+
+Berkas `adegan-*.glb` dipotong dari aset character-3d dengan `tools/ambil-adegan.mjs` dan mengikuti lisensi yang sama.

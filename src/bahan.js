@@ -362,10 +362,20 @@ export async function pasangFoto(siap = async () => {}, gantiIsi = async (bahan,
   }
 }
 
+/** Foto kayu, tembok, dan ubin untuk panggung adegan. Di tingkat Low kotanya tidak memakai foto, tapi adegan dilihat dari dekat dan isinya sedikit. */
+const fotoPanggung = {}; let unduhPanggung = null, diPanggung = false;
+export const muatFotoPanggung = () => (unduhPanggung ??= Promise.all(['wood', 'plaster', 'tile'].map(async (k) => {
+  if (fotoSiap[k]) return; const [lebar, relief] = FOTO[k], gambar = await Promise.all(['warna', 'relief', 'kasar'].map(async (n) => { const t = new THREE.Texture(await createImageBitmap(new Blob([await ambil(`permukaan/${k}-${n}.webp`)]), { imageOrientation: 'flipY', colorSpaceConversion: 'none' })); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (n === 'warna') t.colorSpace = THREE.SRGBColorSpace; t.repeat.setScalar(SCALE[k] / lebar); t.needsUpdate = true; return t; }));
+  fotoPanggung[k] = { map: gambar[0], normalMap: gambar[1], roughnessMap: gambar[2], relief };
+})).catch((e) => { unduhPanggung = null; console.warn('foto panggung:', e); }));
+/** Selama kerja() berjalan, bahanFoto memakai foto panggung. */
+export const denganFotoPanggung = (kerja) => { diPanggung = true; try { return kerja(); } finally { diPanggung = false; } };
+export const lepasFotoPanggung = () => { for (const f of Object.values(fotoPanggung)) for (const t of [f.map, f.normalMap, f.roughnessMap]) t.dispose(); };
+
 /** Balok yang gambarnya mengikuti ukuran sebenarnya. */
 export const papanFoto = (jenis, l, t, d) => { const g = new THREE.BoxGeometry(l, t, d), p = g.attributes.position, n = g.attributes.normal, s = SCALE[jenis]; for (let i = 0; i < p.count; i++) { const x = Math.abs(n.getX(i)) > .5, y = Math.abs(n.getY(i)) > .5; g.attributes.uv.setXY(i, (x ? p.getZ(i) : p.getX(i)) / s, (y ? p.getZ(i) : p.getY(i)) / s); } return g; };
 /** Bahan dari foto permukaan, diberi warna. Kalau fotonya belum ada, warnanya saja. */
-export const bahanFoto = (jenis, warna, lain = {}) => { const f = fotoSiap[jenis]; return new THREE.MeshStandardMaterial({ color: warna, roughness: f ? 1 : .85, ...(f ? { map: f.map, normalMap: f.normalMap, roughnessMap: f.roughnessMap, normalScale: new THREE.Vector2(1, 1).multiplyScalar(f.relief * (jenis === 'plaster' ? .35 : 1)) } : {}), ...lain }); };
+export const bahanFoto = (jenis, warna, lain = {}) => { const f = fotoSiap[jenis] ?? (diPanggung ? fotoPanggung[jenis] : null); return new THREE.MeshStandardMaterial({ color: warna, roughness: f ? 1 : .85, ...(f ? { map: f.map, normalMap: f.normalMap, roughnessMap: f.roughnessMap, normalScale: new THREE.Vector2(1, 1).multiplyScalar(f.relief * (jenis === 'plaster' ? .35 : 1)) } : {}), ...lain }); };
 /** Text on a flat board. */
 export function board(w, h, draw, res = 256) {
   const [c, g] = makeCanvas(Math.round(w * res), Math.round(h * res));
