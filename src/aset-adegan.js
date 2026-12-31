@@ -6,8 +6,8 @@ import { ambilGlb } from './loader.js';
 const simpan = new Map(), unduhan = new Map();
 /** Berkas yang dibutuhkan tiap jenis adegan (lihat jenisKegiatan). */
 const KAMAR = ['tidur', 'kisah-slot', 'kisah-slot-temani', 'kisah-dodi-kosong', 'kisah-bocor', 'kisah-tas-foto', 'kisah-banjir-sendiri', 'kisah-beban-kabar', 'kisah-bansos-jatah'];
-const BERKAS = { ...Object.fromEntries(KAMAR.map((j) => [j, 'kamar'])), mandi: 'mandi', galon: 'dapur', makan: 'dapur', lipat: 'cuci', gunting: 'cuci', tempel: 'cuci', kantor: 'kantor', 'kisah-karier-kantor': 'kantor', 'kisah-gelap-dalam': 'kantor', 'kisah-gelap-rumahsakit': 'kantor', 'kisah-beban-jenguk': 'kantor', 'kisah-rapat': 'rumah' };
-export const berkasAdegan = (jenis, teks = '') => (jenis === 'cuci' ? [/piring|gelas/i.test(teks) ? 'dapur' : 'cuci'] : /^kisah-data-/.test(jenis) ? ['kantor'] : /^akhir-(tangan|penguasa)/.test(jenis) ? ['kamar', 'rumah'] : /^akhir-(?!kabur|sel)/.test(jenis) ? ['kamar'] : BERKAS[jenis] ? [BERKAS[jenis]] : []);
+const BERKAS = { ...Object.fromEntries(KAMAR.map((j) => [j, 'kamar'])), mandi: 'mandi', galon: 'dapur', makan: 'dapur warung', lipat: 'cuci', gunting: 'cuci', tempel: 'cuci', kantor: 'kantor', 'kisah-karier-kantor': 'kantor', 'kisah-gelap-dalam': 'kantor', 'kisah-gelap-rumahsakit': 'kantor', 'kisah-beban-jenguk': 'kantor', 'kisah-rapat': 'rumah' };
+export const berkasAdegan = (jenis, teks = '') => (jenis === 'cuci' ? [/piring|gelas/i.test(teks) ? 'dapur' : 'cuci'] : /^kisah-data-/.test(jenis) ? ['kantor'] : /^akhir-(tangan|penguasa)/.test(jenis) ? ['kamar', 'rumah'] : /^akhir-(?!kabur|sel)/.test(jenis) ? ['kamar'] : BERKAS[jenis]?.split(' ') ?? []);
 
 /** Unduh satu berkas sekali saja. Kalau gagal, adegannya memakai bentuk buatan kode. */
 export const muatAset = (berkas) => { if (!unduhan.has(berkas)) unduhan.set(berkas, ambilGlb(`perabot/adegan-${berkas}.glb`).then(({ scene }) => {
