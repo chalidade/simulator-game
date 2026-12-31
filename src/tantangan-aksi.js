@@ -104,9 +104,9 @@ export function buatMainAksi(A) {
     const g = isiGrup(), { T } = pasangLapak(g), p = salin(hero, scene), at = (a, b, c) => T.at(a, b, c); pusat(at(1, 0, 0)); L().jam = max(17.6, min(21.5, (L().menit ?? 1140) / 60)); L().sembunyi.push(...lapakAsli?.() ?? []);
     letak(p, at(0, 0, 0)[0], at(0, 0, 0)[2], T.h, at(0, 0, 0)[1]);
     // papan aturan 640 x 300 sama dengan rak di belakang lapaknya
-    const RAK = 2.62, K = 2.9 / 640, dunia = (x, yy) => at(RAK, (x - 320) * K, 2.275 - yy * .0048), KALENG = Array.from({ length: 15 }, (_, i) => { const n = satuKaleng(i); g.add(n); return n; }), senapan = bentukSenapan(); p.object.add(senapan);
+    const RAK = 2.62, K = 2.9 / 640, ALAS = at(0)[1], dunia = (x, yy) => { const [a, , c] = at(RAK, (x - 320) * K); return [a, ALAS + 2.275 - yy * .0048, c]; }, KALENG = Array.from({ length: 15 }, (_, i) => { const n = satuKaleng(i); g.add(n); return n; }), senapan = bentukSenapan(); p.object.add(senapan);
     const bidik = new THREE.Mesh(new THREE.RingGeometry(.045, .06, 32), new THREE.MeshBasicMaterial({ color: '#fff2a8', depthTest: false, transparent: true })); bidik.renderOrder = 9; bidik.rotation.y = T.h + PI; g.add(bidik); const gabus = taruh(g, new THREE.CylinderGeometry(.016, .016, .04, 10), cat('#d8b07a'), 0, 0, 0);
-    const n = V(-sin(T.h), 0, -cos(T.h)), P0 = V(...dunia(320, 0)); M().peta = ({ o, d }) => { const k = P0.clone().sub(o).dot(n) / d.dot(n); if (!(k > 0)) return [320, 295]; const q = o.clone().addScaledVector(d, k).sub(V(...at(RAK, 0, 0))), kanan = q.x * -cos(T.h) + q.z * sin(T.h), [, dasar] = at(RAK, 0, 0); void dasar; return [320 + kanan / K, (2.275 - q.y) / .0048]; };
+    const n = V(-sin(T.h), 0, -cos(T.h)), P0 = V(...dunia(320, 0)); M().peta = ({ o, d }) => { const k = P0.clone().sub(o).dot(n) / d.dot(n); if (!(k > 0)) return [320, 295]; const q = o.clone().addScaledVector(d, k).sub(V(at(RAK)[0], ALAS, at(RAK)[2])), kanan = q.x * -cos(T.h) + q.z * sin(T.h); return [320 + kanan / K, (2.275 - q.y) / .0048]; };
     let t = 0, sx = 320, sy = 150, hentak = 0, ada = 0;
     L().gerak = (dt) => {
       t += dt; const s = S(); diam(p, dt); if (s) { sx += (s.x - sx) * min(1, dt * 16); sy += (s.y - sy) * min(1, dt * 16); } hentak = max(0, hentak - dt * 6); if (s && s.tembakan.length > ada) { hentak = 1; } ada = s?.tembakan.length ?? 0;
@@ -117,7 +117,7 @@ export function buatMainAksi(A) {
     L().pasca = () => {
       const q = p.object.worldToLocal(V(...dunia(sx, sy))), a = V(-.13, 1.41, .12 - hentak * .035), d = q.sub(a).normalize(); senapan.position.copy(a); senapan.quaternion.setFromUnitVectors(V(0, 0, 1), d); condongkan(p, .06); const di = (z, yy = 0, x = 0) => a.clone().addScaledVector(d, z).add(V(x, yy, 0)).toArray(); raih(p, 'Right', di(.06, -.07), [-1, -.7, -.2]); genggam(p, 'Right', [.1, .35, 1], [1, 0, .1], [.9, 1, 1, .5]); raih(p, 'Left', di(.27, -.075, .015), [.6, -1, 0]); genggam(p, 'Left', [-.75, .1, .8], [0, 1, 0], [1.05, 1.15, 1.15, .6]);
     };
-    return SHOT({ dari: () => at(-1.15, .62, 1.95), lihat: () => at(RAK, .02, 1.5), fov: [45, 45], cahaya: 2.3, rasa: () => [[p, 'tahan', 1, null]] });
+    return SHOT({ dari: () => at(-1.15, .62, 1.95), lihat: () => at(RAK, .02, 1.5), fov: [45, 45], cahaya: 1.9, rasa: () => [[p, 'tahan', 1, null]] });
   }
   return { buru, tembak, kaleng };
 }
