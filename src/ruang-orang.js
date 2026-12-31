@@ -18,9 +18,9 @@ function belah(geo, pilih) {
 }
 
 /** Papan dinding, lis, dan kusen dengan bahan yang sama digambar sekali saja. */
-function satukanPapan(grup) {
-  const per = new Map(); for (const o of grup.children) if (o.isMesh && o.material.isMeshStandardMaterial) { if (!per.has(o.material)) per.set(o.material, []); per.get(o.material).push(o); }
-  for (const [bahan, l] of per) { if (l.length < 2) continue; const jadi = mergeGeometries(l.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })); if (!jadi) continue; for (const o of l) { o.removeFromParent(); o.geometry.dispose(); } const m = new THREE.Mesh(jadi, bahan); m.receiveShadow = true; grup.add(m); }
+export function satukanPapan(grup) {
+  const per = new Map(); for (const o of grup.children) if (o.isMesh && o.material.isMeshStandardMaterial) { const k = `${o.material.uuid}|${Object.keys(o.geometry.attributes).sort()}|${!!o.geometry.index}`; if (!per.has(k)) per.set(k, []); per.get(k).push(o); }
+  for (const l of per.values()) { if (l.length < 2) continue; const bahan = l[0].material; const jadi = mergeGeometries(l.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })); if (!jadi) continue; for (const o of l) { o.removeFromParent(); o.geometry.dispose(); } const m = new THREE.Mesh(jadi, bahan); m.receiveShadow = true; grup.add(m); }
 }
 
 export function ruangOrang(id) {
