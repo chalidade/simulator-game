@@ -14,14 +14,15 @@ import { DATAR, TEGAK, keJalan, lokasi, tinggi } from './peta.js';
  * orang: rupa orang yang tampak di sana, [rupa, geser, arah hadap]; benda: yang digambar bersama mereka, lihat main.js.
  * akibat: { menit, lelah, uang, baik, nama, jejak, makan, sehat, level, utang: [kepada, n], untung: [peluang, uang], kata: [untung, tidak], ketahuan: [peluang, nama] }.
  * Tiap kejadian hanya sekali dalam satu permainan. rutin: boleh datang lagi di hari lain, tanpa adegannya.
+ * main: tantangan yang dimainkan dulu (tantangan-data.js). gagal: { jawab, akibat } kalau kalah; tanpa itu akibatnya sama dan cuma kartu hasilnya yang berbeda.
  * baik dihitung setengah: dua kali menolong baru menjadi Nama baik +1. sebut: lanjutannya, muncul di akhir hari.
  */
 export const KEJADIAN_ACAK = [
   { id: 'mogok', nama: 'Motor mogok', tempat: 'Jalan Melati', jam: [7, 19], orang: [[2, 0, 0]], benda: 'motor', buka: 'Seorang bapak mendorong motor. Anaknya duduk di jok, menikmati.', pilih: [
-    { t: 'Bantu dorong ke SPBU', akibat: { menit: 25, lelah: 10, baik: 1 }, jawab: 'Terima kasih banyak, Mas. (ke anaknya) Bilang makasih sama Masnya.', sebut: 'Bapak yang motornya mogok menyimpan nomormu dengan nama “Mas Dorong”.' },
+    { main: 'dorongMotor', t: 'Bantu dorong ke SPBU', akibat: { menit: 25, lelah: 10, baik: 1 }, jawab: 'Terima kasih banyak, Mas. (ke anaknya) Bilang makasih sama Masnya.', sebut: 'Bapak yang motornya mogok menyimpan nomormu dengan nama “Mas Dorong”.' },
     { t: 'Beri uang bensin', akibat: { uang: -10, baik: 1 }, jawab: 'Sepuluh ribu? Ini cukup sampai rumah. Kalau turunannya banyak.', sebut: 'Bapak yang motornya mogok sampai rumah berkat uang bensinmu.' }] },
   { id: 'copet', nama: 'Tangan di tas orang', tempat: 'halte', jam: [7, 20], orang: [[1, -.5, 0], [3, .5, 0]], bangun: tasIbu, buka: 'Tangan seorang pemuda masuk ke tas ibu di depanmu.', pilih: [
-    { t: 'Teriak', akibat: { baik: 1 }, jawab: 'Copet! Mana copet? (semua orang memegang dompetnya sendiri) Dia lari!', sebut: 'Seorang copet sekarang hafal wajahmu.' },
+    { main: 'kejarCopet', t: 'Teriak', akibat: { baik: 1 }, gagal: { akibat: { baik: 1, menit: 5 }, jawab: 'Copetnya lolos, tapi tas ibu itu terjatuh waktu dia lari. Uangnya masih ada.' }, jawab: 'Copet! Mana copet? (semua orang memegang dompetnya sendiri) Dia lari!', sebut: 'Seorang copet sekarang hafal wajahmu.' },
     { t: 'Senggol ibunya pelan', akibat: { baik: 1 }, jawab: '(ibunya menarik tasnya) Eh, maaf, Mas. Saya yang salah berdiri.', sebut: 'Tas seorang ibu selamat dari copet, dan dia tidak sadar kamu yang menolong.' }],
     lewat: 'Dompet ibu itu hilang dicopet. Kamu tadi melihatnya, tapi diam saja.' },
   { id: 'hajatan', nama: 'Hajatan', tempat: 'Jalan Kenanga', jam: [9, 22], orang: [[1, -1.4, 0], [0, .2, .4], [2, 1.5, -.4]], benda: 'tenda', buka: 'Tenda biru di pinggir jalan. Organ tunggal sedang cek suara, sudah dua jam.', pilih: [
@@ -43,7 +44,7 @@ export const KEJADIAN_ACAK = [
     { t: 'Panggil petugas', akibat: { menit: 5 }, jawab: 'Petugasnya datang. Setelah istirahat. Kakeknya sudah di dalam sendiri.' }] },
   { id: 'sales', nama: 'Sales alat pijat', tempat: 'terminal', jam: [10, 20], orang: [[3, 0, 0]], benda: 'meja', buka: '“Coba dulu, Mas. Gratis.” Tanganmu sudah dipegang.', pilih: [
     { t: 'Coba', akibat: { menit: 15, sehat: 1, uang: -35 }, jawab: 'Enak, kan? Pijatnya gratis. Yang bayar berhentinya, tiga puluh lima ribu.' },
-    { t: 'Lari', akibat: { lelah: 5 }, jawab: 'Mas! Mas! Garansinya seumur hidup, Mas! Seumur hidup alatnya!', sebut: 'Seorang sales masih ingat wajahmu.' }] },
+    { main: 'lariSales', t: 'Lari', akibat: { lelah: 5 }, gagal: { akibat: { lelah: 5, uang: -35 }, jawab: 'Salesnya mengalungkan alat pijat itu ke lehermu. Kamu membayar Rp35 ribu supaya dia pergi.' }, jawab: 'Mas! Mas! Garansinya seumur hidup, Mas! Seumur hidup alatnya!', sebut: 'Seorang sales masih ingat wajahmu.' }] },
   { id: 'taruhan', nama: 'Catur hansip', tempat: 'gang', jam: [20, 23.5], orang: [['hansip', -.7, 1.57], ['hansip', .7, -1.57]], siapa: 'hansip', benda: 'papan', bangun: buahCatur, buka: 'Dua hansip bermain catur. Yang kalah keliling.', pilih: [
     { t: 'Main, taruhan sepuluh ribu', akibat: { menit: 30, uang: -10, untung: [.45, 20], hansip: true }, jawab: 'Menang kalah biasa. Yang penting ada yang keliling, dan bukan saya.', sebut: 'Hansip menyapamu dengan nama.' },
     { t: 'Menonton', akibat: { menit: 20 }, jawab: 'Bang Rompal selalu lewat jam segini. Buku utangnya dia setor ke bosnya sebelum jam dua belas malam. Eh, kudanya mana?', sebut: 'Kata hansip, Bang Rompal menyetor buku utangnya ke bosnya sebelum tengah malam.' }] },
@@ -87,7 +88,7 @@ export function titikKejadian(k, hero, bebas, acak, letak = []) {
 export function dialogKejadian(g, k, selesai) {
   const siapa = k.siapa ?? 'warga';
   return { baris: [['layar', k.buka]], pilihan: [
-    ...k.pilih.map((p, i) => ({ t: p.t, jalur: p.jalur, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const { baris, kejar, ganti } = g.kejadianAcak(k, i); return { baris: ganti ? baris : [[p.siapa ?? siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
+    ...k.pilih.map((p, i) => ({ t: p.t, main: p.main, jalur: p.jalur, harga: p.akibat.uang < 0 ? -p.akibat.uang : undefined, pokok: p.akibat.makan > 0, kunci: p.akibat.lelah && g.s.tenaga < p.akibat.lelah && 'Kamu terlalu capek', aksi: () => { const gagal = !!(p.gagal && g.coba && !g.coba.menang), { baris, kejar, ganti } = g.kejadianAcak(k, i); return { gagal, baris: ganti ? baris : [gagal ? ['layar', p.gagal.jawab] : [p.siapa ?? siapa, p.jawab], ...baris], selesai: () => selesai(kejar) }; } })),
     !k.berkendara && !k.wajibPilih && { t: 'Lewat saja', aksi: () => { g.lewatiKejadian(k); selesai(false); return k.lewat ? { baris: [['layar', k.lewat]] } : null; } }] };
 }
 
@@ -134,7 +135,7 @@ export function buatKejadian({ scene, props, ramai, hari, hero, bebas, boleh, me
     q.tampil = true; if (!panggung?.kini || q.k.rutin && hari().s.sudah.includes(q.k.id)) return n;
     // pembukanya sudah ditonton: percakapannya cukup mengulang kalimat terakhirnya, supaya pilihannya jelas
     if (!gaib && !q.dibuka) { q.dibuka = true; n.adegan = async () => { if (q.k.ingat) await kenangan({ teks: [q.k.ingat] }, q); if (await panggung.buka()) n.baris = [['layar', panggung.kalimatAkhir(q.k.buka)]]; }; }
-    for (const [i, o] of n.pilihan.slice(0, q.k.pilih.length).entries()) { const { aksi } = o; o.aksi = () => { const m = aksi(); return m && { ...m, adegan: async () => { if (q.k.padam === i) q.bentuk?.padam(); await panggung.hasil(i); const l = panggung.kini?.naskah.lalu?.[i]; if (l) await lalu(l); if (q.k.pilih[i].ingatan) await kenangan(q.k.pilih[i].ingatan, q); } }; }; }
+    for (const [i, o] of n.pilihan.slice(0, q.k.pilih.length).entries()) { const { aksi } = o; o.aksi = () => { const m = aksi(); return m?.gagal ? m : m && { ...m, adegan: async () => { if (q.k.padam === i) q.bentuk?.padam(); await panggung.hasil(i); const l = panggung.kini?.naskah.lalu?.[i]; if (l) await lalu(l); if (q.k.pilih[i].ingatan) await kenangan(q.k.pilih[i].ingatan, q); } }; }; }
     return n;
   };
 

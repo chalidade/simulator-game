@@ -123,7 +123,7 @@ export const ORANG = {
   mobil: { nama: 'Suara dari mobil', warna: '#4a4a52' },
   wulan: { nama: 'Mbak Wulan', warna: '#8f1d3a' },
   rani: { nama: 'Rani', warna: '#3f6f96' },
-  hansip: { nama: 'Hansip', warna: '#4a6b2f' }, pejabat: { nama: 'Pejabat', warna: '#8a6a1f' }, pocong: { nama: 'Pocong', warna: '#5d6a78' },
+  hansip: { nama: 'Hansip', warna: '#4a6b2f' }, pedagang: { nama: 'Penjaga lapak', warna: '#a83a2c' }, jambret: { nama: 'Jambret', warna: '#4d5a41' }, begal: { nama: 'Begal', warna: '#7a1f1f' }, pejabat: { nama: 'Pejabat', warna: '#8a6a1f' }, pocong: { nama: 'Pocong', warna: '#5d6a78' },
   petugas: { nama: 'Petugas loket', warna: '#1762a8' }, perawat: { nama: 'Perawat', warna: '#2f8f5b' }, guru: { nama: 'Guru', warna: '#7a5230' }, operator: { nama: 'Operator', warna: '#b3264a' }, grup_rt: { nama: 'Grup RT 03', warna: '#2f7d5b' }, penipu: { nama: 'Nomor tidak dikenal', warna: '#5c5c6b' }, penagih: { nama: 'Penagih', warna: '#7a1016' }, hrd: { nama: 'HRD', warna: '#1762a8' }, tanpa_nama: { nama: 'Tanpa nama', warna: '#1b1b2a' },
   senyumcash: { nama: 'SenyumCash', warna: '#a8283a' }, barista: { nama: 'Barista', warna: '#5b3d28' }, nasgor: { nama: 'Tukang nasi goreng', warna: '#2f8f5b' }, warteg: { nama: 'Penjaga warteg', warna: '#1f6b4a' },
   sari: { nama: 'Sari', warna: '#b3264a' }, rektor: { nama: 'Rektor', warna: '#7a5a1c' }, tetangga: { nama: 'Tetangga', warna: '#6f6238' }, jek: { nama: 'Bang Jek', warna: '#a81d30' }, teman: { nama: 'Teman kerja', warna: '#5a4a2a' },

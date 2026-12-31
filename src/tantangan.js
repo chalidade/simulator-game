@@ -10,7 +10,7 @@ export const ULANG = 1;
 const sentuh = () => HP || !!globalThis.document?.body.classList.contains('touch'), jepit = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /** Kalimat caranya, dengan [ ] menjadi gambar tombol. */
 const tulisCara = (p, teks) => p.replaceChildren(...teks.split(/(\[[^\]]+\])/).filter(Boolean).map((t) => { if (t[0] !== '[') return document.createTextNode(t); const k = document.createElement('kbd'); k.textContent = t.slice(1, -1); return k; }));
-export const caranya = (spek, hp) => CARA[spek.kota ?? (spek.jenis === 'periksa' && spek.pasangan ? 'pasangan' : spek.jenis === 'cegah' && spek.tempat === 1 ? 'satu' : spek.jenis)][hp ? 1 : 0];
+export const caranya = (spek, hp) => CARA[spek.kota ?? (spek.jenis === 'periksa' && spek.pasangan ? 'pasangan' : spek.jenis === 'cegah' && spek.tempat === 1 ? 'satu' : spek.jenis === 'buru' && spek.dikejar ? 'dikejar' : spek.jenis)][hp ? 1 : 0];
 
 /**
  * Yang perlu ditunjukkan di layar selama bermain:
@@ -30,6 +30,9 @@ export const PENUNJUK = {
   parkir: (s) => ({ nyawa: [s.batas - s.salah, s.batas], teks: s.pesan ? s.pesan[0] : `Mobil ${Math.min(s.i + 1, s.n)} dari ${s.n}`, warna: s.pesan ? s.pesan[1] ? 'bagus' : 'jelek' : s.pas ? 'bagus' : '', tombol: 'Stop!' }),
   loket: (s) => ({ teks: `Pukul ${s.teks(Math.floor(s.jam))}, tutup pukul ${s.teks(s.tutup)}`, waktu: 1 - (s.jam - s.mulai) / (s.tutup - s.mulai), catat: s.catat || `Yang dicari: ${s.tujuan}`, warna: s.baik === false ? 'jelek' : '' }),
   tahan: (s) => ({ waktu: 1 - s.t / s.lama, maju: [s.lelah ? 'Kehabisan napas' : 'Napas', s.napas, null, s.lelah || s.napas < .25], teks: s.fase === 'dorong' ? 'Dia mendorong!' : '' }),
+  buru: (s, o) => ({ nyawa: [s.batas - s.salah, s.batas], ...(s.dikejar ? { maju: ['Sampai tempat aman', s.maju], teks: s.jarak < s.K.awal * .3 ? `${o.siapa} hampir menangkapmu!` : '', warna: 'jelek' } : { waktu: 1 - s.maju, teks: s.siap ? 'Sekarang!' : s.goyang > 0 ? 'Menabrak!' : `${o.kata ?? 'Tarikan'} ${Math.min(s.dapat + 1, s.n)} dari ${s.n}`, warna: s.siap ? 'bagus' : s.goyang > 0 ? 'jelek' : '', tombol: o.tombol ?? 'Tarik!', redup: !s.siap }) }),
+  tembak: (s) => ({ waktu: 1 - s.t / s.lama, nyawa: [s.batas - s.salah, s.batas], teks: s.tiarap ? 'Tiarap, mengambil batu' : `Kena ${s.dapat} dari ${s.n}, batu tinggal ${s.batu}`, catat: s.catat, warna: s.lempar.length && !s.tiarap ? 'jelek' : '', tombol: 'Tiarap!' }),
+  kaleng: (s) => ({ waktu: 1 - s.t / s.lama, teks: `Kaleng jatuh ${s.dapat} dari ${s.butuh}, peluru tinggal ${s.peluru}` }),
   gosok: (s) => ({ waktu: s.sisa / s.lama, teks: `Piring ${Math.min(s.i + 1, s.n)} dari ${s.n}` }),
 };
 /** Tantangan yang menyentuh benda atau tombolnya langsung, bukan sisi kiri dan kanan layar. */
@@ -71,7 +74,7 @@ export function buatTantangan({ tangkas, wadah, bunyi = {}, panggung = null, mat
     beda('kata', P.kata, (v) => { H.bawah.hidden = !v; if (v) { H.siapa.textContent = v[0]; H.kata.textContent = v[1]; } });
     beda('jawab', P.jawab && [...P.jawab.isi, !!P.jejer], () => { H.jawab.className = `t-jawab ${P.jejer ? 'jejer' : ''}`; H.jawab.replaceChildren(...(P.jawab?.isi ?? []).map((t, i) => { const b = document.createElement('button'), k = document.createElement('kbd'), q = document.createElement('span'); k.textContent = i + 1; q.textContent = t; b.append(k, q); ketuk(b, () => { nomor = i + 1; }); return b; })); lalu.hasil = undefined; });
     if (P.jawab) beda('hasil', [P.jawab.dipilih ?? null], ([v]) => [...H.jawab.children].forEach((b, i) => { b.className = v === null ? '' : i === P.jawab.benar ? 'benar' : i === v ? 'salah' : 'mati'; }));
-    beda('stop', P.tombol, (v) => { H.stop.hidden = !v; if (v) H.stop.firstChild.textContent = v; });
+    beda('stop', P.tombol, (v) => { H.stop.hidden = !v; if (v) H.stop.firstChild.textContent = v; }); beda('redup', !!P.redup, (v) => H.stop.classList.toggle('redup', v));
     // tulisan yang menempel di benda dan orangnya
     const l = fase === 'main' && mata ? (kini.tanda?.() ?? []).map((q) => ({ ...q, p: mata.titik(q.di) })).filter((q) => q.p) : []; kini.letak = l.filter((q) => q.i !== undefined).map((q) => ({ i: q.i, x: q.p[0], y: q.p[1] }));
     while (H.tanda.children.length < l.length) { const d = document.createElement('div'); d.append(document.createElement('b'), document.createElement('small'), document.createElement('i')); H.tanda.append(d); }

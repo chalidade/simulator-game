@@ -53,7 +53,7 @@ const TERTIB = (g, k, lanjut) => {
   if (g.s.usaha.izin === 'ada') return { baris: [['satpol', 'Izinnya mana?'], layar('Kamu menunjukkan surat izin usahamu.'), ['satpol', 'Izinnya lengkap. Silakan lanjut berjualan.']], pilihan: [{ t: 'Lanjut berjualan', aksi: () => { k.hasil += 10; return lanjut([]); } }] };
   return { baris: [['satpol', 'Selamat siang. Izinnya mana?'], ['kamu', 'Lagi diurus, Pak.'], ['satpol', 'Kalau belum ada izin, gerobaknya kami sita.']], pilihan: [
     { t: `“Uang ketertiban” ${rp(U().suap)}`, aksi: () => { k.hasil -= U().suap; g.s.jejakKotor++; return lanjut([['satpol', 'Nah. Besok saya lewat lagi, ya. Bukan ancaman, jadwal.']]); } },
-    { t: 'Dorong gerobaknya, lari', aksi: () => { g.lelah(14); if (g.acak() < U().lolos) { k.hasil -= 15; return lanjut([layar('Kamu lari dengan gerobak. Di tikungan ada yang membeli satu.')]); } return sita(g, k, lanjut); } },
+    { main: 'lariGerobak', t: 'Dorong gerobaknya, lari', aksi: () => { g.lelah(14); if (g.coba ? g.coba.menang : g.acak() < U().lolos) { k.hasil -= 15; return lanjut([layar('Kamu lari dengan gerobak. Di tikungan ada yang membeli satu.')]); } return sita(g, k, lanjut); } },
     { t: 'Terima suratnya', aksi: () => sita(g, k, lanjut) }] };
 };
 const sita = (g, k, lanjut) => { k.denda = U().denda; g.s.usaha.kabar = 'Gerobakmu sempat diangkut petugas. Dendanya sudah masuk hitungan.'; return lanjut([['satpol', `Denda ${rp(U().denda)}, ambil gerobaknya di belakang kantor. Kantornya tutup jam tiga. Sekarang jam tiga kurang lima.`]]); };

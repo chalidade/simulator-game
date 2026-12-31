@@ -12,6 +12,8 @@ const sisaKerja = (g) => KERJA_SEHARI - (g.s.tanda.kerjaRumah ?? 0), bekerja = (
 const kunciKerja = (g, lelah) => (sisaKerja(g) <= 0 ? 'Kamu sudah membantu tiga rumah hari ini' : g.s.tenaga < lelah + 5 && 'Kamu terlalu lelah');
 const sekali = (g, k) => g.s.tanda[k];
 
+/** Pekerjaan tetangga yang dimainkan sendiri, dikenali dari kalimatnya. */
+const BANTU = [{ kata: /galon/, main: 'angkatGalon' }, { kata: /genteng/, main: 'angkutGenteng' }, { kata: /karung/, main: 'angkutKarung' }];
 /** Yang tinggal di balik pintu. rupa: perempuan atau laki-laki. jual: [nama, harga, tenaga, porsi makan]. kerja: [kalimat pilihan, menit, lelah, upah, jawaban]. cerita: dibuka satu per satu tiap datang di hari yang berbeda. */
 export const PENGHUNI = [
   { rupa: 'p', salam: 'Iya, cari siapa, Mas? Kalau mau menagih, suami saya sedang keluar.', kerja: ['Bantu angkat galon dan gas (30 menit)', 30, 8, 25, 'Terima kasih! Suami saya janji mengangkatnya sejak Senin.'], jual: ['Es lilin', 3, 6, 0], cerita: ['Saya jualan es lilin dari kulkas. Tagihan listriknya lebih dingin lagi rasanya.', 'Anak saya mau masuk SD. Seragamnya empat macam, padahal anaknya satu.', 'Dulu ada bapak yang membayar uang seragam tiga anak di jalan ini. Dia tidak mau menyebut nama, cuma nomor kamar.'] },
@@ -37,7 +39,7 @@ function isiKetuk(g, i, masuk) {
   if (pertama) { q.kenal++; q.hari = g.s.hari; }
   const cerita = P.cerita[Math.min(q.kenal, P.cerita.length) - 1], [t, menit, lelah, upah, jawab] = P.kerja, baris = [['pintu', q.kenal > 1 ? q.jasa ? 'Eh, kamu lagi. Masuk, jangan sungkan.' : 'Kamu yang kemarin mengetuk, ya? Ada apa lagi?' : P.salam]];
   return { baris, pilihan: [
-    { t, kunci: sekali(g, `bantu${i}`) ? 'Kamu sudah membantu di sini hari ini' : kunciKerja(g, lelah), aksi: () => { g.s.tanda[`bantu${i}`] = true; q.jasa++; bekerja(g, menit, lelah, upah, 'Membantu tetangga'); if (q.jasa === 3) { g.namaBaik(1); return { baris: [['pintu', jawab], ['pintu', 'Kamu sudah tiga kali membantu saya. Bawa ini, buat di jalan.'], ...(g.ambil('gorengan') ? [layar('Kamu diberi sekantong gorengan hangat.')] : [])] }; } return { baris: [['pintu', jawab], layar(`Kamu diberi ${rp(upah)}.`)] }; } },
+    { main: BANTU.find((b) => b.kata.test(t))?.main, t, kunci: sekali(g, `bantu${i}`) ? 'Kamu sudah membantu di sini hari ini' : kunciKerja(g, lelah), aksi: () => { g.s.tanda[`bantu${i}`] = true; q.jasa++; bekerja(g, menit, lelah, upah, 'Membantu tetangga'); if (q.jasa === 3) { g.namaBaik(1); return { baris: [['pintu', jawab], ['pintu', 'Kamu sudah tiga kali membantu saya. Bawa ini, buat di jalan.'], ...(g.ambil('gorengan') ? [layar('Kamu diberi sekantong gorengan hangat.')] : [])] }; } return { baris: [['pintu', jawab], layar(`Kamu diberi ${rp(upah)}.`)] }; } },
     P.jual && { t: `Beli ${P.jual[0].toLowerCase()}`, harga: P.jual[1], aksi: () => { g.bayar(P.jual[1], P.jual[0]); g.lewat(5); g.makan(P.jual[2], P.jual[3]); return { baris: [['pintu', 'Uangnya pas? Alhamdulillah. Kembalian saya selalu habis.']] }; } },
     { t: 'Mengobrol sebentar', aksi: () => { g.lewat(8); return { baris: [['pintu', cerita]] }; } },
     { t: 'Minta air putih', kunci: sekali(g, `air${i}`) && 'Kamu sudah minum di sini', aksi: () => { g.s.tanda[`air${i}`] = true; g.istirahat(5); return { baris: [['pintu', 'Air saja, ya. Tehnya habis, gulanya apalagi.']] }; } },

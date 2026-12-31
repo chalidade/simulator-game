@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { buatBansos } from './adegan-bansos.js';
 import { KATA_ADEGAN_GELAP, buatGelap } from './adegan-gelap.js';
 import { buatJenjang } from './adegan-jenjang.js';
+import { buatMini, KATA_ADEGAN_MINI } from './adegan-mini.js';
 import { mainkanData } from './adegan-data.js';
 import { bahanFoto } from './bahan.js';
 import { bungkuk, condongkan, genggam, pegangPipih, pose, raih } from './people.js';
@@ -58,7 +59,7 @@ export const KATA_KISAH = {
   'karier-juragan': ['Tiga motor itu sekarang kamu yang mengurus.', 'Dulu Mas Yanto yang menyerahkan kunci kepadamu. Sekarang kamu yang menyerahkannya.', 'Raka menerima kuncinya. Dia berjanji menjaga motornya.'],
   'karier-bebas': ['Kamu menolak uang setoran dari Raka malam itu.', 'Uangnya bisa dia kirim ke rumah.'],
   'karier-tagih': ['Raka menyerahkan semua uang yang dia punya.', 'Dia pulang jalan kaki, tanpa uang makan.'],
-  ...KATA_ADEGAN_GELAP,
+  ...KATA_ADEGAN_GELAP, ...KATA_ADEGAN_MINI,
   'tas-foto': ['Kamu membuka tasnya pelan-pelan, lalu memotret isinya.', 'Kamu berhenti waktu mendengar langkah di luar.'],
 };
 
@@ -280,10 +281,12 @@ export function buatKisah({ L, salin, letak, duduk, ruang, lapangan, isiGrup, ta
   const lawan = (s) => orang([lawanBicara?.(), 'pelamar', 'raka', 'gino'].filter(Boolean), s);
   /** Anak buah: laki-laki dewasa dari cetakan preman, tidak pernah warga biasa. */
   const geng = (n, s) => ['codet', 'gondrong', 'cepat', 'udin'].map((id) => orang(id, s)).filter(Boolean).slice(0, n);
+  const mini = buatMini({ L, T, salin, letak, isiGrup, taruh, cat, hero, scene, props, orang });
   const gelap = buatGelap({ L, T, salin, letak, duduk, ruang, taruh, kotak, cat, kursi, bawah, ke, belokKe, hero, orang, jalanan, tamu, geng, keluarga, lawan, senjataku, gedung });
   const isi = {
     'gelap-ajak': gelap.ajak, 'gelap-balok': gelap.balok, 'gelap-pistol': gelap.pistol, 'gelap-buang': gelap.buang, 'gelap-pulang': gelap.pulang, 'gelap-tagih': gelap.tagih, 'gelap-ancam': gelap.ancam, 'gelap-korban': gelap.korban, 'gelap-setoran': gelap.setoran, 'gelap-wilayah': gelap.wilayah, 'gelap-anak': gelap.anak, 'gelap-khianat': gelap.khianat, 'gelap-pasar': gelap.pasar, 'gelap-dalam': gelap.dalam, 'gelap-atas': gelap.atas, 'gelap-jual': gelap.jualGang, 'gelap-rebut': gelap.rebut,
     'gelap-sandal': gelap.sandal, 'gelap-saripulang': gelap.sariPulang, 'gelap-rumahsakit': gelap.rumahSakit, 'gelap-pusara': gelap.pusara, 'beban-kabar': gelap.kabar, 'beban-jenguk': gelap.jenguk, 'beban-tawaran': gelap.tawaran, 'beban-warga': gelap.patungan, 'beban-datang': gelap.datang,
+    'mini-jambret': mini.jambret, 'mini-begal': mini.begal,
     'karier-motor': jenjang.motorSendiri, 'karier-andalan': jenjang.andalan, 'karier-mobil': jenjang.mobil, 'karier-simpang': jenjang.simpang, 'karier-kantor': jenjang.kantor, 'karier-modal': jenjang.modal, 'karier-juragan': jenjang.juragan, 'karier-bebas': jenjang.bebas, 'karier-tagih': jenjang.tagih,
     bansos: bansos.datang, 'bansos-rata': bansos.rata, 'bansos-jual': bansos.jual, 'bansos-jatah': bansos.jatah,
     borgol, kepung, ronda, gerebek, usir, kunti, ketuk, rusak, banjir, 'banjir-bantu': menggendong, 'banjir-sendiri': selamatkan, 'banjir-gerobak': () => gerobakBanjir(), slot, 'slot-temani': slotTemani, 'dodi-kosong': dodiKosong, 'dodi-terminal': dodiTerminal,

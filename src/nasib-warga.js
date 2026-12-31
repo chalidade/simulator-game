@@ -13,7 +13,7 @@ export const NASIB = {
     baik: 'Mas! Saya bisa lanjut kuliah, dan nilai saya bagus. Sekarang tiap sore saya mengajari Ucup berhitung.', biar: 'Saya berhenti kuliah dulu, Mas. Uangnya enggak cukup. Sekarang saya jaga konter dari pagi sampai malam.', akhir: ['Rini bisa lanjut kuliah, dan mengajari Ucup berhitung.', 'Rini berhenti kuliah, dan menjaga konter dari pagi sampai malam.'] },
   udin: { hari: 12, dari: 'grup_rt', kabar: 'Mas Yanto: Lapak Bang Udin di pasar dirazia tadi pagi. Semua dagangannya diambil petugas.', tanya: ['udin', 'Dagangan saya diambil semua, Mas. Kata petugas, lapak saya mengganggu pemandangan.'], pilih: [
     { t: 'Patungan buat menebus dagangannya', harga: 80, jawab: [['udin', 'Terima kasih, Mas. Dagangan saya sudah kembali. Besok saya bisa jualan lagi.']] },
-    { t: 'Bantu angkut sisa dagangannya (2 jam)', menit: 120, lelah: 22, jawab: [['udin', 'Terima kasih, Mas. Kita taruh di kios kosong di belakang pasar. Di situ aman dari razia.']] }],
+    { main: 'angkutDagangan', t: 'Bantu angkut sisa dagangannya (2 jam)', menit: 120, lelah: 22, jawab: [['udin', 'Terima kasih, Mas. Kita taruh di kios kosong di belakang pasar. Di situ aman dari razia.']] }],
     baik: 'Mas, ini Udin. Saya punya kios sekarang. Kecil, tapi aman dari razia. Kalau Mas beli baju, saya kasih murah.', biar: 'Mas Yanto: Bang Udin sekarang jualan di tepi kali. Dagangannya tinggal sedikit, jadi harganya lebih mahal.', akhir: ['Bang Udin punya kios sendiri, dan aman dari razia.', 'Bang Udin berjualan di tepi kali. Dagangannya tinggal sedikit.'] },
   sum: { hari: 14, dari: 'ucup', kabar: 'Bang, ini Ucup, pinjam HP. Langganan cucian Ibu beli mesin cuci sendiri. Sekarang Ibu sepi kerjaan, dan sedih terus.', tanya: ['sum', 'Langganan saya sekarang punya mesin cuci. Saya jadi enggak ada kerjaan. Anak saya mau makan apa?'], pilih: [
     { t: 'Jadi langganan, bayar di depan', harga: 50, jawab: [['sum', 'Kamu bayar untuk sebulan? Terima kasih banyak. Saya cuci sampai wangi.']] },
@@ -55,7 +55,7 @@ export function nasibPagi(g) {
 export function denganNasib(g, id, node) {
   if (!NASIB[id] || !terbuka(g, id) || g.s.buron || g.s.musuh[id] || !node) return node; const K = NASIB[id], terakhir = kesempatanTerakhir(g, K);
   const bantu = { t: 'Kelihatannya ada masalah', aksi: () => ({ baris: [K.tanya, layar(terakhir ? 'Cuma hari ini kesempatanmu untuk membantunya.' : 'Kamu masih punya waktu untuk membantunya, tapi tidak banyak.')], pilihan: [
-    ...K.pilih.map((p, i) => ({ t: p.t, harga: p.harga, kunci: p.menit && (g.s.tenaga < p.lelah + 5 ? 'Kamu terlalu capek' : g.jam() + p.menit / 60 > 22 && 'Sudah terlalu malam'), aksi: () => {
+    ...K.pilih.map((p, i) => ({ main: p.main, t: p.t, harga: p.harga, kunci: p.menit && (g.s.tenaga < p.lelah + 5 ? 'Kamu terlalu capek' : g.jam() + p.menit / 60 > 22 && 'Sudah terlalu malam'), aksi: () => {
       N(g)[id] = { cara: i, hari: g.s.hari }; if (p.harga) g.bayar(p.harga, `Bantu ${ORANG[id].nama}`); if (p.menit) { g.lewat(p.menit); g.lelah(p.lelah); } g.namaBaik(1); g.dekat(id, 2); return { baris: p.jawab };
     } })), { t: 'Dengarkan saja', aksi: () => ({ baris: [layar('Kamu mendengarkan ceritanya. Dia sedikit lega, tapi masalahnya belum selesai.')] }) }] }) };
   const daftar = (node.pilihan ?? []).filter(Boolean); return { ...node, pilihan: daftar.length ? [bantu, ...daftar] : [bantu, { t: 'Pamit' }] };

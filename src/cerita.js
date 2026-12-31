@@ -3,6 +3,7 @@ import { titikGelap } from './gelap.js';
 import { giliranIbu, ingatSuara, malamIbu } from './pesan-suara.js';
 import { ingatBabak, judulBabak, malamBabak, menungguBabak, pagiBabak, sambung, titikBabak } from './babak.js';
 import { malamGantung, pagiGantung } from './gantung.js';
+import { titikMini } from './misi-mini.js';
 import { pagiJejak, tanyaTeori, titikJejak } from './bapak.js';
 import { titikKenalan } from './giring.js';
 import { titikBos } from './jalan.js';
@@ -98,7 +99,7 @@ function upah(g) {
 const bosDi = { ojol: [-4.75, 2.1], pasar: di('pasar'), parkir: di('ruko') };
 /** Titik cerita yang sedang terbuka: { id, nama, di, r, siapa, node, wajib }. wajib: jadi tujuan di layar. hadir: warga yang menunggu di situ dan letaknya, null kalau di mana saja di dekatnya. */
 export function titikCerita(g) {
-  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g), ...titikKarier(g)); l.push(...titikBeban(g)); const gelap = titikGelap(g);
+  const s = g.s, c = s.cerita, j = g.jam(), l = []; if (s.buron || s.tamat) return l; if (s.hari < 2) return titikKenalan(g); l.push(...titikBabak(g), ...titikKantor(g), ...titikBos(g), ...titikJejak(g), ...titikMini(g), ...titikKarier(g)); l.push(...titikBeban(g)); const gelap = titikGelap(g);
   if (!c.surat && j >= C.loket.buka && j < C.loket.tutup) l.push({ id: 'loket', nama: 'Urus surat domisili', di: MEJA.kelurahan, r: 1.9, siapa: 'petugas', node: loket, wajib: s.hari === 2 && !c.nanti });
   if (!c.kerja && s.hari >= 3 && j >= C.tawaran && j < 22) l.push({ id: 'kerja', nama: 'Tawaran kerja', di: [1.0, -2.2], r: 2, siapa: 'tini', hadir: { rompal: [-.75, -3.1], dodi: [-.6, -1.2] }, node: kerjaPertama, wajib: !s.kantor.kerja });
   if (c.kerja && !c.upah && s.hari >= 6 && j >= 14 && j < 21) l.push({ id: 'upah', nama: 'Ambil upah', di: bosDi[c.kerja], r: c.kerja === 'ojol' ? 2.2 : 3.2, siapa: { ojol: 'yanto', pasar: 'gino', parkir: 'rompal' }[c.kerja], hadir: c.kerja === 'parkir' ? { rompal: null } : undefined, node: upah, wajib: hariUpah(s) });

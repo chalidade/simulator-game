@@ -20,6 +20,7 @@ import { condongkan, genggam, pegangPipih, pose, raih } from './people.js';
 import { salinOrang } from './pentas.js';
 import { tinggi } from './peta.js';
 import { alatPanggung, buatMainLuar } from './tantangan-luar.js';
+import { buatMainAksi } from './tantangan-aksi.js';
 import { buatMainRuang } from './tantangan-ruang.js';
 
 // Adegan pendek pengganti layar gelap waktu jam dilompati: yang dikerjakan pemain diperlihatkan, jamnya berputar.
@@ -73,7 +74,7 @@ const digeser = (semua) => (q) => {
   if (q.rasa) baru.rasa = () => q.rasa().map(([o, r, k, ke]) => [o, r, k, ke?.isVector3 ? ke.clone().add(new THREE.Vector3(...g)) : ke]); return baru;
 };
 
-export function buatKegiatan({ perabotku = () => [], keluarga, lawanBicara, senjataku, scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar, truk, motorKerja, seragam, jalurKosong = () => true, milikKu, diantar = () => {} }) {
+export function buatKegiatan({ jalanKosong, lapakAsli, perabotku = () => [], keluarga, lawanBicara, senjataku, scene, props, hero, warga, putar, pandang, jamLihat, naikkan, lingkungan, gemercik, adeganKe = () => 0, ambilHantu, bebas, sekitar, truk, motorKerja, seragam, jalurKosong = () => true, milikKu, diantar = () => {} }) {
   let L = null, dapurnya = null, antrean = null; const jarum = document.createElement('b'); jarum.className = 'jam'; jarum.hidden = true; document.querySelector('#adegan').append(jarum);
   const alat = (nama, s = 1) => { const g = new THREE.Group(); for (const { geometry, material } of props[nama] ?? []) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; m.userData.pinjam = true; g.add(m); } g.scale.setScalar(s); return g; };
   /** Salinan orang yang bisa digerakkan sendiri. */
@@ -231,8 +232,8 @@ export function buatKegiatan({ perabotku = () => [], keluarga, lawanBicara, senj
   const RUANGAN = { wawancara, kantor: diMeja };
   const karung = () => alat('goods_sack'), dus = () => { const g = new THREE.Group(); kotak(g, .4, .28, .32, cat('#b98a55'), 0, .14, 0); kotak(g, .06, .284, .324, cat('#d8bd8d'), 0, .14, 0); return g; };
   // tantangan di tengah misi, dimainkan di panggung 3D: aturannya di tantangan-main.js
-  const alatMain = { L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, belokKe, hero, warga, scene, props, naikkan, Motor, HP, sekitar };
-  alatMain.P = alatPanggung(alatMain); const PANGGUNG = buatMainLuar(alatMain); alatMain.konter = PANGGUNG.konter; Object.assign(PANGGUNG, buatMainRuang(alatMain));
+  const alatMain = { L: () => L, salin, letak, duduk, ruang, lapangan, isiGrup, taruh, kotak, cat, alat, kursi, bawah, belokKe, hero, warga, scene, props, naikkan, Motor, HP, sekitar, jalanKosong, lapakAsli };
+  alatMain.P = alatPanggung(alatMain); const PANGGUNG = buatMainLuar(alatMain); alatMain.konter = PANGGUNG.konter; Object.assign(PANGGUNG, buatMainRuang(alatMain), buatMainAksi(alatMain));
   const NASKAH = {
     main: () => PANGGUNG[L.main.spek.jenis](),
     tidur, emper, kantor, parkir, narik: menarik, layani: melayani, kumpul: berkumpul, jalan: berjalan, joget: menari, sapu: menyapu, lari: mengejar, mandi: memandi, duduk: () => bersila(null, 'biasa'),

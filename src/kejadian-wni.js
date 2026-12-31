@@ -28,12 +28,12 @@ function bangku(a) { bangkuKecil(a, 0, -.05); bangkuKecil(a, .6, -.05); }
 export const KEJADIAN_WNI = [
   { id: 'cabai', nama: 'Harga cabai', tempat: 'pasar', jam: [6, 11], orang: [[1, -1.1, 0.3]], bangun: cabai, buka: 'Harga cabai naik tinggi sekali, sampai penjualnya menimbang pakai timbangan emas.', pilih: [
     { t: 'Beli seons', akibat: { uang: -12, makan: 10 }, siapa: 'layar', jawab: 'Kamu beli seons cabai. Sedikit sekali, tapi mahal.', sebut: 'Harga cabai naik. Bu Tini sampai minta sebiji cabaimu.' },
-    { t: 'Tawar', akibat: { uang: -7, makan: 6 }, jawab: 'Boleh kurang. Cabainya juga kurang.' }] },
+    { main: 'tawarCabai', t: 'Tawar', akibat: { uang: -7, makan: 6 }, jawab: 'Boleh kurang. Cabainya juga kurang.' }] },
   { id: 'paylater_beras', nama: 'Beras dicicil', tempat: 'toko', jam: [9, 20], orang: [[0, 0.9, -0.3]], bangun: beras, buka: 'Kasir menawarkan beras lima kilo dicicil dua belas bulan. Berasnya habis minggu depan.', pilih: [
     { t: 'Cicil', akibat: { utang: ['Beras paylater', 95], makan: 60 }, jawab: 'Selamat, Kakak resmi berutang nasi.', sebut: 'Berasnya sebentar lagi habis, tapi cicilannya masih sebelas bulan.' },
     { t: 'Bayar tunai sekilo', akibat: { uang: -15, makan: 20 }, jawab: 'Bayar tunai? Wah, sudah jarang, Kak.' }] },
   { id: 'matel', nama: 'Dicegat penagih', tempat: 'Jalan Raya', jam: [9, 17], orang: [[2, 0.55, 0], [3, -0.6, 1.2], [3, 1.4, -1.2]], benda: 'motor', buka: 'Dua orang mencegat pengendara dan memegang kunci motornya. “Kami cuma menjalankan tugas.” Surat tugasnya meragukan.', pilih: [
-    { t: 'Minta surat resminya', akibat: { menit: 15, baik: 2 }, siapa: 'layar', jawab: 'Mereka tidak punya surat resmi. Motornya batal ditarik, dan mereka pergi.', sebut: 'Pengendara itu mentraktirmu kopi di pangkalan.' },
+    { main: 'hadangPenagih', t: 'Minta surat resminya', akibat: { menit: 15, baik: 2 }, siapa: 'layar', jawab: 'Mereka tidak punya surat resmi. Motornya batal ditarik, dan mereka pergi.', sebut: 'Pengendara itu mentraktirmu kopi di pangkalan.' },
     { t: 'Panggil warga', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Warga berdatangan. Penagihnya takut, lalu pergi.', sebut: 'Dua penagih itu kesal padamu, dan mencatat nomor motormu.' }],
     lewat: 'Motor orang itu diambil paksa oleh penagih.' },
   { id: 'teman_utang', nama: 'Teman yang berutang', tempat: 'kafe', jam: [15, 22], orang: [[3, -0.5, 1.2, 0.25, 10]], bangun: mejaKafe, buka: 'Temanmu yang pinjam Rp50 ribu bulan lalu sedang memesan kopi seharga Rp48 ribu.', pilih: [
@@ -58,12 +58,12 @@ export const KEJADIAN_WNI = [
     { t: 'Berdiri menghalangi motor', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: '“Trotoar punya siapa?” tanya pengendaranya, dengan sungguh-sungguh.', sebut: 'Dua pejalan kaki ikut berdiri di sebelahmu.' },
     { t: 'Beli martabak', akibat: { uang: -15, makan: 35 }, jawab: 'Saya mau pindah ke mana lagi, Mas? Yang beli lewatnya di sini.' }] },
   { id: 'bantaran', nama: 'Surat pengosongan', tempat: 'kali', jam: [8, 17], orang: [[1, -1, 0.3], [2, 1.4, -0.5], [0, 2, -0.9]], bangun: bantaran, siapa: 'layar', buka: 'Surat pengosongan ditempel di dua belas rumah panggung. Batas waktunya kemarin. Suratnya baru datang tadi.', pilih: [
-    { t: 'Bantu tulis surat keberatan', akibat: { menit: 45, baik: 3 }, jawab: 'Dua belas keluarga ikut menandatangani suratnya. Makasih, Mas.', sebut: 'Surat keberatan warga kali diterima. Mereka boleh tinggal dua minggu lagi.' },
-    { t: 'Bantu angkut barang', akibat: { menit: 30, lelah: 14, baik: 2 }, jawab: 'Kamu membantu mereka mengangkut barang ke tempat yang aman.' }],
+    { main: 'suratKeberatan', t: 'Bantu tulis surat keberatan', akibat: { menit: 45, baik: 3 }, jawab: 'Dua belas keluarga ikut menandatangani suratnya. Makasih, Mas.', sebut: 'Surat keberatan warga kali diterima. Mereka boleh tinggal dua minggu lagi.' },
+    { main: 'angkutBarang', t: 'Bantu angkut barang', akibat: { menit: 30, lelah: 14, baik: 2 }, jawab: 'Kamu membantu mereka mengangkut barang ke tempat yang aman.' }],
     lewat: 'Satu rumah di tepi kali sudah dibongkar.' },
   { id: 'air_mati', nama: 'Keran berbunyi angin', tempat: 'gang', jam: [5, 9], orang: [[1, -0.2, 0.5]], bangun: (a) => { jeriken(a); keranMeter(a); }, siapa: 'kakek', buka: 'Air mati sejak subuh. Kerannya mengeluarkan angin, dan meterannya tetap berputar.', pilih: [
     { t: 'Beli air jeriken', akibat: { uang: -8 }, siapa: 'layar', jawab: 'Sekarang kamu punya air untuk hari ini.' },
-    { t: 'Antar air ke Kakek Darmo', akibat: { uang: -8, lelah: 6, baik: 2 }, jawab: 'Taruh di situ, Nak. Makasih, ya. Saya enggak kuat angkat sendiri.', sebut: 'Air di gang mati, tapi tagihannya tetap datang.' }] },
+    { main: 'antarAir', t: 'Antar air ke Kakek Darmo', akibat: { uang: -8, lelah: 6, baik: 2 }, jawab: 'Taruh di situ, Nak. Makasih, ya. Saya enggak kuat angkat sendiri.', sebut: 'Air di gang mati, tapi tagihannya tetap datang.' }] },
   { id: 'rob', nama: 'Banjir tanpa hujan', tempat: 'kali', jam: [5, 8], orang: [[2, -1, 0.2]], bangun: rob, siapa: 'ucup', buka: 'Langit cerah, jalan terendam. Seorang bocah berangkat sekolah dengan sepatu di kepala.', pilih: [
     { t: 'Gendong menyeberang', akibat: { menit: 10, lelah: 8, baik: 2 }, jawab: 'Abang pelan-pelan, PR saya di saku.', sebut: 'PR-nya selamat. Nilainya tidak.' },
     { t: 'Tunggu surut', akibat: { menit: 60 }, siapa: 'layar', jawab: 'Satu jam kemudian air lautnya surut, dan jalannya bisa dilewati.' }] },
@@ -71,10 +71,10 @@ export const KEJADIAN_WNI = [
     { t: 'Beli masker', akibat: { uang: -5 }, jawab: 'Pakai yang dua lapis saja, Mas. Udaranya lagi jelek sekali.' },
     { t: 'Hirup saja', akibat: { lelah: 6 }, siapa: 'layar', jawab: 'Udaranya bau asap knalpot. Dadamu sesak.', sebut: 'Kamu batuk di depan pelanggan pertama.' }] },
   { id: 'sampah', nama: 'Dilarang buang sampah', tempat: 'pasar', jam: [5, 9], orang: [[2, -1.4, 0.4], [1, 1.5, -0.4]], bangun: sampah, buka: 'Tulisan “DILARANG BUANG SAMPAH DI SINI” sudah tertutup sampah sampai huruf terakhir.', pilih: [
-    { t: 'Ikut kerja bakti', akibat: { menit: 40, lelah: 12, baik: 2 }, siapa: 'layar', jawab: 'Kamu dan warga membersihkan tumpukan sampahnya.', sebut: 'Tempat sampah liar di pasar sudah bersih, setidaknya sampai lusa.' },
+    { main: 'dorongSampah', t: 'Ikut kerja bakti', akibat: { menit: 40, lelah: 12, baik: 2 }, siapa: 'layar', jawab: 'Kamu dan warga membersihkan tumpukan sampahnya.', sebut: 'Tempat sampah liar di pasar sudah bersih, setidaknya sampai lusa.' },
     { t: 'Kumpulkan yang bisa dijual', akibat: { menit: 30, lelah: 8, uang: 18 }, siapa: 'layar', jawab: 'Botolnya laku. Tapi seorang pemulung jadi tidak kebagian.' }] },
   { id: 'desil', nama: 'Terlalu kaya untuk miskin', tempat: 'layanan', jam: [8, 14], orang: [[1, 0, 0.1]], siapa: 'sum', buka: 'Mbak Sum ditolak bantuan karena datanya menulis dia punya kulkas. Kulkasnya rusak, dipakai jadi lemari.', pilih: [
-    { t: 'Bantu urus sanggahan', akibat: { menit: 60, baik: 3 }, jawab: 'Kita minta surat dari Pak RT, ya, kalau kulkasnya memang rusak.', sebut: 'Petugas datang memeriksa kulkas Mbak Sum. Bantuannya sedang diproses lagi.' },
+    { main: 'sanggahan', t: 'Bantu urus sanggahan', akibat: { menit: 60, baik: 3 }, jawab: 'Kita minta surat dari Pak RT, ya, kalau kulkasnya memang rusak.', sebut: 'Petugas datang memeriksa kulkas Mbak Sum. Bantuannya sedang diproses lagi.' },
     { t: 'Foto kulkasnya', akibat: { menit: 10, baik: 1 }, siapa: 'layar', jawab: 'Fotonya jadi bukti kulkas itu cuma dipakai menyimpan baju.' }],
     lewat: 'Mbak Sum tidak dapat bantuan, jadi dia harus mencuci lebih banyak.' },
   { id: 'zonasi', nama: 'Mengukur jarak ke sekolah', tempat: 'sekolah', jam: [7, 12], orang: [[2, -0.8, 1.2]], bangun: meteran, buka: 'Seorang bapak mengukur jarak rumahnya ke sekolah dengan meteran jahit. Kurang empat meter untuk diterima.', pilih: [
@@ -86,7 +86,7 @@ export const KEJADIAN_WNI = [
   { id: 'proposal', nama: 'Proposal keamanan', tempat: 'pasar', jam: [9, 15], orang: [[2, -0.8, 0.2], [3, 0, 0], [3, 0.8, -0.2]], bangun: proposal, buka: 'Tiga orang berseragam loreng tanpa nama membagikan proposal acara ke pedagang. Pedagang harus membayar uang keamanan. Kalau tidak, dagangannya diganggu.', pilih: [
     { t: 'Bayar bagianmu', akibat: { uang: -20 }, jawab: 'Dapat stiker. Berlaku satu minggu.', sebut: 'Minggu depan mereka akan minta uang keamanan lagi.' },
     { t: 'Tanya acaranya di mana', akibat: { baik: 1 }, jawab: 'Di sini. Sekarang. (pedagang lain mulai ikut bertanya)', sebut: 'Bang Rompal mulai menanyakan namamu, karena kamu bertanya soal uang keamanan.' },
-    { t: 'Ajak pedagang menolak', akibat: { menit: 20, baik: 2 }, jawab: 'Kalau semua pedagang menolak, mereka enggak bisa apa-apa. Ayo!', sebut: 'Pedagang pasar kompak menolak bayar uang keamanan.' }] },
+    { main: 'tolakIuran', t: 'Ajak pedagang menolak', akibat: { menit: 20, baik: 2 }, jawab: 'Kalau semua pedagang menolak, mereka enggak bisa apa-apa. Ayo!', sebut: 'Pedagang pasar kompak menolak bayar uang keamanan.' }] },
   { id: 'padel', nama: 'Lapangan padel', tempat: 'Jalan Kamboja', jam: [18, 23], orang: [[1, -1.9, 0.4], [0, 1.9, -0.4]], bangun: padel, buka: 'Lapangan padel baru di tengah rumah warga. Bolanya berbunyi sampai jam sebelas malam, dan bayi tetangga sudah hafal skornya.', pilih: [
     { t: 'Tanda tangan petisi', akibat: { menit: 5, baik: 1 }, siapa: 'layar', jawab: 'Tanda tangan ke-41. Pemiliknya mengundang semua main gratis satu jam.', sebut: 'Berkat petisi warga, lapangan padel sekarang tutup jam delapan malam.' },
     { t: 'Jadi pemungut bola', akibat: { menit: 60, lelah: 10, uang: 35 }, siapa: 'layar', jawab: 'Kamu mengambilkan bola selama satu jam. Bayarannya lumayan.', sebut: 'Tetangga yang terganggu lapangan padel melihatmu bekerja di sana.' }] },

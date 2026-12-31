@@ -34,7 +34,7 @@ export const MOMEN_LANJUTAN = [
   { id: 'ruang_tamu', nama: 'Mancing di ruang tamu', langka: 'langka', luas: 2, tempat: 'kali', jam: [7, 18], syarat: (s) => s.hari >= 13, siapa: 'warga', takarir: 'Rumah tepi air, tanpa uang muka.', foto: [-.5, 1.8, 6.3, -.3, .85, 0, 57],
     orang: [], halang: [[0, 0, 2.3]], buka: 'Airnya belum surut. Seorang bapak memindahkan sofanya ke luar, lalu memancing di depan televisi. Papannya dia tulis sendiri.', bangun: ruangTamu, pilih: [
       { t: 'Ikut mancing', akibat: { menit: 40, makan: 25 }, jawab: 'Dapat! Lele. Kemarin sandal saya, dua-duanya. Bakar di sini saja, gasnya mengapung tapi masih isi.' },
-      { t: 'Bantu angkat barang', akibat: { lelah: 15, nama: 1, menit: 30 }, jawab: 'Taruh di atas lemari. Yang di atas lemari taruh di atas genteng. Kita sudah hafal urutannya.', sebut: 'Televisi seorang bapak selamat karena kamu.' }] },
+      { main: 'angkutBarang', t: 'Bantu angkat barang', akibat: { lelah: 15, nama: 1, menit: 30 }, jawab: 'Taruh di atas lemari. Yang di atas lemari taruh di atas genteng. Kita sudah hafal urutannya.', sebut: 'Televisi seorang bapak selamat karena kamu.' }] },
   { id: 'poster_diri', nama: 'Poster salah orang', langka: 'langka', tempat: 'halte', jam: [6, 21], syarat: (s) => s.ditangkap > 0 || s.jejakKotor >= 3, siapa: 'polisi', takarir: 'Katanya mirip. Mirip siapa?', foto: [.25, 1.6, 3.1, .12, 1.5, 0, 46],
     orang: [], pahlawan: { di: [.78, .35, .12], pose: null }, buka: 'Di halte ada posternya kamu. Gambarnya mirip ibu-ibu berkumis.', bangun: posterDiri, pilih: [
       { t: 'Berpose di sebelahnya', akibat: { menit: 3 }, jawab: 'Permisi, Mas, jangan menghalangi posternya. Orangnya masih kami cari.' },
