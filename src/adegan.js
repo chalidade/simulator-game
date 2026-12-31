@@ -20,6 +20,7 @@ const $ = (q) => document.querySelector(q), halus = (k) => k * k * (3 - 2 * k);
  * lagu: kerasnya musik pelan; tanpa ini yang terdengar musik tegang
  * latar: panggung lain yang digambar menggantikan kotanya, { scene, orang, update(dt), sesudah(dt), malam }
  * tunggu(): potongannya ditahan sampai ini benar, paling lama 7 detik
+ * sampai(): potongannya ditahan sampai ini benar, berapa pun lamanya. Dipakai di belakang tantangan.js
  * @param orang(id) pemeran di kota untuk penutur di `teks`, atau null
  */
 export function buatAdegan({ camera, pandang, orang = () => null }) {
@@ -72,7 +73,7 @@ export function buatAdegan({ camera, pandang, orang = () => null }) {
     /** Dipanggil tiap gambar sesudah kamera biasa. */
     update(dt) {
       if (!kini) return false; let p = kini.daftar[kini.n]; kini.t += dt; goyang += dt;
-      if (kini.t >= kini.lama && !(p.tunggu && !p.tunggu() && kini.t < kini.lama + 7)) { p.akhir?.(); if (++kini.n >= kini.daftar.length) { tamat(); return false; } potong(); p = kini.daftar[kini.n]; }
+      if (p.sampai ? p.sampai() : kini.t >= kini.lama && !(p.tunggu && !p.tunggu() && kini.t < kini.lama + 7)) { p.akhir?.(); if (++kini.n >= kini.daftar.length) { tamat(); return false; } potong(); p = kini.daftar[kini.n]; }
       const { t, lama } = kini; while (p.saat?.[kini.saat] && t >= p.saat[kini.saat][0]) p.saat[kini.saat++][1]();
       p.tiap?.(t, dt); p.latar?.update(dt); for (const o of pemeran) if (o.object.visible) mainkan(o, dt); p.latar?.sesudah(dt); p.sesudah?.(t, dt);
       tirai.style.opacity = Math.max(p.hitam ? 1 - t / p.hitam : 0, p.pudar ? 1 - (lama - t) / p.pudar : 0, 0);
