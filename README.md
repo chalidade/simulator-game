@@ -90,7 +90,7 @@ Nama, harga, jam, dan semua dialog ada di `src/data.js`. Nama dan angkanya masih
 | `src/kebakaran.js`, `src/kebakaran-data.js`, `src/api.js` | kebakaran di gang tanggal 19: menolong warga, cutscene, akibatnya, api dan asap, dan bekasnya di hari-hari berikutnya |
 | `src/tumpangan.js`, `src/tumpangan-data.js` | naik angkot dan becak, dibayar waktu turun |
 | `src/pentas.js` | salinan orang dan kendaraan utuh untuk cutscene di jalan, termasuk pintu yang dibuka |
-| `src/laga.js` | berkelahi, saksi, dan keroyokan |
+| `src/laga.js` | mode bertarung dengan siapa saja (kunci lawan, tangkis, hindar, napas), saksi, dan keroyokan |
 | `src/world.js` | bentuk gang dan cahaya |
 | `src/cahaya-gang.js` | arah matahari, kabut, dan sinar pagi dan sore, di gang dan di kota |
 | `src/hiasan-gang.js` | daun kering, sampah kecil, rumput, tanaman rambat, dan pot di gang |

@@ -7,13 +7,25 @@ import { Hari } from '../src/state.js';
 const mulai = () => { const g = new Hari(); g.acak = () => 0; g.s.tanda.kenalIda = true; g.tagihanBaru(); g.s.uang = 500; return g; };
 const opsi = (n, t) => n.pilihan.find((p) => p && p.t.includes(t));
 
-test('tingkat satu dilupakan setelah setengah jam, tingkat tiga tidak', () => {
+test('tiap tingkat mereda sendiri kalau menjauh, tidak selagi dikejar, dan lebih cepat di dalam rumah', () => {
   const g = mulai(); g.menyenggol(); assert.equal(g.tingkat(), 1); g.lewat(ATUR.dicari.lupa + 1); assert.equal(g.tingkat(), 0);
-  g.naikDicari(3); g.lewat(200); assert.equal(g.tingkat(), 3); g.naikDicari(1); assert.equal(g.tingkat(), 3);
+  const R = ATUR.dicari.reda; g.naikDicari(3); g.lewat(R[3] - 1); assert.equal(g.tingkat(), 3); assert.ok(g.reda() > .9); g.naikDicari(1); assert.equal(g.tingkat(), 3); assert.equal(g.reda(), 0);      // berbuat lagi: mulai dari awal
+  g.lewat(R[3]); assert.equal(g.tingkat(), 2); g.lewat(R[2]); assert.equal(g.tingkat(), 1); g.lewat(ATUR.dicari.lupa); assert.equal(g.tingkat(), 0);
+  g.naikDicari(3); g.lajuReda = 0; g.lewat(200); assert.equal(g.tingkat(), 3); g.lajuReda = 2; g.lewat(R[3] / 2); assert.equal(g.tingkat(), 2);
+});
+
+test('buronan pun turun sendiri: foto dicopot, lalu tinggal hansip, lalu bersih', () => {
+  const g = mulai(), R = ATUR.dicari.reda; g.s.tanda.jualSewaan = true; g.s.buronPada = g.s.menit; g.lewat(1); assert.equal(g.tingkat(), 5); g.lewat(R[5]); assert.equal(g.tingkat(), 4); g.lewat(R[4]); assert.equal(g.s.buron, null); assert.equal(g.tingkat(), 3);
+  g.lewat(R[3] + R[2] + ATUR.dicari.lupa); assert.equal(g.tingkat(), 0);
+});
+
+test('minta maaf bisa di tingkat berapa pun, lewat ponsel lebih mahal, dan berbuat baik menurunkan satu tingkat', () => {
+  const g = mulai(); g.s.buronPada = g.s.menit; g.lewat(1); assert.equal(g.tingkat(), 4); const uang = g.s.uang, harga = g.hargaMaaf(); assert.equal(harga, ATUR.dicari.maafTingkat[4]); g.mintaMaaf(true); assert.equal(g.tingkat(), 0); assert.ok(!g.bisaMaaf()); assert.equal(uang - g.s.uang, harga + ATUR.dicari.lewatPonsel);
+  g.naikDicari(3); g.namaBaik(1); assert.equal(g.tingkat(), 2);
 });
 
 test('ganti baju menurunkan satu tingkat selama tiga jam', () => {
-  const g = mulai(); g.naikDicari(3); g.gantiBaju(); assert.equal(g.tingkat(), 2); assert.equal(g.tingkat(true), 3); g.lewat(ATUR.dicari.baju); assert.equal(g.tingkat(), 3);
+  const g = mulai(); g.naikDicari(3); g.gantiBaju(); assert.equal(g.tingkat(), 2); assert.equal(g.tingkat(true), 3); g.lajuReda = 0; g.lewat(ATUR.dicari.baju); assert.equal(g.tingkat(), 3);
 });
 
 test('hansip: damai berhasil separuh waktu dan selalu dicatat, pos ronda makan nama dan waktu', () => {

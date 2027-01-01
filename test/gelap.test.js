@@ -83,10 +83,10 @@ test('tawaran Bang Rompal melunasi tagihannya dan membawa pemain ke jalan gelap'
 });
 
 // ---- temuan waktu memainkan musim sampai tamat ----
-test('dicari hansip tidak mengunci jalan gelap: bisa disuap, dan hansip lupa sendiri sesudah beberapa tanggal', () => {
+test('dicari hansip tidak mengunci jalan gelap: bisa disuap, dan besoknya hansip sudah berhenti mencari', () => {
   const g = new Hari(); Object.assign(g.s, { hari: 10, menit: 720, uang: 500 }); g.s.sewa.status = 'lunas'; g.s.gelap.tahap = 1; g.naikDicari(3);
   const n = L.titikGelap(g).find((t) => t.id === 'gelap').node(g), suap = n.pilihan.find((p) => /menyuap hansip/.test(p.t)); assert.ok(suap && !suap.kunci); suap.aksi(); assert.equal(g.s.lirik.n, 0); assert.equal(g.s.uang, 350);
-  g.naikDicari(3); const catat = []; for (let i = 0; i < 4; i++) { g.tamat(); g.besok(); g.s.sehat = 8; catat.push(g.s.lirik.n); } assert.deepEqual(catat, [3, 3, 3, 0]);
+  g.naikDicari(3); const catat = []; for (let i = 0; i < 2; i++) { g.tamat(); g.besok(); g.s.sehat = 8; catat.push(g.s.lirik.n); } assert.deepEqual(catat, [1, 0]);
 });
 test('uang rumah sakit dari Bang Rompal harus dibalas kalau berhenti', () => {
   const g = new Hari(); Object.assign(g.s, { hari: 24, menit: 720, uang: 100 }); g.s.gelap.tahap = 1; g.s.beban = { tahap: 'gelap', tawar: 'terima', total: 1300, sisa: 0 };

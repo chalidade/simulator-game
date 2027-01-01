@@ -452,12 +452,15 @@ export function pegangPipih(person, sisi, benda, tebal = .02, naik = .1, miring 
 // Gerak tambahan di atas klip: [tulang, anak, arah awal, arah di puncak, sisi].
 const LAGA = {
   siaga: [['Arm', 'ForeArm', [.3, -1, .35], [.3, -1, .35]], ['ForeArm', 'Hand', [-.3, .75, .8], [-.3, .75, .8]]],
+  // tangkis: dari siaga (k 0) ke kedua lengan di depan wajah (k 1); ancang: siku kanan ditarik ke belakang sebelum memukul
+  tangkis: [['Arm', 'ForeArm', [.3, -1, .35], [.12, -.45, .8]], ['ForeArm', 'Hand', [-.3, .75, .8], [-.28, 1, .12]]],
+  ancang: [['Arm', 'ForeArm', [.3, -1, .35], [.45, -.75, -.55], 'Right'], ['ForeArm', 'Hand', [-.3, .75, .8], [-.15, .7, .75], 'Right'], ['Arm', 'ForeArm', [.3, -1, .35], [.2, -.7, .7], 'Left'], ['ForeArm', 'Hand', [-.3, .75, .8], [-.3, .9, .5], 'Left']],
   kena: [['Arm', 'ForeArm', [.2, -1, .05], [.75, -.5, .6]], ['ForeArm', 'Hand', [.05, -1, .2], [.2, .5, 1]]],      // untuk yang sedang duduk
 };
-/** k: 0 di awal gerak, 1 di puncaknya. */
-export function gerakLaga(person, name, k) {
+/** k: 0 di awal gerak, 1 di puncaknya. bobot: 0 klipnya saja, 1 sepenuhnya gerak ini. */
+export function gerakLaga(person, name, k, bobot = 1) {
   siapkan(person);
-  for (const [bone, child, a, b, only] of LAGA[name]) for (const s of only ? [only] : ['Left', 'Right']) { const e = s === 'Left' ? 1 : -1; point(person, s + bone, s + child, [e * lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]); }
+  for (const [bone, child, a, b, only] of LAGA[name]) for (const s of only ? [only] : ['Left', 'Right']) { const e = s === 'Left' ? 1 : -1; point(person, s + bone, s + child, [e * lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)], bobot); }
 }
 /** Tulang milik orangnya sendiri. Kalau dia sedang menggendong orang, tulang yang digendong tidak ikut terambil. */
 const siapkan = (person) => { if (!person.bones) { person.bones = {}; person.object.traverse((o) => { if (o.isBone) person.bones[o.name] ??= o; }); } };
