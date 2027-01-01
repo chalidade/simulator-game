@@ -4,7 +4,8 @@ import { NAMA_DERET } from './deret-data.js';
 import { rinci as mutu } from './mutu.js';
 import { HP } from './perangkat.js';
 import { pembuatBayangan } from './bayangan.js';
-import { kusamkanKota } from './bahan.js';
+import { CUACA_KOTA, kusamkanKota } from './bahan.js';
+import { padatkanCuaca } from './padat.js';
 import { unggah } from './unggah.js';
 
 // Deretan rumah dan ruko di pinggir jalan. Bentuk jauh semuanya digambar sekali jalan; yang dekat pemain
@@ -29,9 +30,10 @@ export async function unduhJauh() {
 /**
  * @param jauhnya hasil unduhJauh()
  * @param letak { nama, x, z, putar, skala, cat }[] dari deret-data.js
+ * @param tampak (kotak) => boolean: salah kalau kotaknya tertutup rumah lain; bentuk jauhnya cukup untuk itu
  * @param lama rumah kotak yang disembunyikan sesudah penggantinya ada
  */
-export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = async () => {}) {
+export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = async () => {}, tampak = () => true) {
   const putih = new THREE.Color('#ffffff'), semua = letak.map((l) => ({ ...l, cat: new THREE.Color(l.cat), M: new THREE.Matrix4().compose(new THREE.Vector3(l.x, l.y ?? 0, l.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), l.putar), new THREE.Vector3(...l.skala)), nomor: [], rinci: false }));
   const rinci = new Map(), kaca = []; let jauh = null, kacaJauh = null, malam = -1, tunggu = 0, sibuk = false;
 
@@ -41,20 +43,24 @@ export function buatDeret(scene, renderer, letak, lama, jauhnya, hangatkan = asy
     jauh = buat(dinding, kusamkanKota(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, envMapIntensity: .9 }), true), semua.length * 2);
     kacaJauh = buat(jendela, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, emissive: '#ffc98a', emissiveIntensity: 0 }), semua.length);
     for (const s of semua) for (const [k, q] of per.get(s.nama)) { const m = k === 'Kaca' ? kacaJauh : jauh, i = m.addInstance(q.userData.nomor); m.setMatrixAt(i, s.M); m.setColorAt(i, k === 'Cat' ? s.cat : putih); s.nomor.push([m, i]); }
+    for (const s of semua) { s.kotak = new THREE.Box3(); for (const [, q] of per.get(s.nama)) { if (!q.boundingBox) q.computeBoundingBox(); s.kotak.union(new THREE.Box3().copy(q.boundingBox).applyMatrix4(s.M)); } }
     scene.add(jauh, kacaJauh); lama.visible = false; malam = -1;
   }
   async function muatRinci(nama) {
-    const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan'); for (const { material: m } of bagian) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; await unggah(renderer, [t]); }
+    const bagian = (await isiBerkas(nama)).filter((o) => o.material.name !== 'Papan');
     const bayang = pembuatBayangan(bagian.filter((o) => /^(Cat|Zinc|Tiles|Atap|Wood)$/.test(o.material.name)).map((o) => ({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld })), MUAT); for (const m of bayang) { m.count = 0; m.userData = { asal: new THREE.Matrix4() }; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); }
-    const benda = bagian.map((o) => {
-      const m = new THREE.InstancedMesh(o.geometry, kusamkanKota(o.material), MUAT), nm = o.material.name; m.count = 0; m.userData = { asal: o.matrixWorld.clone(), cat: nm === 'Cat' ? 1 : nm === 'Cat bawah' ? .62 : 0 }; m.material.envMapIntensity = .9; if (m.userData.cat) m.material.color.set('#ffffff');
-      if (nm === 'Kaca') { kaca.push(m.material); m.material.emissive.set('#ffffff'); m.material.emissiveIntensity = Math.max(0, malam); }
+    // bagian yang bekas cuacanya sama jadi satu benda: satu jenis rumah cukup tiga atau empat kali gambar, bukan sembilan
+    const isinya = bagian.map((o) => { const cat = { Cat: 1, 'Cat bawah': .62 }[o.material.name] ?? 0; if (cat) o.material.color.set('#ffffff'); return { geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone(), cat }; }), jadi = await padatkanCuaca(renderer, isinya, CUACA_KOTA, 256);
+    for (const { material: m } of jadi) for (const t of [m.map, m.emissiveMap]) if (t) { t.anisotropy = 4; await unggah(renderer, [t]); }
+    const benda = jadi.map((b) => {
+      const m = new THREE.InstancedMesh(b.geometry, b.material, MUAT); m.count = 0; m.userData = { asal: b.matrix, cat: b.padat ? 1 : b.cat }; m.material.envMapIntensity = .9;      // yang disatukan tahu sendiri bagian mana yang bercat
+      if (b.material.name === 'Kaca') { kaca.push(m.material); m.material.emissive.set('#ffffff'); m.material.emissiveIntensity = Math.max(0, malam); }
       m.setColorAt(0, putih); m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; scene.add(m); return m;
     }); await hangatkan(benda); rinci.set(nama, { isi: [], benda: [...bayang, ...benda] });
   }
   const T = new THREE.Matrix4(), C = new THREE.Color();
   function susun(x, z) {
-    const pilih = semua.filter((s) => rinci.has(s.nama) && !s.sembunyi).map((s) => [Math.hypot(s.x - x, s.z - z) - (s.rinci ? SISA : 0), s]).filter(([d]) => d < DEKAT * mutu.jarak).sort((a, b) => a[0] - b[0]).slice(0, Math.min(MUAT, Math.round((HP ? 7 : 18) * mutu.jarak ** 1.3))).map((q) => q[1]);
+    const pilih = semua.filter((s) => rinci.has(s.nama) && !s.sembunyi).map((s) => [Math.hypot(s.x - x, s.z - z) - (s.rinci ? SISA : 0), s]).filter(([d]) => d < DEKAT * mutu.jarak).sort((a, b) => a[0] - b[0]).slice(0, Math.min(MUAT, Math.round((HP ? 7 : 18) * mutu.jarak ** 1.3))).map((q) => q[1]).filter((s) => tampak(s.kotak));
     for (const [nama, r] of rinci) {
       const isi = pilih.filter((s) => s.nama === nama);
       if (isi.length === r.isi.length && isi.every((s) => s.rinci)) continue;

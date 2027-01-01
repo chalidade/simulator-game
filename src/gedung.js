@@ -15,7 +15,7 @@ export function urutkan(bagian) {
 }
 
 /** @param cadangan benda yang tampil sampai bangunannya terunduh, atau seterusnya kalau tidak bisa mengunduh */
-export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}) {
+export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}, hemat = null) {
   const ada = new Map(), jauh = new Map(), semua = GEDUNG.map((g) => { const tempat = new THREE.Group(); tempat.position.set(g.x, 0, g.z); tempat.rotation.y = g.putar; tempat.scale.setScalar(g.s); tempat.updateMatrixWorld(true); scene.add(tempat); return { ...g, tempat }; });
   let malam = 0, sibuk = false, siap = false, tunggu = 0;
   const nyalakan = (bahan) => { for (const m of bahan) if (m.userData.malam) m.emissiveIntensity = m.userData.malam * malam; };
@@ -43,6 +43,7 @@ export function buatGedung(scene, renderer, cadangan, hangatkan = async () => {}
     if (!location.protocol.startsWith('http')) return;
     try { await Promise.all([...new Set(GEDUNG.map((g) => g.nama))].map(async (nama) => { const bagian = await ambil(`${nama}_jauh`), l = pasang(nama, bagian, false); for (const m of l) m.visible = false; jauh.set(nama, l); jauh.get(nama).bahan = bagian.map((b) => b.material); })); } catch (e) { console.warn('bangunan lama dipakai:', e); for (const l of jauh.values()) for (const m of l) m.removeFromParent(); return; }
     cadangan.visible = false; for (const l of jauh.values()) { for (const m of l) m.visible = true; nyalakan(l.bahan); } siap = true;
+    if (hemat) for (const g of semua) hemat.titipBesar(new THREE.Box3().setFromObject(g.tempat), g.tempat.children);
   }
   return {
     mulai: mulai(),

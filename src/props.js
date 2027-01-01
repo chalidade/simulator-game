@@ -12,7 +12,7 @@ const KENDARAAN = ['motor-matic', 'motor-trail', 'becak', 'mobil-hatchback', 'mo
 
 // Bahan polos (tanpa gambar) digabung jadi tiga saja, warnanya dipindah ke titik. Satu motor tadinya butuh 19 kali gambar.
 // `cat` putih, diwarnai per kendaraan.
-const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 }, cat: { metalness: .22, roughness: .2 }, pelat: { metalness: 0, roughness: .5 }, kaca: { metalness: 0, roughness: .03, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false } };
+const POLOS = { logam: { metalness: .75, roughness: .32 }, licin: { metalness: 0, roughness: .3 }, kasar: { metalness: 0, roughness: .8 }, cat: { metalness: .22, roughness: .2 }, pelat: { metalness: 0, roughness: .5 }, kaca: { metalness: 0, roughness: .03, transparent: true, opacity: .72, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false } };
 for (const k in POLOS) POLOS[k] = Object.assign(new THREE.MeshStandardMaterial({ ...POLOS[k], vertexColors: true }), { name: k });
 
 /** Lampu kendaraan. Bagian yang menyala ditandai kanal alfa warna titiknya (tools/ambil-kendaraan.mjs), jadi tidak butuh bahan sendiri. Kuatnya per kendaraan dari instanceColor.r, atau dari NYALA bahannya untuk kendaraan pemain: 0 mati, 1.4 menyala, REM waktu mengerem. Waktu mengerem hanya yang merah yang bertambah terang; lampu depannya tetap. */

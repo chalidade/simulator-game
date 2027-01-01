@@ -50,6 +50,9 @@ export async function muatTanaman(scene, letak, hemat, renderer, hangatkan = asy
     isi.traverse((o) => { if (!o.isMesh) return; const m = o.material; m.envMapIntensity = .9; if (m.map) m.map.anisotropy = 4; if (m.name === 'Daun') goyang(m); l.push({ geometry: o.geometry, material: m, matrix: o.matrixWorld.clone() }); }); return l;
   };
   const nama = ['pohon-mangga', 'pohon-mangga_jauh', 'ketapang-kencana', 'ketapang-kencana_jauh', 'tiang-listrik', 'tiang-listrik_jauh', ...POT], isi = Object.fromEntries((await Promise.all(nama.map(ambil))).map((v, i) => [nama[i], v]));
+  /** Bagian semua aset ini yang bahannya biasa memakai satu bahan bersama, jadi sekota cukup satu dua kali gambar. Pot punya caranya sendiri di bawah. */
+  const satukan = async (daftar) => { const l = daftar.filter((n) => !POT.includes(n)); for (const [i, b] of (await padatkanPetak(renderer, l.map((n) => isi[n]), HP ? 128 : 256)).entries()) isi[l[i]] = b.map((p) => ({ ...p, matrix: p.matrix ?? new THREE.Matrix4() })); };
+  await satukan(nama);
   const akar = new THREE.Group(), T = new THREE.Matrix4(), q = new THREE.Quaternion(), atas = new THREE.Vector3(0, 1, 0); akar.name = 'tanaman'; akar.matrixAutoUpdate = false;
   // semua pohon, tiang, dan perabot sejenis berbagi bahan: satu bahan satu kali gambar, seberapa pun banyaknya
   let antre = new Map(); const pembayang = {};      // bayangan satu benda dari semua bahannya, jadi seluruh kota cukup satu dua kali gambar
@@ -82,7 +85,7 @@ export async function muatTanaman(scene, letak, hemat, renderer, hangatkan = asy
     pot: potnya,
     /** Pohon pisang dan perabot kecil. Diunduh sesudah game bisa dimainkan. */
     async susul() {
-      const n = ['pohon-pisang', 'pohon-pisang_jauh', ...new Set([...letak.benda.map(([q]) => q), ...Object.values(GANTI_PERABOT).flatMap((g) => g[0])])]; for (const q of n) isi[q] = await ambil(q);
+      const n = ['pohon-pisang', 'pohon-pisang_jauh', ...new Set([...letak.benda.map(([q]) => q), ...Object.values(GANTI_PERABOT).flatMap((g) => g[0])])]; for (const q of n) isi[q] = await ambil(q); await satukan(n);
       for (const p of letak.pisang) dua('pohon-pisang', p); for (const [q, di, jarak] of letak.benda) tanam(q, di, [0, jarak], true);
       const lama = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), sudah = new Set(); let u = 0;
       scene.traverse((o) => { if (o.isInstancedMesh && GANTI_PERABOT[o.geometry.name]) lama.push(o); });
