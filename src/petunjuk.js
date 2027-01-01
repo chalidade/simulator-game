@@ -8,12 +8,13 @@ export const LAMA = 10, ULANG = 50, SELA = 5, KALI = 3, CENTANG = .9;      // de
  * k: keadaan dari main.js { tiba, naik, bis, jenis, lari, pilihan, pesan, radio, barang, jalan, main, tahu(id) }
  */
 export const PETUNJUK = [
+  { id: 'laga', segera: true, kali: 2, siap: (k) => k.laga, laptop: '[F] pukul, [G] tendang, tahan [V] menangkis, [Q] menghindar', hp: 'Lawan mengangkat tangan? Tahan Tangkis, atau sentuh Hindar', sorot: '#laga' },
   { id: 'jalan', segera: true, siap: (k) => !k.naik, laptop: 'Tekan [W] [A] [S] [D] untuk berjalan', hp: 'Geser lingkaran di kiri bawah untuk berjalan', sorot: '#cincin' },
   { id: 'gas', segera: true, siap: (k) => k.naik, laptop: 'Tekan [W] untuk jalan, [S] untuk mengerem, [A] [D] untuk belok', hp: 'Dorong lingkaran ke atas untuk jalan, ke bawah untuk mengerem', sorot: '#cincin' },
   { id: 'lari', segera: true, siap: (k) => !k.naik && k.tahu('jalan') && (k.tiba || k.jalan > 14), laptop: 'Tahan [Shift] sambil berjalan untuk berlari', hp: 'Geser lingkaran sampai mentok untuk berlari', sorot: '#cincin' },
   { id: 'bicara', segera: true, siap: (k) => !k.tiba && !k.naik && k.pilihan, laptop: 'Tekan [E] untuk melakukan yang tertulis di bawah ini', hp: 'Sentuh tombol kuning untuk melakukan yang tertulis di situ', sorot: '#ajak' },
   { id: 'kamera', siap: (k) => !k.tiba && !k.naik && k.jalan > 4, laptop: 'Tahan klik kiri lalu geser mouse untuk melihat sekeliling', hp: 'Geser jari di layar untuk melihat sekeliling' },
-  { id: 'dicari', segera: true, kali: 1, siap: (k) => !k.tiba && k.dicari > 0, laptop: 'Sirene menyala: kamu dicari. Ganti baju, atau minta maaf ke Pak RT', hp: 'Sirene menyala: kamu dicari. Ganti baju, atau minta maaf ke Pak RT', sorot: '#dicari' },
+  { id: 'dicari', segera: true, kali: 1, siap: (k) => !k.tiba && k.dicari > 0, laptop: 'Kamu dicari. Jauhi orang supaya mereda, atau buka ponsel, pilih Dicari', hp: 'Sirene menyala: kamu dicari. Jauhi orang supaya mereda, atau buka ponsel dan pilih Dicari', sorot: '#dicari' },
   { id: 'peta', siap: (k) => !k.tiba && k.jalan > 18, laptop: 'Tekan [M] untuk membuka peta', hp: 'Sentuh peta kecil di kiri atas untuk membuka peta', sorot: '#radar' },
   { id: 'ponsel', siap: (k) => !k.tiba && !k.naik && (k.pesan > 0 && k.jalan > 8 || k.main > 150), laptop: (k) => `${k.pesan ? 'Ada pesan baru. ' : ''}Tekan [P] untuk membuka ponsel`, hp: (k) => `${k.pesan ? 'Ada pesan baru. ' : ''}Sentuh gambar ponsel untuk membukanya`, sorot: '#buka-hp' },
   { id: 'turun', siap: (k) => k.naik && k.tahu('gas'), laptop: 'Berhenti dulu, lalu tekan [E] untuk turun', hp: 'Berhenti dulu, lalu sentuh tombol kuning untuk turun' },

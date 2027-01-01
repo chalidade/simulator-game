@@ -49,10 +49,12 @@ export const ATUR = {
   dibocorkan: [.75, .5], jedaBuron: [30, 120], ongkosKabur: 150,   // peluang jadi buronan setelah menjual, dan berapa menit kemudian (dikenali, tidak dikenali)
   kejar: { laju: 8.3, lajuLari: 3.1, gas: 3.4, jarak: 20, lolos: 50, lama: 50, tunda: 6, tangkap: 2.6 },   // meter dan detik sungguhan
   // berkelahi. Waktu dalam detik, jarak dalam meter
-  laga: { bebas: false,        // false: hanya melawan preman, untuk membela diri atau orang lain. true: siapa saja bisa dipukul dan dipalak
-    pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 28 },
+  laga: { bebas: true, palak: false,        // bebas: siapa saja bisa ditantang atau dipukul, kecuali anak-anak. false: hanya melawan preman. palak: dompet orang yang jatuh bisa diambil
+    pukul: { kuat: 1, lama: .63, sampai: .25, tenaga: 1 }, tendang: { kuat: 2, lama: .8, sampai: .35, tenaga: 2.5 }, jangkau: 1.3, lihat: 15, massa: 3, luka: 8, lukaMassa: 11, jeda: .9, menyerah: 24, polisi: 40,
+    kali: { warga: 2.6, preman: 1.4 }, kunci: 4.5, lepasKunci: 6.5, geser: 1.55, ancang: .26,      // kali: kekuatan badan dikali sekian; kunci: sejauh ini pemain terus menghadap lawannya; ancang: lawan mengangkat tangan dulu selama ini
+    napas: { pukul: 7, tendang: 13, hindar: 17, tangkis: 9, pulih: 24 }, tangkis: { pukul: .12, tendang: .4 }, hindar: { lama: .3, jauh: 1.25, kebal: .34 } },
   // melawan preman itu baik: namanya naik, tapi mereka ingat
-  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6, copet: 8 }, luka: 7, jatah: 20, imbalan: 30, hadiah: [25, 45], nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
+  preman: { kuat: { codet: 5, gondrong: 4, rompal: 6, copet: 8 }, luka: 6, jatah: 20, imbalan: 30, hadiah: [25, 45], nama: 2, warga: 3, dendam: [120, 210], rampas: .4, rampasMaks: 100 },
   // menyetir. gas, rem, dan mundur dalam meter per detik kuadrat; dorong: laju kalau bensin (atau tenaga) habis
   setir: { mobil: { maks: 14, gas: 4.4, rem: 12, mundur: 2.6, dorong: 1.1 }, niaga: { maks: 12, gas: 3.5, rem: 10, mundur: 2.4, dorong: 1 }, bis: { maks: 11, gas: 2.4, rem: 8, mundur: 2, dorong: .8 }, becak: { maks: 4.6, gas: 2.2, rem: 6, mundur: .9, dorong: 1.9 } },
   mobil: { sewa: 200, bensin: 50, awal: 40, perMeter: .032, penyok: 25, maksPenyok: 250, tutup: 21, telat: 50, jual: 5000 },
@@ -75,8 +77,9 @@ export const ATUR = {
   jualan: { modal: 60, isi: 12, harga: [10, 18], kali: 2, menit: 2, dua: .2, mahalMau: .5, biasa: .3, tertib: .035, lolos: .6, suap: 60,      // tertib: peluang razia tiap kali menawarkan
     tempat: { sekolah: { jam: [[6.5, 8], [11.5, 13.5]], ramai: .85, sepi: .2 }, halte: { jam: [[6.5, 9], [16.5, 19]], ramai: .8, sepi: .35 }, terminal: { jam: [[17.5, 21.5]], ramai: .85, sepi: .45 }, pasar: { jam: [[6, 10]], ramai: .4, sepi: .2 }, masjid: { jam: [[15, 18]], ramai: .6, sepi: .25 }, layanan: { jam: [[8, 15]], ramai: .55, sepi: .1 } } },
   // tingkat dicari. lupa, baju, dan pos dalam menit game; laju: seberapa cepat curiga naik di tingkat 3, 4, dan 5
-  dicari: { lupa: 30, hari: 4, baju: 180, damai: 50, damaiMau: .5, maaf: 30, pos: 90, laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 3, jeda: 45 }, jamMalam: 19.5,
-  dendaPukul: 200, laporTerlihat: .5, laporSepi: .3,
+  dicari: { lupa: 30, reda: { 2: 45, 3: 60, 4: 90, 5: 90 }, baju: 180, damai: 50, damaiMau: .5, maaf: 30, maafTingkat: { 1: 10, 2: 20, 3: 30, 4: 150, 5: 300 }, lewatPonsel: 20, pos: 90,      // reda: menit sampai turun satu tingkat kalau menjauh; maafTingkat: ongkos minta maaf lewat Pak RT
+     laju: { 2: .35, 3: .5, 4: 1, 5: 1.6 } }, acak: { maks: 3, jeda: 45 }, jamMalam: 19.5,
+  dendaPukul: 200, damaiMusuh: 40, laporTerlihat: .5, laporSepi: .3,
   jatuh: { keras: 5.6, lama: 1.5, tenaga: 12, servis: 15, maksServis: 60 },      // keras: m/s yang hilang saat menabrak; motor pinjaman yang jatuh harus diservis
   motor: { maks: 10, gas: 5, rem: 11, mundur: 1.4, dorong: 2.4 }, sepeda: { maks: 6, gas: 3, rem: 7, mundur: .8, dorong: 1.7, lelah: .006 },      // lelah: tenaga per meter
 };
@@ -283,7 +286,8 @@ export const KORBAN = {
   raka: { kuat: 4, berani: .6, uang: [50, 150], lihat: 'Seumuranmu. Sepatunya baru disemir, seperti orang mau wawancara.', dompet: 'Ongkos pulang kampung, dibungkus kertas bertuliskan “jangan dipakai”.' },
 };
 
-for (const id of Object.keys(JADWAL)) KORBAN[id] = { kuat: 3, berani: .3, uang: [20, 60], lihat: 'Dia mengenalimu.', dompet: 'Tidak banyak.' };
+KORBAN.warga = { kuat: 3, berani: .5, uang: [20, 60], lihat: 'Dia melihatmu sebentar, lalu melihat jalan.', dompet: 'Tidak banyak.' };
+for (const id of ['yanto', 'hansip', ...Object.keys(JADWAL)]) KORBAN[id] = { kuat: 3, berani: .3, uang: [20, 60], lihat: 'Dia mengenalimu.', dompet: 'Tidak banyak.' };
 
 export const TAKSI = [
   { jenis: 'penumpang', siapa: 'sinta', dari: 'layanan', ke: 'kamboja',
@@ -548,6 +552,12 @@ export const DIALOG = {
       return { baris: [['kamu', 'Uangnya.'], ['warga', lihat ? 'TOLONG! Ada orang malak!' : 'Tolong! (suaranya hilang di tikungan)']], selesai: () => { g.palak(0, lihat, id); hasil('teriak'); } };
     } },
     { t: 'Biarkan lewat', aksi: () => { hasil('lepas'); return { baris: [['kamu', 'Permisi.'], ['warga', '... Iya, Mas.']] }; } }] }),
+  /** Menantang orang berkelahi. Kalau dia mau, tidak ada yang melapor. hasil: lawan | lepas */
+  tantang: (g, id, hasil) => ({ baris: [['layar', KORBAN[id].lihat]], pilihan: [
+    { t: 'Tantang berkelahi', aksi: () => (g.acak() < .5 + KORBAN[id].berani * .6
+      ? { baris: [['kamu', 'Berani berkelahi dengan saya? Satu lawan satu, tangan kosong.'], [id, 'Ayo! Jangan nangis kalau kalah.']], selesai: () => hasil('lawan') }
+      : { baris: [['kamu', 'Berani berkelahi dengan saya? Satu lawan satu, tangan kosong.'], [id, 'Saya tidak mau ribut, Mas. Permisi.']], selesai: () => hasil('lepas') }) },
+    { t: 'Tidak jadi', aksi: () => { hasil('lepas'); return { baris: [['kamu', 'Permisi.']] }; } }] }),
   dompet: (g, id, lihat, hasil) => {
     const [a, b] = KORBAN[id].uang, n = Math.round((a + (b - a) * g.acak()) / 5) * 5;
     return { baris: [['layar', `Dompetnya terbuka di aspal. ${KORBAN[id].dompet}`]], pilihan: [
@@ -569,7 +579,10 @@ export const DIALOG = {
   kalahPreman: (g, a) => ({ baris: [['layar', 'Kamu jatuh di aspal. Mereka mengambil uang dari sakumu, lalu pergi.'], a ? [a.korban, 'Mas? Mas, bangun. Sudah pergi orangnya. Makasih sudah berhenti.'] : ['warga', 'Bangun, Mas. Yang kayak begitu memang datangnya selalu berdua.']], selesai: () => g.kalahPreman(a?.id ?? null) }),
   dikeroyok: (g) => ({ baris: [['layar', 'Kamu tidak sempat menghitung ada berapa orang.'], ['warga', 'Sudah, sudah! Jangan sampai mati! Bawa ke kantor!'], ['polisi', g.s.ditangkap || g.s.buron ? 'Kamu lagi. Kali ini menginap.' : `Tanda tangan di sini. Denda dan ganti rugi ${rp(ATUR.dendaPukul)}.`]], selesai: () => g.dikeroyok() }),
   kalah: (g) => ({ baris: [['layar', 'Kamu jatuh di aspal dan tidak kuat berdiri.'], ['layar', 'Setengah jam kemudian ada yang menaruh air mineral di sebelah kepalamu, lalu pergi.']], selesai: () => g.pingsan() }),
-  musuh: (g, id) => ({ baris: [[id, 'Pergi. Saya belum lupa perbuatanmu.']] }),
+  /** Warga yang pernah dipukul tidak mau melayani lagi, sampai pemain minta maaf. */
+  musuh: (g, id) => ({ baris: [[id, 'Pergi. Saya belum lupa perbuatanmu.']], ...id === 'rompal' ? {} : { pilihan: [
+    { t: 'Minta maaf, dan ganti biaya berobatnya', harga: ATUR.damaiMusuh, aksi: () => { g.damaiMusuh(id); return { baris: [['kamu', 'Saya salah. Ini untuk biaya berobatnya.'], [id, 'Ya sudah. Jangan diulangi lagi.']] }; } },
+    { t: 'Pergi' }] } }),
 
   pulangkan: (g) => ({ baris: [['layar', `Ini tempat ${g.kataCurian()} itu tadi.`]], pilihan: [
     { t: `Kembalikan ${g.kataCurian()}nya`, aksi: () => (g.pulangkanCurian() ? { baris: [['warga', 'Itu punya saya! Dari mana saja?'], ['kamu', 'Saya... pinjam sebentar.'], ['warga', 'Pinjam itu bilang dulu. (memeriksa bensinnya) Pergi, sebelum saya panggil yang lain.']] } : { baris: [['layar', 'Semuanya kembali di tempatnya. Tidak ada yang tahu, kecuali kamu.']] }) },
@@ -642,7 +655,7 @@ export const DIALOG = {
     return { baris: [[id, n && s.hariBantu?.[id] && s.dekat[id] < 1 ? 'Kamu lagi.' : KATA[id][n % 2]]], pilihan: [
       b && sudah === undefined && { t: 'Ada yang bisa dibantu?', kunci: s.buron ? 'Dia pura-pura tidak kenal kamu' : s.tenaga < 15 && 'Kamu sendiri butuh dibantu', aksi: () => DIALOG.minta(g, id) },
       id === 'udin' && !s.buron && { t: 'Lihat baju', aksi: () => lapakBaju(g) }, id === 'udin' && !s.buron && jualBeliGerobak(g), id === 'udin' && !s.buron && jualBarang(g), id === 'rt' && !s.buron && urusIzin(g), id === 'sum' && s.baju.kotor.length > 0 && cuciSum(g),
-      id === 'rt' && !s.buron && s.lirik.n >= 3 && { t: 'Titip maaf ke korban lewat Pak RT', harga: ATUR.dicari.maaf, aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf langsung kepada korbannya. Permintaan maafmu diterima.']] }; } },
+      id === 'rt' && g.bisaMaaf() && { t: 'Titip maaf ke korban lewat Pak RT', harga: g.hargaMaaf(), aksi: () => { g.mintaMaaf(); return { baris: [['rt', 'Saya temani. Kamu yang ngomong, saya yang berdeham.'], ['layar', 'Kamu minta maaf langsung kepada korbannya. Permintaan maafmu diterima.']] }; } },
       { t: 'Lagi apa?', aksi: () => { s.obrolan[id] = n + 1; if (g.dekatHariIni(id)) g.kabar(`${ORANG[id].nama} mulai mengenalmu`); return { baris: [['layar', `${ORANG[id].nama} sedang ${kerja}.`], [id, KATA[id][(n + 1) % 2]]] }; } },
       { t: 'Pamit' }] };
   },
@@ -732,6 +745,7 @@ export const DIALOG = {
     { t: 'Beli tiket dan pergi', harga: ATUR.ongkosKabur, aksi: () => ({ baris: [['layar', 'Kopermu ketinggalan di kamar. Foto keluarganya ikut di dalam.'], ['layar', 'Ponselmu bergetar. Ibu. Kamu mematikannya, karena nomor bisa dilacak.']], selesai: () => g.kabur() }) },
     { t: 'Belum' }] }),
   serah: (g) => ({ baris: [['layar', 'Pos polisi ada di sebelah loket Layanan warga. Kamu bisa langsung masuk, tidak ada antrean.']], pilihan: [
+    { t: 'Bayar denda dan minta maaf ke korban', harga: g.hargaMaaf(), aksi: () => { g.mintaMaaf(); return { baris: [['polisi', 'Korbannya sudah memaafkan, dan dendanya lunas. Jangan diulangi.'], ['layar', 'Kamu tidak dicari lagi.']] }; } },
     { t: 'Menyerahkan diri', aksi: () => ({ baris: [['kamu', g.s.maling.dijual ? 'Motor yang hilang itu. Saya yang ambil.' : 'Orang yang dipukul itu. Saya yang pukul.'], ['polisi', '(menutup koran) Duduk dulu. Sudah makan?']], selesai: () => g.dipenjara(true) }) },
     { t: 'Pergi' }] }),
   telepon: (g) => (g.s.buron ? DIALOG.ditangkap(g, true) : g.s.hari > 1 ? malam(g) : {

@@ -35,6 +35,7 @@
     <p id="uang"><b></b><span id="selisih" aria-hidden="true"></span></p>
     <p id="target" hidden><span></span><i aria-hidden="true"><u></u></i></p>
     <p id="dicari" role="img" hidden><span><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg><svg><use href="#i-sirene"/></svg></span><b></b></p>
+    <div class="bar" id="b-reda" hidden><span>Mereda</span><i><u></u></i></div>
     <div class="bar" id="b-curiga" hidden><span>Curiga</span><i><u></u></i></div>
     <div class="bar" id="b-misi" hidden><span></span><i><u></u></i></div>
     <div class="bar" id="b-darah" hidden><span>Nyawa</span><i><u></u></i></div>
@@ -42,13 +43,14 @@
   <div id="kiri"><div id="kabar" role="status"></div>
     <div id="radar"><canvas id="mini" width="408" height="264" role="button" aria-label="Buka peta"></canvas><p id="laju" hidden></p>
       <div id="badan"><div id="b-tenaga" role="img"><svg><use href="#i-tenaga"/></svg><i><u></u></i></div><div id="b-sehat" role="img"><svg><use href="#i-sehat"/></svg><i><u></u></i></div><div id="b-bensin" role="img" hidden><svg><use href="#i-bensin"/></svg><i><u></u></i></div></div></div></div>
+  <div id="duel" hidden><div id="d-kamu"><span>Kamu</span><i class="nyawa" role="img"><u></u></i><i class="napas" role="img"><u></u></i></div><div id="d-lawan"><span></span><i class="nyawa" role="img"><u></u></i></div></div>
   <p id="siaran" hidden><b></b><span></span></p>
   <div id="bawah">
   <p id="petunjuk" role="status" hidden></p>
   <p id="celetuk" hidden></p>
   <button id="foto" hidden>Foto momen ini <kbd>C</kbd></button>
   <button id="ajak" hidden><kbd>E</kbd><span></span></button>
-  <div id="laga" hidden><button id="pukul">Pukul <kbd>F</kbd></button><button id="tendang">Tendang <kbd>G</kbd></button></div>
+  <div id="laga" hidden><button id="pukul">Pukul <kbd>F</kbd></button><button id="tendang">Tendang <kbd>G</kbd></button><button id="tangkis">Tangkis <kbd>V</kbd></button><button id="hindar">Hindar <kbd>Q</kbd></button></div>
   <p id="tujuan" aria-live="polite"></p>
   </div>
   <section id="pesanan" hidden><p><b id="p-jenis"></b><b id="p-ongkos"></b></p><p id="p-rute"></p><p id="p-isi"></p><div><button id="terima">Terima <kbd>T</kbd></button><button id="lewati">Lewati <kbd>X</kbd></button></div></section>
@@ -87,7 +89,7 @@
     <details class="kendali"><summary>Cara bermain</summary>
     <div class="cara-hp"><ul><li><span>Jalan dan berkendara</span><b>Lingkaran kiri bawah</b></li><li><span>Lihat sekeliling</span><b>Geser layar</b></li><li><span>Bicara, ambil, naik, turun</span><b>Tombol kuning</b></li><li><span>Lari</span><b>Geser lingkaran sampai mentok</b></li><li><span>Lompat</span><b>Panah ke atas</b></li><li><span>Klakson</span><b>Gambar terompet</b></li><li><span>Peta</span><b>Peta kecil</b></li><li><span>Pesan, uang, foto, loker</span><b>Gambar ponsel</b></li><li><span>Tas dan setelan</span><b>Garis tiga</b></li><li><span>Lihat tujuan</span><b>Sentuh jam</b></li></ul></div>
     <div class="cara-laptop">
-    <h3>Jalan kaki</h3><ul><li><span>Jalan</span><b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></b></li><li><span>Lari</span><b><kbd>Shift</kbd></b></li><li><span>Lompat, naik ke benda</span><b><kbd>Spasi</kbd></b></li><li><span>Bicara, ambil, duduk, naik</span><b><kbd>E</kbd></b></li><li><span>Pukul preman</span><b><kbd>F</kbd></b></li><li><span>Tendang preman</span><b><kbd>G</kbd></b></li></ul>
+    <h3>Jalan kaki</h3><ul><li><span>Jalan</span><b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></b></li><li><span>Lari</span><b><kbd>Shift</kbd></b></li><li><span>Lompat, naik ke benda</span><b><kbd>Spasi</kbd></b></li><li><span>Bicara, ambil, duduk, naik</span><b><kbd>E</kbd></b></li><li><span>Pukul</span><b><kbd>F</kbd></b></li><li><span>Tendang</span><b><kbd>G</kbd></b></li><li><span>Tangkis, tahan tombolnya</span><b><kbd>V</kbd></b></li><li><span>Hindari pukulan</span><b><kbd>Q</kbd></b></li></ul>
     <h3>Berkendara</h3><ul><li><span>Gas dan rem</span><b><kbd>W</kbd><kbd>S</kbd></b></li><li><span>Belok</span><b><kbd>A</kbd><kbd>D</kbd></b></li><li><span>Klakson</span><b><kbd>Spasi</kbd></b></li><li><span>Turun</span><b><kbd>E</kbd></b></li><li><span>Batalkan pesanan</span><b><kbd>X</kbd></b></li><li><span>Ganti stasiun radio</span><b><kbd>R</kbd></b></li></ul>
     <h3>Lainnya</h3><ul><li><span>Lihat tujuan</span><b><kbd>Tab</kbd></b></li><li><span>Menu dan peta</span><b><kbd>Esc</kbd></b></li><li><span>Pindah tab menu</span><b><kbd>Q</kbd><kbd>E</kbd></b></li><li><span>Ponsel</span><b><kbd>P</kbd></b></li><li><span>Tas</span><b><kbd>I</kbd></b></li><li><span>Foto</span><b><kbd>C</kbd></b></li></ul>
     <p>Tahan klik kiri lalu geser mouse untuk melihat sekeliling. Putar roda mouse untuk mendekat.</p></div>

@@ -11,7 +11,7 @@ import { pose } from './people.js';
 // Karena itu yang dekat pemain digantikan tubuh utuh: bentuk, gambar, dan gerak yang sama dengan warga.
 const RAPAT = 7.5, TAMBAHAN = HP ? 2 : 4;      // meter dari kamera; yang sedekat ini tetap utuh walaupun jatah tingkat grafiknya habis, paling banyak sekian orang lagi
 const JARAK = 10, LEPAS = 1.5, PER_RUPA = HP ? 1 : 2;
-const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp'];
+const GERAK = ['Idle', 'Walk', 'Run', 'SitDown', 'SitIdle', 'StandUp', 'Punch', 'PunchUpper', 'Kick', 'HitReact', 'Fall', 'GetUp', 'HandsUp'];      // dari Punch ke belakang: kalau dia ikut berkelahi
 const PONSEL = new THREE.BoxGeometry(.075, .15, .01), HITAM = new THREE.MeshStandardMaterial({ color: '#16181b', roughness: .3 });      // ponsel orang yang sedang merekam
 
 export function buatDekat(scene) {
@@ -53,6 +53,9 @@ export function buatDekat(scene) {
       }
       calon.length = 0;
     },
+    /** Tubuh orang ini dipinjam laga.js, supaya yang berkelahi tetap orang yang sama. null kalau dia tidak punya tubuh utuh atau gerakannya kurang. */
+    pinjam(o) { const b = o.tubuh; if (!b?.actions.Punch || !b.actions.HitReact || !b.actions.Fall) return null; for (const l of semua()) { const i = l.indexOf(b); if (i >= 0) { l.splice(i, 1); b.kandang = l; } } b.o = o.tubuh = null; b.telepon.visible = false; b.state = 'free'; return b; },
+    kembalikan(b) { lepas(b); b.laga = null; if (semua().includes(b.kandang)) b.kandang.push(b); else b.object.removeFromParent(); },
     get dipakai() { return semua().flat().filter((b) => b.o); },
   };
 }

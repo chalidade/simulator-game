@@ -52,11 +52,17 @@ export function hud(g, laju = null, darah = 100, misi = null) {
   bar('#b-tenaga', s.tenaga / 100, s.tenaga < 20, 'Tenaga'); bar('#b-sehat', s.sehat / 10, s.sehat < 4, 'Sehat');
   const isi = g.tangki().bensin; ada('#b-bensin', (s.pakaiMilik ? s.pakaiMilik !== 'sepeda' : s.motor.ada || s.sewaan?.jenis === 'mobil' || s.curian && s.pakaiCuri) ? isi / 100 : null, isi < 12, 'Bensin');
   const n = g.tingkat(); put('dicari', n, () => { const e = $('#dicari'); e.hidden = !n; e.setAttribute('aria-label', `${DICARI[n]}, tingkat ${n} dari 5`); e.lastElementChild.textContent = DICARI[n]; [...e.firstElementChild.children].forEach((x, i) => x.classList.toggle('on', i < n)); });
+  const r = n && g.tingkatCatatan() ? g.reda() : null; ada('#b-reda', r, false, 'Mereda');
   const c = s.buron ? s.buron.curiga : s.lirik.n > 2 ? s.lirik.curiga : s.curian?.dicari ? s.curian.curiga : null; ada('#b-curiga', c, c > .6);
   put('batal', !!s.ojek && s.ojek.tahap !== 'tawar' && !s.pakaiCuri, (v) => { $('#batal').hidden = !v; });
   put('laju', laju === null ? null : Math.round(Math.abs(laju) * 3.6), (v) => { const e = $('#laju'); e.hidden = v === null; e.replaceChildren(`${v}`, el('small', '', 'km/jam')); });
   put('misi', misi?.bar?.[0] ?? null, (v) => { if (v) $('#b-misi span').textContent = v; }); ada('#b-misi', misi?.bar?.[1] ?? null, misi?.bar?.[2]);
-  ada('#b-darah', darah < 99 ? darah / 100 : null, darah < 35);
+  ada('#b-darah', darah < 99 && $('#duel').hidden ? darah / 100 : null, darah < 35);
+}
+/** Dua nyawa di atas layar selama mode bertarung. f: lawan yang dihadapi, atau null. */
+export function layarLaga(f, darah, napas) {
+  put('duel', f ? ORANG[f.id]?.nama ?? 'Orang lewat' : null, (v) => { $('#duel').hidden = !v; if (v) $('#d-lawan span').textContent = f.id === 'warga' ? 'Orang lewat' : v; }); if (!f) return;
+  bar('#d-kamu .nyawa', darah / 100, darah < 35, 'Nyawamu'); bar('#d-kamu .napas', napas / 100, napas < 20, 'Napasmu'); bar('#d-lawan .nyawa', f.hp / f.maks, f.hp < f.maks * .35, 'Nyawa lawan');
 }
 export function uangBerubah(n) {
   const e = $('#selisih'); e.className = ''; void e.offsetWidth; e.textContent = `${n > 0 ? '+' : '−'}${Math.abs(n)}`; e.className = n > 0 ? 'naik' : 'turun';

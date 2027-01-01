@@ -12,8 +12,8 @@ test('dilihat orang: nama turun; sepi: hanya jejak kotor yang naik', () => {
   const b = mulai(); b.rampas(50, 0); assert.equal(b.s.nama, n); assert.equal(b.s.jejakKotor, 1); assert.equal(b.s.uang, ATUR.uang + 50);
 });
 
-test('korban bisa melapor, lalu pemain jadi buronan', () => {
-  const g = mulai(0); g.memukul(0); g.lewat(ATUR.jedaBuron[1] + 1); assert.ok(g.s.buron); const h = mulai(); h.memukul(0); h.lewat(ATUR.jedaBuron[1] + 1); assert.equal(h.s.buron, null);
+test('memukul orang naik bertahap: satu korban belum membuat polisi datang, korban berikutnya iya', () => {
+  const g = mulai(0); g.memukul(2); assert.equal(g.tingkat(), 2); assert.equal(g.s.buronPada, null); g.memukul(2); assert.equal(g.tingkat(), 3); assert.ok(g.s.buronPada); g.lewat(ATUR.jedaBuron[0] + 1); assert.ok(g.s.buron); const h = mulai(); h.memukul(0); h.lewat(ATUR.jedaBuron[1] + 1); assert.equal(h.s.buron, null);
 });
 
 test('memalak: diberi, dilawan, atau diteriaki', () => {
@@ -27,7 +27,7 @@ test('dikeroyok: kantor polisi, uang hasil disita, denda; yang kedua ditahan', (
 });
 
 test('memukul kenalan: hubungannya habis dan dia tidak mau melayani lagi', () => {
-  const g = mulai(); g.dekat('tini', 3); assert.ok(g.pukulKenal('tini')); assert.equal(g.s.dekat.tini, 0); assert.ok(!DIALOG.tini(g).pilihan); assert.equal(g.pukulKenal('tini'), false);
+  const g = mulai(); g.dekat('tini', 3); assert.ok(g.pukulKenal('tini')); assert.equal(g.s.dekat.tini, 0); assert.equal(DIALOG.tini(g).pilihan.length, 2); assert.equal(g.pukulKenal('tini'), false); DIALOG.tini(g).pilihan[0].aksi(); assert.ok(!g.s.musuh.tini); assert.ok(DIALOG.tini(g).pilihan.length > 2);
 });
 
 test('korban dicatat satu per orang, dan semua penangkapan dihitung bersama', () => {
