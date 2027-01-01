@@ -41,8 +41,8 @@ export const DAFTAR = {
   'sekolah-sd': { masuk: true, dekat: .01, jauh: .16 },
   'kantor-lurah': { masuk: true, dekat: .012, jauh: .14 },
   'masjid-kampung': { masuk: true, dekat: .012, jauh: .12 },
-  'dealer-motor-bekas': { masuk: true, dekat: .012, jauh: .14 },
-  'toko-sepeda-ruko': { masuk: true, dekat: .009, jauh: .12 },
+  'dealer-motor-bekas': { masuk: true, dekat: .012, jauh: .14, tanpaJauh: /^motor-.* (Rubber|Wheel|Rim|Spoke|Steel|Chrome|Mirror|Seam|Gold|Alloy|Silver|Exhaust)$/ },
+  'toko-sepeda-ruko': { masuk: true, dekat: .009, jauh: .12, tanpaJauh: /^sepeda-|^(Rubber|Tyre|Roda|Chrome|Black|Dark|Red2|KuningM|PutihE|Hijau2|Orange2|BiruM|Pipe|MerahAlat|KarbonAbu)$/ },
   'rental-mobil': { masuk: true, dekat: .008, jauh: .12 },
   'rumah-angker-belanda': { masuk: true, utuh: /^(Jaring|Pecahan|Rumput)/, dekat: .042, jauh: .25 },
   // jajanan, warung, dan jasa pinggir jalan

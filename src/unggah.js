@@ -11,16 +11,16 @@ export const gambarBahan = (m) => ['map', 'normalMap', 'roughnessMap', 'metalnes
 export const gambarBenda = (akar) => { const s = new Set(); for (const a of [akar].flat()) a.traverse((o) => { if (o.material) for (const m of [o.material].flat()) for (const t of gambarBahan(m)) s.add(t); }); return [...s]; };
 
 /** @param gambar Texture[]. Yang berasal dari berkas .glb membawa isi aslinya di source.berkas, lihat loader.js */
-export async function unggah(renderer, gambar) {
+export async function unggah(renderer, gambar, giliran = sela) {
   for (const t of gambar) {
     const P = renderer.properties?.get(t); if (P?.__webglTexture && P.__version === t.version || !t.image) continue;      // sudah di sana
-    const { source: s } = t; if (!s.berkas || t.flipY || sudah.has(s) || typeof createImageBitmap !== 'function') { await sela(); renderer.initTexture(t); continue; }
-    sudah.add(s); let b = null; try { b = await createImageBitmap(s.berkas, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { await sela(); renderer.initTexture(t); continue; }
+    const { source: s } = t; if (!s.berkas || t.flipY || sudah.has(s) || typeof createImageBitmap !== 'function') { await giliran(); renderer.initTexture(t); continue; }
+    sudah.add(s); let b = null; try { b = await createImageBitmap(s.berkas, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { await giliran(); renderer.initTexture(t); continue; }
     const asal = new THREE.Texture(b), { width: w, height: h } = b, baris = Math.max(16, Math.floor(POTONG / w)), kecil = t.generateMipmaps;
     try {
-      await sela(); s.dataReady = false; try { renderer.initTexture(t); } finally { s.dataReady = true; }      // tempatnya dulu, isinya menyusul
+      await giliran(); s.dataReady = false; try { renderer.initTexture(t); } finally { s.dataReady = true; }      // tempatnya dulu, isinya menyusul
       for (let y = 0; y < h; y += baris) {
-        const n = Math.min(baris, h - y); await sela(); t.generateMipmaps = kecil && y + n >= h;
+        const n = Math.min(baris, h - y); await giliran(); t.generateMipmaps = kecil && y + n >= h;
         try { renderer.copyTextureToTexture(asal, t, new THREE.Box2(new THREE.Vector2(0, y), new THREE.Vector2(w, y + n)), new THREE.Vector2(0, y)); } finally { t.generateMipmaps = kecil; }
       }
     } finally { b.close(); }

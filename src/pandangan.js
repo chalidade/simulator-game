@@ -61,7 +61,7 @@ const DEKAT = HP ? .65 : 1;      // di HP benda kecil dan bentuk rinci hilang le
 export class Hemat {
   tutupi = true;
   constructor(akar, dekat, lewati = []) {
-    this.dekat = dekat; this.daftar = []; this.besar = []; this.ib = 0; this.berubah = new Set(); this.i = 0; this.mata = new THREE.Vector3(1e6, 0, 0); akar.updateMatrixWorld(true); const M = new THREE.Matrix4(), S = new THREE.Vector3(), bola = new THREE.Sphere(), satu = new THREE.Sphere();
+    this.dekat = dekat; this.daftar = []; this.besar = []; this.ib = 0; this.nanti = new THREE.Vector3(); this.arah = new THREE.Vector3(); this.melaju = false; this.berubah = new Set(); this.i = 0; this.mata = new THREE.Vector3(1e6, 0, 0); akar.updateMatrixWorld(true); const M = new THREE.Matrix4(), S = new THREE.Vector3(), bola = new THREE.Sphere(), satu = new THREE.Sphere();
     const kumpul = (o) => {
       if (lewati.includes(o) || o.name === 'bayangan') return; for (const c of o.children) kumpul(c); if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.frustumCulled) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); let r = 0; bola.makeEmpty();
@@ -81,15 +81,17 @@ export class Hemat {
   /** isi: benda-benda di dalam kotak itu; daftarnya boleh berubah sesudahnya. */
   titipBesar(kotak, isi) { kotak.getSize(V); if (V.y > .5 && Math.max(V.x, V.z) < 70) this.besar.push({ kotak, isi }); }
   /** Apakah ada bagian kotak ini yang mungkin terlihat dari letak kamera terakhir. */
-  tampakKotak(kotak) { return !this.tutupi || !this.acuan || !kotakTertutup(this.dekat, this.mata, kotak); }
+  tampakKotak(kotak) { return !this.tutupi || !this.acuan || !(kotakTertutup(this.dekat, this.mata, kotak) && (!this.melaju || kotakTertutup(this.dekat, this.nanti, kotak))); }
   periksaBesar({ kotak, isi }) { const ya = this.tampakKotak(kotak); for (const o of isi) if (o.name !== 'bayangan' && o.layers.isEnabled(0) !== ya) { if (ya) o.layers.enable(0); else o.layers.disable(0); } }
   periksa(q) {
     const { o, p, r, batas } = q, m = this.mata, d = Math.hypot(p.x - m.x, p.z - m.z), tepi = d - r, k = rinci.jarak; let ya = o.userData.jarak ? d >= batas[0] * k && d < batas[1] * k + 1 /* bentuk dekat dan jauhnya tumpang tindih satu meter, supaya tidak ada saat keduanya hilang */ : tepi < batas[1] * k;
-    if (ya && this.tutupi && tepi > 14 && r < 7) { const e = r + .8, sx = -(p.z - m.z) / d * e, sz = (p.x - m.x) / d * e; ya = ![0, 1, -1].every((s) => tertutup(this.dekat, m.x, m.z, p.x + sx * s, p.z + sz * s, m.y, p.y + r + .5)); }
+    if (ya && this.tutupi && tepi > 14 && r < 7) { const e = r + .8, sx = -(p.z - m.z) / d * e, sz = (p.x - m.x) / d * e; const sembunyi = (a) => [0, 1, -1].every((s) => tertutup(this.dekat, a.x, a.z, p.x + sx * s, p.z + sz * s, a.y, p.y + r + .5)); ya = !(sembunyi(m) && (!this.melaju || sembunyi(this.nanti))); }
     q.ya = ya; if (ya) o.layers.enable(0); else o.layers.disable(0);
   }
   update(kamera) {
     // berjalan enam meter berarti semuanya diperiksa lagi, dibagi ke belasan gambar supaya tidak tersendat; pindah jauh langsung sekaligus
+    // letak kamera kira-kira setengah detik lagi: yang akan muncul dari balik rumah sudah digambar sebelum sampai
+    V.copy(kamera.position).sub(this.mata); if (V.lengthSq() < 4) this.arah.lerp(V, .15); else this.arah.set(0, 0, 0); this.nanti.copy(kamera.position).addScaledVector(this.arah, 18); this.melaju = this.arah.lengthSq() > 4e-4;
     const total = this.daftar.length, jauh = kamera.position.distanceToSquared(this.acuan ?? this.mata); this.mata.copy(kamera.position); if (jauh > 36 || !this.acuan) { this.acuan = (this.acuan ?? new THREE.Vector3()).copy(kamera.position); this.sisa = total; }
     const n = Math.min(total, jauh > 900 ? total : this.sisa > 0 ? Math.max(60, Math.ceil(total / 14)) : 60); this.sisa -= n;
     for (let k = 0; k < n; k++) this.periksa(this.daftar[this.i = (this.i + 1) % this.daftar.length]);

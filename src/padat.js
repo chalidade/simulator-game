@@ -57,11 +57,11 @@ function bahanPadat(sisi, lapisan, cuaca = null, berwarna = false) {
 }
 
 /** Tumpuk gambar-gambar ini jadi satu tekstur, satu lapisan tiap kali supaya tidak tersendat. */
-async function tumpuk(renderer, gambar, ukuran) {
+async function tumpuk(renderer, gambar, ukuran, giliran = sela) {
   const t = new THREE.DataArrayTexture(null, ukuran, ukuran, gambar.length), a = gambar[0]; Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, wrapS: a.wrapS, wrapT: a.wrapT, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 }); t.flipY = false;
   t.source.dataReady = false; t.needsUpdate = true; renderer.initTexture(t);      // tempatnya saja, isinya menyusul
   for (const [i, g] of gambar.entries()) {
-    const b = await createImageBitmap(!g.flipY && g.source.berkas || g.image, { resizeWidth: ukuran, resizeHeight: ukuran, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: g.flipY ? 'flipY' : 'none' }), s = new THREE.Texture(b); await sela(); t.generateMipmaps = i === gambar.length - 1;
+    const b = await createImageBitmap(!g.flipY && g.source.berkas || g.image, { resizeWidth: ukuran, resizeHeight: ukuran, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: g.flipY ? 'flipY' : 'none' }), s = new THREE.Texture(b); await giliran(); t.generateMipmaps = i === gambar.length - 1;
     renderer.copyTextureToTexture(s, t, null, new THREE.Vector3(0, 0, i)); b.close();
   }
   return t;
@@ -72,12 +72,12 @@ async function tumpuk(renderer, gambar, ukuran) {
  * terkecil: gambar yang lebih kecil dari ini dibesarkan, supaya kelompoknya lebih sedikit.
  * Bentuk dan gambar aslinya tidak dihapus di sini. Kalau gagal, bagian aslinya yang dipakai.
  */
-export async function padatkan(renderer, bagian, terkecil = 0) {
+export async function padatkan(renderer, bagian, terkecil = 0, giliran = sela) {
   if (typeof createImageBitmap !== 'function') return bagian; const jadi = [], sudah = new Set(), urutan = (b) => (b.material.polygonOffset ? -b.material.polygonOffsetUnits / 8 : 0);
   try {
     for (const q of kelompokkan(bagian, terkecil)) {
-      const lapisan = q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran) : null, material = bahanPadat(q.sisi, lapisan); jadi.push({ geometry: null, material, matrix: new THREE.Matrix4(), padat: true });
-      jadi.at(-1).geometry = await satukanBentuk(q.isi, q.gambar, urutan); for (const b of q.isi) sudah.add(b);
+      const lapisan = q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran, giliran) : null, material = bahanPadat(q.sisi, lapisan); jadi.push({ geometry: null, material, matrix: new THREE.Matrix4(), padat: true });
+      jadi.at(-1).geometry = await satukanBentuk(q.isi, q.gambar, urutan, giliran); for (const b of q.isi) sudah.add(b);
     }
   } catch (e) { console.warn('bagian bangunan tidak jadi disatukan:', e); for (const b of jadi) lepasPadat(b); return bagian; }
   return [...jadi, ...bagian.filter((b) => !sudah.has(b))];
@@ -87,13 +87,13 @@ export async function padatkan(renderer, bagian, terkecil = 0) {
  * bagian: { geometry, material, matrix?, cat? }. cat: bagian warna salinannya (instanceColor) yang dipakai, 0 untuk yang bukan tembok bercat; null kalau tidak ada salinan.
  * Mengembalikan { geometry, material, matrix, isi: [{ bagian, dari }] }; `dari` nomor titik pertamanya. Yang tidak bisa disatukan berisi dirinya sendiri.
  */
-export async function padatkanCuaca(renderer, bagian, { jenis, pasang }, terkecil = 0) {
+export async function padatkanCuaca(renderer, bagian, { jenis, pasang }, terkecil = 0, giliran = sela) {
   const sendiri = (b) => ({ ...b, material: pasang(b.material), isi: [{ bagian: b, dari: 0 }] }); if (typeof createImageBitmap !== 'function') return bagian.map(sendiri); const jadi = [], sudah = new Set(), per = new Map(), berwarna = bagian.some((b) => b.cat !== undefined);
   for (const b of bagian) { if (b.material.name === 'Kaca') continue; /* menyala sendiri di malam hari */ const k = jenis(b.material); if (!per.has(k)) per.set(k, []); per.get(k).push(b); }
   try {
     for (const [k, l] of per) for (const q of kelompokkan(l, terkecil)) {
-      const material = bahanPadat(q.sisi, q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran) : null, k ? (m) => pasang(m, k) : null, berwarna), b = { geometry: null, material, matrix: new THREE.Matrix4(), padat: true, isi: [] }; jadi.push(b);
-      b.geometry = await satukanBentuk(q.isi, q.gambar, (x) => (x.material.polygonOffset ? -x.material.polygonOffsetUnits / 8 : 0)); let dari = 0; const cat = berwarna && new Float32Array(b.geometry.attributes.position.count);
+      const material = bahanPadat(q.sisi, q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran, giliran) : null, k ? (m) => pasang(m, k) : null, berwarna), b = { geometry: null, material, matrix: new THREE.Matrix4(), padat: true, isi: [] }; jadi.push(b);
+      b.geometry = await satukanBentuk(q.isi, q.gambar, (x) => (x.material.polygonOffset ? -x.material.polygonOffsetUnits / 8 : 0), giliran); let dari = 0; const cat = berwarna && new Float32Array(b.geometry.attributes.position.count);
       for (const x of q.isi) { const n = x.geometry.attributes.position.count; b.isi.push({ bagian: x, dari }); cat && cat.fill(x.cat ?? 0, dari, dari + n); dari += n; sudah.add(x); } if (cat) b.geometry.setAttribute('cat', new THREE.BufferAttribute(cat, 1));
     }
   } catch (e) { console.warn('bagian rumah tidak jadi disatukan:', e); for (const b of jadi) lepasPadat(b); return bagian.map(sendiri); }
