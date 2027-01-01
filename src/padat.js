@@ -42,16 +42,18 @@ export async function satukanBentuk(isi, gambar, urutan = () => 0, istirahat = s
   const g = new THREE.BufferGeometry(); for (const [nama, a, s] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', warna, 3], ['rupa', rupa, 4]]) g.setAttribute(nama, new THREE.BufferAttribute(a, s)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
 }
 
-function bahanPadat(sisi, lapisan) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: sisi, roughness: 1, metalness: 1, envMapIntensity: .9 }), G = !!lapisan; m.name = 'Padat'; m.userData.lapisan = lapisan;
-  m.onBeforeCompile = (s) => {
+/** cuaca: memasang shader bekas cuaca lebih dulu. berwarna: salinannya punya warna sendiri, hanya untuk titik yang `cat`-nya di atas nol. */
+function bahanPadat(sisi, lapisan, cuaca = null, berwarna = false) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: sisi, roughness: 1, metalness: 1, envMapIntensity: .9 }), G = !!lapisan; m.name = 'Padat'; m.userData.lapisan = lapisan; cuaca?.(m); const lama = cuaca && m.onBeforeCompile, kunci = `padat-${G}-${berwarna}${cuaca ? `-${m.customProgramCacheKey()}` : ''}`;
+  m.onBeforeCompile = (s, r) => {
+    lama?.(s, r); if (berwarna) s.vertexShader = `attribute float cat;\n${s.vertexShader.replace('#include <color_vertex>', THREE.ShaderChunk.color_vertex.replace('vColor.rgb *= instanceColor.rgb;', 'vColor.rgb *= cat > 0. ? instanceColor.rgb * cat : vec3(1.);'))}`;
     if (G) s.uniforms.lapisan = { value: lapisan };
     s.vertexShader = `attribute vec4 rupa;varying vec3 vRupa;varying vec2 vUvPadat;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRupa = rupa.xyz; vUvPadat = uv;').replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z -= rupa.w * 9.5e-7 * gl_Position.w;');
     s.fragmentShader = `${G ? 'uniform highp sampler2DArray lapisan;\n' : ''}varying vec3 vRupa;varying vec2 vUvPadat;\n${s.fragmentShader}`
       .replace('#include <map_fragment>', G ? 'diffuseColor.rgb *= mix(vec3(1.), texture(lapisan, vec3(vUvPadat, max(0., floor(vRupa.x + .5)))).rgb, step(-.5, vRupa.x));' : '')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= vRupa.y;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= vRupa.z;');
   };
-  m.customProgramCacheKey = () => `padat-${G}`; return m;
+  m.customProgramCacheKey = () => kunci; return m;
 }
 
 /** Tumpuk gambar-gambar ini jadi satu tekstur, satu lapisan tiap kali supaya tidak tersendat. */
@@ -80,11 +82,28 @@ export async function padatkan(renderer, bagian, terkecil = 0) {
   } catch (e) { console.warn('bagian bangunan tidak jadi disatukan:', e); for (const b of jadi) lepasPadat(b); return bagian; }
   return [...jadi, ...bagian.filter((b) => !sudah.has(b))];
 }
+/**
+ * Padatkan bagian rumah yang tembok, atap, dan kayunya punya bekas cuaca sendiri (CUACA_GANG, CUACA_KOTA di bahan.js): satu benda untuk tiap jenis bekasnya.
+ * bagian: { geometry, material, matrix?, cat? }. cat: bagian warna salinannya (instanceColor) yang dipakai, 0 untuk yang bukan tembok bercat; null kalau tidak ada salinan.
+ * Mengembalikan { geometry, material, matrix, isi: [{ bagian, dari }] }; `dari` nomor titik pertamanya. Yang tidak bisa disatukan berisi dirinya sendiri.
+ */
+export async function padatkanCuaca(renderer, bagian, { jenis, pasang }, terkecil = 0) {
+  const sendiri = (b) => ({ ...b, material: pasang(b.material), isi: [{ bagian: b, dari: 0 }] }); if (typeof createImageBitmap !== 'function') return bagian.map(sendiri); const jadi = [], sudah = new Set(), per = new Map(), berwarna = bagian.some((b) => b.cat !== undefined);
+  for (const b of bagian) { if (b.material.name === 'Kaca') continue; /* menyala sendiri di malam hari */ const k = jenis(b.material); if (!per.has(k)) per.set(k, []); per.get(k).push(b); }
+  try {
+    for (const [k, l] of per) for (const q of kelompokkan(l, terkecil)) {
+      const material = bahanPadat(q.sisi, q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran) : null, k ? (m) => pasang(m, k) : null, berwarna), b = { geometry: null, material, matrix: new THREE.Matrix4(), padat: true, isi: [] }; jadi.push(b);
+      b.geometry = await satukanBentuk(q.isi, q.gambar, (x) => (x.material.polygonOffset ? -x.material.polygonOffsetUnits / 8 : 0)); let dari = 0; const cat = berwarna && new Float32Array(b.geometry.attributes.position.count);
+      for (const x of q.isi) { const n = x.geometry.attributes.position.count; b.isi.push({ bagian: x, dari }); cat && cat.fill(x.cat ?? 0, dari, dari + n); dari += n; sudah.add(x); } if (cat) b.geometry.setAttribute('cat', new THREE.BufferAttribute(cat, 1));
+    }
+  } catch (e) { console.warn('bagian rumah tidak jadi disatukan:', e); for (const b of jadi) lepasPadat(b); return bagian.map(sendiri); }
+  return [...jadi, ...bagian.filter((b) => !sudah.has(b)).map(sendiri)];
+}
 /** Seperti padatkan, untuk beberapa tempat yang memakai bahan yang sama: teksturnya satu, bentuknya satu per tempat. Mengembalikan daftar bagian per tempat. */
-export async function padatkanPetak(renderer, petak) {
+export async function padatkanPetak(renderer, petak, terkecil = 0) {
   if (typeof createImageBitmap !== 'function') return petak; const hasil = petak.map(() => []), sudah = new Set(), jadi = [];
   try {
-    for (const q of kelompokkan(petak.flat())) {
+    for (const q of kelompokkan(petak.flat(), terkecil)) {
       const material = bahanPadat(q.sisi, q.gambar.length ? await tumpuk(renderer, q.gambar, q.ukuran) : null); jadi.push({ material });
       for (const [i, l] of petak.entries()) { const isi = l.filter((b) => q.isi.includes(b)); if (!isi.length) continue; hasil[i].push({ geometry: await satukanBentuk(isi, q.gambar), material, padat: true }); for (const b of isi) sudah.add(b); }
     }

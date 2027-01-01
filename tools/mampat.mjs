@@ -38,15 +38,19 @@ function rapikan(j, isi) {
   }
 }
 
-/** @param sisi ukuran gambar terbesar; tanpa ini gambarnya tidak disentuh */
+/** Gambar untuk laptop: ukurannya tetap, hanya disimpan sebagai webp bermutu tinggi. Peta arah permukaan (relief) lebih teliti, karena cacat kecilnya terlihat sebagai bintik di cahaya. */
+async function ringankan(data, relief) { const baru = await sharp(data).webp({ quality: relief ? 93 : 87, alphaQuality: 95, smartSubsample: true }).toBuffer(); return baru.length < data.length * .95 ? baru : null; }
+
+/** @param sisi ukuran gambar terbesar; tanpa ini ukurannya tetap */
 export async function mampatkan(b, sisi) {
   const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), isi = Buffer.from(b.subarray(28 + n)), potong = [], gambar = new Map((j.images ?? []).map((g) => [g.bufferView, g])); let panjang = 0, asli = 0; rapikan(j, isi);
+  const relief = new Set((j.materials ?? []).flatMap((m) => m.normalTexture ? [j.images[j.textures[m.normalTexture.index].extensions?.EXT_texture_webp?.source ?? j.textures[m.normalTexture.index].source]] : []));
   const taruh = (d) => { const di = panjang; potong.push(d, Buffer.alloc(-d.length & 3)); panjang += d.length + (-d.length & 3); return di; };
   const pakai = new Map(); j.accessors.forEach((a) => { if (a.bufferView !== undefined) (pakai.get(a.bufferView) ?? pakai.set(a.bufferView, []).get(a.bufferView)).push(a); for (const s of [a.sparse?.indices, a.sparse?.values]) if (s) pakai.set(s.bufferView, []); });
   const indeks = new Set(j.meshes?.flatMap((m) => m.primitives.filter((p) => (p.mode ?? 4) === 4).map((p) => j.accessors[p.indices]?.bufferView)));
   for (const [i, v] of (j.bufferViews ?? []).entries()) {
     let d = isi.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength); const g = gambar.get(i), a = pakai.get(i) ?? [];
-    if (g) { const k = sisi && await kecilkan(d, sisi); if (k) { d = k; g.mimeType = 'image/webp'; } } else if (a.length) {
+    if (g) { const k = sisi ? await kecilkan(d, sisi) : g.mimeType === 'image/webp' ? null : await ringankan(d, relief.has(g)); if (k) { d = k; g.mimeType = 'image/webp'; } } else if (a.length) {
       const langkah = v.byteStride ?? U[a[0].type] * B[a[0].componentType], sama = v.byteStride || a.every((q) => U[q.type] * B[q.componentType] === langkah), banyak = v.byteLength / langkah, segitiga = indeks.has(i);
       const boleh = sama && Number.isInteger(banyak) && (segitiga ? banyak % 3 === 0 && langkah > 1 : langkah % 4 === 0 && langkah <= 256);
       if (boleh) { const mode = segitiga ? 'TRIANGLES' : 'ATTRIBUTES', k = Buffer.from(E.encodeGltfBuffer(new Uint8Array(d), banyak, langkah, mode, 0)); if (k.length < d.length) { v.extensions = { ...v.extensions, EXT_meshopt_compression: { buffer: 0, byteOffset: taruh(k), byteLength: k.length, byteStride: langkah, count: banyak, mode } }; v.buffer = 1; v.byteOffset = asli; asli += v.byteLength + (-v.byteLength & 3); continue; } }

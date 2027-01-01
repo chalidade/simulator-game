@@ -253,9 +253,13 @@ function cuaca(m, key, dunia = false) {
   m.customProgramCacheKey = () => `cuaca-${key}${dunia ? '-dunia' : ''}`;
 }
 /** Bekas cuaca untuk rumah gang dari aset. Titiknya harus sudah dalam koordinat dunia. Di HP hanya tembok dan sengnya. */
-export function kusamkan(m) { const k = { Cat: 'gangCat', Aduk: 'gangCat', Zinc: 'gangSeng', ...(!HP && { Wood: 'gangKayu', 'Papan kayu': 'gangKayu', Polos: 'gangKayu', Tiles: 'gangSeng' }) }[m.name]; if (k) cuaca(m, k); return m; }
+const jenisGang = (nama) => ({ Cat: 'gangCat', Aduk: 'gangCat', Zinc: 'gangSeng', ...(!HP && { Wood: 'gangKayu', 'Papan kayu': 'gangKayu', Polos: 'gangKayu', Tiles: 'gangSeng' }) })[nama];
+export function kusamkan(m, k = jenisGang(m.name)) { if (k) cuaca(m, k); return m; }
 /** Sama, untuk deretan rumah dan ruko di kota. Bentuk jauhnya satu bahan untuk semua bagian, jadi atapnya tidak ikut (hanya bidang tegak). Di HP hanya tembok bentuk rincinya. */
-export function kusamkanKota(m, jauh = false) { const k = jauh ? !HP && 'jauh' : { Cat: 'gangCat', 'Cat bawah': 'gangCat', ...(!HP && { Semen: 'gangCat', Zinc: 'gangSeng', Atap: 'gangSeng', Tiles: 'gangSeng', Wood: 'gangKayu' }) }[m.name]; if (k) cuaca(m, k, true); return m; }
+const jenisKota = (nama) => ({ Cat: 'gangCat', 'Cat bawah': 'gangCat', ...(!HP && { Semen: 'gangCat', Zinc: 'gangSeng', Atap: 'gangSeng', Tiles: 'gangSeng', Wood: 'gangKayu' }) })[nama];
+export function kusamkanKota(m, jauh = false, k = jauh ? !HP && 'jauh' : jenisKota(m.name)) { if (k) cuaca(m, k, true); return m; }
+/** Untuk bagian rumah yang disatukan (padat.js): nama bekas cuacanya, dan cara memasangnya ke bahan gabungan. */
+export const CUACA_GANG = { jenis: (m) => jenisGang(m.name) ?? '', pasang: kusamkan }, CUACA_KOTA = { jenis: (m) => jenisKota(m.name) ?? '', pasang: (m, k) => kusamkanKota(m, false, k) };
 /** Bahan ini ikut berganti saat tingkat grafiknya diganti. */
 export function ikutPermukaan(m) { bercuaca.add(m); m.defines = { ...m.defines, PERMUKAAN: permukaan, ...(permukaan && { CUACA: 1 }) }; }
 /** Jalankan kerja seolah-olah permukaannya sudah n, hanya untuk bahan-bahan ini. Dipakai siaga.js untuk menyiapkan tingkat berikutnya. */
@@ -278,7 +282,7 @@ export function kakiDinding(kotak, y = .006) {
     for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) segi(r[i][j], r[i][(j + 1) % 4], r[i + 1][(j + 1) % 4], r[i + 1][j]);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.renderOrder = 1; m.name = 'kaki-dinding'; return m;
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.renderOrder = 1; m.name = 'kaki-dinding'; return m;
 }
 
 const WARNA = new THREE.Color(), KUBUS = (() => { const { position: p, normal: n, uv: u } = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().attributes; return { p: p.array, n: n.array, u: u.array }; })();
@@ -381,7 +385,7 @@ export function board(w, h, draw, res = 256) {
   const [c, g] = makeCanvas(Math.round(w * res), Math.round(h * res));
   g.textAlign = 'center'; g.textBaseline = 'middle';
   draw(g, c.width, c.height);
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: texture(c), roughness: .9, side: THREE.DoubleSide, transparent: true, alphaTest: .4 }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: texture(c), roughness: .9, side: THREE.DoubleSide, transparent: true, alphaTest: .4, forceSinglePass: true }));
 }
 /** Karung goni lunak, rebah memanjang ke z, lehernya terikat di ujung +z. Panjang 1. */
 export function bentukKarung(gemuk = .42) {

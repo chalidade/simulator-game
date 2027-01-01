@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { bisaDipadatkan, kelasUkuran, kelompokkan, satukanBentuk } from '../src/padat.js';
+import { bisaDipadatkan, kelasUkuran, kelompokkan, padatkanCuaca, satukanBentuk } from '../src/padat.js';
 
 const gambar = (w, h = w) => { const t = new THREE.Texture({ width: w, height: h }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; return t; };
 const bagian = (isi, geometry = new THREE.PlaneGeometry()) => ({ geometry, material: new THREE.MeshStandardMaterial(isi), matrix: new THREE.Matrix4() });
@@ -19,4 +19,7 @@ test('padat: tiap titik membawa lapisan, sifat, warna, dan urutannya; yang dicer
   const g = await satukanBentuk(l, [a, b], (q) => l.indexOf(q), async () => {}), r = g.attributes.rupa; assert.equal(g.attributes.position.count, 12); assert.equal(g.index.count, 18);
   assert.deepEqual([0, 4, 8].map((i) => r.getX(i)), [0, 1, -1]); assert.ok(Math.abs(r.getY(0) - .3) < 1e-6 && Math.abs(r.getZ(0) - .2) < 1e-6); assert.equal(r.getW(8), 2); assert.equal(g.attributes.color.getX(4), 1); assert.equal(g.attributes.color.getY(4), 0);
   const hadap = (t) => { const [p, q, s] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(g.attributes.position, g.index.getX(t + k))); return q.sub(p).cross(s.sub(p)).z; }; assert.ok(hadap(0) > 0 && hadap(6) > 0);
+});
+test('padat: tanpa pembuka gambar (di luar browser) bekas cuacanya tetap dipasang satu-satu', async () => {
+  const l = [bagian({}), bagian({ map: gambar(8) })], r = await padatkanCuaca(null, l, { jenis: () => 'x', pasang: (m) => { m.userData.cuaca = 1; return m; } }); assert.equal(r.length, 2); assert.ok(r.every((b, i) => b.material.userData.cuaca === 1 && b.isi[0].bagian === l[i] && b.isi[0].dari === 0));
 });

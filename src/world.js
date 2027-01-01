@@ -48,7 +48,7 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
     const { s, z0, z1, color, floor2, no, door = pintu[no], win = [], B = b, base = '#7d7468', key = 'plaster', roof = '#9a8f86' } = o;
     const f = o.f ?? s * 1.7, d = o.deep ?? 5, back = f + s * d, h = o.h ?? 2.75;
     if (!o.open) {
-      B.box(key, color, f, back, 0, h, z0, z1); block(f, back, z0, z1, floor2 ? 5.6 : h);
+      B.box(key, color, f, back, 0, h, z0, z1); block(f, back, z0, z1, floor2 ? 5.6 : h); solid.at(-1).tutup = h;      // lantai duanya tidak selebar rumahnya, jadi yang pasti menutupi pandangan hanya lantai bawah
       B.box('tile', base, f - s * .03, f, 0, .62, z0 + .01, z1 - .01);
     }
     if (floor2) {
@@ -313,12 +313,14 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
     [17.4, '#5a6fa8', '#f5a45f', '#ff9a4d', 2.0, .8, 1.1, .35], [18.3, '#2a2f5c', '#c4604f', '#ff7a4a', .5, .75, .6, .9], [19.2, '#0e1432', '#2b3157', '#8fa8e0', .45, .75, .55, 1], [24, '#080c20', '#1a2040', '#8fa8e0', .4, .6, .4, 1]];
   const abu = new THREE.Color(), langit = { get atas() { return dome.material.uniforms.a.value; }, get bawah() { return dome.material.uniforms.b.value; }, get siang() { return dome.material.uniforms.siang.value; }, matahari: sun, hemi, udara: { kabut: 0, sinar: 0, warna: new THREE.Color(), hangat: new THREE.Color(), matahari: sun } }; let sasaranUdara = null, udaraAda = false;
   const C = (i, k) => (SKY[i].c ??= {})[k] ??= new THREE.Color(SKY[i][k]);
-  const R = (i, k) => (LANGIT_RAYA[i].c ??= {})[k] ??= new THREE.Color(LANGIT_RAYA[i][k]), WR = new THREE.Color(), KE = new THREE.Vector3(), KANAN = new THREE.Vector3(), NAIK = new THREE.Vector3(), LUAS = [17, HP ? 25 : 36];
+  const R = (i, k) => (LANGIT_RAYA[i].c ??= {})[k] ??= new THREE.Color(LANGIT_RAYA[i][k]), WR = new THREE.Color(), KE = new THREE.Vector3(), KANAN = new THREE.Vector3(), NAIK = new THREE.Vector3(), LUAS = [17, HP ? 25 : 36]; const TAHAN = { l: 0, ke: new THREE.Vector3(), T: new THREE.Vector3(), p: new THREE.Vector3() };
   /** Bayangan di Jalan Raya sampai lebih jauh, dan pusatnya di depan kamera. Pusatnya bergeser per titik peta, supaya tepi bayangan tidak bergetar waktu berkendara. */
   function luasBayangan(r) {
-    const c = sun.shadow.camera, l = LUAS[0] + (LUAS[1] - LUAS[0]) * r; if (Math.abs(c.right - l) > .01) { Object.assign(c, { left: -l, right: l, top: l, bottom: -l, far: 100 + 120 * r }); c.updateProjectionMatrix(); sun.shadow.bias = -.0178 / (c.far - c.near); sun.shadow.radius = 4.5 - 2 * r; } if (!r) return;
-    const T = sun.target.position; KE.copy(sun.position).sub(T).normalize(); T.x += suasana.muka.x * (l - LUAS[0]) * .85; T.z += suasana.muka.z * (l - LUAS[0]) * .85; KANAN.set(0, 1, 0).cross(KE).normalize(); NAIK.copy(KE).cross(KANAN); const titik = 2 * l / sun.shadow.mapSize.x;
-    for (const v of [KANAN, NAIK]) { const p = T.dot(v); T.addScaledVector(v, Math.round(p / titik) * titik - p); } sun.position.copy(T).addScaledVector(KE, 41 + 62 * r);
+    r = Math.round(r * 8) / 8; const c = sun.shadow.camera, l = LUAS[0] + (LUAS[1] - LUAS[0]) * r; if (Math.abs(c.right - l) > .01) { Object.assign(c, { left: -l, right: l, top: l, bottom: -l, far: 100 + 120 * r }); c.updateProjectionMatrix(); sun.shadow.bias = -.0178 / (c.far - c.near); sun.shadow.radius = 4.5 - 2 * r; }
+    const T = sun.target.position, jauh = r ? 41 + 62 * r : sun.position.distanceTo(T); KE.copy(sun.position).sub(T).normalize(); T.x += suasana.muka.x * (l - LUAS[0]) * .85; T.z += suasana.muka.z * (l - LUAS[0]) * .85; KANAN.set(0, 1, 0).cross(KE).normalize(); NAIK.copy(KE).cross(KANAN); const titik = 2 * l / sun.shadow.mapSize.x;
+    for (const v of [KANAN, NAIK]) { const p = T.dot(v); T.addScaledVector(v, Math.round(p / titik) * titik - p); } sun.position.copy(T).addScaledVector(KE, jauh);
+    // Ditahan sampai bergeser cukup jauh, supaya bayangan benda diam tidak terus digambar ulang (bayangan-diam.js). Arahnya sampai 0,08 derajat, pusatnya sampai sekitar sepersebelas luasnya
+    if (TAHAN.l === l && KE.dot(TAHAN.ke) > 1 - 1e-6 && T.distanceToSquared(TAHAN.T) < (l * .09) ** 2) { T.copy(TAHAN.T); sun.position.copy(TAHAN.p); } else { TAHAN.l = l; TAHAN.ke.copy(KE); TAHAN.T.copy(T); TAHAN.p.copy(sun.position); }
   }
   const semuaLampu = (v) => { for (const l of titik) l.visible = v; };
   function light(hour, focus, motor = null, main = true) {
