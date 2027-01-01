@@ -8,6 +8,7 @@ import { buatMakam } from './makam.js';
 import { buatMarkas } from './markas.js';
 import { buatGelapMisi } from './gelap-misi.js';
 import { buatMisiCerita } from './misi-cerita.js';
+import { gerakkan } from './gerak.js';
 import { bungkuk, pose } from './people.js';
 import { rasakan, tatap } from './peran.js';
 import { GUN, TALI } from './adegan-teks.js';
@@ -38,7 +39,7 @@ export function buatMisi({ adegan, dodiDiLuar, scene, hero, warga, laga, ramai, 
   const lihat = (p, r) => { const dx = hero.position.x - p.x, dz = hero.position.z - p.z, d = hypot(dx, dz); return d < r && (d < .6 || pandang({ x: p.x, y: 1.1, z: p.z }, { x: dx / d, y: 0, z: dz / d }, d) > d - .3); };
   function gerak(p, x, z, k, dt) {
     const dx = x - p.position.x, dz = z - p.position.z, d = hypot(dx, dz); if (k > 0 && d > .12) p.move(dx / d * k, dz / d * k, k * 3.9 > 1.7); else p.move(0, 0);
-    if (k > 0 && k * 3.9 <= 1.7 && d > .12) p.move(dx / d * k * 2.69, dz / d * k * 2.69, false); p.update(dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); return d;
+    if (k > 0 && k * 3.9 <= 1.7 && d > .12) p.move(dx / d * k * 2.69, dz / d * k * 2.69, false); gerakkan(p, dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); return d;
   }
   const hadap = (p, x, z, dt, c = 7) => { p.heading += belok(p.heading, atan2(x - p.position.x, z - p.position.z)) * min(1, dt * c); };
   /** Mengejar lewat jejak pemain, jadi selalu lewat jalan yang memang bisa dilalui. */

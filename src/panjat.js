@@ -12,7 +12,7 @@ const di = (b, x, z, d = 0) => x > b.x0 - d && x < b.x1 + d && z > b.z0 - d && z
 const permukaan = (b, z) => (b.atap2 === undefined || b.atap2 === b.atap ? b.atap : b.atap + (b.atap2 - b.atap) * jepit((z - b.z0) / (b.z1 - b.z0), 0, 1));
 /** Permukaan tertinggi di bawah kaki: tanah, atau benda yang sudah pernah dinaiki. */
 export function lantai(kotak, x, z, y) {
-  let t = Math.max(tinggi(x, z), teras(x, z, y)); for (const b of kotak) if (b.dasar === undefined && b.atap !== undefined && di(b, x, z, TUMPU)) { const a = permukaan(b, z); if (a > t && a <= y + .25) t = a; } return t;
+  let t = teras(x, z, y) || tinggi(x, z); for (const b of kotak) if (b.dasar === undefined && b.atap !== undefined && di(b, x, z, TUMPU)) { const a = permukaan(b, z); if (a > t && a <= y + .25) t = a; } return t;
 }
 
 /** Kotak yang menghalangi badan pada ketinggian ini; yang sedang dipijak tidak menghalangi. */
@@ -51,7 +51,7 @@ export class Panjat {
       p.set(n.dari.x + (n.x - n.dari.x) * h(m), n.dari.y + (n.y - n.dari.y) * h(a), n.dari.z + (n.z - n.dari.z) * h(m)); if (t >= 1) this.naik = null; return true;
     }
     // lantai bangunan itu padat: kalau badannya terlanjur di bawahnya (dipindahkan cerita, atau masuk dari samping teras), dia diangkat ke atasnya
-    const t = Math.max(lantai(kotak, p.x, p.z, p.y), p.y > -.3 ? teras(p.x, p.z, p.y + .4) : 0);
+    const t = Math.max(lantai(kotak, p.x, p.z, p.y), (p.y > -.3 && teras(p.x, p.z, p.y + .4)) || -Infinity);      // tanpa teras: tanahnya sendiri, yang di jalan lebih rendah daripada trotoar
     if (p.y - t > .2) { this.puncak ??= p.y; this.vy += 9.8 * dt; p.y = Math.max(t, p.y - this.vy * dt); if (p.y === t) { this.vy = 0; this.jatuh = this.puncak - t; this.puncak = null; } } else { this.puncak = null; this.vy = 0; p.y += (t - p.y) * Math.min(1, dt * 14); }
     return false;
   }
