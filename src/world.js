@@ -319,8 +319,8 @@ export function buildWorld(scene, props, photo, adaDeret = false) {
     r = Math.round(r * 8) / 8; const c = sun.shadow.camera, l = LUAS[0] + (LUAS[1] - LUAS[0]) * r; if (Math.abs(c.right - l) > .01) { Object.assign(c, { left: -l, right: l, top: l, bottom: -l, far: 100 + 120 * r }); c.updateProjectionMatrix(); sun.shadow.bias = -.0178 / (c.far - c.near); sun.shadow.radius = 4.5 - 2 * r; }
     const T = sun.target.position, jauh = r ? 41 + 62 * r : sun.position.distanceTo(T); KE.copy(sun.position).sub(T).normalize(); T.x += suasana.muka.x * (l - LUAS[0]) * .85; T.z += suasana.muka.z * (l - LUAS[0]) * .85; KANAN.set(0, 1, 0).cross(KE).normalize(); NAIK.copy(KE).cross(KANAN); const titik = 2 * l / sun.shadow.mapSize.x;
     for (const v of [KANAN, NAIK]) { const p = T.dot(v); T.addScaledVector(v, Math.round(p / titik) * titik - p); } sun.position.copy(T).addScaledVector(KE, jauh);
-    // Ditahan sampai bergeser cukup jauh, supaya bayangan benda diam tidak terus digambar ulang (bayangan-diam.js). Arahnya sampai 0,08 derajat, pusatnya sampai sekitar sepersebelas luasnya
-    if (TAHAN.l === l && KE.dot(TAHAN.ke) > 1 - 1e-6 && T.distanceToSquared(TAHAN.T) < (l * .09) ** 2) { T.copy(TAHAN.T); sun.position.copy(TAHAN.p); } else { TAHAN.l = l; TAHAN.ke.copy(KE); TAHAN.T.copy(T); TAHAN.p.copy(sun.position); }
+    // Ditahan sampai bergeser cukup jauh, supaya bayangan benda diam tidak terus digambar ulang (bayangan-diam.js). Arahnya sampai 0,08 derajat, pusatnya sampai sekitar satu meter
+    if (TAHAN.l === l && KE.dot(TAHAN.ke) > 1 - 1e-6 && T.distanceToSquared(TAHAN.T) < (l * .035) ** 2) { T.copy(TAHAN.T); sun.position.copy(TAHAN.p); } else { TAHAN.l = l; TAHAN.ke.copy(KE); TAHAN.T.copy(T); TAHAN.p.copy(sun.position); }
   }
   const semuaLampu = (v) => { for (const l of titik) l.visible = v; };
   function light(hour, focus, motor = null, main = true) {

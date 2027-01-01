@@ -204,7 +204,7 @@ const penghitung = hitungDiBrowser();      // jumlah pemain, lihat hitung.js
 const arsip = buatSimpanan({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: (k) => localStorage.removeItem(k) }, VERSI);      // slot dan pagi tiap hari, lihat simpanan.js
 function bukaSimpanan() { try { return JSON.parse(localStorage.getItem(SIMPAN)); } catch { return null; } }
 
-let siaga = null, irama = null; const hangatkan = async (benda) => siaga?.hangatkan(benda);      // lihat siaga.js
+let siaga = null, irama = null; const hangatkan = async (benda, giliran) => siaga?.hangatkan(benda, 1, giliran);      // lihat siaga.js
 
 async function start(panas) {
   siapkanPasang(); for (const q of ['#lanjutkan', '#baru', '#langsung', '#tonton', '#menu-tutup']) $(q).addEventListener('click', kunciMendatar);
@@ -216,7 +216,7 @@ async function start(panas) {
   refineMaterials(gltf.scene);       // once, before the neighbours copy these materials
   const [props, sky] = await Promise.all([barang, langitnya]), jauhnya = await Promise.race([deretJauh, new Promise((r) => { setTimeout(r, 4000, null); })]); tunggu.bangun(0); await nextFrame();
   const cahayaLangit = buatCahayaLangit(scene, sky.light, renderer), P2 = new THREE.Color();
-  const world = buildWorld(scene, props, sky.photo, !!jauhnya), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan, hangatkan, hemat), kanal = buatKanal(scene, renderer, hangatkan), dinas = buatDinas(scene, hangatkan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama, jauhnya, hangatkan, (k) => hemat.tampakKotak(k));
+  const world = buildWorld(scene, props, sky.photo, !!jauhnya), hemat = new Hemat(scene, world.dekat, [world.cat, world.ghost, world.front]), gedung = buatGedung(scene, renderer, world.cadangan, hangatkan, hemat), kanal = buatKanal(scene, renderer, hangatkan), dinas = buatDinas(scene, hangatkan), deret = buatDeret(scene, renderer, world.deret.letak, world.deret.lama, jauhnya, hangatkan);
   let hijau = null, rumahGang = null; const tanaman = muatTanaman(scene, world.tanaman, hemat, renderer, hangatkan).then((t) => hijau = t); tanaman.catch((e) => console.warn('tanaman lama dipakai:', e));
   tunggu.bangun(.5); await nextFrame();
   const warga = {};
