@@ -16,6 +16,10 @@ test('pemain: lapisannya hanya menyala di loop utama, dan terjang tidak jalan se
   const hero = orang(0), k = buatGerakPemain({ hero, pijakan: () => [], panjat: new Panjat(), pandang: (a, d, m) => m });
   assert.equal(k.motion.paused, true); k.update(.03, true); assert.equal(hero.polos, 0); assert.equal(k.motion.paused, true); assert.equal(k.motion.enabled, true); k.update(.03, false); assert.equal(k.terjang({ x: 1, z: 0 }, 'pukul', .2), false);
 });
+test('lompat kedua sampai ke lapisan geraknya walau tombolnya ditekan di luar loop utama, tapi tidak selagi naik ke atas benda', () => {
+  const hero = orang(0), panjat = new Panjat(), k = buatGerakPemain({ hero, pijakan: () => [], panjat, pandang: (a, d, m) => m }); let jeda; hero.jump = () => { jeda = k.motion.paused; return true; };
+  assert.equal(k.lompat(), true); assert.equal(jeda, false); assert.equal(k.motion.paused, true); panjat.naik = {}; assert.equal(k.lompat(), false);
+});
 test('telapak bertumpu di tepi benda yang dinaiki, selebar bahu', () => {
   const t = tumpuan({ kotak: { x0: -1, x1: 1, z0: 1, z1: 2 }, dari: { x: 0, y: 0, z: .6 }, x: 0, z: 1.3, y: .9 }); assert.equal(t.Left[1], .9); assert.ok(t.Left[0] > .15 && t.Right[0] < -.15); for (const s of ['Left', 'Right']) assert.ok(t[s][2] > 1 && t[s][2] < 1.12);
 });

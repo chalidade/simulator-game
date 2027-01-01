@@ -822,7 +822,7 @@ async function start(panas) {
   addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   ketuk($('#ajak'), pakai); $('#mini').onclick = $('#buka-menu').onclick = () => buka('peta'); $('#menu-tutup').onclick = tutup; $('#jam').onclick = () => { ingatkanTujuan(); $('#jam').blur(); };
   const lompat = () => { if (!main || jeda || bicara.aktif || terjatuh > 0) return; if (!naik) petunjuk.sudah('lompat'); if (naik) play.klakson(); else if (!bis && !laga.sedang && !laga.jatuh && !panjat.naik && (hero.state === 'free' || hero.state === 'action')) { // di depan benda yang rendah, lompat berarti naik
-    const p = hero.position, ke = hero.state === 'free' && !kejar && misi.kini?.id !== 'bukan' && !diMarkas(hero.position.x) && !g.punya('galon') ? cariPijakan(pijakan(p.x, p.z), p, hero.heading, ukurAtap) : null; if (!hero.jump() || !ke) return; panjat.mulai(p, ke);
+    const p = hero.position, ke = hero.state === 'free' && !kejar && misi.kini?.id !== 'bukan' && !diMarkas(hero.position.x) && !g.punya('galon') ? cariPijakan(pijakan(p.x, p.z), p, hero.heading, ukurAtap) : null; if (!gerakPemain.lompat() || !ke) return; panjat.mulai(p, ke);
     const t = teguran(ke.kotak, ke.x, ke.z); if (t && !g.s.tanda[t.id] && (t.selalu || saksiDi(ke.x, ke.z))) { g.s.tanda[t.id] = true; kabar(t.teks, 'buruk'); g.namaBaik(-1); }
   } };
   ketuk($('#lompat'), lompat);

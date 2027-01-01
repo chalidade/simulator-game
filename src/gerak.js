@@ -43,6 +43,8 @@ export function buatGerakPemain({ hero, pijakan, panjat, pandang }) {
     update(dt, main) { m.enabled = main; m.airborne = !!panjat.naik; pegang(); m.paused = false; hero.update(dt); m.paused = true; },
     /** Sesudah tabrakan: berapa dia didorong tembok. Kalau terus menabrak, dia berhenti dan menaruh tangannya di tembok. */
     tembok(x, z, dt) { if (memegang) return; m.paused = false; m.blocked(x, z, dt, bebas); m.paused = true; },
+    /** Lompat; ditekan sekali lagi di udara: lompat kedua. Selagi naik ke atas benda tidak ada lompat kedua. */
+    lompat() { if (panjat.naik) return false; m.paused = false; const ya = hero.jump(); m.paused = true; return ya; },
     /** Memukul atau menendang: maju sampai sejauh tangan atau kakinya, menghadap lawan, tepat waktu pukulannya sampai. Mengembalikan false kalau tidak bisa. */
     terjang(ke, jenis, lama) {
       if (!m.ok || !m.enabled) return false; const p = hero.position, dx = ke.x - p.x, dz = ke.z - p.z, d = hypot(dx, dz) || .01, maju = max(0, min(LANGKAH, d - KEPALAN[jenis])), arah = atan2(dx, dz);
