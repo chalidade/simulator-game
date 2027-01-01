@@ -18,7 +18,7 @@ function ambil(dari, ke, nama, terbesar = 8e6) {
 }
 try {
   execFileSync('git', ['clone', '--quiet', '--depth', '1', '--branch', branch, repo, dir], { stdio: 'inherit' });
-  for (const [a, b] of [['src/character.js', 'character.js'], ['src/materials.js', 'materials.js'], ['assets/character.glb', 'character.glb'], ['demo/park.hdr.jpg', 'park.hdr.jpg'], ['CREDITS.md', 'CREDITS.md'], ['LICENSE.md', 'LICENSE.md']]) ambil(join(dir, a), join(out, b), b);
+  for (const [a, b] of [['src/character.js', 'character.js'], ['src/materials.js', 'materials.js'], ['src/motion.js', 'motion.js'], ['assets/character.glb', 'character.glb'], ['demo/park.hdr.jpg', 'park.hdr.jpg'], ['CREDITS.md', 'CREDITS.md'], ['LICENSE.md', 'LICENSE.md']]) ambil(join(dir, a), join(out, b), b);
   // salinan ringan untuk warga: hanya yang sudah ada di folder karakter/
   for (const f of readdirSync(join(akar, 'karakter'))) ambil(join(dir, f.endsWith('.glb') ? 'assets/ringan' : '.', f), join(akar, 'karakter', f), f, 3e6);
   for (const f of readdirSync(join(akar, 'perabot'))) ambil(join(dir, f.endsWith('.glb') ? 'assets' : '.', f), join(akar, 'perabot', f), f, 3e6);

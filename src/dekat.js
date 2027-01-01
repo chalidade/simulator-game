@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
+import { gerakkan } from './gerak.js';
 import { rinci } from './mutu.js';
 import { HP } from './perangkat.js';
 import { rincikanBahan, WARNA_BAJU } from './orang-nyata.js';
@@ -27,7 +28,7 @@ export function buatDekat(scene) {
     if (o.diam && o.gaya === 10) { b.sit({ position: b.position.clone(), heading: 0 }); for (let i = 0; i < 90 && b.state !== 'sitting'; i++) b.update(.1); b.geser = b.position.clone(); } else for (let i = 0; i < 8; i++) langkah(b, o, .05);
   }
   function langkah(b, o, dt) {
-    const v = o.jalan ? o.v / o.skala : 0; if (b.state === 'free') { b.move(v ? Math.sin(o.h) * Math.min(1, v / b.pace.walk) : 0, v ? Math.cos(o.h) * Math.min(1, v / b.pace.walk) : 0); b.heading = o.h; } b.update(dt);
+    const v = o.jalan ? o.v / o.skala : 0; if (b.state === 'free') { b.move(v ? Math.sin(o.h) * Math.min(1, v / b.pace.walk) : 0, v ? Math.cos(o.h) * Math.min(1, v / b.pace.walk) : 0); b.heading = o.h; } gerakkan(b, dt);
   }
   return {
     /** Daftarkan satu rupa. Dipanggil sekali per tubuh supaya pemanggil bisa memberi jeda. Mengembalikan false kalau sudah cukup. */

@@ -71,7 +71,7 @@ export function buatJadwal({ bebas, lapang = () => true, kosong = () => true }) 
         else berangkat(o, e);
       }
       const jalan = o.jalan && !diam(o.id); if (jalan) maju(o, detik * LAJU * (jauh && jarak([o.x, o.z], hero) > JAUH ? 5 : 1), hero);
-      o.v = jalan && !o.terhalang ? LAJU : 0; o.y = Math.max(tinggi(o.x, o.z), teras(o.x, o.z, .3));
+      o.v = jalan && !o.terhalang ? LAJU : 0; o.y = teras(o.x, o.z, .3) || tinggi(o.x, o.z);
     }
   }
   return { orang, tokoh, update, reset() { for (const o of [...orang, ...tokoh]) { o.kini = null; o.hadir = false; o.tahan = false; o.tuju = null; } }, cari: (id) => orang.find((o) => o.id === id) ?? tokoh.find((o) => o.id === id) };

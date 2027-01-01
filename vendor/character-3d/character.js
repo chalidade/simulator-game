@@ -71,6 +71,7 @@ const ROUGH = /^(Punch|Kick|HitReact|Fall|Lying|GetUp|Ride|Drive|Pedal)/; // not
  * `jump()`, `wave()`, `dance()`, `spin()`, `sit(seat)`, `stand()`, `punch()`, `kick()`, `hit()`, `fall()`,
  * `getUp()`, `handsUp()`, `float()`, and `ride(vehicle, clip)` with `leave()`. The face is separate and
  * works during any action: `express(name)` and `talk(seconds)`. He blinks by himself.
+ * `new Motion(character)` from motion.js makes humans move more naturally on top of all this.
  * Not every model has every clip: ghosts and animals have their own set. A call the model has no clip for returns false.
  */
 export class Character extends THREE.EventDispatcher {
@@ -153,6 +154,8 @@ export class Character extends THREE.EventDispatcher {
     this.current = null; // name of the one-shot being played
     this.seat = null;
     this.reported = 'Idle';
+    this.starts = 0; // clips started so far
+    this.motion = null; // the optional layer of motion.js: foot locking, leaning, landing and so on
   }
 
   /** Copies of all movements that fit another model with the same bones: only the height of the hips differs. */
@@ -400,6 +403,7 @@ export class Character extends THREE.EventDispatcher {
     a.timeScale = rate;
     a.play();
     this.current = name;
+    this.starts++;
   }
 
   #play(name, at) {
@@ -426,6 +430,7 @@ export class Character extends THREE.EventDispatcher {
 
   update(dt) {
     dt = Math.min(dt, 0.1);
+    const motion = this.motion?.begin(dt) ? this.motion : null;
     let target = 0;
     let face = null;
 
@@ -449,7 +454,8 @@ export class Character extends THREE.EventDispatcher {
       } else {
         face = s.heading;
         if (Math.abs(wrap(s.heading - this.heading)) < 0.04) {
-          this.heading = s.heading;
+          if (motion) motion.warp({ position: to.add(this.position), heading: s.heading, seconds: 0.45 }); // the last centimetres go while he bends
+          else this.heading = s.heading;
           this.#start('SitDown');
           this.state = 'sitDown';
         }
@@ -461,9 +467,10 @@ export class Character extends THREE.EventDispatcher {
         face = Math.atan2(this.wish.x, this.wish.z);
       }
     }
+    if (motion) { target *= motion.pace; this.actions.Jump && (this.actions.Jump.timeScale = this.current === 'Jump' ? motion.hang(this.actions.Jump.time) : 1); }
     if (this.state === 'sitDown' && this.#done()) this.state = 'sitting';
     if ((this.state === 'standUp' || this.state === 'getUp') && this.#done()) this.state = 'free';
-    if (this.state === 'action' && this.#done(0.05)) this.state = 'free';
+    if (this.state === 'action' && (this.#done(0.05) || motion?.runsOn)) this.state = 'free';
 
     // heading and travel
     let turning = 0;
@@ -486,7 +493,7 @@ export class Character extends THREE.EventDispatcher {
       this.position.z += Math.cos(this.heading) * this.speed * dt;
     }
 
-    this.#blend(dt, turning);
+    this.#blend(dt, turning, motion);
     if (this.striking) { // the mixer averages clips by weight, so a heavy one takes over the bones it moves
       const left = this.info.Punch.duration - this.striking.time;
       if (left < 0.02 || !['free', 'action'].includes(this.state)) { this.striking.stop(); this.striking = null; }
@@ -504,6 +511,7 @@ export class Character extends THREE.EventDispatcher {
       }
       for (const h of this.holds) reach(...h.bones, h.on.localToWorld(h.at.clone()));
     }
+    motion?.apply(dt);
     this.#animateFace(dt);
     const activity = this.activity;
     if (activity !== this.reported) {
@@ -556,11 +564,12 @@ export class Character extends THREE.EventDispatcher {
   }
 
   /** Choose clip weights. Walk and run share one phase, so their steps stay in sync. */
-  #blend(dt, turning) {
+  #blend(dt, turning, motion) {
     const goal = Object.fromEntries(Object.keys(this.weights).map((n) => [n, 0]));
     const walk = this.info.Walk.speed;
     const run = this.info.Run.speed;
     let rate = 10;
+    const gait = motion?.gait(this.speed, this.info.Walk, this.info.Run, dt, turning);
     if (this.state === 'action' || ['sitDown', 'standUp', 'down', 'getUp', 'pose', 'riding'].includes(this.state)) {
       goal[this.current] = 1;
       rate = this.current === 'SitFloor' ? 5 : { action: this.info[this.current].hit ? 30 : 12, pose: 9, riding: 60 }[this.state] ?? 25;
@@ -575,6 +584,11 @@ export class Character extends THREE.EventDispatcher {
       rate = 5;
       this.actions.Crawl.timeScale = 0; // the knees stop where they are when the baby stops
       this.actions.Crawl.time = (this.actions.Crawl.time + (Math.max(this.speed, turning * 0.1) / this.info.Crawl.speed) * dt) % this.info.Crawl.duration;
+    } else if (gait) { // turning on the spot needs no walk: the feet step by themselves
+      goal.Idle = 1 - gait.w;
+      goal.Walk = gait.w * (1 - gait.r);
+      goal.Run = gait.w * gait.r;
+      rate = 14;
     } else {
       const v = this.speed;
       const r = THREE.MathUtils.clamp((v - walk) / (run - walk), 0, 1);
@@ -585,7 +599,7 @@ export class Character extends THREE.EventDispatcher {
     }
     let sum = 0;
     for (const n in goal) {
-      this.weights[n] = damp(this.weights[n], goal[n], rate, dt);
+      this.weights[n] = motion?.cut ? goal[n] : damp(this.weights[n], goal[n], rate, dt);
       if (this.weights[n] < 0.002) this.weights[n] = 0;
       sum += this.weights[n];
     }
@@ -593,8 +607,8 @@ export class Character extends THREE.EventDispatcher {
 
     const v = Math.max(this.speed, turning * walk * 0.8);
     const r = THREE.MathUtils.clamp((v - walk) / (run - walk), 0, 1);
-    const cadence = (1 - r) * (v / walk) / this.info.Walk.duration + r * (v / run) / this.info.Run.duration;
-    this.phase = (this.phase + cadence * dt) % 1;
+    const cadence = gait ? gait.cadence : (1 - r) * (v / walk) / this.info.Walk.duration + r * (v / run) / this.info.Run.duration;
+    this.phase = (gait?.phase ?? this.phase + cadence * dt) % 1;
     for (const n of ['Walk', 'Run']) {
       this.actions[n].timeScale = 0;
       this.actions[n].time = this.phase * this.info[n].duration;

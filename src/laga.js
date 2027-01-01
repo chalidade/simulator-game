@@ -1,4 +1,5 @@
 import { ATUR, KORBAN } from './data.js';
+import { gerakkan } from './gerak.js';
 import { gerakLaga } from './people.js';
 import { tinggi } from './peta.js';
 
@@ -7,9 +8,9 @@ const belok = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 /**
  * Berkelahi di jalan. Orang lewat yang dipukul diganti dulu dengan tokoh utuh dari `kolam`,
  * supaya bisa membalas, lari, atau jatuh. Uang dan nama baik diurus state.js lewat `kabari`.
- * @param alat { hero, warga, kolam, sibuk(id), ramai, tembok, pandang, orangDekat(x, z, r), peluang(), kabari }
+ * @param alat { hero, warga, kolam, sibuk(id), ramai, tembok, pandang, orangDekat(x, z, r), peluang(), kabari, terjang(ke, jenis, lama): maju ke lawan sambil memukul }
  */
-export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pandang, orangDekat, peluang, kabari }) {
+export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pandang, orangDekat, peluang, kabari, terjang }) {
   const L = ATUR.laga, semua = [], pemain = { aksi: null, kena: 0, jatuh: 0 };
   let darah = 100, ribut = 0, tenang = 9;
   for (const p of [hero, ...Object.values(warga)]) p.object.rotation.order = 'YXZ';
@@ -63,7 +64,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
   function serang(jenis) {
     if (pemain.aksi || pemain.kena > .15 || pemain.jatuh) return; const t = sasaran(2.2), q = t?.f?.p.position ?? t?.o ?? (t?.id && warga[t.id].position);
     // sambil jalan, kakinya terus melangkah dan arahnya tetap di tangan pemain
-    if (hero.wish.length() < .1) { if (q) hero.heading = Math.atan2(q.x - hero.position.x, q.z - hero.position.z); hero.speed = 0; hero.move(0, 0); } pemain.aksi = { jenis, t: 0, kena: false }; jenis === 'pukul' ? hero.punch() : hero.kick(); tenang = 0; kabari.lelah(L[jenis].tenaga);
+    if (hero.wish.length() < .1) { if (q && !terjang?.(q, jenis, L[jenis].sampai * .9)) hero.heading = Math.atan2(q.x - hero.position.x, q.z - hero.position.z); hero.speed = 0; hero.move(0, 0); } pemain.aksi = { jenis, t: 0, kena: false }; jenis === 'pukul' ? hero.punch() : hero.kick(); tenang = 0; kabari.lelah(L[jenis].tenaga);
   }
   /** Gerak pukul: mengembalikan true tepat saat tangannya sampai. */
   function maju(a, dt) { a.t += dt; if (!a.kena && a.t > L[a.jenis].sampai) { a.kena = true; return true; } return false; }
@@ -79,7 +80,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
         const ke = q ? q.p.position : hero.position, ex = ke.x - p.position.x, ez = ke.z - p.position.z, e = Math.hypot(ex, ez) || .01;
         if (f.aksi) { if (maju(f.aksi, dt) && q && D < 1.5) { q.hp -= f.teman; q.kena = .35; q.p.hit(); kabari.bunyi(); if (q.hp <= 0) { mode(q, 'jatuh'); if (!semua.some((o) => o.preman && o.mode === 'lawan')) kabari.menang(q.id); } } if (f.aksi.t > L.pukul.lama) f.aksi = null; }
         else if (e > (q ? 1 : 1.9)) { gx = ex / e; gz = ez / e; lari = e > 3; } else { p.heading += belok(p.heading, Math.atan2(ex, ez)) * Math.min(1, dt * 9); if (q && f.cd < 0) { f.aksi = { jenis: 'pukul', t: 0, kena: false }; p.punch(); f.cd = L.jeda * 1.6 + peluang(); } }
-        p.move(gx, gz, lari); p.update(dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); gambar(p, f); continue;
+        p.move(gx, gz, lari); gerakkan(p, dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); gambar(p, f); continue;
       }
       if (f.mode === 'lari') { gx = -dx / d; gz = -dz / d; lari = true; if (d > 20 || f.t > 9 && d > 12) { lepas(f); continue; } }
       else if (f.mode === 'lawan' && !f.kena) {
@@ -91,7 +92,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
       // jatuh, berbaring, lalu bangun lagi: klipnya sendiri yang menentukan lamanya
       if (f.mode === 'jatuh') { if (p.state !== 'down') { p.handsUp(false); p.fall(); } f.jatuh = Math.min(1, f.jatuh + dt); } else { f.jatuh = 0; if (p.state === 'down') p.getUp(); }
       if (f.mode === 'diam') p.handsUp(); if (f.aksi || f.kena || p.state === 'down' || p.state === 'getUp') gx = gz = 0;
-      p.move(gx, gz, lari); p.update(dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); gambar(p, f);
+      p.move(gx, gz, lari); gerakkan(p, dt); tembok(p.position, .24); p.position.y = tinggi(p.position.x, p.position.z); gambar(p, f);
       if (f.mode === 'diam') { p.heading += belok(p.heading, Math.atan2(dx, dz)) * Math.min(1, dt * 8); }
     }
     if (darah <= 0 && !pemain.jatuh) { pemain.jatuh = 1; bangunkan(hero); hero.fall(); const massa = semua.some((f) => f.massa && f.mode === 'lawan'); darah = 1; kabari.kalah(massa, semua.find((f) => f.preman && f.mode === 'lawan')?.id); }
@@ -99,7 +100,7 @@ export function buatLaga({ hero, warga, preman, kolam, sibuk, ramai, tembok, pan
     if (ribut && !semua.some((f) => f.massa)) ribut = 0;
   }
   /** Selama percakapan: semua berhenti, hanya digambar. */
-  function diam(dt) { for (const f of semua) { f.p.move(0, 0); f.p.update(dt); f.p.position.y = tinggi(f.p.position.x, f.p.position.z); gambar(f.p, f); } }
+  function diam(dt) { for (const f of semua) { f.p.move(0, 0); gerakkan(f.p, dt); f.p.position.y = tinggi(f.p.position.x, f.p.position.z); gambar(f.p, f); } }
   function gambar(p, f) {
     if ((f.mode === 'lawan' || f.teman && semua.some((o) => o.preman && o.mode === 'lawan')) && p.state === 'free') gerakLaga(p, 'siaga', 0);
   }
