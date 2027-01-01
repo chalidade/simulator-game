@@ -44,6 +44,7 @@ import { agen, razia, stand, tawarkan, toko } from './shift.js';
 import { buatJadwal } from './jadwal.js';
 import { BANTU, KATA } from './jadwal-data.js';
 import { buatKejadian } from './kejadian.js';
+import { helm } from './helm.js';
 import { buatPanggungKejadian } from './adegan-kejadian.js';
 import { buatLaga } from './laga.js';
 import { buatPreman } from './preman.js';
@@ -64,7 +65,7 @@ import { PENJUAL_KENDARAAN, kerjaMilik, tokoKendaraan } from './milik.js';
 import { Hemat } from './pandangan.js';
 import { buildWorld } from './world.js';
 import { kayuhRapi, lepasKayuh } from './kayuh.js';
-import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, helm, makePerson, gerakLaga, pose, sikuTurun } from './people.js';
+import { LOOKS, LOOKS_HANSIP, LOOKS_MISI, LOOKS_JADWAL, LOOKS_KOTA, atributOjol, bungkuk, makePerson, gerakLaga, pose, sikuTurun } from './people.js';
 import { teras } from './gedung-data.js';
 import { buatGerobak, gerobakKosong, gerobakku } from './usaha.js';
 import { buatLapakPasar, lapakPasar } from './usaha-besar.js';
@@ -267,7 +268,8 @@ async function start(panas) {
   const cetakan = { jalan: [], umum: PENUMPANG.length }; const URUT = [...PENUMPANG, ...BERJADWAL, 'gun', 'hansip', 'polisi']; const digantiNanti = HP && location.protocol.startsWith('http') && !navigator.connection?.saveData;      // di HP warga yang belum digambar sampai tubuh barunya datang tidak perlu dicetak dulu
   for (const id of URUT.slice(0, -1)) { if (digantiNanti && RUPA_BARU[id] && BERJADWAL.includes(id) && id !== 'ucup') { cetakan.jalan.push(cetakan.jalan[0].slice(0, 9).map((b) => b.clone())); continue; } cetakan.jalan.push(cetak(warga[id], berjalan(warga[id], PENUMPANG.includes(id) && 'ponsel'))); if (warga[id].state === 'sitting') { warga[id].leave(); warga[id].state = 'free'; } if (id === 'ucup') cetakan.ucup = cetakan.jalan.length - 1; await nextFrame(); } cetakan.jalan.push(cetakan.jalan.at(-1).map((b) => b.clone()));      // polisi meminjam rupa hansip sampai rupanya sendiri datang
   for (const [apa, id, ...klip] of [['ojol', 'yanto', 'RideScooter', 'RideTrail'], ['sopir', 'slamet', 'Pedal', 'Drive', 'RideScooter'], ['warga', 'pengendara', 'RideScooter', 'RideTrail']]) { cetakan[apa] = berkendara(warga[id], ...klip); warga[id].leave(); } scene.remove(warga.pengendara.object); delete warga.pengendara;
-  const ramai = buatRamai(scene, props, cetakan, world); const gerobak = buatGerobak({ scene, props, ramai, solid: world.solid, hangatkan, konter: { sembunyi: (ya) => { world.konter.papan.visible = !ya; deret.sembunyi(world.konter.rumah, ya); } } }), lapak = buatLapakPasar({ scene, props, ramai }); let naik = false; buatMejaJalan(scene); const titikAntar = buatTitikAntar(scene);
+  const ramai = buatRamai(scene, props, cetakan, world); for (const [n, id] of PENUMPANG.entries()) ramai.dekat.tambah(n, warga[id]);      // sampai rupa barunya datang, yang dekat memakai tubuh lamanya, bukan cetakan kasarnya
+  const gerobak = buatGerobak({ scene, props, ramai, solid: world.solid, hangatkan, konter: { sembunyi: (ya) => { world.konter.papan.visible = !ya; deret.sembunyi(world.konter.rumah, ya); } } }), lapak = buatLapakPasar({ scene, props, ramai }); let naik = false; buatMejaJalan(scene); const titikAntar = buatTitikAntar(scene);
   const jadwal = buatJadwal({ bebas: (x, z) => !world.dekat(x, z).some((b) => x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32), lapang: (x, z, o) => ramai.kerumunan.lapang(x, z, o) && !ramai.adaKendaraan(x, z, .35), kosong: (x, z) => !ramai.orang.some((o) => o.diam && Math.abs(o.x - x) < .8 && Math.abs(o.z - z) < .8) }); let menitJadwal = 0;
   for (const o of jadwal.orang) ramai.orang.push(Object.assign(o, { nama: o.id, rupa: PENUMPANG.length + BERJADWAL.indexOf(o.id), fase: 0, skala: LOOKS_JADWAL[o.id].height, aman: o.id === 'ucup' }));
 
@@ -513,14 +515,13 @@ async function start(panas) {
         scene.add(p.object); p.ride(diam, 'RidePillion'); for (let i = 0; i < 6; i++) p.update(.05); const penumpang = patung(p); cetakan.kunti = () => patung({ object: penumpang }); p.leave(); p.float();
         p.object.position.set(12.25, 0, -19.4); p.heading = 0; p.object.visible = false; hantu = p; continue; }
       await cetakJalan(id, p); await sela(); if (PENUMPANG.includes(id) || id === 'gun') await utuhkan(URUT.indexOf(id), p, nama); if (IKUT_LEWAT.includes(id)) { const n = ramai.tambahRupa(await cetakSela(p, berjalan(p, 'ponsel'))); await sela(); ramai.tambahDuduk(n, bekukan(p)); if (id !== 'cepat') ramai.perempuan.add(n); p.state = 'free'; await sela(); await utuhkan(n, p, nama); }
-      if (PENUNGGANG[id]) { const [apa, warnaHelm] = PENUNGGANG[id], lepas = warnaHelm && helm(p, warnaHelm, hero), kasar = [], halus = []; diam.add(p.object); for (const k of ['RideScooter', 'RideTrail']) { kasar.push((await cetakSela(p, tumpangi(p, [k])))[0]); await sela(); halus.push(bekukan(p)); await sela(); } ramai.tambahPenunggang(apa, kasar, halus, id); lepas?.(); p.leave(); p.object.removeFromParent(); }
+      if (PENUNGGANG[id]) { const [apa, warnaHelm] = PENUNGGANG[id], lepas = warnaHelm && helm(p, warnaHelm), kasar = [], halus = []; diam.add(p.object); for (const k of ['RideScooter', 'RideTrail']) { kasar.push((await cetakSela(p, tumpangi(p, [k])))[0]); await sela(); halus.push(bekukan(p)); await sela(); } ramai.tambahPenunggang(apa, kasar, halus, id); lepas?.(); p.leave(); p.object.removeFromParent(); }
       if (id === 'slamet') { diam.add(p.object); for (const [jenis, k] of [['becak', 'Pedal'], ['keluarga', 'Drive']]) { sopir = (await cetakSela(p, tumpangi(p, [k])))[0]; ramai.gantiSopir(jenis, sopir.clone(), bekukan(p)); await sela(); } p.leave(); p.object.removeFromParent(); }
       if (!warga[id]) { orangLain[id] = p; continue; }
       if (id === 'ucup') await utuhkan(ramai.ucup, p);
       (async () => { while (!bebasGanti(id)) await tunggu(700);      // yang sedang dekat menunggu giliran tanpa menahan yang lain
       const w = warga[id], duduknya = w.state === 'sitting' && !diJadwal.has(id); gantiTubuh(w, p); if (duduknya) duduk(id, ...(id === 'kakek' ? BANGKU_KAKEK : BANGKU_YANTO)); belumRupa.delete(id); })();
     } catch (e) { belumRupa.delete(id); console.warn('rupa lama dipakai:', id, e); }
-    await utuhkan(PENUMPANG.indexOf('raka'), warga.raka);
     for (const { nama, perempuan, ...syarat } of ORANG_LEWAT) try { const p = orangLain[nama] = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahRupa(await cetakSela(p, berjalan(p, 'ponsel')), syarat); await sela(); ramai.tambahDuduk(n, bekukan(p)); if (perempuan) ramai.perempuan.add(n); p.state = 'free'; await sela(); await utuhkan(n, p, nama); } catch (e) { console.warn('orang lewat tidak ada:', nama, e); }
     for (const nama of TEMAN_UCUP) try { const p = orangLain[nama] = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahAnak(await cetakSela(p, berjalan(p, 'ponsel'))); await sela(); ramai.tambahDuduk(n, bekukan(p)); p.state = 'free'; await sela(); await utuhkan(n, p); } catch (e) { console.warn('rupa lama dipakai:', nama, e); }
     for (const nama of RUPA_GEDUNG) try { const p = await muatKarakter(nama, hero); await siapGambar(p.object); const n = ramai.tambahKhusus(nama, await cetakSela(p, berjalan(p, 'ponsel'))); await sela(); ramai.tambahDuduk(n, bekukan(p)); p.state = 'free'; await sela(); await utuhkan(n, p, nama); } catch (e) { console.warn('petugas tidak ada:', nama, e); }

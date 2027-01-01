@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
-import { helm } from './people.js';
+import { helm } from './helm.js';
 import { bisaDicat } from './props.js';
 import { PENUNGGANG } from './karakter-baru.js';
 import { tinggi } from './peta.js';
@@ -80,7 +80,7 @@ export function buatPentas({ scene, hero, warga, orangLain, hangatkan }) {
   }
   /** Orang yang tampak menunggang atau menyetir: nama rupa menjadi salinannya, berhelm kalau memang berhelm. */
   function pemeran(id) {
-    if (id === 'yanto' && orangLain.ojolLain) id = 'ojolLain'; const asal = [orangLain[id], warga[id], warga.slamet].find((p) => p?.clips) ?? hero, p = salinOrang(asal), h = PENUNGGANG[id]?.[1]; if (h && asal !== warga.slamet) helm(p, h, hero); return p;
+    if (id === 'yanto' && orangLain.ojolLain) id = 'ojolLain'; const asal = [orangLain[id], warga[id], warga.slamet].find((p) => p?.clips) ?? hero, p = salinOrang(asal), h = PENUNGGANG[id]?.[1]; if (h && asal !== warga.slamet) helm(p, h); return p;
   }
   /** Panggung di kendaraan c. Baru tampak, dan kendaraannya sendiri baru berhenti digambar, sesudah `siap()`: kalau lebih awal, pemain dan salinannya terlihat berdua. */
   function buka(c) {

@@ -1,3 +1,4 @@
+import { helm } from './helm.js';
 import { BufferGeometry, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Character } from '../vendor/character-3d/character.js';
@@ -54,7 +55,7 @@ export async function muatKarakter(nama, pemain, folder = 'karakter') {
   gltf.animations = gltf.animations.map((c) => (c.name === 'RidePillion' ? putarTulang(c, gltf.scene, BONCENG) : c));
   if (!HEWAN.includes(nama) && nama !== 'kucing-oren') rincikanOrang(gltf.scene);
   if (PUNYA_BAWAAN.includes(nama)) gantungBawaan(gltf, gltf.animations.find((c) => /^Idle/.test(c.name)));
-  await sela(); const p = new Character(gltf); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
+  await sela(); const p = new Character(gltf); if (nama === 'pengantar-makanan') helm(p); return Object.assign(p, { look: { height: anak ? p.height / pemain.height : 1 }, bones: null });
 }
 
 /** Ibu, yang hampir selalu dilihat dari dekat: di laptop badan rincinya, di HP salinan yang lebih kecil. */

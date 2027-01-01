@@ -46,6 +46,13 @@ function lapisan(g) {
   for (let t = 0; t < g.index.count; t += 3) { const a = akar(g.index.getX(t)); for (const q of [1, 2]) induk[akar(g.index.getX(t + q))] = a; }
   return akar;
 }
+/** Segitiga yang terbalik sesudah titiknya dilebur dibalik lagi, supaya tidak jadi bercak gelap. */
+function searahkan(indeks, p, n) {
+  for (let t = 0; t < indeks.length; t += 3) {
+    const [a, b, c] = [indeks[t] * 3, indeks[t + 1] * 3, indeks[t + 2] * 3], ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    if ((uy * vz - uz * vy) * (n[a] + n[b] + n[c]) + (uz * vx - ux * vz) * (n[a + 1] + n[b + 1] + n[c + 1]) + (ux * vy - uy * vx) * (n[a + 2] + n[b + 2] + n[c + 2]) < 0) [indeks[t + 1], indeks[t + 2]] = [indeks[t + 2], indeks[t + 1]];
+  }
+}
 function* mencetak(orang, gaya, halus) {
   const o = orang.object, tinggiBadan = orang.look?.height ?? 1, bagian = new Map(); let jumlah = 0;      // bagian: kulit -> [nomor titiknya, tempatnya di cetakan]
   const pulang = o.position.clone(), arah = o.rotation.y; o.position.set(0, 0, 0); o.rotation.y = 0; gaya[0](); o.updateMatrixWorld(true);
@@ -65,8 +72,9 @@ function* mencetak(orang, gaya, halus) {
   });
   const bentuk = []; for (const [n, siap] of gaya.entries()) { yield;
     if (n) { siap(); o.updateMatrixWorld(true); for (const K of bagian.keys()) K.pose(); }
-    const pos = new Float32Array(jumlah * 3); for (const [K, [nomor, tempat]] of bagian) K.tulis(nomor, tempat, pos);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(warna, 3)); g.setAttribute('atasan', new THREE.Float32BufferAttribute(atasan, 1)); g.setIndex(indeks); g.computeVertexNormals(); bentuk.push(g);
+    const pos = new Float32Array(jumlah * 3), nor = new Float32Array(jumlah * 3); for (const [K, [nomor, tempat]] of bagian) { K.tulis(nomor, tempat, pos); nomor.forEach((i, k) => K.arah(i).toArray(nor, tempat[k] * 3)); }
+    if (!n) searahkan(indeks, pos, nor);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(warna, 3)); g.setAttribute('atasan', new THREE.Float32BufferAttribute(atasan, 1)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(indeks); bentuk.push(g);      // arah permukaannya dari tubuh aslinya: dihitung dari segitiga kasarnya, mukanya tampak remuk
   }
   o.position.copy(pulang); o.rotation.y = arah;
   return bentuk;
