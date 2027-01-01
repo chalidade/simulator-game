@@ -27,3 +27,4 @@ test('kaki pemain sampai ke aspal: jalan lebih rendah daripada trotoar', () => {
   assert.equal(lantai([], 0, 1.5, 0), 0); assert.ok(Math.abs(lantai([], 0, 5, 0) + .12) < 1e-9); const p = new THREE.Vector3(0, 0, 5), q = new Panjat(); for (let i = 0; i < 60; i++) q.update(p, 1 / 60, []); assert.ok(Math.abs(p.y + .12) < .001); assert.equal(q.jatuh, 0);
 });
 test('sinkron ikut mengambil motion.js', () => { assert.match(readFileSync(new URL('../tools/ambil-karakter.mjs', import.meta.url), 'utf8'), /'src\/motion\.js'/); });
+test('berkas yang ditahan dari sinkron memang berkas yang disamakan', () => { const isi = readFileSync(new URL('../tools/ambil-karakter.mjs', import.meta.url), 'utf8'), tahan = JSON.parse(readFileSync(new URL('../vendor/character-3d/tahan.json', import.meta.url))); for (const f of tahan) assert.ok(isi.includes(`'${f}']`), f); });
