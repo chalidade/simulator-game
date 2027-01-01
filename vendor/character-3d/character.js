@@ -214,7 +214,9 @@ export class Character extends THREE.EventDispatcher {
     } else if (this.state === 'action' && this.current !== 'Jump' && this.current !== 'Kick') this.state = 'free';
   }
 
+  /** Jump, standing or on the run. Once more in the air is a double jump, for a character with a Motion. */
   jump() {
+    if (this.state === 'action' && this.current === 'Jump') return this.motion?.hop() ?? false;
     // a running jump skips most of the standing crouch
     return this.#play('Jump', this.speed > 0.5 ? 0.33 : 0.1);
   }
