@@ -289,15 +289,9 @@ export function makePerson(gltf, look) {
 }
 
 /** Tempurung helm dan garis karetnya, dalam ukuran badan pemain. */
-function bentukHelm(berat, besar = 1) {
-  const helm = []; for (let i = 0; i <= 18; i++) { const y = lerp(1.845, 1.555, i / 18), k = Math.sqrt(Math.max(0, 1 - (Math.abs(y - 1.685) / (y > 1.685 ? .162 : .28)) ** 2)); helm.push([y, .142 * k * besar + .001, .17 * k * besar + .001, .04, y < 1.715 ? .8 : 0]); }
-  return [shell(helm, 40, berat), shell([[1.70, .145 * besar, .173 * besar, .04], [1.713, .145 * besar, .173 * besar, .04]], 40, berat)];
-}
-/** Pasang helm di kepala karakter ringan. acuan: pemain, yang tulang kepalanya dipakai sebagai ukuran. Mengembalikan cara melepasnya. */
-export function helm(orang, warna, acuan) {
-  let skel; acuan.object.traverse((o) => { if (o.name === 'Body') skel = o.skeleton; }); const i = skel.bones.findIndex((b) => b.name === 'Head'), kepala = orang.object.getObjectByName('Head'), grup = new THREE.Group();
-  bentukHelm(() => [[0, 1]], 1.07).forEach((g, n) => { g.applyMatrix4(skel.boneInverses[i]); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); grup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, color: n ? '#16181b' : warna, roughness: n ? .4 : .28 }))); }); kepala.add(grup);
-  return () => grup.removeFromParent();
+function bentukHelm(berat) {
+  const helm = []; for (let i = 0; i <= 18; i++) { const y = lerp(1.845, 1.555, i / 18), k = Math.sqrt(Math.max(0, 1 - (Math.abs(y - 1.685) / (y > 1.685 ? .162 : .28)) ** 2)); helm.push([y, .142 * k + .001, .17 * k + .001, .04, y < 1.715 ? .8 : 0]); }
+  return [shell(helm, 40, berat), shell([[1.70, .145, .173, .04], [1.713, .145, .173, .04]], 40, berat)];
 }
 /** Helm dan rompi ojol untuk pemain. isi: warna dan nama dari slot 'jaket-ojol' di sponsor.js. */
 export function atributOjol(orang, isi) {
