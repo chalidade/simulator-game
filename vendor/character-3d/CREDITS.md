@@ -1,4 +1,6 @@
-# Sumber dan lisensi
+# Sumber dan lisensi bahan dari pihak lain
+
+Halaman ini hanya untuk bahan dasar buatan orang lain. Aturan memakai aset di repo ini ada di [LICENSE.md](LICENSE.md).
 
 - **Badan, rangka, dan bahan pakaian:** [MakeHuman](https://github.com/makehumancommunity/makehuman) dan [MPFB2](https://github.com/makehumancommunity/mpfb2). Aset grafisnya dirilis CC0 (September 2020), tertulis di kepala tiap file `.mhclo`. Bebas dipakai, termasuk komersial.
 - **Gerakan:** Carnegie Mellon University Motion Capture Database, konversi BVH oleh Bruce Hahne. Boleh dipakai untuk riset dan disertakan dalam produk yang dijual, tetapi [datanya tidak boleh dijual langsung, termasuk hasil konversinya](https://mocap.cs.cmu.edu/). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
