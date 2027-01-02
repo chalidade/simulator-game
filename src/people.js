@@ -351,6 +351,10 @@ function point(person, bone, child, dir, k = 1) {
 export { point as arahkan };
 
 const POSES = {
+  // bergantung di tepi: kedua tangan lurus ke atas, kaki menjuntai
+  gantung: [['Arm', 'ForeArm', [.14, 1, .2]], ['ForeArm', 'Hand', [-.04, 1, .16]], ['UpLeg', 'Leg', [.05, -1, .14]], ['Leg', 'Foot', [.02, -1, -.34]]],
+  // menarik badan: satu lutut naik ke atas tepi, kaki lainnya masih di bawah
+  naikLutut: [['UpLeg', 'Leg', [.16, -.3, .95], 'Left'], ['Leg', 'Foot', [-.02, -1, -.1], 'Left'], ['UpLeg', 'Leg', [.05, -1, .22], 'Right'], ['Leg', 'Foot', [.02, -.85, -.6], 'Right']],
   // hold a load in front of the chest with both hands
   bawa: [['Arm', 'ForeArm', [.34, -1, .16]], ['ForeArm', 'Hand', [-.32, .16, 1]]],
   // look at a phone in the right hand
