@@ -58,4 +58,5 @@ const html = halaman
 await tulis('index.html', html);
 await cp(at('poster/'), at('dist/poster/'), { recursive: true });      // gambar poster buatan sendiri, diambil di layar tamat
 await cp(at('musik/'), at('dist/musik/'), { recursive: true });      // lagu radio, mengalir saat diputar
+await cp(at('uji-blood/web/'), at('dist/uji-blood/'), { recursive: true });      // uji kelancaran ThreeBlood, terpisah dari game
 console.log(`dist/: kode ${(kode.length / 1e6).toFixed(1)} MB, aset ${(ukuran.penuh / 1e6).toFixed(1)} MB, aset HP ${(ukuran.hp / 1e6).toFixed(1)} MB`);

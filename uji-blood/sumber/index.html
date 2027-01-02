@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Tes kelancaran Jalan Raya</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#23211d;font:16px/1.55 system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;line-height:1.2;margin:0 0 10px}h2{font-size:18px;margin:30px 0 8px}p{margin:0 0 12px}
+button,.tombol{display:inline-block;min-height:46px;padding:11px 20px;border:0;border-radius:10px;background:#1f6b4a;color:#fff;font:600 16px system-ui;text-decoration:none;cursor:pointer}.tombol,button.dua{background:#fff;color:#1f6b4a;box-shadow:inset 0 0 0 1.5px #1f6b4a}.baris{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.geser{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;font-size:15px}th,td{padding:9px 11px;text-align:right;border-bottom:1px solid #e4dfd3;white-space:nowrap}th:first-child,td:first-child{text-align:left}small{color:#6a655b}#putusan{font-size:18px;font-weight:600}
+#layar{position:fixed;inset:0;background:#000;z-index:5}#layar iframe{border:0;width:100%;height:100%;display:block}#kabar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92vw;z-index:6;margin:0;padding:8px 14px;border-radius:10px;background:#000c;color:#fff;font-size:14px;text-align:center}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Tes kelancaran Jalan Raya</h1>
+<p>Satu potong Jalan Raya yang sama dibuat dua kali: sekali dengan three.js yang dipakai game sekarang, sekali dengan ThreeBlood. Tes ini memutar keduanya bergantian lalu membandingkan kelancarannya.</p>
+<p>Lamanya sekitar 4 menit, unduhannya sekitar 30 MB. Tutup tab lain, biarkan halaman ini tetap terbuka di depan, dan di HP jangan sambil diisi daya kalau bisa.</p>
+<div class="baris"><button id="mulai">Mulai tes</button></div>
+<section id="hasil" hidden><h2>Hasil</h2><p id="putusan"></p><div class="geser"><table><thead><tr><th>Versi</th><th>Gambar per detik</th><th>Saat terberat</th><th>Kerja prosesor</th><th>Beban penuh</th></tr></thead><tbody></tbody></table></div>
+<p><small>Gambar per detik: makin besar makin lancar, tapi mentok di kecepatan layar. Saat terberat: gambar per detik di 1% saat paling berat. Kerja prosesor dan beban penuh: waktu untuk membuat satu gambar, makin kecil makin baik. Beban penuh tidak mentok di kecepatan layar, jadi paling jujur untuk membandingkan.</small></p>
+<div class="baris"><button id="salin" class="dua">Salin hasil</button></div><textarea id="teks" readonly rows="8" style="width:100%;font:13px/1.45 monospace" aria-label="Hasil dalam bentuk teks"></textarea></section>
+<h2>Lihat saja</h2><p>Buka satu versi tanpa tes. Angka gambar per detik ada di pojok kiri atas.</p>
+<div class="baris"><a class="tombol" href="three.html">three.js</a><a class="tombol" href="blood.html">ThreeBlood</a><a class="tombol" href="three.html?ramai=1">three.js, ramai</a><a class="tombol" href="blood.html?ramai=1">ThreeBlood, ramai</a></div>
+<p><small>Yang ditiru: bangunan, jalan, kendaraan, orang, cahaya, bayangan, dan kabut. Yang belum: cuaca, kotoran di dinding, lampu malam, dan suara. Game aslinya tidak diubah. <a href="blood/LICENSE-three">Lisensi three.js</a> dan <a href="LISENSI-threeblood.txt">ThreeBlood</a>.</small></p>
+</main><div id="layar" hidden></div><p id="kabar" hidden></p>
+<script type="module">
+const U = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), URUT = [['three', 0], ['blood', 0], ['blood', 0], ['three', 0], ['three', 1], ['blood', 1]], NAMA = { three: 'three.js', blood: 'ThreeBlood' }, KUNCI = 'uji-blood'; let jalan = false, sembunyi = false;
+const sisip = ['webgl', 'panas', 'lama'].filter((k) => U.has(k)).map((k) => `&${k}=${U.get(k)}`).join(''), rata = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+document.addEventListener('visibilitychange', () => { if (document.hidden) sembunyi = true; });
+function satu([nama, ramai], ke) {
+  return new Promise((beres) => {
+    const f = document.createElement('iframe'); f.title = NAMA[nama]; f.src = `${nama}.html?uji=1&ramai=${ramai}${sisip}`; $('#kabar').textContent = `Tes ${ke + 1} dari ${URUT.length}: ${NAMA[nama]}${ramai ? ', ramai' : ''}. Jangan pindah tab.`; sembunyi = document.hidden; let batas;
+    const tutup = (h) => { clearTimeout(batas); removeEventListener('message', dengar); f.remove(); setTimeout(() => beres({ nama, ramai, sembunyi, ...h }), 1500); }, dengar = (e) => { if (e.source !== f.contentWindow) return; if (e.data.hasil) tutup(e.data.hasil); else if (e.data.salah) tutup({ salah: String(e.data.salah) }); };
+    batas = setTimeout(() => tutup({ salah: 'terlalu lama, dihentikan' }), 180000); addEventListener('message', dengar); $('#layar').append(f);
+  });
+}
+const angka = (v, n = 1) => v.toFixed(n).replace('.', ',');
+function tampil(semua) {
+  const isi = $('tbody'), baris = [], putus = []; isi.textContent = '';
+  for (const ramai of [0, 1]) { const beban = {}; for (const nama of ['three', 'blood']) { const l = semua.filter((h) => h.nama === nama && h.ramai === ramai), ok = l.filter((h) => !h.salah), tr = isi.insertRow(), judul = NAMA[nama] + (ramai ? ', ramai' : ''); if (!l.length) { tr.remove(); continue; }
+      if (!ok.length) { tr.insertCell().textContent = judul; const c = tr.insertCell(); c.colSpan = 4; c.textContent = `Gagal: ${l[0].salah}`; baris.push(`${judul}: GAGAL ${l[0].salah}`); continue; }
+      const r = (k) => rata(ok.map((h) => h[k])); beban[nama] = r('penuh'); const isiannya = [`${judul} (${ok[0].jalur})`, angka(r('fps'), 0), angka(r('fps1'), 0), `${angka(r('kerja'))} ms`, `${angka(r('penuh'))} ms`]; for (const v of isiannya) tr.insertCell().textContent = v; baris.push(`${isiannya[0]}: ${isiannya[1]} gbr/dtk, terberat ${isiannya[2]}, prosesor ${isiannya[3]}, penuh ${isiannya[4]}, ${ok[0].gambar} perintah gambar, per tes ${ok.map((h) => angka(h.penuh)).join(' dan ')} ms${ok.some((h) => h.sembunyi) ? ', TAB SEMPAT DITINGGAL' : ''}`); }
+    if (beban.three && beban.blood) { const x = beban.three / beban.blood, di = ramai ? 'Jalan ramai' : 'Jalan biasa'; putus.push(Math.abs(x - 1) < .08 ? `${di}: keduanya setara.` : x > 1 ? `${di}: ThreeBlood ${angka(x)} kali lebih cepat.` : `${di}: three.js ${angka(1 / x)} kali lebih cepat.`); } }
+  $('#putusan').textContent = putus.join(' '); const h = semua.find((v) => v.ukuran); $('#teks').value = [`Tes Jalan Raya, ${new Date().toLocaleString('id-ID')}`, putus.join(' '), ...baris, `Gambar ${h?.ukuran.join(' x ')}, ${navigator.hardwareConcurrency} inti, WebGPU ${navigator.gpu ? 'ada' : 'tidak ada'}`, navigator.userAgent].join('\n'); $('#hasil').hidden = false;
+}
+$('#mulai').onclick = async () => {
+  if (jalan) return; jalan = true; $('#layar').hidden = $('#kabar').hidden = false; let kunci; try { kunci = await navigator.wakeLock?.request('screen'); } catch {} const semua = [];
+  for (const [i, u] of URUT.entries()) { semua.push(await satu(u, i)); try { localStorage.setItem(KUNCI, JSON.stringify(semua)); } catch {} }
+  kunci?.release(); $('#layar').hidden = $('#kabar').hidden = true; jalan = false; tampil(semua); $('#hasil').scrollIntoView(); window.BERES = semua;
+};
+$('#salin').onclick = async () => { const t = $('#teks'); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); } $('#salin').textContent = 'Sudah disalin'; };
+// hasil tes terakhir tetap ada kalau halamannya sempat tertutup sendiri
+try { const l = JSON.parse(localStorage.getItem(KUNCI)); if (l?.length) tampil(l); } catch {}
+</script></body></html>

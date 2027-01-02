@@ -1,0 +1,28 @@
+// Dibuat oleh alat/data-blood.mjs dari tangkapan gamenya.
+namespace jalan
+pub const TERANG: f64 = 1.12
+pub const KABUT: [f64; 3] = [0.6158814991471422, 0.7083757798856457, 0.7789885660649791]
+pub const KABUT_DEKAT: f64 = 35.0
+pub const KABUT_JAUH: f64 = 235.0
+pub const HEMI_ATAS: [f64; 3] = [0.25318825407313006, 0.3896704708770709, 0.6281951118499612]
+pub const HEMI_BAWAH: [f64; 3] = [0.25818285291079235, 0.21586050010324417, 0.13843161502267545]
+pub const HEMI_KUAT: f64 = 0.34800000000000747
+pub const LAMPU_WARNA: [f64; 3] = [1.0, 0.623960391667596, 0.2541520943200296]
+pub const LAMPU_DI: [f64; 3] = [16.4, 1.75, 14.200000000000001]
+pub const SURYA_WARNA: [f64; 3] = [1.0, 0.8575406858374773, 0.6914107050655133]
+pub const SURYA_KUAT: f64 = 4.435290786553653
+pub const SURYA_DI: [f64; 3] = [17.870027161119925, 87.51878431390327, 38.30724244294817]
+pub const SURYA_KE: [f64; 3] = [-26.15153069123495, -0.010471811411818726, 6.530965656629044]
+pub const BAYANG_LUAS: f64 = 36.0
+pub const BAYANG_DEKAT: f64 = 1.0
+pub const BAYANG_JAUH: f64 = 220.0
+pub const BAYANG_PETA: f64 = 1024.0
+pub const BAYANG_RADIUS: f64 = 2.5
+pub const BAYANG_BIAS: f64 = -0.00008127853881278538
+pub const BAYANG_NORMAL: f64 = 0.02
+pub const LINGKUNGAN: f64 = 1.0900000000000218
+pub const ORANG: u64 = 5
+pub const LANGKAH: u64 = 5
+pub const JENIS_MOTOR: [bool; 15] = [false, false, true, false, true, false, false, false, true, false, true, true, true, false, true]
+pub const LAPIS_UKURAN: [u32; 26] = [256, 512, 512, 256, 256, 256, 256, 256, 256, 512, 512, 256, 512, 256, 256, 256, 256, 512, 512, 512, 512, 512, 128, 256, 512, 256]
+pub const LAPIS_BANYAK: [u32; 26] = [6, 3, 1, 2, 2, 1, 12, 2, 2, 6, 4, 12, 6, 6, 2, 1, 3, 2, 2, 5, 3, 1, 7, 4, 2, 2]

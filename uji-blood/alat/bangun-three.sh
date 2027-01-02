@@ -1,0 +1,2 @@
+set -e; cd /home/user/uji; mkdir -p dist; [ -e node_modules ] || ln -s ../simulator-game/node_modules node_modules
+node_modules/.bin/esbuild sumber/jalan-three.js --bundle --minify --format=esm --target=esnext --outfile=dist/three.js --log-level=warning; cp /tmp/tb/threeblood/LICENSE dist/LISENSI-threeblood.txt; cp sumber/index.html sumber/three.html sumber/blood.html sumber/mulai-blood.js sumber/ukur.js dist/; mkdir -p dist/assets; cp -r kecil/. dist/assets/; rm -rf dist/aset
