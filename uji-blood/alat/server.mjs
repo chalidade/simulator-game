@@ -1,0 +1,3 @@
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises';
+const T = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', css: 'text/css', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+export const layani = (dir, port = 0) => new Promise((ok) => { const s = createServer(async (q, r) => { const f = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'); try { const b = await readFile(dir + f); r.writeHead(200, { 'content-type': T[f.split('.').at(-1)] ?? 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(port, () => ok(s)); });

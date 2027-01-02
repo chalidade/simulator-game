@@ -1,0 +1,347 @@
+// Potongan Jalan Raya dengan ThreeBlood. Isi dan geraknya sama persis dengan sumber/lakon.js dan sumber/jalan-three.js.
+namespace jalan
+pub fn root() {}
+
+const KAMERA: [f64; 5] = [13.0, 8.0, 3.0, -2.0, -7.0]
+const BAGIAN: u64 = 24
+const PI: f64 = 3.141592653589793
+
+priv struct Banyak { mobil: u64, motor: u64, balik: u64, jauh: u64, dekat: u64 }
+priv struct Kendaraan { rupa: u64, x0: f64, v: f64, z: f64 }
+priv struct Lapis { tekstur: three.Texture, ukuran: u32, banyak: u32, hasil: Option<three.Texture> }
+priv struct Diam { benda: three.Object3D, tampak: u64 }
+priv struct Orang { benda: three.Object3D, mixer: three.AnimationMixer }
+
+pub struct App {
+    scene: three.Object3D, camera: three.Object3D, renderer: three.WebGPURenderer, matahari: three.Object3D, hp: bool
+    q: Banyak, daftar: Vec<Kendaraan>, dummy: three.Object3D
+    kota: Vec<three.GLTFRequest>, badan: Vec<three.GLTFRequest>, badanSiap: Vec<three.GLTF>, kotaSiap: Vec<three.GLTF>, lapis: Vec<Lapis>
+    diam: Vec<Diam>, dekat: Vec<Vec<three.Object3D>>, jauh: Vec<Vec<three.Object3D>>, langkah: Vec<three.Object3D>, orang: Vec<Orang>, langit: Option<three.Object3D>
+    siap: bool, lalu: f64, ke: u64
+}
+
+priv fn lingkar(v: f64, a: f64, b: f64) -> f64 { a + ((v - a) % (b - a) + (b - a)) % (b - a) }
+priv fn hadap(a: f64) -> f64 { a * PI / 2.0 }
+
+// "D_31_4_99_0_0_12" menjadi huruf pertamanya dan angka-angkanya.
+priv fn uraikan(nama: str) -> Vec<u64> {
+    let isi: [u8] = nama
+    let hasil: Vec<u64> = []
+    for i: u64 in 1..isi.len {
+        if isi[i] == 95 { hasil.push(0) } else {
+            let k = hasil.len() - 1
+            hasil[k] = hasil[k] * 10 + (isi[i] - 48).to_u64()
+        }
+    }
+    hasil
+}
+
+priv fn susunLaluLintas(q: Banyak) -> Vec<Kendaraan> {
+    let mobil: Vec<u64> = []
+    let motor: Vec<u64> = []
+    for i: u64 in 0..JENIS_MOTOR.len { if JENIS_MOTOR[i] { motor.push(i) } else { mobil.push(i) } }
+    let l: Vec<Kendaraan> = []
+    for i: u64 in 0..q.mobil { l.push(Kendaraan { rupa: mobil[i % mobil.len()], x0: -95.0 + 140.0 * i.to_f64() / q.mobil.to_f64(), v: -7.0, z: 10.9 }) }
+    for i: u64 in 0..q.motor { l.push(Kendaraan { rupa: motor[i % motor.len()], x0: -90.0 + 140.0 * i.to_f64() / q.motor.to_f64(), v: -8.0, z: 8.9 }) }
+    for i: u64 in 0..q.balik {
+        let rupa = if i % 2 == 1 { motor[(i * 3 + 1) % motor.len()] } else { mobil[(i * 3 + 2) % mobil.len()] }
+        l.push(Kendaraan { rupa, x0: -80.0 + 140.0 * i.to_f64() / q.balik.to_f64(), v: 6.5, z: 4.7 })
+    }
+    l
+}
+
+// Lebar membawa pilihannya: kelipatan 100000 untuk ramai, 200000 untuk HP. Lihat mulai.js.
+pub fn start(lebar: f64, height: f64) -> App {
+    let pilihan = (lebar / 100000.0).floor()
+    let width = lebar - pilihan * 100000.0
+    let ramai = pilihan % 2.0 == 1.0
+    let hp = pilihan >= 2.0
+    let q = if ramai { Banyak { mobil: 14, motor: 14, balik: 14, jauh: 60, dekat: 24 } } else { Banyak { mobil: 5, motor: 4, balik: 5, jauh: 12, dekat: 4 } }
+
+    let renderer = three.WebGPURenderer.new(.{ antialias: true })
+    renderer.setPixelRatio(if hp { 0.85 } else { 1.0 })
+    renderer.setSize(width, height)
+    renderer.toneMapping = three.NeutralToneMapping
+    renderer.toneMappingExposure = TERANG
+    renderer.shadowMap.enabled = true
+
+    let scene = three.Scene.new()
+    let kabut = three.Color.new()
+    kabut.setRGB(KABUT[0], KABUT[1], KABUT[2])
+    scene.fog = three.Fog.new(kabut, KABUT_DEKAT, KABUT_JAUH)
+
+    let camera = three.PerspectiveCamera.new(if hp { 52.0 } else { 45.0 }, width / height, 0.1, 340.0)
+    camera.quaternion.set(-0.0529833, 0.7051190, 0.0529833, 0.7051190)
+
+    let atas = three.Color.new()
+    atas.setRGB(HEMI_ATAS[0], HEMI_ATAS[1], HEMI_ATAS[2])
+    let bawah = three.Color.new()
+    bawah.setRGB(HEMI_BAWAH[0], HEMI_BAWAH[1], HEMI_BAWAH[2])
+    scene.add(three.HemisphereLight.new(atas, bawah, HEMI_KUAT))
+    let warnaLampu = three.Color.new()
+    warnaLampu.setRGB(LAMPU_WARNA[0], LAMPU_WARNA[1], LAMPU_WARNA[2])
+    let lampu = three.PointLight.new(warnaLampu, 0.0, 9.0, 1.6)
+    lampu.position.set(LAMPU_DI[0], LAMPU_DI[1], LAMPU_DI[2])
+    scene.add(lampu)
+    let warna = three.Color.new()
+    warna.setRGB(SURYA_WARNA[0], SURYA_WARNA[1], SURYA_WARNA[2])
+    let matahari = three.DirectionalLight.new(warna, SURYA_KUAT)
+    matahari.position.set(SURYA_DI[0], SURYA_DI[1], SURYA_DI[2])
+    matahari.target.position.set(SURYA_KE[0], SURYA_KE[1], SURYA_KE[2])
+    scene.add(matahari.target)
+    matahari.castShadow = true
+    matahari.shadow.camera.left = -BAYANG_LUAS
+    matahari.shadow.camera.right = BAYANG_LUAS
+    matahari.shadow.camera.top = BAYANG_LUAS
+    matahari.shadow.camera.bottom = -BAYANG_LUAS
+    matahari.shadow.camera.near = BAYANG_DEKAT
+    matahari.shadow.camera.far = BAYANG_JAUH
+    matahari.shadow.camera.layers.mask = 3
+    matahari.shadow.mapSize.set(BAYANG_PETA, BAYANG_PETA)
+    matahari.shadow.radius = BAYANG_RADIUS
+    matahari.shadow.bias = BAYANG_BIAS
+    matahari.shadow.normalBias = BAYANG_NORMAL
+    matahari.shadow.autoUpdate = false
+    scene.add(matahari)
+
+    let langit = three.UltraHDRLoader.new().load("langit.hdr.jpg")
+    langit.mapping = three.EquirectangularReflectionMapping
+    scene.environment = langit
+    scene.environmentIntensity = LINGKUNGAN
+
+    let muat = three.GLTFLoader.new()
+    muat.setMeshoptDecoder(three.MeshoptDecoder)
+    let kota: Vec<three.GLTFRequest> = []
+    for i: u64 in 0..BAGIAN { kota.push(muat.loadAsync("jalan$i.glb")) }
+    let badan: Vec<three.GLTFRequest> = []
+    for i: u64 in 0..ORANG { badan.push(muat.loadAsync("orang$i.glb")) }
+    let pemuat = three.TextureLoader.new()
+    let lapis: Vec<Lapis> = []
+    for i: u64 in 0..LAPIS_UKURAN.len {
+        let t = pemuat.load("l$i.webp")
+        t.flipY = false
+        lapis.push(Lapis { tekstur: t, ukuran: LAPIS_UKURAN[i], banyak: LAPIS_BANYAK[i], hasil: .None })
+    }
+    App {
+        scene, camera, renderer, matahari, hp, q, daftar: susunLaluLintas(q), dummy: three.Object3D.new(), kota, badan, badanSiap: [], kotaSiap: [], lapis
+        diam: [], dekat: [], jauh: [], langkah: [], orang: [], langit: .None, siap: false, lalu: 0.0, ke: 0
+    }
+}
+
+pub fn resize(mut app: App, width: f64, height: f64) {
+    app.camera.aspect = width / height
+    app.camera.updateProjectionMatrix()
+    app.renderer.setSize(width, height)
+}
+
+// Tiap titik membawa nomor lapisan, kekasaran, dan kelogamannya, seperti bahanPadat di game.
+priv fn padat(asal: three.Material, lapisan: Option<three.Texture>) -> three.Material {
+    let m = three.MeshStandardNodeMaterial.new(.{ vertexColors: true, roughness: 1.0, metalness: 1.0 })
+    m.side = asal.side
+    let rupa = tsl.attribute("_rupa", "vec4")
+    if lapisan is .Some(t) {
+        let nomor = rupa.x.mul(255.0).add(0.5).floor()
+        let gambar = tsl.texture(t, tsl.uv()).depth(tsl.int(nomor.min(63.0))).rgb
+        m.colorNode = tsl.vec4(tsl.mix(gambar, tsl.vec3(1.0), tsl.step(254.0, nomor)), 1.0)
+    }
+    m.roughnessNode = rupa.y
+    m.metalnessNode = rupa.z
+    m
+}
+
+priv fn hidupkan(mut app: App, g: three.GLTF, geser: f64) {
+    let holder = three.Group.new()
+    let isi = three.SkeletonUtils.duplicate(g.scene)
+    isi.traverse { o => if o.isMesh {
+        let n = o.material.name
+        o.castShadow = !(std.text.contains(n, "Teeth") || std.text.contains(n, "Lash") || std.text.contains(n, "Eye"))
+        o.receiveShadow = true
+    } }
+    holder.add(isi)
+    app.scene.add(holder)
+    let mixer = three.AnimationMixer.new(isi)
+    if mixer.clipAction(g.animations[0], .None, .None) is .Some(action) { let _ = action.play() }
+    mixer.update(geser)
+    app.orang.push(Orang { benda: holder, mixer })
+}
+
+priv fn kawanan(app: App, asal: three.Object3D, bahan: three.Material, maks: u64) -> three.Object3D {
+    let m = three.InstancedMesh.new(asal.geometry, bahan, maks.to_u32())
+    m.frustumCulled = false
+    m.count = 0
+    m.visible = false
+    app.scene.add(m)
+    m
+}
+
+priv fn susun(mut app: App) {
+    let muatan: Vec<u64> = Vec.filled(JENIS_MOTOR.len, 0u64)
+    for k in app.daftar { muatan[k.rupa] += 1 }
+    for _i: u64 in 0..JENIS_MOTOR.len { app.dekat.push([]); app.jauh.push([]) }
+    for _i: u64 in 0..LANGKAH * 8 { app.langkah.push(app.dummy) }
+    let polos = three.MeshBasicMaterial.new(.{ side: three.DoubleSide })
+    // Bahan yang sama dengan lapisan yang sama cukup dibuat sekali, seperti di versi three.js.
+    let asalnya: Vec<(three.Material, u64)> = []
+    let jadinya: Vec<three.Material> = []
+    let anak: Vec<three.Object3D> = []
+    for g in app.kotaSiap { for o in g.scene.children { anak.push(o) } }
+    let satu: Vec<three.Material> = []
+    for o in anak {
+        let nama = o.name
+        let n = uraikan(nama)
+        let huruf: [u8] = nama
+        let jenis = huruf[0]
+        let rupa = if jenis == 68 { n[0] != 0 && n[3] == 1 } else if jenis == 86 { n[2] == 0 && n[4] == 1 } else { false }
+        let bahan = o.material
+        // Berkasnya banyak, tapi bahan yang namanya sama tetap satu bahan.
+        let kembar = false
+        for m in satu { if m.name == bahan.name && m.vertexColors == bahan.vertexColors { bahan = m; kembar = true; break } }
+        if !kembar { satu.push(bahan) }
+        o.material = bahan
+        if rupa {
+            let lapis = if jenis == 68 { n[2] } else { 99 }
+            let ada: Option<u64> = .None
+            for i: u64 in 0..asalnya.len() { if asalnya[i].0 == bahan && asalnya[i].1 == lapis { ada = .Some(i) } }
+            if ada is .Some(i) { bahan = jadinya[i] } else {
+                let lapisan: Option<three.Texture> = .None
+                if lapis < 99 { lapisan = app.lapis[lapis].hasil }
+                let baru = padat(bahan, lapisan)
+                asalnya.push((bahan, lapis))
+                jadinya.push(baru)
+                bahan = baru
+            }
+        }
+        if jenis == 83 {
+            bahan.fog = false
+            bahan.depthWrite = false
+            o.renderOrder = -1.0
+            app.scene.add(o)
+            app.langit = .Some(o)
+        } else if jenis == 68 {
+            if n[0] == 0 { o.layers.mask = 2; o.material = polos } else {
+                if bahan.transparent { bahan.forceSinglePass = true; bahan.polygonOffset = true; bahan.polygonOffsetFactor = -1.0; bahan.polygonOffsetUnits = -4.0 }
+                o.material = bahan
+                o.receiveShadow = true
+            }
+            o.castShadow = n[1] != 0
+            o.updateMatrix()
+            o.matrixAutoUpdate = false
+            app.scene.add(o)
+            app.diam.push(Diam { benda: o, tampak: n[0] | n[1] })
+        } else if jenis == 86 {
+            let i = n[0]
+            if muatan[i] == 0 { continue }
+            let bayangan = n[2] == 1
+            if bayangan { bahan = polos } else if bahan.transparent { bahan.forceSinglePass = true }
+            let m = kawanan(app, o, bahan, muatan[i])
+            if bayangan { m.layers.mask = 2; m.castShadow = true } else { m.castShadow = n[3] == 1 && n[5] == 0; m.receiveShadow = true }
+            if n[1] == 1 { app.dekat[i].push(m) } else { app.jauh[i].push(m) }
+        } else if jenis == 76 {
+            let m = kawanan(app, o, bahan, app.q.jauh)
+            m.castShadow = true
+            m.receiveShadow = true
+            app.langkah[n[0] * 8 + n[1]] = m
+        }
+    }
+    let pemain = app.badanSiap[0]
+    hidupkan(mut app, pemain, 0.0)
+    for i: u64 in 0..app.q.dekat {
+        let g = app.badanSiap[1 + i % (ORANG - 1)]
+        hidupkan(mut app, g, i.to_f64() * 0.37)
+    }
+    app.siap = true
+}
+
+// Semua berkas sudah datang? Gambar berlapis dibentuk dari satu gambar panjang, lapisannya bersusun ke bawah.
+priv fn tunggu(mut app: App) -> bool {
+    while app.kotaSiap.len() < BAGIAN {
+        if app.kota[app.kotaSiap.len()].take() is .Some(g) { app.kotaSiap.push(g) } else { break }
+    }
+    while app.badanSiap.len() < ORANG {
+        if app.badan[app.badanSiap.len()].take() is .Some(g) { app.badanSiap.push(g) } else { break }
+    }
+    let lengkap = app.kotaSiap.len() == BAGIAN && app.badanSiap.len() == ORANG
+    for i: u64 in 0..app.lapis.len() {
+        if app.lapis[i].hasil is .Some(_t) { continue }
+        let image = app.lapis[i].tekstur.image
+        let u = app.lapis[i].ukuran
+        let d = app.lapis[i].banyak
+        if image.byteLength() < (u * u * d).to_u64() * 4 { lengkap = false; continue }
+        let data = image.data()
+        let t = three.DataArrayTexture.new(data.view_of(), u, u, d)
+        t.colorSpace = three.SRGBColorSpace
+        t.wrapS = three.RepeatWrapping
+        t.wrapT = three.RepeatWrapping
+        t.magFilter = three.LinearFilter
+        t.minFilter = three.LinearMipmapLinearFilter
+        t.generateMipmaps = true
+        t.anisotropy = 4
+        t.needsUpdate = true
+        app.lapis[i].hasil = .Some(t)
+        app.lapis[i].tekstur.dispose()
+    }
+    lengkap
+}
+
+priv fn taruh(dummy: three.Object3D, m: three.Object3D, x: f64, z: f64, arah: f64) {
+    dummy.position.set(x, 0.0, z)
+    dummy.rotation.y = arah
+    dummy.updateMatrix()
+    let k = m.count
+    m.setMatrixAt(k, dummy.matrix)
+    m.count = k + 1
+}
+
+pub fn animate(mut app: App, time: f64) {
+    let t = time / 1000.0
+    if !app.siap { if tunggu(mut app) { susun(mut app) } else { return } }
+    let dt = std.f64.min(0.1, std.f64.max(0.0, t - app.lalu))
+    app.lalu = t
+    let cx = 3.0 + 10.0 * std.f64.cos(t * PI / 10.0)
+    let petak: u64 = 0
+    for i: u64 in 1..5 { if std.f64.abs(KAMERA[i] - cx) < std.f64.abs(KAMERA[petak] - cx) { petak = i } }
+    app.camera.position.set(cx, 1.876, 6.5)
+    if app.langit is .Some(o) { o.position.set(cx, 0.0, 6.5) }
+    for d in app.diam {
+        let mau = d.tampak >> petak & 1 == 1
+        if d.benda.visible != mau { d.benda.visible = mau }
+    }
+    for l in app.dekat { for m in l { m.count = 0 } }
+    for l in app.jauh { for m in l { m.count = 0 } }
+    for m in app.langkah { m.count = 0 }
+    for k in app.daftar {
+        let x = lingkar(k.x0 + k.v * t, -95.0, 45.0)
+        let dx = x - cx
+        let dz = k.z - 6.5
+        let arah = if k.v > 0.0 { PI / 2.0 } else { -PI / 2.0 }
+        if dx * dx + dz * dz < 182.25 { for m in app.dekat[k.rupa] { taruh(app.dummy, m, x, k.z, arah) } } else { for m in app.jauh[k.rupa] { taruh(app.dummy, m, x, k.z, arah) } }
+    }
+    let n = app.q.jauh
+    for i: u64 in 0..n {
+        let f = i.to_f64()
+        let a = if i % 2 == 1 { 1.0 } else { -1.0 }
+        let x = lingkar(-70.0 + 100.0 * f / n.to_f64() + a * 1.25 * t, -70.0, 30.0)
+        let z = (if i % 4 < 2 { 2.1 } else { 14.1 }) + (i % 3).to_f64() * 0.35
+        let pose = ((t * 1.25 / 1.413 / 1.1 * 8.0 + f * 1.7).floor() % 8.0).to_u64()
+        taruh(app.dummy, app.langkah[i % LANGKAH * 8 + pose], x, z, hadap(a))
+    }
+    for l in app.dekat { for m in l { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true } }
+    for l in app.jauh { for m in l { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true } }
+    for m in app.langkah { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true }
+    let pemain = app.orang[0].benda
+    pemain.position.set(cx - 3.0, -0.12, 6.5)
+    pemain.rotation.y = hadap(if std.f64.sin(t * PI / 10.0) > 0.0 { -1.0 } else { 1.0 })
+    let d = app.orang.len() - 1
+    for i: u64 in 0..d {
+        let a = if i % 2 == 1 { 1.0 } else { -1.0 }
+        let x = lingkar(-22.0 + 38.0 * i.to_f64() / d.to_f64() + a * 1.4 * t, -22.0, 16.0)
+        let z = (if i % 4 < 2 { 1.8 } else { 13.6 }) + (i % 3).to_f64() * 0.5
+        let o = app.orang[i + 1].benda
+        o.position.set(x, 0.0, z)
+        o.rotation.y = hadap(a)
+    }
+    for o in app.orang { o.mixer.update(dt) }
+    app.matahari.shadow.needsUpdate = app.ke % 3 == 0
+    app.ke += 1
+    app.renderer.render(app.scene, app.camera)
+}
