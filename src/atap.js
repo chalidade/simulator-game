@@ -9,7 +9,7 @@ import { rp } from './data.js';
 /** Lantai yang bisa dipijak: [x0, x1, z0, z1, tinggi di z0, tinggi di z1]. */
 const LANTAI = [
   // seberang mulut gang: toko, ruko, lalu tiga teras atap
-  [-12.42, -7.4, 14.25, 18.85, 3.8], [-12.42, -7.38, 18.85, 24.55, 4.38], [-7.38, -1.85, 15, 23.2, 6.45, 5.9], [-1.85, 5.3, 16.7, 24.57, 5.98], [-2.12, 3.9, 24.57, 32.4, 6.26], [-2.52, -2.12, 24.57, 32.4, 7.19], [-9.68, -2.52, 24.57, 32.4, 5.87],
+  [-12.42, -7.4, 14.25, 18.85, 3.8], [-12.42, -7.38, 18.85, 24.55, 4.38], [-7.38, -1.85, 15, 23.2, 6.45, 5.9], [-1.1, 4.4, 14.9, 22.6, 3.35], [-2.12, 3.9, 24.57, 32.4, 6.26], [-2.52, -2.12, 24.57, 32.4, 7.19], [-9.68, -2.52, 24.57, 32.4, 5.87],
   // toko di Jalan Raya sebelah barat, dan yang dekat terminal
   [-49.75, -43.75, -3.45, 1.85, 4.37], [-49.75, -43.75, -6.4, -3.45, 4.88], [115.05, 120.6, -3.25, 1.7, 4.05], [115.05, 120.6, -6.4, -3.25, 4.68],
 ];
@@ -22,7 +22,7 @@ export const PETI = [
   [120.1, 2.2, .95, 0, 1.35], [119.05, 2.2, .95, 0, 2.7],
 ];
 const kotak = ([x0, x1, z0, z1, a, b = a]) => ({ x0, x1, z0, z1, h: a, atap: a, atap2: b, apung: true });
-export const ATAP = [...LANTAI.map(kotak), ...HALANG.map(([x0, x1, z0, z1]) => ({ x0, x1, z0, z1, h: 9, tinggi: true })), ...PETI.filter((p) => p[3]).map(([x, z, s, y, t]) => ({ x0: x - s / 2, x1: x + s / 2, z0: z - s / 2, z1: z + s / 2, h: y + t, atap: y + t, atap2: y + t, apung: true }))];
+export const ATAP = [...LANTAI.map(kotak), ...HALANG.map(([x0, x1, z0, z1]) => ({ x0, x1, z0, z1, h: 9, tinggi: true })), ...PETI.filter((p) => p[3]).map(([x, z, s, y, t]) => ({ x0: x - s / 2, x1: x + s / 2, z0: z - s / 2, z1: z + s / 2, h: y + t, atap: y + t, atap2: y + t, apung: true, peti: true }))];
 /** Tabrakan peti yang berdiri di tanah, untuk kota. */
 export const petiTanah = () => PETI.filter((p) => !p[3]).map(([x, z, s, , t]) => ({ x0: x - s / 2, x1: x + s / 2, z0: z - s / 2, z1: z + s / 2, h: t, buta: false }));
 const diDekat = (b, x, z) => x > b.x0 - 3 && x < b.x1 + 3 && z > b.z0 - 3 && z < b.z1 + 3;
@@ -31,7 +31,7 @@ export function siapkanAtap(solid) { for (const o of solid) for (const [x0, x1, 
 export const atapDekat = (x, z) => (x > -53 && x < 9 && z > -10 && z < 36 || x > 111 && x < 125 && z > -10 && z < 6 ? ATAP.filter((b) => diDekat(b, x, z)) : []);
 
 /** Tempat hinggap burung Kakek, berurutan. Yang terakhir tempat menangkapnya. */
-export const HINGGAP = [[-9.9, 4.38, 22.6], [-4.4, 6.18, 18.6], [3.1, 5.98, 18.8], [1.4, 6.26, 30.6]];
+export const HINGGAP = [[-9.9, 4.38, 22.6], [-4.4, 6.18, 18.6], [3.1, 3.35, 18.8], [1.4, 6.26, 30.6]];
 const layar = (t) => ['layar', t];
 /** Barang di atap. di: [x, tinggi, z]. Tiap barang hanya sekali, kecuali `tiapHari`. */
 export const HARTA = [
@@ -45,7 +45,7 @@ export const HARTA = [
   { id: 'paket', di: [116.4, 4.68, -5.5], aksi: 'Periksa paket itu', node: (g, ambil) => ({ baris: [layar('Ada paket yang belum dibuka. Kurirnya pasti melempar terlalu kuat. Alamatnya di dekat sini.')], pilihan: [
     { t: 'Antar ke alamatnya (20 menit)', aksi: () => { ambil(); g.lewat(20); g.dapat(40, 'Antar paket dari atap'); g.namaBaik(1); return { baris: [layar('Penerimanya sudah menunggu paket itu sebulan. Kamu diberi Rp40 ribu.')] }; } },
     { t: 'Buka dan jual isinya, Rp90 ribu', aksi: () => { ambil(); g.dapat(90, 'Jual isi paket orang'); g.s.jejakKotor++; g.namaBaik(-1); return { baris: [layar('Isinya blender baru. Penerimanya menuduh kurir yang mencurinya.')] }; } }, { t: 'Biarkan saja' }] }) },
-  { id: 'kota', di: [2.7, 5.98, 17.5], tiapHari: true, aksi: 'Duduk melihat kota', node: (g, ambil) => ({ baris: [layar('Dari atas sini, kota kelihatan lebih pelan. Angin membuatmu merasa ringan.')], pilihan: [
+  { id: 'kota', di: [2.7, 3.35, 17.5], tiapHari: true, aksi: 'Duduk melihat kota', node: (g, ambil) => ({ baris: [layar('Dari atas sini, kota kelihatan lebih pelan. Angin membuatmu merasa ringan.')], pilihan: [
     { t: 'Istirahat setengah jam', aksi: () => { ambil(); g.lewat(30); g.istirahat(18); return null; } }, { t: 'Nanti saja' }] }) },
 ];
 

@@ -25,6 +25,8 @@ export function buatDinas(scene, hangatkan) {
   }
   function lepas(d) { d.g.removeFromParent(); d.g.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); if (/^stiker-/.test(o.material.name)) { o.material.map?.dispose(); o.material.dispose(); } }); d.g = null; }
   return {
+    /** Yang sedang tergambar: [{ nama, di, g }]. */
+    get tampak() { return semua.filter((d) => d.g?.visible); },
     get termuat() { return semua.filter((d) => d.g).map((d) => d.nama); },
     update(dt, x, z) {
       for (const d of semua) {

@@ -7,6 +7,7 @@ import { bisaDigabung, pembuatBayangan } from './bayangan.js';
 import { CAT_JALAN, CAT_MOTOR as CAT_MOTOR_JALAN, MOBIL_PARKIR, PARKIRAN } from './data.js';
 import { PELAT, bisaDicat, isian, satukanPolos, titipLampu } from './props.js';
 import { MODEL } from './motor.js';
+import { Bidang } from './kap.js';
 import { REM } from './props.js';
 import { sela } from './sela.js';
 import { teras } from './gedung-data.js';
@@ -258,6 +259,13 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
     for (const o of orang) if (!o.jauh && Math.abs(o.x - p.x) < 1.5 && dorong(o.x, o.z, .24 + r)) kena ??= o;
     return kena;
   }
+  const bidangnya = (J) => (J.bidang ??= new Bidang(J.dekat.m.map(({ geometry: g }) => ({ p: g.attributes.position, i: g.index }))));
+  /** Mobil di sekitar titik ini yang bisa diinjak, yang jalan maupun yang parkir, lihat kap.js. */
+  function mobilDekat(x, z, r) {
+    const l = [], dekatnya = (c) => Math.abs(c.x - x) < r && Math.abs(c.z - z) < r, tambah = (c, J, y, v = 0) => { if (J?.dekat) l.push({ kunci: c, x: c.x, z: c.z, h: c.h, y, v, bidang: () => bidangnya(J) }); };
+    for (const c of kendaraan) if (c.jenis !== 'motor' && c.jenis !== 'becak' && !c.gaib && !c.sembunyi && !c.cegat && dekatnya(c)) tambah(c, JENIS[c.tampil ?? c.bentuk ?? c.jenis], -.12 + (c.naik ?? 0), c.v);
+    for (const m of parkir) if (m.i >= 100 && !m.hilang && dekatnya(m)) tambah(m, JENIS[rupaMobil[m.i - 100].model.slice(6)], tinggi(m.x, m.z)); for (const b of terminal.di) if (dekatnya(b)) tambah(b, terminal, 0); return l;
+  }
   /** Kendaraan c dipindah ke ruas lain yang tidak terlihat, karena yang di sini dibawa pemain. */
   function singkirkan(c) { for (let n = 0; n < 8 && !lalu.pindah(c, { ...pusat, lihat: () => false }); n++); }
   /** Ada badan kendaraan di titik ini, dengan jarak r? */
@@ -314,5 +322,5 @@ export function buatRamai(scene, props, cetakan, { dekat, parkir }) {
   /** Salinan utuh orang yang sedang duduk, dari bekukan(). */
   function tambahDuduk(rupa, bagian) { if (dudukHalus.has(rupa)) buang(dudukHalus.get(rupa)); const k = K(bagian, 8); for (const m of [...k.m, ...k.b]) m.castShadow = false; dudukHalus.set(rupa, k); }
   // kamera: letak kamera adegan yang sedang diputar; orang lewat yang persis di depannya tidak digambar
-  const hasil = { kamera: null, jarakBayang: 260 }; return Object.assign(hasil, { lalu, sumber: (c) => JENIS[c.bentuk ?? c.jenis].sumber, penunggangnya, singkirkan, tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, tambahMobil, bagiMobil, gantiBis, gantiMobil, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup });
+  const hasil = { kamera: null, jarakBayang: 260 }; return Object.assign(hasil, { lalu, sumber: (c) => JENIS[c.bentuk ?? c.jenis].sumber, penunggangnya, singkirkan, tambahKhusus, tambahDuduk, perempuan, update, tembok, tampak, dekat: dekatnya, tambahAnak, tambahMotor, bagiMotor, tambahMobil, bagiMobil, gantiBis, gantiMobil, tambahRupa, gantiRupa, tambahPenunggang, gantiSopir, kerumunan, adaKendaraan, mobilDekat, senggol, saksi, pemburu, kendaraan, orang, ucup: cetakan.ucup });
 }

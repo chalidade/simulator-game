@@ -31,6 +31,7 @@ await Promise.all(Array.from({ length: 4 }, async () => { while (antre.length) a
 await cp(at('suara/'), at('dist/suara/'), { recursive: true });
 const suara = JSON.parse(await baca('suara/daftar.json')); for (const d of Object.values(suara)) { const b = await baca(`suara/${d.berkas}`); d.berkas += `?v=${sidik(b)}`; ukuran.suara += b.length; }
 const daftar = JSON.stringify(suara); await tulis('suara/daftar.json', daftar);
+const medan = await baca('medan/kota.bin'); await tulis('medan/kota.bin', medan); ukuran.penuh += medan.length; ukuran.hp += medan.length;      // tinggi permukaan kota, sama untuk HP dan laptop
 // supaya bisa dipasang: ikon, keterangan aplikasi, dan penjaga simpanan berkas
 const ikon = await baca('ikon/ikon.svg'), kecilIkon = (n) => sharp(ikon, { density: 144 }).resize(n, n).png().toBuffer();
 for (const n of [180, 192, 512]) await tulis(`ikon/${n}.png`, await kecilIkon(n));
@@ -43,7 +44,7 @@ for (const f of await readdir(at('iklan/'))) { const j = jenis[f.split('.').at(-
 const poster = (await readdir(at('poster/'))).filter((f) => jenis[f.split('.').at(-1)]);
 let css = await readFile(at('src/style.css'), 'utf8'); for (const f of ['figtree', 'lilita-one']) css = css.replace(`../huruf/${f}.woff2`, () => `data:font/woff2;base64,${readFileSync(at(`huruf/${f}.woff2`)).toString('base64')}`);
 // dua unduhan terbesar dimulai bersamaan dengan kodenya
-const awal = `window.ASET = ${JSON.stringify({ ...sidikan, suara: sidik(daftar), ukuran })}; performance.setResourceTimingBufferSize?.(2000);
+const awal = `window.ASET = ${JSON.stringify({ ...sidikan, suara: sidik(daftar), medan: sidik(medan), ukuran })}; performance.setResourceTimingBufferSize?.(2000);
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.PASANG = e; dispatchEvent(new Event('bisa-pasang')); }); if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 window.IKLAN = ${JSON.stringify(iklan)}; window.POSTER_SENDIRI = ${JSON.stringify(poster)};
 window.UNDUH_AWAL = {}; for (const b of ['vendor/character-3d/character.glb', 'vendor/character-3d/park.hdr.jpg']) { const hp = matchMedia('(pointer: coarse)').matches; (UNDUH_AWAL[b] = fetch('./' + (hp ? 'hp/' : '') + b + '?v=' + ASET[hp ? 'hp' : 'penuh'][b])).catch(() => {}); }`;
